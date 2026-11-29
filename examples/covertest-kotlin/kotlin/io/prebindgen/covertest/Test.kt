@@ -15,6 +15,15 @@ private fun expectInvalid(action: () -> Unit) {
 fun main(args: Array<String>) {
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
+    check(COVER_MAGIC == 0xC0FFEEL)
+    check(COVER_TAG == "covertest")
+    check(COVER_TAG_RUNTIME == "covertest-runtime")
+    val firstVersionRead = runCatching { COVER_VERSION }.exceptionOrNull()
+    check(firstVersionRead is IllegalStateException && firstVersionRead.message == "Rust operation panicked")
+    val version = COVER_VERSION
+    check(version.startsWith("cover-"))
+    check(COVER_BANNER == "covertest:0xc0ffee")
+    check(COVER_VERSION == version)
     checkInputContracts()
     checkOutputContracts()
     checkRowMetadata()

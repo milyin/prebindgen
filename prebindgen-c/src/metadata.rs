@@ -21,6 +21,7 @@ impl prebindgen_flat::Schema for CSchema {
 pub struct CModule {
     /// Prefix of generated symbols and declarations.
     pub prefix: String,
+    pub(crate) constant_getters: Vec<syn::ItemFn>,
     pub(crate) target: Option<(String, u32, TokenStream)>,
     pub(crate) layout_artifact: Option<crate::OpaqueLayouts>,
 }
@@ -28,6 +29,7 @@ impl Default for CModule {
     fn default() -> Self {
         Self {
             prefix: "pb".into(),
+            constant_getters: Vec::new(),
             layout_artifact: None,
             target: None,
         }

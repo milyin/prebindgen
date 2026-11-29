@@ -304,6 +304,7 @@ where
         functions,
 
         types: flat.types,
+        constants: flat.constants,
         guards: flat.guards,
     })
 }

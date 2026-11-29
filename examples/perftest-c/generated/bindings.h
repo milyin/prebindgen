@@ -834,6 +834,7 @@ void perftest_drop_collection_error(perftest_collection_error *error);
 /* Collection error.codes[]: ret_w10 carries rows of 1 ABI fields; element-owned fields are released separately from row storage. */
 /* Non-Result calls return their first value directly; additional values use output pointers.
  * Binding failures require explicit .panic() and abort. Destructors return void. */
+uint64_t perftest_duration_max_millis(void);
 /* Result: true = success; false = failure. Success outputs are unchanged on failure. */
 /* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */
 /* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */

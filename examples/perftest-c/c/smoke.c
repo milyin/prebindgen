@@ -547,6 +547,7 @@ static void check_results(void) {
     perftest_free_error(NULL);
 }
 int main(void) {
+    assert(perftest_duration_max_millis() == UINT64_C(86400000));
     check_payload_enums();
     check_payload_failures();
     check_optional_payloads_and_rows();
