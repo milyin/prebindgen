@@ -598,6 +598,7 @@ pub(crate) fn render<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let rendered = data::render_record_fields(
             &nested,
             arm.fields.iter().map(|f| (f.property(), &f.metadata)),
+            "",
         )?;
         let text = rendered
             .split_once("public data class")

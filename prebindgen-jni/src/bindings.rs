@@ -1,7 +1,7 @@
 //! Configure, resolve and compile exports owned by their original source function.
 use super::*;
 use prebindgen_conversions::BoundFunction;
-use prebindgen_declarations::{BindingState, ConfiguredCall, OutputNode};
+use prebindgen_declarations::{BindingState, ConfiguredCall, ConfiguredSlot, OutputNode};
 
 pub(crate) fn views<I, O>(
     flat: &Flat<JniSchema<I, O>>,
@@ -15,6 +15,13 @@ pub(crate) fn views<I, O>(
                 .map(move |binding| binding.prepared(source))
         })
         .collect()
+}
+
+fn same_destination(existing: &JniFunction, requested: &JniFunction) -> bool {
+    existing.package.is_empty()
+        || (existing.package == requested.package
+            && existing.placement == requested.placement
+            && existing.name == requested.name)
 }
 
 pub(crate) fn install(
@@ -35,10 +42,7 @@ pub(crate) fn install(
         .function(&source)?
         .metadata
         .iter()
-        .find(|b| {
-            (b.metadata.package == metadata.package && b.metadata.name == metadata.name)
-                || b.metadata.package.is_empty()
-        })
+        .find(|b| same_destination(&b.metadata, &metadata))
         .map(|b| b.state.clone());
     if mode.is_some()
         && decl.ret.is_none()
@@ -63,10 +67,9 @@ pub(crate) fn install(
         BindingState::Resolved(_) => Vec::new(),
     });
     if mode == Some(prebindgen_declarations::CallbackReturn::Only) {
-        flat.function_mut(&source)?.metadata.retain(|b| {
-            !((b.metadata.package == metadata.package && b.metadata.name == metadata.name)
-                || b.metadata.package.is_empty())
-        });
+        flat.function_mut(&source)?
+            .metadata
+            .retain(|b| !same_destination(&b.metadata, &metadata));
     }
     if mode != Some(prebindgen_declarations::CallbackReturn::Only) {
         metadata.callback_return = false;
@@ -109,10 +112,11 @@ fn install_one(
     >,
 ) -> Result<()> {
     let name = prebindgen_declarations::ident(&name)?;
-    let previous_index = flat.function(source)?.metadata.iter().position(|binding| {
-        (binding.metadata.package == metadata.package && binding.metadata.name == metadata.name)
-            || binding.metadata.package.is_empty()
-    });
+    let previous_index = flat
+        .function(source)?
+        .metadata
+        .iter()
+        .position(|binding| same_destination(&binding.metadata, &metadata));
     let previous =
         previous_index.map(|index| flat.function_mut(source).unwrap().metadata.remove(index));
     let previous = match previous {
@@ -156,28 +160,37 @@ pub(crate) fn resolve_with(
         let mut done = Vec::with_capacity(bindings.len());
         for mut binding in bindings {
             binding.state = match binding.state {
-                BindingState::Configured(call) => BindingState::Resolved(
-                    resolver
-                        .resolve_call(flat, codec, &source, call, extra)
-                        .map_err(|e| {
-                            if binding.metadata.name.is_empty()
-                                || (binding.metadata.package.is_empty()
-                                    && binding.name == binding.metadata.name)
-                            {
-                                format!("{}: {e}", binding.name)
-                            } else {
-                                let export = if binding.metadata.package.is_empty() {
-                                    binding.metadata.name.clone()
+                BindingState::Configured(mut call) => {
+                    let receiver =
+                        members::shared_record_receiver(flat, &source, &binding.metadata)?;
+                    if let Some(slot @ ConfiguredSlot::Default) =
+                        receiver.and_then(|index| call.inputs.get_mut(index))
+                    {
+                        *slot = ConfiguredSlot::Recipe(JniInputConfig::auto().reconstruct());
+                    }
+                    BindingState::Resolved(
+                        resolver
+                            .resolve_call(flat, codec, &source, call, extra)
+                            .map_err(|e| {
+                                if binding.metadata.name.is_empty()
+                                    || (binding.metadata.package.is_empty()
+                                        && binding.name == binding.metadata.name)
+                                {
+                                    format!("{}: {e}", binding.name)
                                 } else {
-                                    format!(
-                                        "{}.{}",
-                                        binding.metadata.package, binding.metadata.name
-                                    )
-                                };
-                                format!("{} (export `{export}`): {e}", binding.name)
-                            }
-                        })?,
-                ),
+                                    let export = if binding.metadata.package.is_empty() {
+                                        binding.metadata.name.clone()
+                                    } else {
+                                        format!(
+                                            "{}.{}",
+                                            binding.metadata.package, binding.metadata.name
+                                        )
+                                    };
+                                    format!("{} (export `{export}`): {e}", binding.name)
+                                }
+                            })?,
+                    )
+                }
                 other => other,
             };
             done.push(binding);
@@ -236,15 +249,18 @@ pub(crate) fn canonicalize_names(flat: &mut JniBindings) -> Result<()> {
     let mut names = crate::names::Names::default();
     for source in flat.functions.values_mut() {
         let family = |m: &JniFunction| {
-            format!(
-                "{}.{}",
-                m.package,
-                if m.callback_return {
-                    m.name.strip_suffix("Fold").unwrap_or(&m.name)
-                } else {
-                    &m.name
+            let name = if m.callback_return {
+                m.name.strip_suffix("Fold").unwrap_or(&m.name)
+            } else {
+                &m.name
+            };
+            match m.placement {
+                JniPlacement::Package => format!("{}.{name}", m.package),
+                _ => {
+                    let (scope, class) = m.placement.identity();
+                    format!("{}.{class}.{name}:{scope}", m.package)
                 }
-            )
+            }
         };
         let families = source
             .metadata
@@ -280,14 +296,20 @@ pub(crate) fn canonicalize_names(flat: &mut JniBindings) -> Result<()> {
     for source in flat.functions.values_mut() {
         for binding in &mut source.metadata {
             if counts[&binding.name.to_string()] > 1 {
+                let path = crate::names::path_identity(&source.path);
+                let mut identity = vec![
+                    path.as_str(),
+                    &binding.metadata.package,
+                    &binding.metadata.name,
+                ];
+                if binding.metadata.placement != JniPlacement::Package {
+                    let (scope, class) = binding.metadata.placement.identity();
+                    identity.extend([scope, class]);
+                }
                 binding.name = prebindgen_declarations::ident(&names.name(
                     "binding",
                     &binding.name.to_string(),
-                    &[
-                        &crate::names::path_identity(&source.path),
-                        &binding.metadata.package,
-                        &binding.metadata.name,
-                    ],
+                    &identity,
                 )?)?;
             }
         }

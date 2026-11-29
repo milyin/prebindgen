@@ -168,6 +168,8 @@ fn bulk_replay_input() -> prebindgen_jni::DeclJniExpandParam {
 
 #[path = "build_support/input_contracts.rs"]
 mod input_contracts;
+#[path = "build_support/members.rs"]
+mod members;
 #[path = "build_support/output_contracts.rs"]
 mod output_contracts;
 
@@ -2673,6 +2675,12 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         output_contracts::generate_isolated_error().expect("isolated custom error output");
     isolated.write_rust("isolated-errors.rs").unwrap();
     for (path, source) in isolated.kotlin {
+        assert!(jni.kotlin.insert(path, source).is_none());
+    }
+    let members = members::generate().expect("generate class members");
+    jni.rust
+        .push_str(&format!("\nmod class_members {{ {} }}\n", members.rust));
+    for (path, source) in members.kotlin {
         assert!(jni.kotlin.insert(path, source).is_none());
     }
     for native_check in [

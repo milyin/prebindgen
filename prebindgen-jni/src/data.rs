@@ -44,15 +44,33 @@ pub struct DeclJniDataClass {
     pub ty: syn::Type,
     /// Literal Kotlin short name, or the source type's last path segment.
     pub name: Option<String>,
+    pub(crate) members: Vec<(members::Kind, DeclJniFunction)>,
 }
 impl DeclJniDataClass {
     /// Declare a data class for the source record `ty`.
     pub fn new(ty: syn::Type) -> Self {
-        Self { ty, name: None }
+        Self {
+            ty,
+            name: None,
+            members: Vec::new(),
+        }
     }
     /// Set a literal Kotlin short class name, validated during build.
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
+        self
+    }
+    /// Expose a Rust function as an instance method on this record.
+    /// See [`DeclJniPtrClass::method`] for receiver selection. A shared
+    /// reference borrows a temporary reconstructed from the Kotlin receiver.
+    pub fn method(mut self, function: DeclJniFunction) -> Self {
+        self.members.push((members::Kind::Method, function));
+        self
+    }
+    /// Expose a Rust function as a companion factory for this record.
+    /// See [`DeclJniPtrClass::constructor`] for the required return type.
+    pub fn constructor(mut self, function: DeclJniFunction) -> Self {
+        self.members.push((members::Kind::Companion, function));
         self
     }
 }
@@ -96,6 +114,14 @@ impl From<crate::DeclJniCallback> for DeclJniClass {
     }
 }
 impl DeclJniClass {
+    pub(crate) fn members(&self) -> &[(members::Kind, DeclJniFunction)] {
+        match self {
+            Self::Ptr(c) => &c.members,
+            Self::Data(c) => &c.members,
+            _ => &[],
+        }
+    }
+
     pub(crate) fn ty(&self) -> &syn::Type {
         match self {
             Self::Ptr(c) => &c.ty,
@@ -617,16 +643,19 @@ pub(crate) fn render_record<I: KotlinInputConversion, O: KotlinOutputConversion>
     flat: &Flat<JniSchema<I, O>>,
     class: &Class,
     ty: &syn::Type,
+    body: &str,
 ) -> Result<String> {
     let record = flat.record(ty)?;
     render_record_fields(
         class,
         record.fields.iter().map(|f| (field_name(f), &f.metadata)),
+        body,
     )
 }
 pub(crate) fn render_record_fields<'a>(
     class: &Class,
     fields: impl Iterator<Item = (String, &'a JniField)> + Clone,
+    body: &str,
 ) -> Result<String> {
     let parameters = fields
         .clone()
@@ -648,6 +677,7 @@ pub(crate) fn render_record_fields<'a>(
         "package {}\n\n{lifecycle}public data class {}(\n{parameters}\n)",
         class.pkg, class.name
     );
+    let mut overrides = String::new();
     if fields.clone().any(|(_, metadata)| metadata.bytes) {
         let equal = fields
             .clone()
@@ -694,7 +724,10 @@ pub(crate) fn render_record_fields<'a>(
             })
             .collect::<Vec<_>>()
             .join(", ");
-        out.push_str(&format!(" {{\n    override fun equals(other: kotlin.Any?): kotlin.Boolean =\n        this === other || (other is {} &&\n            {equal})\n    override fun hashCode(): kotlin.Int = {hash}\n    override fun toString(): kotlin.String = \"{}({display})\"\n}}", class.name, class.name));
+        overrides = format!("    override fun equals(other: kotlin.Any?): kotlin.Boolean =\n        this === other || (other is {} &&\n            {equal})\n    override fun hashCode(): kotlin.Int = {hash}\n    override fun toString(): kotlin.String = \"{}({display})\"\n", class.name, class.name);
+    }
+    if !body.is_empty() || !overrides.is_empty() {
+        out.push_str(&format!(" {{\n{overrides}{body}}}"));
     }
     out.push('\n');
     Ok(out)

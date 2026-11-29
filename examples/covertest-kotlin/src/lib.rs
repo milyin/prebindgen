@@ -4,6 +4,8 @@ use perftest_flat::ARRAY_RECORD_WIDTH;
 mod callback_frames;
 mod diagnostics;
 mod input_contracts;
+mod members;
+pub use members::*;
 mod output_contracts;
 mod independent_output_contracts {
     include!(concat!(env!("OUT_DIR"), "/output-contracts.rs"));
