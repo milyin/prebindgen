@@ -1909,9 +1909,16 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     let prefix = &flat.metadata.package;
     validate_package(prefix)?;
     let mut functions = bindings::views(flat)?;
+    let mut constant_names = BTreeMap::<&str, BTreeSet<&str>>::new();
     for f in &functions {
         validate_package(&f.metadata.package)?;
         validate_name(&f.metadata.name)?;
+        if f.metadata.constant {
+            constant_names
+                .entry(&f.metadata.package)
+                .or_default()
+                .insert(&f.metadata.name);
+        }
     }
     let init = &flat.metadata.native_init;
     let mut gc_managed = false;
@@ -2607,6 +2614,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let text = packages.entry(pkg.clone()).or_default();
         let identifier = kotlin_identifier(name);
         if placement.constant {
+            if let Some(getter) = constant_names
+                .get(pkg.as_str())
+                .and_then(|names| constants::case_preserving_getter(name, names))
+            {
+                text.push_str(&format!("@get:kotlin.jvm.JvmName(\"{getter}\")\n"));
+            }
             text.push_str(&format!(
                 "public val {identifier}: {ret} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler<{ret}> {{ message -> kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
             ));

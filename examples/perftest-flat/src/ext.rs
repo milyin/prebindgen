@@ -1665,6 +1665,10 @@ pub const COVER_MAGIC: i64 = 0xC0FFEE;
 #[prebindgen]
 pub const COVER_TAG: &str = "covertest";
 
+/// A byte constant whose lifetime is inferred in the const item.
+#[prebindgen]
+pub const COVER_BYTES: std::borrow::Cow<'_, [u8]> = std::borrow::Cow::Borrowed(&[0, 128, 255]);
+
 // The tag with a runtime-computed suffix — a constant value no Rust `const`
 // can express (built through `format!`). Exercises
 // `DeclJniPackage::constant_fun`: a nullary fn surfaced as a

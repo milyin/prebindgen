@@ -17,6 +17,9 @@ fun main(args: Array<String>) {
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
     check(COVER_MAGIC == 0xC0FFEEL)
     check(COVER_TAG == "covertest")
+    check(COVER_BYTES.contentEquals(byteArrayOf(0, -128, -1)))
+    check(foo == COVER_MAGIC)
+    check(Foo == 42L)
     check(COVER_TAG_RUNTIME == "covertest-runtime")
     val firstVersionRead = runCatching { COVER_VERSION }.exceptionOrNull()
     check(firstVersionRead is IllegalStateException && firstVersionRead.message == "Rust operation panicked")

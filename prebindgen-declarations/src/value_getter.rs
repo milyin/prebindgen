@@ -14,10 +14,16 @@ pub fn install_value_getter<S: Schema>(
     if prebindgen_flat::result_parts(&ty).is_some() {
         return Err("a constant cannot return Result".into());
     }
-    // Elided lifetimes in const item types are static. A nullary function
+    // Inferred lifetimes in const item types are static. A nullary function
     // returning that same type needs the lifetime spelled out.
-    struct StaticReferences;
-    impl VisitMut for StaticReferences {
+    struct StaticLifetimes;
+    impl VisitMut for StaticLifetimes {
+        fn visit_lifetime_mut(&mut self, lifetime: &mut syn::Lifetime) {
+            if lifetime.ident == "_" {
+                *lifetime = syn::parse_quote!('static);
+            }
+        }
+
         fn visit_type_reference_mut(&mut self, reference: &mut syn::TypeReference) {
             if reference.lifetime.is_none() {
                 reference.lifetime = Some(syn::parse_quote!('static));
@@ -25,7 +31,7 @@ pub fn install_value_getter<S: Schema>(
             syn::visit_mut::visit_type_reference_mut(self, reference);
         }
     }
-    StaticReferences.visit_type_mut(&mut ty);
+    StaticLifetimes.visit_type_mut(&mut ty);
     let key = name.to_string();
     if flat.functions.contains_key(&key) {
         return Err(format!("duplicate constant getter `{name}`"));

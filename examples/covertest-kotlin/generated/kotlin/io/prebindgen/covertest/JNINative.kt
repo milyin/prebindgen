@@ -606,6 +606,9 @@ internal object JNINative {
     @JvmStatic external fun call_optional_resource_new_79dab16fa38a4430(p0_w1: Boolean, returns: Return_Int_Long_Int7_ErrorEmpty_7a075b93a01b6645): Unit
     @JvmStatic external fun call___pb_constant_cover_magic_a27382d9d79d6e15_3055bf802950e32c(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call___pb_constant_cover_tag_f2b335a0293b41d8_ece259f6a8cdecaa(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call___pb_constant_cover_bytes_0c1fdfdb3a29516d_960844de305457dc(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call___pb_constant_foo_892074859df5e666_6f23733e0f6d776b(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call___pb_constant_foo_9f2994863baef2c6_bb330d9745cc5367(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call___pb_constant_cover_tag_runtime_0f1669ab9b0022c3_eea14851bacb129a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_version_ec944f744ce4bf08_44375cbd710b6cc2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?

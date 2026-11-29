@@ -1852,6 +1852,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!()
                 .constant(constant!(COVER_MAGIC))
                 .constant(constant!(COVER_TAG))
+                .constant(constant!(COVER_BYTES))
+                .constant(constant!(COVER_MAGIC).name("foo"))
+                .constant(constant!(OTHER).expr(syn::parse_quote!(i64), syn::parse_quote!(42)).name("Foo"))
                 .constant(constant!(COVER_TAG_RUNTIME).fun(fun!(cover_tag_runtime)))
                 .constant(constant!(COVER_VERSION).with(syn::parse_quote!(String), syn::parse_quote!(crate::cover_version)))
                 .constant(

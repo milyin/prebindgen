@@ -29,6 +29,49 @@ val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture }
     }
 }
 
+public val COVER_BYTES: ByteArray by kotlin.lazy {
+    val onError = io.prebindgen.covertest.JniErrorHandler<ByteArray> { message -> kotlin.error(message ?: "constant binding failed") }
+    run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call___pb_constant_cover_bytes_0c1fdfdb3a29516d_960844de305457dc(nativeArgument0) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult as ByteArray
+    } finally { returnCapture.release() }
+    }
+}
+
+@get:kotlin.jvm.JvmName("getfoo")
+public val foo: Long by kotlin.lazy {
+    val onError = io.prebindgen.covertest.JniErrorHandler<Long> { message -> kotlin.error(message ?: "constant binding failed") }
+    run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call___pb_constant_foo_892074859df5e666_6f23733e0f6d776b(nativeArgument0) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult
+    } finally { returnCapture.release() }
+    }
+}
+
+public val Foo: Long by kotlin.lazy {
+    val onError = io.prebindgen.covertest.JniErrorHandler<Long> { message -> kotlin.error(message ?: "constant binding failed") }
+    run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call___pb_constant_foo_9f2994863baef2c6_bb330d9745cc5367(nativeArgument0) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult
+    } finally { returnCapture.release() }
+    }
+}
+
 public val COVER_TAG_RUNTIME: String by kotlin.lazy {
     val onError = io.prebindgen.covertest.JniErrorHandler<String> { message -> kotlin.error(message ?: "constant binding failed") }
     run {

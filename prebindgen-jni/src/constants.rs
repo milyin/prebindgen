@@ -29,6 +29,10 @@ impl DeclJniConstant {
     }
 
     /// Override the Kotlin property name.
+    ///
+    /// If two constants in one package would share a JVM getter because their
+    /// names differ in the case of the first letter, the lowercase property
+    /// gets a case-preserving JVM getter (for example, `foo` gets `getfoo`).
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = name.into();
         self
@@ -143,6 +147,25 @@ impl DeclJniConstant {
         })();
         result.map_err(|error| format!("constant `{package}.{}`: {error}", self.name))
     }
+}
+
+pub(crate) fn case_preserving_getter(name: &str, names: &BTreeSet<&str>) -> Option<String> {
+    // Constant names are validated ASCII identifiers.
+    let first = name.as_bytes()[0];
+    // Kotlin uses the property name itself as the getter for names such as
+    // isReady and is_Ready. Their capitalized counterparts get the "get" prefix.
+    let uses_is_prefix = name.starts_with("is")
+        && name
+            .as_bytes()
+            .get(2)
+            .is_some_and(|c| !c.is_ascii_lowercase());
+    if !first.is_ascii_lowercase() || uses_is_prefix {
+        return None;
+    }
+    let capitalized = format!("{}{}", first.to_ascii_uppercase() as char, &name[1..]);
+    names
+        .contains(capitalized.as_str())
+        .then(|| format!("get{name}"))
 }
 
 // Keep the source-type restriction even if a configured conversion replaces
