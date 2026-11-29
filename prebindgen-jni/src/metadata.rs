@@ -78,12 +78,15 @@ pub struct JniModule {
     pub native_init: String,
     /// Use bulk for materialized collection outputs with automatic transport.
     pub bulk_collection_outputs: bool,
+    pub(crate) constant_getters: Vec<syn::ItemFn>,
 }
 /// Export and placement decisions belonging to one function.
 #[derive(Clone, Debug, Default)]
 pub struct JniFunction {
     /// This export delivers a returned sequence through a visitor/folder.
     pub callback_return: bool,
+    /// Emit this nullary export as a lazy Kotlin property.
+    pub constant: bool,
     /// Fully qualified destination package.
     pub package: String,
     /// Destination function name.

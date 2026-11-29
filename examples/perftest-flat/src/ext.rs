@@ -828,12 +828,11 @@ pub fn storage_with_payload(payload: Payload) -> Storage {
 // Duration — std semantic type crossing as bounded u64 milliseconds.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// Largest duration accepted by the covertest binding: one day in
-// /// milliseconds. The binding's representation-domain declaration reserves all
-// /// larger `u64` values, allowing `Option<Duration>` to use one as `None` while
-// /// keeping the JNI carrier a primitive `jlong`.
-// pub const DURATION_MAX_MILLIS: u64 = 86_400_000;
+const MILLIS_PER_SECOND: u64 = 1_000;
+
+/// Largest duration accepted by the covertest binding, in milliseconds.
+#[prebindgen]
+pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 
 // Disabled: unsupported by the current binding subset
 // /// Round-trip an optional standard-library duration. The source API remains
@@ -1658,16 +1657,17 @@ pub fn storage_put_opt(s: &mut Storage, p: Option<Payload>) -> bool {
 // getters + lazily-initialized Kotlin top-level `val`s.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// The storage capacity limit advertised to bindings (a primitive const).
-// #[prebindgen]
-// pub const COVER_MAGIC: i64 = 0xC0FFEE;
+/// The storage capacity limit advertised to bindings.
+#[prebindgen]
+pub const COVER_MAGIC: i64 = 0xC0FFEE;
 
-// Disabled: unsupported by the current binding subset
-// /// The coverage surface's tag string (a string const).
-// #[prebindgen]
-// Kept as a Rust implementation constant; constant bindings are unsupported.
+/// The coverage surface's tag string.
+#[prebindgen]
 pub const COVER_TAG: &str = "covertest";
+
+/// A byte constant whose lifetime is inferred in the const item.
+#[prebindgen]
+pub const COVER_BYTES: std::borrow::Cow<'_, [u8]> = std::borrow::Cow::Borrowed(&[0, 128, 255]);
 
 // The tag with a runtime-computed suffix — a constant value no Rust `const`
 // can express (built through `format!`). Exercises

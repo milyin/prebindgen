@@ -560,3 +560,7 @@ pub use binding::{
 
 #[cfg(test)]
 mod direction_tests;
+
+mod value_getter;
+#[doc(hidden)]
+pub use value_getter::install_value_getter;

@@ -131,6 +131,17 @@ pub struct Function<I, O, M = ()> {
     /// Origin recorded by source capture, for diagnostics and qualification.
     pub location: SourceLocation,
 }
+/// A captured named constant. Generated bindings refer to its qualified path
+/// so the Rust compiler evaluates the initializer in the source crate.
+#[derive(Clone, Debug)]
+pub struct Constant {
+    /// Qualified path of the source constant.
+    pub path: syn::Path,
+    /// Canonical source type.
+    pub ty: Type,
+    /// Captured source location.
+    pub location: SourceLocation,
+}
 /// A named-field record available for field construction and projection.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record<F = (), M = ()> {
@@ -205,6 +216,8 @@ pub struct Flat<M: Schema = ()> {
         String,
         TypeInfo<M::Type, M::Field, M::Variant, M::Record, M::Enum, M::PayloadEnum>,
     >,
+    /// Named constants indexed by unqualified source name.
+    pub constants: BTreeMap<String, Constant>,
     /// Constants every adapter must emit: captured feature guards and generated
     /// nonzero-size assertions. Layout assertions run when the bindings compile.
     pub guards: Vec<syn::ItemConst>,
@@ -229,6 +242,7 @@ where
             functions: self.functions.clone(),
 
             types: self.types.clone(),
+            constants: self.constants.clone(),
             guards: self.guards.clone(),
         }
     }
@@ -251,6 +265,7 @@ where
             .field("metadata", &self.metadata)
             .field("functions", &self.functions)
             .field("types", &self.types)
+            .field("constants", &self.constants)
             .field("guards", &self.guards)
             .finish()
     }
@@ -280,7 +295,19 @@ impl<M: Schema> Flat<M> {
         functions: &[String],
         types: &[Type],
     ) -> Result<Self> {
+        Self::parse_selected_with_constants(items, functions, types, &[])
+    }
+
+    /// Like [`Self::parse_selected`], also select the named constants and the
+    /// declarations used by their value types.
+    pub fn parse_selected_with_constants(
+        items: impl IntoIterator<Item = (syn::Item, SourceLocation)>,
+        functions: &[String],
+        types: &[Type],
+        constants: &[String],
+    ) -> Result<Self> {
         let items: Vec<_> = items.into_iter().collect();
+        let constants: BTreeSet<_> = constants.iter().map(String::as_str).collect();
         fn name(item: &syn::Item) -> Option<String> {
             match item {
                 syn::Item::Fn(i) => Some(i.sig.ident.to_string()),
@@ -325,6 +352,13 @@ impl<M: Schema> Flat<M> {
         for ty in types {
             References(&mut needed, &qualified).visit_type_mut(&mut ty.clone());
         }
+        for (item, _) in &items {
+            if let syn::Item::Const(c) = item {
+                if constants.contains(c.ident.to_string().as_str()) {
+                    References(&mut needed, &qualified).visit_type_mut(&mut c.ty.as_ref().clone());
+                }
+            }
+        }
         loop {
             let old = needed.len();
             for (item, _) in &items {
@@ -349,12 +383,12 @@ impl<M: Schema> Flat<M> {
             }
         }
         Self::parse(items.into_iter().filter(|(item, _)| {
-            matches!(item, syn::Item::Const(c) if c.ident == "_")
+            matches!(item, syn::Item::Const(c) if c.ident == "_" || constants.contains(c.ident.to_string().as_str()))
                 || name(item).is_some_and(|n| needed.contains(&n))
         }))
     }
 
-    /// Read captured free functions, named records, exhaustive enums and opaque aliases.
+    /// Read captured free functions, named constants, named records, exhaustive enums and opaque aliases.
     /// Payload enums preserve source variant/field structure independently of ABI tags.
     /// Rejects duplicate names, non-public declarations, unsupported
     /// signatures and types, and inaccessible record fields.
@@ -377,6 +411,7 @@ impl<M: Schema> Flat<M> {
                 syn::Item::Struct(s) => Some(&s.vis),
                 syn::Item::Enum(e) => Some(&e.vis),
                 syn::Item::Type(t) => Some(&t.vis),
+                syn::Item::Const(c) if c.ident != "_" => Some(&c.vis),
                 _ => None,
             };
             if visibility.is_some_and(|v| !matches!(v, syn::Visibility::Public(_))) {
@@ -387,7 +422,7 @@ impl<M: Schema> Flat<M> {
                 syn::Item::Struct(s) => &s.ident,
                 syn::Item::Enum(e) => &e.ident,
                 syn::Item::Type(t) => &t.ident,
-                syn::Item::Const(c) if c.ident == "_" => continue,
+                syn::Item::Const(_) => continue,
                 _ => return Err(format!("unsupported flat item: {}", item.to_token_stream())),
             };
             if !names.insert(id.to_string()) {
@@ -416,6 +451,7 @@ impl<M: Schema> Flat<M> {
             functions: BTreeMap::new(),
 
             types,
+            constants: BTreeMap::new(),
             guards: Vec::new(),
         };
         for (item, location) in items {
@@ -578,7 +614,30 @@ impl<M: Schema> Flat<M> {
                         TypeDefinition::Opaque;
                     // The alias's contents remain opaque, as in the flat source contract.
                 }
-                syn::Item::Const(c) => flat.guards.push(c),
+                syn::Item::Const(c) if c.ident == "_" => flat.guards.push(c),
+                syn::Item::Const(c) => {
+                    let name = c.ident;
+                    if !c.generics.params.is_empty() || c.generics.where_clause.is_some() {
+                        return Err(format!("generic constant `{name}` is unsupported"));
+                    }
+                    let module: syn::Path = syn::parse_str(
+                        &location
+                            .crate_name
+                            .as_deref()
+                            .unwrap_or("crate")
+                            .replace('-', "_"),
+                    )
+                    .map_err(|e| e.to_string())?;
+                    let ty = flat.resolve_type(&c.ty)?;
+                    let constant = Constant {
+                        path: syn::parse_quote!(#module::#name),
+                        ty,
+                        location,
+                    };
+                    if flat.constants.insert(name.to_string(), constant).is_some() {
+                        return Err(format!("duplicate flat constant `{name}`"));
+                    }
+                }
                 _ => unreachable!(),
             }
         }
@@ -597,6 +656,13 @@ impl<M: Schema> Flat<M> {
 }
 
 impl<M: Schema> Flat<M> {
+    /// Look up a named source constant.
+    pub fn constant(&self, name: &str) -> Result<&Constant> {
+        self.constants
+            .get(name)
+            .ok_or_else(|| format!("unknown constant `{name}`"))
+    }
+
     /// Look up a free function by its unqualified source name.
     ///
     /// Returns an error if it was not included in this model.
@@ -926,6 +992,7 @@ impl<M: Schema> Flat<M> {
             functions,
 
             types: self.types,
+            constants: self.constants,
             guards: self.guards,
         })
     }
