@@ -89,7 +89,7 @@ impl KotlinMembers {
         function: KotlinFunction<'_>,
         wrapper_name: &str,
         receiver: Option<usize>,
-    ) {
+    ) -> String {
         let KotlinFunction {
             throws,
             generic,
@@ -141,10 +141,11 @@ impl KotlinMembers {
             });
         }
         let public_params = public_params.join(", ");
-        let member = format!(
-            "{throws}public fun {generic}{}({public_params}): {ret} = {wrapper_name}({arguments})\n",
+        let signature = format!(
+            "{throws}public fun {generic}{}({public_params}): {ret}",
             kotlin_identifier(name),
         );
+        let member = format!("{signature} = {wrapper_name}({arguments})");
         let (scope, indent) = if receiver.is_some() {
             (&mut self.methods, "    ")
         } else {
@@ -160,6 +161,7 @@ impl KotlinMembers {
         self.wrappers.push_str(&format!(
             "\nprivate fun {generic}{wrapper_name}({wrapper_params}): {ret} = run {{\n    {body}\n}}\n"
         ));
+        signature
     }
 
     pub(crate) fn body(&self) -> String {

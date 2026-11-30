@@ -1,0 +1,263 @@
+use super::*;
+
+const SOURCE: &str = "
+    pub type Session = i64;
+    pub fn session_open(id: i64) -> Session { id }
+    pub fn session_read(session: &Session) -> Result<i64, String> { Ok(*session) }
+    pub fn session_close(session: Session) {}
+    pub fn encoding_const_zenoh_string() -> &'static str { \"zenoh/string\" }
+    pub fn string_to_number(text: String) -> i64 { 0 }
+    pub fn read(value: i64) -> Option<i64> { Some(value) }
+    pub fn read_encoding_id() -> u16 { 42 }
+";
+
+fn items(source: &str) -> impl Iterator<Item = (syn::Item, prebindgen::SourceLocation)> {
+    syn::parse_file(source)
+        .unwrap()
+        .items
+        .into_iter()
+        .map(|item| (item, Default::default()))
+}
+
+fn builder(source: &str) -> JniGenBuilder {
+    JniGen::builder()
+        .items(items(source))
+        .set_package_prefix("test")
+        .expand(
+            expand_param!(i64)
+                .variant(fun!(string_to_number))
+                .variant_self(),
+        )
+        .package(
+            DeclJniPackage::new("io")
+                .class(
+                    ptr_class!(Session)
+                        .constructor(fun!(session_open).name("open"))
+                        .method(fun!(session_read).name("read")),
+                )
+                .fun(fun!(read).name("readOptional"))
+                .constant(DeclJniConstant::new("ENCODING_ZENOH_STRING").expr(
+                    syn::parse_quote!(String),
+                    syn::parse_quote!(encoding_const_zenoh_string().to_owned()),
+                ))
+                .constant(DeclJniConstant::new("ENCODING_ID").fun(fun!(read_encoding_id))),
+        )
+}
+
+fn exclusions(name: &str) -> bool {
+    matches!(name, "session_close" | "read") || name.starts_with("encoding_const_")
+}
+
+#[test]
+fn resolved_report_preserves_artifacts_and_accounts_for_every_capture() {
+    let (actual, report) = builder(SOURCE).build_with_report(exclusions).unwrap();
+    let expected = builder(SOURCE).build().unwrap();
+    assert_eq!(actual.rust, expected.rust);
+    assert_eq!(actual.kotlin, expected.kotlin);
+    assert!(report.unbound_functions().is_empty());
+
+    let markdown = report.markdown();
+    for expected in [
+        "companion `test.io.Session`",
+        "method `test.io.Session`",
+        "public fun read(onBindingError:",
+        "public fun readOptional(",
+        "public val ENCODING_ZENOH_STRING: String",
+        "encoding_const_zenoh_string () . to_owned ()",
+        "handle `test.io.Session`",
+        "handle crate :: Session (Shared)",
+        "Int selector",
+        "alternatives (tag order)(constructor string_to_number(Value), Value)",
+        "Option (",
+        "Source error (`onError`)",
+        "Binding failure (`onBindingError`)",
+        "Binding failure (property initializer)",
+        "| `session_close` | Intentionally excluded |",
+        "| `encoding_const_zenoh_string` | Intentionally excluded |",
+        "| `read` | Bound |",
+        "| `read_encoding_id` | Bound |",
+        "| `string_to_number` | Selected helper |",
+    ] {
+        assert!(
+            markdown.contains(expected),
+            "missing {expected}:\n{markdown}"
+        );
+    }
+    // The member signature omits the implicit receiver.
+    let method = markdown
+        .lines()
+        .find(|line| line.starts_with("- method "))
+        .unwrap();
+    assert!(!method.contains("session:"));
+    assert!(actual.kotlin["test/io/Session.kt"].contains(
+        method
+            .split("`` ")
+            .nth(1)
+            .unwrap()
+            .split(" ``")
+            .next()
+            .unwrap()
+    ));
+
+    let injected = format!("{SOURCE}\npub fn unrelated_new_capture<T>(value: T) -> T {{ value }}");
+    let (with_injection, report) = builder(&injected).build_with_report(exclusions).unwrap();
+    assert_eq!(report.unbound_functions(), &["unrelated_new_capture"]);
+    assert!(report
+        .markdown()
+        .contains("| `unrelated_new_capture` | Unbound |"));
+    assert_eq!(actual.rust, with_injection.rust);
+    assert_eq!(actual.kotlin, with_injection.kotlin);
+
+    let other = builder(&injected).build_with_report(exclusions).unwrap();
+    assert_eq!(report.markdown(), other.1.markdown());
+}
+
+#[test]
+fn supplied_flat_model_still_reports_unbound_functions() {
+    let flat = JniBindings::parse(items("pub fn unused() {}")).unwrap();
+    let (_, report) = JniGen::builder()
+        .flat(flat)
+        .set_package_prefix("test")
+        .build_with_report(|_| false)
+        .unwrap();
+    assert_eq!(report.unbound_functions(), &["unused"]);
+}
+
+#[test]
+fn same_shape_helper_swaps_are_visible_on_the_affected_bindings() {
+    let source = "
+        pub fn first(value: i64) -> i64 { value }
+        pub fn second(value: i64) -> i64 { value }
+        pub fn from_text_a(value: String) -> i64 { 1 }
+        pub fn from_text_b(value: String) -> i64 { 2 }
+        pub fn project_a(value: &i64) -> String { value.to_string() }
+        pub fn project_b(value: &i64) -> String { (-value).to_string() }
+    ";
+    let builder = |swap_inputs, swap_outputs| {
+        let mut constructors = [fun!(from_text_a), fun!(from_text_b)];
+        let mut projections = [fun!(project_a), fun!(project_b)];
+        if swap_inputs {
+            constructors.swap(0, 1);
+        }
+        if swap_outputs {
+            projections.swap(0, 1);
+        }
+        let mut package = package!();
+        for ((binding, constructor), projection) in [fun!(first), fun!(second)]
+            .into_iter()
+            .zip(constructors)
+            .zip(projections)
+        {
+            package = package.fun(
+                binding
+                    .expand_param("value", expand_param!(i64).variant(constructor))
+                    .expand_return(expand_return!(i64).field(projection.name("text"))),
+            );
+        }
+        JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .package(package)
+    };
+    let generate = |swap_inputs, swap_outputs| {
+        let ordinary = builder(swap_inputs, swap_outputs).build().unwrap();
+        let (reported, report) = builder(swap_inputs, swap_outputs)
+            .build_with_report(|_| false)
+            .unwrap();
+        assert_eq!(ordinary.rust, reported.rust);
+        assert_eq!(ordinary.kotlin, reported.kotlin);
+        (reported, report)
+    };
+    let (original, report) = generate(false, false);
+    for (swap_inputs, swap_outputs) in [(true, false), (false, true)] {
+        let (changed, changed_report) = generate(swap_inputs, swap_outputs);
+        assert_ne!(original.rust, changed.rust);
+        assert_eq!(original.kotlin, changed.kotlin);
+        assert_ne!(report.markdown(), changed_report.markdown());
+
+        for (section, constructor, projection) in [
+            (
+                "first",
+                if swap_inputs {
+                    "from_text_b"
+                } else {
+                    "from_text_a"
+                },
+                if swap_outputs {
+                    "project_b"
+                } else {
+                    "project_a"
+                },
+            ),
+            (
+                "second",
+                if swap_inputs {
+                    "from_text_a"
+                } else {
+                    "from_text_b"
+                },
+                if swap_outputs {
+                    "project_a"
+                } else {
+                    "project_b"
+                },
+            ),
+        ] {
+            let entry = changed_report
+                .markdown()
+                .split_once(&format!("fun {section}("))
+                .unwrap()
+                .1
+                .split("\n- ")
+                .next()
+                .unwrap();
+            assert!(
+                entry.contains(&format!("constructor {constructor}(")),
+                "{entry}"
+            );
+            assert!(entry.contains(&format!("getter {projection}(")), "{entry}");
+        }
+    }
+}
+
+#[test]
+fn report_resolves_explicit_local_helpers_without_claiming_same_named_captures() {
+    let source = "
+        pub struct Value { pub payload: i64 }
+        pub fn echo(value: Value) -> Value { value }
+        pub fn read(unrelated: bool) -> bool { unrelated }
+    ";
+    let builder = || {
+        let conversion = || {
+            convert!(Value)
+                .input(fun!(crate::helpers::make).sig(sig!((n: i64) -> Value)))
+                .output(
+                    fun!(crate::helpers::read).sig(sig!((value: &Value) -> Result<i64, String>)),
+                )
+        };
+        JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .package(
+                package!().fun(
+                    fun!(echo)
+                        .expand_param("value", conversion())
+                        .expand_return(conversion()),
+                ),
+            )
+    };
+    let ordinary = builder().build().unwrap();
+    let (generated, report) = builder().build_with_report(|_| false).unwrap();
+    assert_eq!(ordinary.rust, generated.rust);
+    assert_eq!(ordinary.kotlin, generated.kotlin);
+    let markdown = report.markdown();
+    assert!(
+        markdown.contains("conversion `crate :: helpers :: make(i64) -> crate :: Value"),
+        "{markdown}"
+    );
+    assert!(
+        markdown.contains("Output conversion: `crate :: helpers :: read(& crate :: Value) ->"),
+        "{markdown}"
+    );
+    assert_eq!(report.unbound_functions(), &["read"]);
+}

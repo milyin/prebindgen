@@ -18,6 +18,8 @@ pub use prebindgen_declarations::{
 };
 mod bindings;
 mod bulk;
+mod report;
+pub use report::JniSurfaceReport;
 mod metadata;
 pub use metadata::{JniBinding, JniFunction, JniModule, JniPlacement, JniSchema, JniType};
 mod data;
@@ -535,7 +537,14 @@ impl JniGenBuilder {
     /// Canonical type names and value-conversion declarations are normalized here.
     /// Class properties, enum mappings and call recipes are resolved by [`resolve`];
     /// converters are built by [`compile`]. This model is not ready for emission.
-    pub fn configure(mut self) -> Result<JniBindings> {
+    pub fn configure(self) -> Result<JniBindings> {
+        self.configure_for_report(None)
+    }
+
+    fn configure_for_report(
+        mut self,
+        mut report: Option<&mut report::ReportBuilder>,
+    ) -> Result<JniBindings> {
         for package in &self.packages {
             let namespace = if package.name.is_empty() {
                 self.prefix.clone()
@@ -586,6 +595,9 @@ impl JniGenBuilder {
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
             .collect();
+        if let Some(report) = &mut report {
+            report.helper_candidates.extend(references.iter().cloned());
+        }
         let (mut flat, mut callback_sources, source_module) =
             match (self.flat, self.source, self.items) {
                 (Some(flat), None, None) => (flat, Vec::new(), None),
@@ -605,6 +617,9 @@ impl JniGenBuilder {
                             )
                         }
                     };
+                    if let Some(report) = &mut report {
+                        report.capture_functions(&items);
+                    }
                     let callbacks = callback::source_parameters(&items);
                     (
                         Flat::parse_selected_with_constants(
@@ -731,6 +746,9 @@ impl JniGenBuilder {
                 order += 1;
             }
             for constant in p.constants {
+                if let (Some(report), Some(source)) = (&mut report, constant.source_function()) {
+                    report.constant_sources.insert(source);
+                }
                 constant.install(
                     &mut flat,
                     &mut constant_names,
@@ -807,6 +825,25 @@ impl JniGenBuilder {
     /// Prepare a complete Flat model, then emit its Rust/JNI and Kotlin bindings.
     pub fn build(self) -> Result<JniGen> {
         generate(&self.prepare()?)
+    }
+
+    /// Emit bindings and a deterministic Markdown report of the resolved surface.
+    ///
+    /// The exclusion predicate receives the short name of a captured function
+    /// without an export. It acknowledges intentional exclusions for this report
+    /// only. The report also exposes unexpected unbound functions so callers can
+    /// issue warnings or enforce their own policy. With [`Self::flat`], the
+    /// inventory is limited to the functions supplied in that model.
+    pub fn build_with_report(
+        self,
+        excluded: impl Fn(&str) -> bool,
+    ) -> Result<(JniGen, JniSurfaceReport)> {
+        let mut report = report::ReportBuilder::default();
+        let flat = resolve(self.configure_for_report(Some(&mut report))?)?;
+        report.capture_plans(&flat);
+        let flat = compile(flat)?;
+        let generation = generate_bindings(&flat, Some(&mut report))?;
+        Ok((generation, report.finish(&flat, excluded)))
     }
 }
 /// A foreign class representation, independent of its Rust definition kind.
@@ -1976,6 +2013,13 @@ pub fn prepare(flat: JniBindings) -> Result<JniBindings> {
 pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     flat: &Flat<JniSchema<I, O>>,
 ) -> Result<JniGen> {
+    generate_bindings(flat, None)
+}
+
+fn generate_bindings<I: KotlinInputConversion, O: KotlinOutputConversion>(
+    flat: &Flat<JniSchema<I, O>>,
+    mut report: Option<&mut report::ReportBuilder>,
+) -> Result<JniGen> {
     data::validate_resolved(flat)?;
     let prefix = &flat.metadata.package;
     validate_package(prefix)?;
@@ -2710,7 +2754,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .map(str::trim_end)
             .collect::<Vec<_>>()
             .join("\n");
-        if let Some(class) = placement.placement.class() {
+        let signature = if let Some(class) = placement.placement.class() {
             if !member_classes.contains_key(&(pkg.as_str(), class)) {
                 return Err(format!(
                     "missing pointer or data class for `{pkg}.{class}.{name}`"
@@ -2727,26 +2771,35 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 },
                 &format!("__pb_{method}"),
                 receiver_param,
-            );
+            )
         } else {
             let text = packages.entry(pkg.clone()).or_default();
             let identifier = kotlin_identifier(name);
             if placement.constant {
-                if let Some(getter) = constant_names
+                let getter_annotation = constant_names
                     .get(pkg.as_str())
                     .and_then(|names| constants::case_preserving_getter(name, names))
-                {
-                    text.push_str(&format!("@get:kotlin.jvm.JvmName(\"{getter}\")\n"));
-                }
+                    .map_or_else(String::new, |getter| {
+                        format!("@get:kotlin.jvm.JvmName(\"{getter}\")\n")
+                    });
+                let signature = format!("{getter_annotation}public val {identifier}: {ret}");
                 text.push_str(&format!(
-                    "public val {identifier}: {ret} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler<{ret}> {{ message -> kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
+                    "{signature} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler<{ret}> {{ message -> kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
                 ));
+                signature
             } else {
-                text.push_str(&format!(
-                    "{throws}public fun {generic}{identifier}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n",
+                let signature = format!(
+                    "{throws}public fun {generic}{identifier}({}): {ret}",
                     kt_params.join(", ")
+                );
+                text.push_str(&format!(
+                    "{signature} = run {{\n    {setup}{native_call}\n}}\n\n"
                 ));
+                signature
             }
+        };
+        if let Some(report) = &mut report {
+            report.export(f, &signature, context.return_delivery);
         }
     }
     let empty = members::KotlinMembers::default();
