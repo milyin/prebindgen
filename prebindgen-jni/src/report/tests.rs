@@ -531,3 +531,115 @@ fn assert_constant_coverage(expression: syn::Expr, origin: Option<&str>, selecte
         !selected
     );
 }
+
+#[test]
+fn match_patterns_shadow_aliases_only_in_their_guard_and_body() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!(match Some(|_: String| 7i64) {
+                Some(selected) if selected(String::new()) == 7 => selected(String::new()),
+                _ => 0i64,
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!(match Some(selected(String::new())) {
+                Some(selected) => selected,
+                None => 0i64,
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!(match Some(|_: String| 7i64) {
+                Some(selected) => selected(String::new()),
+                None => selected(String::new()),
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!(match Some(|_: String| 7i64) {
+                Some(local) if selected(String::new()) == 0 => local(String::new()),
+                _ => 0i64,
+            }),
+            true,
+        ),
+    ]);
+}
+
+#[test]
+fn if_let_patterns_shadow_aliases_only_after_a_successful_binding() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!(if let Some(selected) = Some(|_: String| 7i64) {
+                selected(String::new())
+            } else {
+                0i64
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!(if let Some(selected) = Some(selected(String::new())) {
+                selected
+            } else {
+                0i64
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!(if let Some(selected) = Some(|_: String| 7i64) {
+                selected(String::new())
+            } else {
+                selected(String::new())
+            }),
+            true,
+        ),
+    ]);
+}
+
+#[test]
+fn for_patterns_shadow_aliases_only_in_the_loop_body() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!({
+                let mut result = 0i64;
+                for (selected,) in [(|_: String| 7i64,)] {
+                    result = selected(String::new());
+                }
+                result
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                let mut result = 0i64;
+                for selected in [selected(String::new())] {
+                    result = selected;
+                }
+                result
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                for selected in [|_: String| 7i64] {
+                    selected(String::new());
+                }
+                selected(String::new())
+            }),
+            true,
+        ),
+    ]);
+}
+
+fn assert_pattern_coverage<const N: usize>(cases: [(syn::Expr, bool); N]) {
+    for (expression, selected) in cases {
+        assert_constant_coverage(
+            syn::parse_quote!({
+                use crate::make as selected;
+                #expression
+            }),
+            None,
+            selected,
+        );
+    }
+}
