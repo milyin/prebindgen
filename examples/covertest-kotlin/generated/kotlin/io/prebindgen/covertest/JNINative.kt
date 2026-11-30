@@ -60,6 +60,10 @@ internal object JNINative {
     @JvmStatic external fun payloadEnumSchema(): Long
     init { require(payloadEnumSchema() == -5695124300702348130L) { "incompatible payload enum tag mapping" } }
     @JvmStatic external fun bulkLayouts(): LongArray
+    @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_optional_9efd7439436ab710(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_invalid_9919256610763fd1(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_event_borrowed_09bf8d605d27949b(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_wire_self_name_echo_5724c1bd8adc5e81(p0_w1_tag: Int, p0_w1_a0_f0: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_wire_nested_echo_76d3305595ab5ac4(p0_w1_tag: Int, p0_w1_a0_f0_tag: Int, p0_w1_a0_f0_a0_f0: Long, p0_w1_a0_f0_a1_f0: String?, p0_w1_a1_f0: String?, returns: Return_Int_Int_Long5_ErrorEmpty_b90cba981b507bba): Unit
@@ -691,6 +695,7 @@ internal object JNINative {
     @JvmStatic external fun call_scoped_input_id_62981d7db5d21b17(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_pair_6d47da5d16732d9b(scoped_first: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_input_select_348a9bf6a202336d(p0_w1: Long, p1_w1: Int, p1_w5: String?, p1_w8: Long, p2_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_failure_c9f0d4981e8bf21b(scoped_first: Long, p1_w3: Long, p1_w5: Long, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     internal interface SequenceCapacity { fun reserve(capacity: Int) }
     @JvmStatic private external fun init_SequenceCapacity_e067e94ae7b50e2a(capacity: Class<*>)

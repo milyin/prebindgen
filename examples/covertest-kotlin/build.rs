@@ -131,7 +131,7 @@ use prebindgen_declarations::{convert, from, into, try_from, try_into};
 use prebindgen_jni::{
     callback, constant, data_class, enum_class, package, ptr_class, sealed_class, JniGen,
 };
-use prebindgen_jni::{expand_param, expand_return, fields, fun, param_fields};
+use prebindgen_jni::{expand_param, expand_return, fields, fun, param_fields, sig};
 
 #[path = "build_support/bulk_normalization.rs"]
 mod bulk_normalization;
@@ -193,7 +193,37 @@ fn main() {
             .element(expand_param!(TypeInputRow).variant_record(param_fields!()))
     };
     let type_nested = || expand_param!(Vec<Vec<TypeInputRow>>).element(type_rows());
+    let local_duration = || {
+        convert!(WireDuration)
+            .input(fun!(crate::from_millis).sig(sig!((ms: u64) -> WireDuration)))
+            .output(fun!(crate::to_millis).sig(sig!((value: &WireDuration) -> Result<u64, String>)))
+    };
+    let bounded_local_duration = || local_duration().valid_range(0u64..=u64::MAX - 1);
     let binding = JniGen::builder()
+        .package(
+            package!("localduration")
+                .fun(
+                    fun!(local_duration_echo)
+                        .expand_param("value", local_duration())
+                        .expand_return(local_duration()),
+                )
+                .fun(fun!(local_duration_overflow).expand_return(local_duration()))
+                .fun(
+                    fun!(local_duration_optional)
+                        .expand_param(
+                            "value",
+                            expand_param!(Option<WireDuration>).optional(bounded_local_duration()),
+                        )
+                        .expand_return(
+                            expand_return!(Option<WireDuration>).optional(bounded_local_duration()),
+                        ),
+                )
+                .fun(
+                    fun!(local_duration_invalid).expand_return(
+                        expand_return!(Option<WireDuration>).optional(bounded_local_duration()),
+                    ),
+                ),
+        )
         .convert(convert!(WireMarker).input(fun!(wire_marker_new)).output(fun!(wire_marker_value)))
         .expand(expand_return!(WireReply).fields_into(fields!(wire_reply_into_struct)))
         .expand(expand_return!(WireReplyResult).view(expand_return!(WireReplyResult).enum_fields([])))
@@ -2542,6 +2572,17 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(scoped_input_id))
                 .fun(fun!(scoped_input_drops))
                 .fun(fun!(scoped_input_pair))
+                .fun(
+                    fun!(scoped_input_select).expand_param(
+                        "other",
+                        expand_param!(&OwnedResource)
+                            .variant_with(
+                                prebindgen_jni::JniInputConfig::call("scoped_input_from_text")
+                                    .reconstruct(),
+                            )
+                            .variant_self(),
+                    ),
+                )
                 .fun(
                     fun!(scoped_input_failure).expand_param(
                         "second",

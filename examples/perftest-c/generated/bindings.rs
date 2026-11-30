@@ -29398,6 +29398,106 @@ pub unsafe extern "C" fn perftest_scoped_input_pair(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_scoped_input_select_result {
+    pub v0: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_scoped_input_select(
+    p0_w1: *const perftest_flat::OwnedResource,
+    p1_w1: i32,
+    p1_w5: __PbBuffer,
+    p1_w8: *const perftest_flat::OwnedResource,
+    p2_w1: __PbSliceView_u8,
+) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_scoped_input_select_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::OwnedResource;
+            let p0_w0: &perftest_flat::OwnedResource = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            #[allow(unused_mut, unused_assignments)]
+            let mut p1_w4 = None;
+            #[allow(unused_mut, unused_assignments)]
+            let mut p1_w6: Option<perftest_flat::OwnedResource> = None;
+            let p1_w0: &perftest_flat::OwnedResource = match p1_w1 {
+                0i32 => {
+                    {
+                        p1_w4 = Some(unsafe {
+                            std::str::from_utf8_unchecked(__pb_read(p1_w5))
+                        });
+                        let p1_w3_argument_0 = ::core::convert::AsRef::<
+                            str,
+                        >::as_ref(p1_w4.as_ref().expect("active value"));
+                        let p1_w3: perftest_flat::OwnedResource = perftest_flat::scoped_input_from_text(
+                            p1_w3_argument_0,
+                        );
+                        let p1_w6_owned = p1_w3;
+                        p1_w6 = Some(p1_w6_owned);
+                    };
+                    let p1_w0_alternative_0 = p1_w6.as_ref().expect("active temporary");
+                    p1_w0_alternative_0
+                }
+                1i32 => {
+                    let p1_w8_pointer = p1_w8 as *mut perftest_flat::OwnedResource;
+                    let p1_w7: &perftest_flat::OwnedResource = unsafe {
+                        &(*p1_w8_pointer)
+                    };
+                    let p1_w0_alternative_1 = p1_w7;
+                    p1_w0_alternative_1
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let p2_w0 = if true {
+                let p2_w0_pointer = if p2_w1.len == 0 && p2_w1.data.is_null() {
+                    ::core::ptr::NonNull::<::core::primitive::u8>::dangling().as_ptr()
+                        as *const ::core::primitive::u8
+                } else {
+                    p2_w1.data
+                };
+                let p2_w0_slice = unsafe {
+                    ::core::slice::from_raw_parts(p2_w0_pointer, p2_w1.len)
+                };
+                Some(unsafe {
+                    &*(p2_w0_slice.as_ptr() as *const [::core::primitive::u8; 2])
+                })
+            } else {
+                None
+            };
+            let __prebindgen_argument_2 = p2_w0.expect("active slice view");
+            let source_value = perftest_flat::scoped_input_select(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+            );
+            let ret_w0 = source_value;
+            let result = perftest_scoped_input_select_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_sequence_late_drop_each_result {
     pub v0: usize,
 }

@@ -47,6 +47,11 @@ impl<IC, OC, I, O> ConfiguredCall<IC, OC, I, O> {
         mut decl: DeclFunction<IC, OC, E>,
         previous: Option<Self>,
     ) -> Result<Self> {
+        if decl.signature.is_some() {
+            return Err(
+                "binding-local callable signatures are supported for conversion helpers".into(),
+            );
+        }
         if decl.callback_return.is_some() {
             return Err("normalize callback delivery before configuring a binding".into());
         }

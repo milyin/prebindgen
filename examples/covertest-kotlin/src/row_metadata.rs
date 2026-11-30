@@ -14,6 +14,7 @@ struct Trace {
     oom: jclass,
     fail: jint,
     counts: [jlong; 7],
+    fields: jlong,
 }
 thread_local! { static TRACE: RefCell<Option<Trace>> = const { RefCell::new(None) }; }
 fn event(index: usize, operation: jint) -> (*const JNINativeInterface_, jclass, bool, bool) {
@@ -63,6 +64,20 @@ unsafe extern "system" fn method_id(
         ((*o).GetMethodID.unwrap())(env, class, name, sig)
     }
 }
+unsafe extern "system" fn field_id(
+    env: *mut JNIEnv,
+    class: jclass,
+    name: *const c_char,
+    sig: *const c_char,
+) -> jfieldID {
+    let original = TRACE.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        let trace = slot.as_mut().expect("metadata trace installed");
+        trace.fields += 1;
+        trace.original
+    });
+    ((*original).GetFieldID.unwrap())(env, class, name, sig)
+}
 unsafe extern "system" fn global_ref(env: *mut JNIEnv, object: jobject) -> jobject {
     let (o, oom, inject, pending) = event(3, 3);
     if inject {
@@ -106,14 +121,14 @@ call_trace!(long_call, CallLongMethodA, jlong);
 call_trace!(float_call, CallFloatMethodA, jfloat);
 call_trace!(double_call, CallDoubleMethodA, jdouble);
 call_trace!(boolean_call, CallBooleanMethodA, jboolean);
-struct Hook {
+pub(super) struct Hook {
     env: *mut JNIEnv,
     original: *const JNINativeInterface_,
     _table: Box<JNINativeInterface_>,
     _oom: GlobalRef,
 }
 impl Hook {
-    unsafe fn new(env: &mut Env<'_>, failure: jint) -> prebindgen_runtime::Result<Self> {
+    pub(super) unsafe fn new(env: &mut Env<'_>, failure: jint) -> prebindgen_runtime::Result<Self> {
         let oom = env
             .find_class("java/lang/OutOfMemoryError")
             .map_err(|e| e.to_string())?;
@@ -124,6 +139,7 @@ impl Hook {
         table.FindClass = Some(find_class);
         table.GetObjectClass = Some(object_class);
         table.GetMethodID = Some(method_id);
+        table.GetFieldID = Some(field_id);
         table.NewGlobalRef = Some(global_ref);
         table.DeleteGlobalRef = Some(delete_global);
         table.IsInstanceOf = Some(instance_of);
@@ -141,6 +157,7 @@ impl Hook {
                 oom: oom.as_obj().as_raw(),
                 fail: failure,
                 counts: [0; 7],
+                fields: 0,
             });
         });
         *raw = &*table;
@@ -153,6 +170,16 @@ impl Hook {
     }
     fn counts(&self) -> [jlong; 7] {
         TRACE.with(|slot| slot.borrow().as_ref().unwrap().counts)
+    }
+
+    // FindClass, GetObjectClass, GetMethodID, GetFieldID and NewGlobalRef.
+    pub(super) fn metadata_counts(&self) -> [jlong; 5] {
+        TRACE.with(|slot| {
+            let slot = slot.borrow();
+            let trace = slot.as_ref().unwrap();
+            let [find, object, method, global, ..] = trace.counts;
+            [find, object, method, trace.fields, global]
+        })
     }
 }
 impl Drop for Hook {

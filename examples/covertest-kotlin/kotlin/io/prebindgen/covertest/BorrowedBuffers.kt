@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference
 internal object BufferAllocationProbe {
     init { NativeLibrary.ensureLoaded() }
     @JvmStatic external fun start()
+    @JvmStatic external fun startAll()
     @JvmStatic external fun stop(): Long
     @JvmStatic external fun directText(): String
     @JvmStatic external fun directBytes(): ByteArray

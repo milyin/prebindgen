@@ -9,6 +9,9 @@ macro_rules! fun {
             $crate::ident(stringify!($name)).expect("function identifier"),
         )
     };
+    ($path:path) => {
+        $crate::DeclFunction::<_, _>::new_path(stringify!($path))
+    };
 }
 /// Which sequence return variants an adapter should expose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,6 +23,24 @@ pub enum CallbackReturn {
     Only,
 }
 
+/// An explicit Rust signature for a binding-local conversion helper.
+///
+/// Parameter names are optional. The types are interpreted during preparation,
+/// so they need not be in scope in the build script.
+///
+/// ```
+/// use prebindgen_declarations::{convert, fun, sig, DeclFunction};
+/// let helper: DeclFunction<(), ()> =
+///     fun!(crate::from_millis).sig(sig!((ms: u64) -> Duration));
+/// let _ = convert!(Duration).input(helper);
+/// ```
+#[macro_export]
+macro_rules! sig {
+    ($($signature:tt)+) => {
+        $crate::declarations::parse_signature(concat!("fn ", stringify!($($signature)+)))
+    };
+}
+
 /// A source callable to export, with optional destination name and occurrence overrides.
 #[derive(Clone, Debug)]
 pub struct DeclFunction<InTree, OutTree, Extension = std::convert::Infallible> {
@@ -29,8 +50,9 @@ pub struct DeclFunction<InTree, OutTree, Extension = std::convert::Infallible> {
     pub result_value: bool,
     /// Also emit an explicit callback-delivery variant for a sequence return.
     pub callback_return: Option<CallbackReturn>,
-    /// Unqualified source function name in the flat namespace.
+    /// Unqualified source function name, or path for a binding-local conversion.
     pub name: String,
+    pub(crate) signature: Option<Box<syn::TypeBareFn>>,
     /// Explicit destination name; supported by JNI, currently rejected by C.
     pub foreign: Option<String>,
     /// Input expansion overrides keyed by source parameter name.
@@ -50,11 +72,27 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
             result_value: false,
             callback_return: None,
             name: name.to_string(),
+            signature: None,
             foreign: None,
             params: BTreeMap::new(),
             ret: None,
             error: None,
         }
+    }
+    /// Reference a Rust path for use as a conversion helper with [`Self::sig`].
+    pub fn new_path(path: &str) -> Self {
+        let parsed: syn::Path = syn::parse_str(path).expect("conversion helper path");
+        let mut decl = Self::new(parsed.segments.last().expect("helper name").ident.clone());
+        decl.name = path.into();
+        decl
+    }
+    /// Declare a binding-local conversion helper's signature instead of capturing it.
+    ///
+    /// The helper's path must be accessible from the generated Rust module.
+    /// Use [`crate::sig!`] to write the signature in a build script.
+    pub fn sig(mut self, signature: syn::TypeBareFn) -> Self {
+        self.signature = Some(Box::new(signature));
+        self
     }
     /// Configure adapter-specific settings without replacing common declaration data.
     pub fn with_extension<Next>(self, extension: Next) -> DeclFunction<InTree, OutTree, Next> {
@@ -63,6 +101,7 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
             result_value: self.result_value,
             callback_return: self.callback_return,
             name: self.name,
+            signature: self.signature,
             foreign: self.foreign,
             params: self.params,
             ret: self.ret,
@@ -76,6 +115,13 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
     /// Source reference used by constructor, getter and error-mapper declarations.
     /// Extract a helper source name, optionally accepting a getter view name.
     pub fn reference_name(self, allow_name: bool) -> String {
+        assert!(
+            self.signature.is_none() && syn::parse_str::<syn::Ident>(&self.name).is_ok(),
+            "binding-local callable signatures are supported for conversion helpers"
+        );
+        self.conversion_reference_name(allow_name)
+    }
+    pub(crate) fn conversion_reference_name(self, allow_name: bool) -> String {
         assert!(
             self.extension.is_none()
                 && self.params.is_empty()
@@ -196,6 +242,12 @@ impl<InTree, OutTree, Extension> From<String> for DeclFunction<InTree, OutTree, 
     fn from(name: String) -> Self {
         Self::from(name.as_str())
     }
+}
+
+/// Parse signature syntax without requiring its types to be in scope in build.rs.
+#[doc(hidden)]
+pub fn parse_signature(text: &str) -> syn::TypeBareFn {
+    syn::parse_str(text).expect("conversion helper signature syntax")
 }
 
 /// Parse source type syntax without requiring it to be in scope in build.rs.

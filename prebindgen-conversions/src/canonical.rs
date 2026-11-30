@@ -61,12 +61,25 @@ impl ScalarRange {
 pub enum ValueSource {
     /// Captured helper function, identified in the same Flat function table.
     Function(String),
+    /// Binding-local helper with a resolved signature, independently of capture.
+    LocalFunction(Box<LocalValueFunction>),
     /// Fully qualified `Into`, or `TryInto` when fallible, for the stated types.
     Into {
         /// Whether the operation returns `Result` and can fail conversion.
         fallible: bool,
     },
 }
+/// The types and Rust path needed to generate a direct call to a local helper.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LocalValueFunction {
+    /// Path relative to the generated Rust's crate or scope.
+    pub path: syn::Path,
+    /// Type of the helper's single argument.
+    pub param: Type,
+    /// Full return type, including any conversion error.
+    pub ret: Type,
+}
+
 /// One prepared direction of a source type's single-value representation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValueConversion {

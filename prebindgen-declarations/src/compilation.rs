@@ -288,8 +288,10 @@ impl<C: Codec> Compiler<'_, C> {
             if arms.is_empty() {
                 return Err("an input selector needs at least one alternative".into());
             }
-            if matches!(ty, Type::Reference(_)) {
-                return Err("selector results must be owned in this subset".into());
+            if matches!(ty, Type::Reference(r) if r.mutability.is_some()
+                || r.lifetime.as_ref().is_some_and(|l| l.ident == "static"))
+            {
+                return Err("input selectors cannot supply a mutable or 'static reference".into());
             }
             let tag = self.name();
             let mut selector_layout = prebindgen_conversions::WireNode::Leaf(vec![Wire {
@@ -318,6 +320,8 @@ impl<C: Codec> Compiler<'_, C> {
                     .map_err(|e| format!("alternative {i}: {e}"))?;
                 self.prefix_input(&mut p.node, ComponentSegment::Alternative(i));
                 fallible |= p.fallible;
+                // The selected value can borrow its backing storage through the
+                // call. Hoist declarations only, leaving initialization in the arm.
                 storage.extend(std::mem::take(&mut p.storage));
                 let target = format_ident!("{var}_alternative_{i}");
                 let body = p.bind(&target, quote!(# target))?;
@@ -642,12 +646,13 @@ impl<C: Codec> Compiler<'_, C> {
             child_names,
         )?;
         let (expr, fallible) = match &conversion.source {
-            ValueSource::Function(name) => {
-                let f = self.flat.function(name)?;
-                let path = &f.path;
+            ValueSource::Function(_) | ValueSource::LocalFunction(_) => {
+                let helper = crate::convert::conversion_function(self.flat, &conversion.source)?
+                    .expect("function conversion");
                 (
-                    quote!(#path(#repr)),
-                    prebindgen_flat::result_parts(&f.ret.ty).is_some() && !same_type(&f.ret.ty, ty),
+                    helper.call(quote!(#repr)),
+                    prebindgen_flat::result_parts(helper.ret).is_some()
+                        && !same_type(helper.ret, ty),
                 )
             }
             ValueSource::Into { fallible } => {
@@ -731,15 +736,15 @@ impl<C: Codec> Compiler<'_, C> {
         crate::convert::validate_conversion(self.flat, ty, conversion, false)?;
         let source = self.name();
         let (expr, fallible) = match &conversion.source {
-            ValueSource::Function(name) => {
-                let f = self.flat.function(name)?;
-                let path = &f.path;
+            ValueSource::Function(_) | ValueSource::LocalFunction(_) => {
+                let helper = crate::convert::conversion_function(self.flat, &conversion.source)?
+                    .expect("function conversion");
                 // A reference-valued source can be passed as E or borrowed as
                 // &E. Its type alone does not mean this occurrence borrows E.
-                let shared = matches!(&f.params[0].ty.ty,Type::Reference(r) if r.mutability.is_none())
-                    && !same_type(&f.params[0].ty.ty, ty);
+                let shared = matches!(helper.param, Type::Reference(r) if r.mutability.is_none())
+                    && !same_type(helper.param, ty);
                 if !shared && borrowed {
-                    return Err(format!("consuming conversion `{name}` cannot convert a borrowed source; use a shared-reference conversion"));
+                    return Err(format!("consuming conversion `{}` cannot convert a borrowed source; use a shared-reference conversion", helper.name()));
                 }
                 let argument = if shared && !borrowed {
                     quote!(&#source)
@@ -747,9 +752,9 @@ impl<C: Codec> Compiler<'_, C> {
                     quote!(#source)
                 };
                 (
-                    quote!(#path(#argument)),
-                    prebindgen_flat::result_parts(&f.ret.ty).is_some()
-                        && !same_type(&f.ret.ty, &conversion.representation),
+                    helper.call(argument),
+                    prebindgen_flat::result_parts(helper.ret).is_some()
+                        && !same_type(helper.ret, &conversion.representation),
                 )
             }
             ValueSource::Into { fallible } => {
