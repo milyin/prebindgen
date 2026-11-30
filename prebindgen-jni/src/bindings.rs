@@ -38,6 +38,9 @@ pub(crate) fn install(
         order: 0,
         ..Default::default()
     });
+    if let Some(options) = decl.extension.take() {
+        metadata.split_parameters = options.split_parameters;
+    }
     let inherited = flat
         .function(&source)?
         .metadata

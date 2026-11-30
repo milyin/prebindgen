@@ -2094,6 +2094,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let pkg = &placement.package;
         let name = &placement.name;
         let mut receiver_param = None;
+        let mut receiver_source = None;
         let callback =
             sequence::callback_delivery(&f.output_conversion()?.output_outcomes().success)?;
         let error = f.output_conversion()?.domain_error();
@@ -2290,14 +2291,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             params.push(quote!(#n:#rt));
             raw_params.push(format!("{n}: {}", w.kind.kotlin_type()));
         }
-        parameter_names::apply(
-            &f.params
-                .iter()
-                .map(|p| p.name.to_string())
-                .collect::<Vec<_>>(),
-            &mut kotlin_inputs,
-            &parameter_package_roots,
-        )?;
+        let source_names = f
+            .params
+            .iter()
+            .map(|p| p.name.to_string())
+            .collect::<Vec<_>>();
+        parameter_names::apply(&source_names, &mut kotlin_inputs, &parameter_package_roots)?;
         if let JniPlacement::Method(class) = &placement.placement {
             let receiver = members::receiver(
                 member_classes
@@ -2316,6 +2315,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                     "method `{name}` receiver must convert from one `{expected}` value"
                 ));
             }
+            receiver_source = Some(receiver);
             receiver_param = Some(
                 kotlin_inputs[..receiver]
                     .iter()
@@ -2323,6 +2323,15 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                     .sum(),
             );
         }
+        let overload_inputs = overloads::Inputs::new(
+            placement,
+            &inputs,
+            &kotlin_inputs,
+            &source_names,
+            &parameter_package_roots,
+            &kotlin_context,
+            receiver_source,
+        )?;
         let mut delegated_handles = false;
         for (parameter, input) in f.params.iter().zip(&inputs) {
             delegated_handles |= crate::kotlin::has_handles(input.input_node(), false);
@@ -2710,6 +2719,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .map(str::trim_end)
             .collect::<Vec<_>>()
             .join("\n");
+        let overloads = overload_inputs.render(&kt_params, receiver_param, generic)?;
         if let Some(class) = placement.placement.class() {
             if !member_classes.contains_key(&(pkg.as_str(), class)) {
                 return Err(format!(
@@ -2727,6 +2737,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 },
                 &format!("__pb_{method}"),
                 receiver_param,
+                &overloads,
             );
         } else {
             let text = packages.entry(pkg.clone()).or_default();
@@ -2746,6 +2757,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                     "{throws}public fun {generic}{identifier}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n",
                     kt_params.join(", ")
                 ));
+                for overload in overloads {
+                    text.push_str(&format!(
+                        "{throws}public fun {generic}{identifier}({}): {ret} = {pkg}.{identifier}({})\n\n",
+                        overload.params.join(", "), overload.arguments
+                    ));
+                }
             }
         }
     }
@@ -2806,6 +2823,9 @@ mod member_tests;
 mod members;
 #[cfg(test)]
 mod output_contract_tests;
+mod overloads;
+#[cfg(test)]
+mod overloads_tests;
 #[cfg(test)]
 mod tests;
 
@@ -2866,8 +2886,8 @@ macro_rules! fun {
 /// Traits for constructing and inspecting this adapter's conversion trees.
 pub mod prelude {
     pub use crate::{
-        JniBulkExpansion, JniInputConfigExt, JniInputExpansion, JniInputExt, JniOutputConfigExt,
-        JniOutputExpansion, JniOutputExt,
+        JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
+        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
     };
 }
 

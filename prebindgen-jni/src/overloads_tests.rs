@@ -1,0 +1,208 @@
+use super::*;
+
+fn builder() -> JniGenBuilder {
+    let source = syn::parse_file(
+        "pub type Item = i64;
+         pub fn text(value: String) -> Item { 0 }
+         pub fn texts(value: Vec<String>) -> Item { 0 }
+         pub fn numbers(value: Vec<i64>) -> Item { 0 }
+         pub fn number(value: i64) -> Item { 0 }
+         pub fn empty() -> Item { 0 }
+         pub fn inspect(value: Item) {}
+         pub fn inspect_optional(value: Option<Item>) {}
+         pub fn inspect_pair(left: Item, right: Item) {}
+         pub type Holder = String;
+         pub fn inspect_member(other: Item, receiver: &Holder) {}",
+    )
+    .unwrap();
+    JniGen::builder()
+        .items(
+            source
+                .items
+                .into_iter()
+                .map(|item| (item, Default::default())),
+        )
+        .set_package_prefix("test")
+}
+
+#[test]
+fn typed_overloads_reuse_the_selector_abi() {
+    let generate = |split| {
+        let f = fun!(inspect).expand_param(
+            "value",
+            expand_param!(Item).variant(fun!(text)).variant_self(),
+        );
+        builder()
+            .package(package!().class(ptr_class!(Item)).fun(if split {
+                f.split_on_param("value")
+            } else {
+                f
+            }))
+            .build()
+            .unwrap()
+    };
+    let selector = generate(false);
+    let typed = generate(true);
+    assert_eq!(selector.rust, typed.rust);
+    assert_eq!(
+        selector.kotlin["test/JNINative.kt"],
+        typed.kotlin["test/JNINative.kt"]
+    );
+    let wrappers = &typed.kotlin["test/Functions.kt"];
+    assert!(wrappers.starts_with(&selector.kotlin["test/Functions.kt"]));
+    assert_eq!(wrappers.matches("public fun inspect(").count(), 3);
+    assert!(
+        wrappers.contains("valueVariant = 0, valueVariant0Value = `value`, valueVariant1 = null")
+    );
+    assert!(
+        wrappers.contains("valueVariant = 1, valueVariant0Value = null, valueVariant1 = `value`")
+    );
+}
+
+#[test]
+fn erasure_and_no_split_diagnostics() {
+    let generate = |opt_out, split| {
+        let expansion = expand_param!(Item)
+            .variant(fun!(texts))
+            .variant(fun!(numbers));
+        let f = fun!(inspect).expand_param(
+            "value",
+            if opt_out {
+                expansion.no_split()
+            } else {
+                expansion
+            },
+        );
+        builder()
+            .package(package!().class(ptr_class!(Item)).fun(if split {
+                f.split_on_param("value")
+            } else {
+                f
+            }))
+            .build()
+    };
+    let expected = "parameter `value`: alternatives 0 and 1 have the same erased JVM signature (java.util.List)";
+    let error = generate(false, false).err().unwrap();
+    assert!(
+        error.contains(expected) && error.contains(".no_split()"),
+        "{error}"
+    );
+    let selector = generate(true, false).unwrap();
+    assert_eq!(
+        selector.kotlin["test/Functions.kt"]
+            .matches("public fun inspect(")
+            .count(),
+        1
+    );
+    let error = generate(true, true).err().unwrap();
+    assert!(error.contains(expected), "{error}");
+}
+
+#[test]
+fn product_collision_names_the_conflicting_combinations_in_source_order() {
+    let generate = |reverse| {
+        let f = fun!(inspect_pair);
+        builder()
+            .expand(
+                expand_param!(Item)
+                    .variant(fun!(empty))
+                    .variant(fun!(number)),
+            )
+            .package(package!().class(ptr_class!(Item)).fun(if reverse {
+                f.split_on_param("right").split_on_param("left")
+            } else {
+                f.split_on_param("left").split_on_param("right")
+            }))
+            .build()
+            .err()
+            .unwrap()
+    };
+    let error = generate(false);
+    assert_eq!(error, generate(true));
+    assert!(
+        error
+            .contains("[left=0, right=1] and [left=1, right=0] have the same erased JVM signature"),
+        "{error}"
+    );
+}
+
+#[test]
+fn optional_and_member_overloads_route_to_the_original_wrapper() {
+    let generated = builder()
+        .expand(expand_param!(Item).variant(fun!(number)).variant_self())
+        .package(
+            package!()
+                .class(ptr_class!(Item))
+                .class(ptr_class!(Holder).method(fun!(inspect_member).split_on_param("other")))
+                .fun(fun!(inspect_optional).split_on_param("value")),
+        )
+        .build()
+        .unwrap();
+    let package = &generated.kotlin["test/Functions.kt"];
+    assert!(package.contains("public fun inspectOptional(`value`: Long?"));
+    assert!(package.contains(
+        "valuePresent = `value` != null, valueVariant = 0, valueVariant0Value = `value` ?: 0L"
+    ));
+    let member = &generated.kotlin["test/Holder.kt"];
+    assert_eq!(member.matches("public fun inspectMember(").count(), 3);
+    assert!(member.contains("= this.inspectMember(otherVariant = 0, otherVariant0Value = other, otherVariant1 = null, onError = onError)"));
+}
+
+#[test]
+fn invalid_split_requests_name_the_parameter() {
+    for (f, expected) in [
+        (
+            fun!(inspect).split_on_param("unknown"),
+            "unknown Rust parameter `unknown`",
+        ),
+        (
+            fun!(inspect)
+                .split_on_param("value")
+                .split_on_param("value"),
+            "duplicate .split_on_param() for `value`",
+        ),
+        (
+            fun!(inspect).split_on_param("value"),
+            "requires an exposed multi-alternative selector",
+        ),
+    ] {
+        let error = builder()
+            .package(package!().class(ptr_class!(Item)).fun(f))
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn bulk_and_fluent_alternatives_preserve_the_selector_shape() {
+    let expansion = JniInputConfig::from(
+        expand_param!(Item)
+            .variant(fun!(text))
+            .variant(fun!(number)),
+    )
+    .variant("empty");
+    for expansion in [expansion.clone(), expansion.bulk()] {
+        let generated = builder()
+            .package(
+                package!().class(ptr_class!(Item)).fun(
+                    fun!(inspect)
+                        .expand_param("value", expansion)
+                        .split_on_param("value"),
+                ),
+            )
+            .build()
+            .unwrap();
+        let package = &generated.kotlin["test/Functions.kt"];
+        assert_eq!(package.matches("public fun inspect(").count(), 4);
+        assert!(package
+            .contains("valueVariant = 2, valueVariant0Value = null, valueVariant1Value = 0L"));
+        assert_eq!(
+            generated.kotlin["test/JNINative.kt"]
+                .matches("external fun call_inspect_")
+                .count(),
+            1
+        );
+    }
+}

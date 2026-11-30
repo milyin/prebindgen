@@ -1,6 +1,7 @@
 //! Interpretation of this adapter's resolved conversion operations.
 #![allow(missing_docs)]
-use crate::{JniInputExt, JniOutputExt};
+use crate::{JniInputExt, JniInputWireBranch, JniOutputExt};
+use prebindgen_conversions::{InputConversion, WireNode};
 
 use super::operations::{
     JniInput, JniInputArrow, JniInputBranch, JniInputLeafOp, JniInputOps, JniInputUnary, JniOutput,
@@ -129,8 +130,14 @@ impl Consumes for JniOutput {
         }
     }
 }
-impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniCompileState>>
-    JniCompiler<'_, '_, C>
+impl<
+        C: Codec<
+            InOps = JniInputOps,
+            OutOps = JniOutputOps,
+            CompileState = JniCompileState,
+            Input: InputConversion<Branch = JniInputWireBranch>,
+        >,
+    > JniCompiler<'_, '_, C>
 {
     pub(crate) fn input_named(
         &self,
@@ -344,6 +351,18 @@ impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniComp
                 operation: JniInputBranch::Selector,
                 children: arms,
             } => self.cx.input_selector(ty, extra, active, var, arms),
+            JniInput::Branch {
+                operation: JniInputBranch::ExpansionSelector { skip_split_check },
+                children: arms,
+            } => {
+                let mut plan = self.cx.input_selector(ty, extra, active, var, arms)?;
+                if let WireNode::Branch { meta, .. } = &mut plan.node {
+                    *meta = JniInputWireBranch::RExpansionChoices {
+                        skip_split_check: *skip_split_check,
+                    };
+                }
+                Ok(plan)
+            }
         }
     }
 

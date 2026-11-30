@@ -1,5 +1,8 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.analytics.archiveLatest
+import io.prebindgen.covertest.analytics.archiveNew
+import io.prebindgen.covertest.analytics.archiveStore
 import io.prebindgen.covertest.inputcontracts.durationMillis
 import java.time.Duration
 import io.prebindgen.covertest.scopedinputs.*
@@ -7,6 +10,7 @@ import io.prebindgen.covertest.scopedinputs.*
 fun checkInputContracts() {
     checkScopedInputs()
     checkBorrowedSelector()
+    checkSelectorProducts()
     for (milliseconds in listOf(0L, 1L, -1L, 123456789L, Long.MIN_VALUE, Long.MAX_VALUE)) {
         check(durationMillis(Duration.ofMillis(milliseconds)) == milliseconds)
     }
@@ -42,12 +46,75 @@ private fun checkBorrowedSelector() {
         -2L
     }) == -2L)
     check(scopedInputDrops() == before + 2uL)
+    check(scopedInputSelect(first, "20", bytes) == 31L)
+    check(scopedInputDrops() == before + 3uL)
+    check(scopedInputSelect(first, retained, bytes) == 41L)
+    check(scopedInputDrops() == before + 3uL)
+    check(scopedInputSelect(first, "20", ByteArray(0), wrongLength) == -1L)
+    check(scopedInputSelect(first, retained, ByteArray(0), wrongLength) == -1L)
+    check(scopedInputDrops() == before + 4uL)
     check(scopedInputId(first) == 10L)
     check(scopedInputId(retained) == 30L)
-    check(scopedInputSelect(first, 1, null, retained, bytes) == 41L)
+    check(scopedInputSelect(first, retained, bytes) == 41L)
     first.close()
     retained.close()
-    check(scopedInputDrops() == before + 4uL)
+    check(scopedInputDrops() == before + 6uL)
+}
+
+// Run interpreted so inlining and escape analysis cannot hide a new allocation.
+internal fun checkSelectorAllocations() {
+    val bean = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+    check(bean.isThreadAllocatedMemorySupported)
+    bean.isThreadAllocatedMemoryEnabled = true
+    val thread = Thread.currentThread().id
+    val first = scopedInputNew(10)
+    val retained = scopedInputNew(30)
+    val bytes = byteArrayOf(1, 2)
+    val onError = JniErrorHandler<Long> { error(it ?: "unexpected selector failure") }
+    val calls = listOf<Pair<() -> Long, () -> Long>>(
+        ({ scopedInputSelect(first, 0, "20", null, bytes, onError) }) to
+            ({ scopedInputSelect(first, "20", bytes, onError) }),
+        ({ scopedInputSelect(first, 1, null, retained, bytes, onError) }) to
+            ({ scopedInputSelect(first, retained, bytes, onError) }),
+    )
+    fun measure(call: () -> Long): Pair<Long, Long> {
+        repeat(100) { call() }
+        BufferAllocationProbe.startAll()
+        val before = bean.getThreadAllocatedBytes(thread)
+        repeat(1000) { call() }
+        val jvmBytes = bean.getThreadAllocatedBytes(thread) - before
+        return BufferAllocationProbe.stop() to jvmBytes
+    }
+    try {
+        for ((index, pair) in calls.withIndex()) {
+            val (explicit, typed) = pair
+            check(explicit() == typed())
+            val expected = measure(explicit)
+            val actual = measure(typed)
+            check(expected == actual) { "selector arm $index allocation mismatch: $expected vs $actual" }
+            println("selector arm $index: explicit and typed each used ${actual.first} native allocations and ${actual.second} JVM bytes in 1000 calls")
+        }
+    } finally {
+        retained.close()
+        first.close()
+    }
+}
+
+private fun checkSelectorProducts() {
+    val archive = archiveNew()
+    archiveStore(archive, 0, 2, 20.0, null)
+    val build = { count: Long, total: Double -> "$count/$total" }
+    val expected = summaryMerge(0, 2, 20.0, null, 0, 2, 20.0, null, build = build)
+    check(expected == "4/40.0")
+    check(summaryMerge(2, 20.0, 2, 20.0, build = build) == expected)
+    val fallback = requireNotNull(archiveLatest(archive))
+    check(summaryMerge(2, 20.0, fallback, build = build) == expected && fallback.isClosed)
+    val primary = requireNotNull(archiveLatest(archive))
+    check(summaryMerge(primary, 2, 20.0, build = build) == expected && primary.isClosed)
+    val first = requireNotNull(archiveLatest(archive))
+    val second = requireNotNull(archiveLatest(archive))
+    check(summaryMerge(first, second, build = build) == expected && first.isClosed && second.isClosed)
+    archive.close()
 }
 
 private fun checkScopedInputs() {

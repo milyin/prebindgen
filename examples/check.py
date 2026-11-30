@@ -89,6 +89,7 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
+        run_java(["-Xint", "-Djava.library.path=" + str(lib), "-jar", str(jar), "selector-allocations"])
         # A separate cold JVM makes the lock stack limit independent of earlier JIT warmup.
         run_java(["-Xss1m", "-Djava.library.path=" + str(lib), "-jar", str(jar), "handle-lock-stack"])
 

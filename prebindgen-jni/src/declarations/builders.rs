@@ -16,6 +16,8 @@ pub type DeclJniFields = prebindgen_declarations::DeclFields<JniOutputConfig>;
 pub struct JniExpansionOptions {
     /// Pack this expansion using the JNI bulk carrier.
     pub bulk: bool,
+    /// Keep the selector form without checking whether the alternatives can be overloaded.
+    pub skip_split_check: bool,
 }
 /// Select the JNI bulk carrier for an input or output expansion.
 pub trait JniBulkExpansion: Sized {
@@ -63,13 +65,21 @@ pub fn expand_param(ty: Type) -> DeclJniExpandParam {
         },
         || JniInputConfig::Leaf(JniInputLeafOp::Value),
         |ty, alternatives, extension| {
-            let mut input =
-                alternatives.build(JniInputConfig::selector, JniInputConfig::auto, |child| {
-                    JniInputConfig::Unary {
-                        operation: JniInputUnary::Temporary,
-                        child: Box::new(child),
-                    }
-                });
+            let mut input = alternatives.build(
+                |children| JniInputConfig::Branch {
+                    operation: JniInputBranch::ExpansionSelector {
+                        skip_split_check: extension
+                            .as_ref()
+                            .is_some_and(|options| options.skip_split_check),
+                    },
+                    children,
+                },
+                JniInputConfig::auto,
+                |child| JniInputConfig::Unary {
+                    operation: JniInputUnary::Temporary,
+                    child: Box::new(child),
+                },
+            );
             if extension.is_some_and(|options| options.bulk) {
                 input = JniInputConfig::Unary {
                     operation: JniInputUnary::Bulk,
@@ -192,6 +202,22 @@ pub fn param_fields() -> DeclJniParamFields {
             }
         },
     )
+}
+
+/// Configure the Kotlin selector surface of an input expansion.
+pub trait JniInputOverloads: Sized {
+    /// Keep this expansion's explicit selector API even when alternatives
+    /// have the same JVM signature. A later explicit split request still
+    /// checks the requested overloads for ambiguity.
+    fn no_split(self) -> Self;
+}
+impl JniInputOverloads for DeclJniExpandParam {
+    fn no_split(mut self) -> Self {
+        self.extension
+            .get_or_insert_with(Default::default)
+            .skip_split_check = true;
+        self
+    }
 }
 
 /// Input representations supported by the JNI declaration frontend.

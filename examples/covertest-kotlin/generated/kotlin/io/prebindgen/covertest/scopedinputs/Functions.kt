@@ -66,6 +66,10 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeH
     } finally { returnCapture.release() }
 }
 
+public fun scopedInputSelect(first: io.prebindgen.covertest.resources.OwnedResource, other: String, bytes: ByteArray, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = io.prebindgen.covertest.scopedinputs.scopedInputSelect(first = first, otherVariant = 0, otherVariant0Text = other, otherVariant1 = null, bytes = bytes, onError = onError)
+
+public fun scopedInputSelect(first: io.prebindgen.covertest.resources.OwnedResource, other: io.prebindgen.covertest.resources.OwnedResource, bytes: ByteArray, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = io.prebindgen.covertest.scopedinputs.scopedInputSelect(first = first, otherVariant = 1, otherVariant0Text = null, otherVariant1 = other, bytes = bytes, onError = onError)
+
 public fun scopedInputFailure(first: io.prebindgen.covertest.resources.OwnedResource, secondModeMode: Long, secondValue: io.prebindgen.covertest.resources.OwnedResource, onBindingError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, onError: io.prebindgen.covertest.ResultFailureHandler<Long>): Long = run {
     val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorLong1_5ff51b1265add9de.acquire()
     try {

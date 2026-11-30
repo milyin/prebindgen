@@ -219,12 +219,13 @@ impl JniInputConfigExt for JniInputConfig {
                 child: input,
             } => JniInputConfig::for_type(*ty, input.add_alternative(arm)),
             JniInputConfig::Branch {
-                operation: JniInputBranch::Selector,
+                operation:
+                    operation @ (JniInputBranch::Selector | JniInputBranch::ExpansionSelector { .. }),
                 children: mut arms,
             } => {
                 arms.push(arm);
                 JniInputConfig::Branch {
-                    operation: JniInputBranch::Selector,
+                    operation,
                     children: arms,
                 }
             }
