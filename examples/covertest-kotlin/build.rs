@@ -198,6 +198,7 @@ fn main() {
             .input(fun!(crate::from_millis).sig(sig!((ms: u64) -> WireDuration)))
             .output(fun!(crate::to_millis).sig(sig!((value: &WireDuration) -> Result<u64, String>)))
     };
+    let bounded_local_duration = || local_duration().valid_range(0u64..=u64::MAX - 1);
     let binding = JniGen::builder()
         .package(
             package!("localduration")
@@ -206,7 +207,22 @@ fn main() {
                         .expand_param("value", local_duration())
                         .expand_return(local_duration()),
                 )
-                .fun(fun!(local_duration_overflow).expand_return(local_duration())),
+                .fun(fun!(local_duration_overflow).expand_return(local_duration()))
+                .fun(
+                    fun!(local_duration_optional)
+                        .expand_param(
+                            "value",
+                            expand_param!(Option<WireDuration>).optional(bounded_local_duration()),
+                        )
+                        .expand_return(
+                            expand_return!(Option<WireDuration>).optional(bounded_local_duration()),
+                        ),
+                )
+                .fun(
+                    fun!(local_duration_invalid).expand_return(
+                        expand_return!(Option<WireDuration>).optional(bounded_local_duration()),
+                    ),
+                ),
         )
         .convert(convert!(WireMarker).input(fun!(wire_marker_new)).output(fun!(wire_marker_value)))
         .expand(expand_return!(WireReply).fields_into(fields!(wire_reply_into_struct)))
@@ -305,6 +321,12 @@ fn main() {
                 .input(fun!(canonical_millis_new))
                 .output(fun!(canonical_millis_value)),
         )
+        .convert(
+            convert!(BoundedDuration)
+                .input(fun!(bounded_duration_from_millis))
+                .output(fun!(bounded_duration_to_millis))
+                .valid_range(0u64..=u64::MAX - 1),
+        )
         .convert(convert!(CanonCelsius).input(from!(i32)).output(into!(i32)))
         .convert(
             convert!(CanonPercent)
@@ -341,6 +363,9 @@ fn main() {
                     .expand_param("value",convert!(CanonMillis).input(from!(i32)))
                     .expand_return(convert!(CanonMillis).output(into!(i32))))
                 .fun(fun!(canonical_millis_optional))
+                .fun(fun!(bounded_duration_optional))
+                .fun(fun!(bounded_duration_required))
+                .fun(fun!(bounded_duration_invalid))
                 .fun(fun!(canonical_millis_rows).expand_return(expand_return!(Vec<CanonMillis>).element(expand_return!(CanonMillis).default())))
                 .fun(fun!(canonical_millis_callback))
                 .fun(fun!(canonical_millis_notify))

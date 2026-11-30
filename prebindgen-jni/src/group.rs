@@ -1243,6 +1243,7 @@ mod tests {
         assert!(validate_layout(&tree).unwrap_err().contains("incompatible"));
         crate::group::values_mut(&mut tree).next().unwrap().kind = JniWire::RScalar {
             primitive: Primitive::Char,
+            valid_range: None,
             next_integer_niche: Some(0),
         };
         assert!(validate_layout(&tree).unwrap_err().contains("incompatible"));
@@ -1264,6 +1265,7 @@ mod tests {
             .unwrap()
             .kind = JniWire::RScalar {
             primitive: Primitive::I64,
+            valid_range: None,
             next_integer_niche: Some(-1),
         };
         assert!(JniCodec::raw()

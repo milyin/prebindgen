@@ -62,6 +62,8 @@ internal object JNINative {
     @JvmStatic external fun bulkLayouts(): LongArray
     @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_optional_9efd7439436ab710(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_invalid_9919256610763fd1(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_event_borrowed_09bf8d605d27949b(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_wire_self_name_echo_5724c1bd8adc5e81(p0_w1_tag: Int, p0_w1_a0_f0: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_wire_nested_echo_76d3305595ab5ac4(p0_w1_tag: Int, p0_w1_a0_f0_tag: Int, p0_w1_a0_f0_a0_f0: Long, p0_w1_a0_f0_a1_f0: String?, p0_w1_a1_f0: String?, returns: Return_Int_Int_Long5_ErrorEmpty_b90cba981b507bba): Unit
@@ -99,6 +101,9 @@ internal object JNINative {
     @JvmStatic external fun call_binding_canonical_millis_echo_e079a1302b984387_f7765eedc5b5ae0f(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_binding_canonical_millis_echo_460d0194b3819cd1_3eb97bc75a2bdba1(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_canonical_millis_optional_a1a3b5cc3bee6c0c(p0_w1: Int, p0_w5: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
+    @JvmStatic external fun call_bounded_duration_optional_a9caf65bdc35b2ea(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_bounded_duration_required_c5c84477b3695e00(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_bounded_duration_invalid_21df756cd7faa883(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_canonical_millis_rows_1a2c665200830afe(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_canonical_millis_callback_7a6e8a46e55294f2(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_canonical_millis_notify_6b6d5b03e5d23260(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
