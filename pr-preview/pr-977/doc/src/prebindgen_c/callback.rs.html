@@ -738,22 +738,24 @@
 <a href=#738 id=738 data-nosnippet>738</a>        <span class="kw">let </span>release_field=callback.has_release().then(||<span class="macro">quote!</span>(<span class="kw">pub </span>release_result:<span class="prelude-ty">Option</span>&lt;<span class="kw">unsafe extern </span><span class="string">"C" </span><span class="kw">fn</span>(<span class="kw-2">*mut </span>::core::ffi::c_void,<span class="kw-2">*const </span>#result)&gt;,));
 <a href=#739 id=739 data-nosnippet>739</a>        tokens.extend(<span class="macro">quote!</span>(<span class="attr">#[repr(C)] #[derive(Clone,Copy)] </span><span class="kw">pub struct </span>#name {<span class="kw">pub </span>run:<span class="prelude-ty">Option</span>&lt;<span class="kw">unsafe extern </span><span class="string">"C" </span><span class="kw">fn</span>(<span class="kw-2">*mut </span>::core::ffi::c_void,#(#types),<span class="kw-2">*</span>)-&gt;#result&gt;,<span class="kw">pub </span>context:<span class="kw-2">*mut </span>::core::ffi::c_void,<span class="kw">pub </span>drop:<span class="prelude-ty">Option</span>&lt;<span class="kw">unsafe extern </span><span class="string">"C" </span><span class="kw">fn</span>(<span class="kw-2">*mut </span>::core::ffi::c_void)&gt;,#release_field}));
 <a href=#740 id=740 data-nosnippet>740</a>        <span class="kw">let </span>release_declaration = <span class="kw">if </span>callback.has_release() {
-<a href=#741 id=741 data-nosnippet>741</a>            <span class="macro">format!</span>(<span class="string">"    void (*release_result)(void *context, const {c_result} *result);\n"</span>)
-<a href=#742 id=742 data-nosnippet>742</a>        } <span class="kw">else </span>{
-<a href=#743 id=743 data-nosnippet>743</a>            String::new()
-<a href=#744 id=744 data-nosnippet>744</a>        };
-<a href=#745 id=745 data-nosnippet>745</a>        <span class="kw">use </span>std::fmt::Write <span class="kw">as _</span>;
-<a href=#746 id=746 data-nosnippet>746</a>        <span class="kw">let </span><span class="kw-2">mut </span>args = String::new();
-<a href=#747 id=747 data-nosnippet>747</a>        <span class="kw">for </span>(index, field) <span class="kw">in </span>fields.iter().enumerate() {
-<a href=#748 id=748 data-nosnippet>748</a>            <span class="macro">write!</span>(
-<a href=#749 id=749 data-nosnippet>749</a>                args,
-<a href=#750 id=750 data-nosnippet>750</a>                <span class="string">", {} arg{index}"</span>,
-<a href=#751 id=751 data-nosnippet>751</a>                c_ty(field, module, pointers, <span class="kw-2">&amp;</span>context)
-<a href=#752 id=752 data-nosnippet>752</a>            )
-<a href=#753 id=753 data-nosnippet>753</a>            .expect(<span class="string">"writing to a String"</span>);
-<a href=#754 id=754 data-nosnippet>754</a>        }
-<a href=#755 id=755 data-nosnippet>755</a>        header.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)(void *context{args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n"</span>,callback.signature));
-<a href=#756 id=756 data-nosnippet>756</a>    }
-<a href=#757 id=757 data-nosnippet>757</a>    <span class="prelude-val">Ok</span>(())
-<a href=#758 id=758 data-nosnippet>758</a>}
+<a href=#741 id=741 data-nosnippet>741</a>            <span class="kw">let </span><span class="kw-2">mut </span>params = emission::CParameters::default();
+<a href=#742 id=742 data-nosnippet>742</a>            params.push(<span class="string">"void *"</span>, <span class="string">"context"</span>);
+<a href=#743 id=743 data-nosnippet>743</a>            params.push(<span class="macro">format!</span>(<span class="string">"const {c_result} *"</span>), <span class="string">"result"</span>);
+<a href=#744 id=744 data-nosnippet>744</a>            <span class="macro">format!</span>(<span class="string">"    void (*release_result)({});\n"</span>, params.render())
+<a href=#745 id=745 data-nosnippet>745</a>        } <span class="kw">else </span>{
+<a href=#746 id=746 data-nosnippet>746</a>            String::new()
+<a href=#747 id=747 data-nosnippet>747</a>        };
+<a href=#748 id=748 data-nosnippet>748</a>        <span class="kw">let </span><span class="kw-2">mut </span>args = emission::CParameters::default();
+<a href=#749 id=749 data-nosnippet>749</a>        args.push(<span class="string">"void *"</span>, <span class="string">"context"</span>);
+<a href=#750 id=750 data-nosnippet>750</a>        <span class="kw">for </span>(index, field) <span class="kw">in </span>fields.iter().enumerate() {
+<a href=#751 id=751 data-nosnippet>751</a>            args.push(
+<a href=#752 id=752 data-nosnippet>752</a>                <span class="macro">format!</span>(<span class="string">"{} "</span>, c_ty(field, module, pointers, <span class="kw-2">&amp;</span>context)),
+<a href=#753 id=753 data-nosnippet>753</a>                <span class="macro">format!</span>(<span class="string">"arg{index}"</span>),
+<a href=#754 id=754 data-nosnippet>754</a>            );
+<a href=#755 id=755 data-nosnippet>755</a>        }
+<a href=#756 id=756 data-nosnippet>756</a>        <span class="kw">let </span>args = args.render();
+<a href=#757 id=757 data-nosnippet>757</a>        header.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)({args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n"</span>,callback.signature));
+<a href=#758 id=758 data-nosnippet>758</a>    }
+<a href=#759 id=759 data-nosnippet>759</a>    <span class="prelude-val">Ok</span>(())
+<a href=#760 id=760 data-nosnippet>760</a>}
 </code></pre></div></section></main></body></html>
