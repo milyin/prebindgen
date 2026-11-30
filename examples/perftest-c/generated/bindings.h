@@ -2138,6 +2138,7 @@ bool perftest_scoped_input_failure(perftest_owned_resource * scoped_first, int64
 int64_t perftest_scoped_input_id(const perftest_owned_resource * p0_w1);
 perftest_owned_resource * perftest_scoped_input_new(int64_t p0_w1);
 int64_t perftest_scoped_input_pair(const perftest_owned_resource * scoped_first, perftest_owned_resource * p1_w1);
+int64_t perftest_scoped_input_select(const perftest_owned_resource * p0_w1, int32_t p1_w1, perftest_buffer p1_w5, const perftest_owned_resource * p1_w8, perftest_u8_slice_view p2_w1);
 /* Each callback invocation transfers ownership of its element fields. Earlier deliveries remain caller-owned on later failure. Moved inputs already belong to Rust during callbacks; the ownership output is written on return. Borrowed inputs must stay live throughout callbacks; callbacks must not unwind or longjmp. */
 /* Callback sequence return: ret_w3 reports the delivered element count; the visitor receives 1 fields per element. */
 /* Result: true = success; false = failure. Success outputs are unchanged on failure. */

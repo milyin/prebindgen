@@ -3409,7 +3409,7 @@ mod generation_tests {
     #[test]
     fn loans_reject_reconstructed_inputs_but_allow_static_returns_and_owned_copies() {
         use crate::fun;
-        let source = "pub type Child=String;pub fn peek(value:&String)->&Child{}pub fn fixed(value:&String)->&'static Child{}pub fn first(values:&[Child])->&Child{}pub fn copy_child(child:&Child)->Child{}";
+        let source = "pub type Child=String;pub fn peek(value:&String)->&Child{}pub fn fixed(value:&String)->&'static Child{}pub fn first(values:&[Child])->&Child{}pub fn copy_child(child:&Child)->Child{}pub fn peek_child(child:&Child)->&Child{}";
         let model = || {
             Cbindgen::new(error_model(source))
                 .opaque_ptr("child_t", syn::parse_quote!(Child))
@@ -3418,6 +3418,23 @@ mod generation_tests {
         let bad = model().function(fun!(peek)).panic().build().err().unwrap();
         assert!(
             bad.contains("reconstructed reference input `value`"),
+            "{bad}"
+        );
+        let bad = model()
+            .function(
+                fun!(peek_child).expand_param(
+                    "child",
+                    expand_param!(&Child)
+                        .variant_with(crate::CInputConfig::call("copy_child").reconstruct())
+                        .variant_self(),
+                ),
+            )
+            .panic()
+            .build()
+            .err()
+            .unwrap();
+        assert!(
+            bad.contains("reconstructed reference input `child`"),
             "{bad}"
         );
         let bad = model()

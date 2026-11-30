@@ -2534,6 +2534,17 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(scoped_input_drops))
                 .fun(fun!(scoped_input_pair))
                 .fun(
+                    fun!(scoped_input_select).expand_param(
+                        "other",
+                        expand_param!(&OwnedResource)
+                            .variant_with(
+                                prebindgen_jni::JniInputConfig::call("scoped_input_from_text")
+                                    .reconstruct(),
+                            )
+                            .variant_self(),
+                    ),
+                )
+                .fun(
                     fun!(scoped_input_failure).expand_param(
                         "second",
                         expand_param!(OwnedResource).variant(
