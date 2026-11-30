@@ -9,6 +9,7 @@ fn main() {
     // The C / cbindgen adapter. Name-mangling rules turn each Rust type/function
     // into its C name (e.g. `Payload` -> `payload_t`, `String` -> `string_t`).
     let mut cbindgen = prebindgen_c::Cbindgen::builder()
+        .constant("DURATION_MAX_MILLIS")
         .convert(
             convert!(WireMarker)
                 .input(fun!(wire_marker_new))

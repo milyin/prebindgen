@@ -211,7 +211,10 @@ impl DeclJniPtrClass {
         self
     }
 }
-/// A Kotlin package containing handle/data classes and top-level functions.
+mod constants;
+pub use constants::DeclJniConstant;
+
+/// A Kotlin package containing classes, functions and lazy values.
 ///
 /// Its name is relative to [`JniGenBuilder::set_package_prefix`].
 #[derive(Clone, Default)]
@@ -222,6 +225,8 @@ pub struct DeclJniPackage {
     pub classes: Vec<DeclJniClass>,
     /// Source functions to export as top-level Kotlin functions.
     pub functions: Vec<DeclJniFunction>,
+    /// Top-level Kotlin properties evaluated on first access.
+    pub constants: Vec<DeclJniConstant>,
 }
 impl DeclJniPackage {
     /// Create an empty package relative to the configured root prefix.
@@ -237,6 +242,11 @@ impl DeclJniPackage {
     /// Add a handle or data class. Duplicate source types or names fail during build.
     pub fn class(mut self, class: impl Into<DeclJniClass>) -> Self {
         self.classes.push(class.into());
+        self
+    }
+    /// Add a lazy Kotlin property with a single non-handle value type.
+    pub fn constant(mut self, constant: DeclJniConstant) -> Self {
+        self.constants.push(constant);
         self
     }
     /// Add a top-level Kotlin function with optional occurrence overrides.
@@ -553,6 +563,16 @@ impl JniGenBuilder {
             }),
         );
         references.extend(self.conversions.iter().flat_map(|c| c.functions()));
+        let constants = self.packages.iter().flat_map(|p| &p.constants);
+        references.extend(
+            constants
+                .clone()
+                .filter_map(DeclJniConstant::source_function),
+        );
+        let source_constants = constants
+            .clone()
+            .filter_map(DeclJniConstant::source_constant)
+            .collect::<Vec<_>>();
         let types: Vec<_> = self
             .packages
             .iter()
@@ -562,34 +582,52 @@ impl JniGenBuilder {
                     .iter()
                     .flat_map(|c| std::iter::once(c.ty.clone()).chain(c.representation_types())),
             )
+            .chain(constants.filter_map(DeclJniConstant::explicit_type))
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
             .collect();
-        let (mut flat, mut callback_sources) = match (self.flat, self.source, self.items) {
-            (Some(flat), None, None) => (flat, Vec::new()),
-            (None, source, items) => {
-                let items = match (source, items) {
-                    (Some(path), None) => prebindgen::Source::new(path).items_all().collect(),
-                    (None, Some(items)) => items,
-                    _ => return Err("supply exactly one source, item stream or flat model".into()),
-                };
-                let callbacks = callback::source_parameters(&items);
-                (Flat::parse_selected(items, &references, &types)?, callbacks)
-            }
-            _ => return Err("supply exactly one source, item stream or flat model".into()),
-        };
+        let (mut flat, mut callback_sources, source_module) =
+            match (self.flat, self.source, self.items) {
+                (Some(flat), None, None) => (flat, Vec::new(), None),
+                (None, source, items) => {
+                    let (items, module) = match (source, items) {
+                        (Some(path), None) => {
+                            let source = prebindgen::Source::new(path);
+                            let module =
+                                syn::parse_str::<syn::Path>(&source.crate_name().replace('-', "_"))
+                                    .map_err(|e| e.to_string())?;
+                            (source.items_all().collect(), Some(module))
+                        }
+                        (None, Some(items)) => (items, None),
+                        _ => {
+                            return Err(
+                                "supply exactly one source, item stream or flat model".into()
+                            )
+                        }
+                    };
+                    let callbacks = callback::source_parameters(&items);
+                    (
+                        Flat::parse_selected_with_constants(
+                            items,
+                            &references,
+                            &types,
+                            &source_constants,
+                        )?,
+                        callbacks,
+                        module,
+                    )
+                }
+                _ => return Err("supply exactly one source, item stream or flat model".into()),
+            };
         validate_package(&self.prefix)?;
         flat.metadata = JniModule {
             package: self.prefix,
             native_init: self.init,
             bulk_collection_outputs: self.bulk_collection_outputs.unwrap_or(true),
+            constant_getters: flat.metadata.constant_getters,
         };
-        let callback_order_start = self
-            .packages
-            .iter()
-            .map(|p| p.functions.len() + p.classes.iter().map(|c| c.members().len()).sum::<usize>())
-            .sum::<usize>();
         let mut order = 0;
+        let mut constant_names = names::Names::default();
         let mut class_types = BTreeSet::new();
         let mut callback_types = vec![];
         for p in self.packages {
@@ -692,6 +730,16 @@ impl JniGenBuilder {
                 )?;
                 order += 1;
             }
+            for constant in p.constants {
+                constant.install(
+                    &mut flat,
+                    &mut constant_names,
+                    source_module.as_ref(),
+                    &pkg,
+                    order,
+                )?;
+                order += 1;
+            }
         }
         for (ty, class) in self.error_classes {
             let mut parts = class.split('$');
@@ -744,7 +792,7 @@ impl JniGenBuilder {
                         prebindgen_declarations::BindingState::Configured(_)
                     )
                 {
-                    binding.metadata.order += callback_order_start;
+                    binding.metadata.order += order;
                 }
             }
         }
@@ -1955,9 +2003,16 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     let prefix = &flat.metadata.package;
     validate_package(prefix)?;
     let mut functions = bindings::views(flat)?;
+    let mut constant_names = BTreeMap::<&str, BTreeSet<&str>>::new();
     for f in &functions {
         validate_package(&f.metadata.package)?;
         validate_name(&f.metadata.name)?;
+        if f.metadata.constant {
+            constant_names
+                .entry(&f.metadata.package)
+                .or_default()
+                .insert(&f.metadata.name);
+        }
     }
     let member_classes = members::class_types(flat);
     let mut class_members = BTreeMap::<(&str, &str), members::KotlinMembers>::new();
@@ -2119,6 +2174,20 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .chain(outcomes.binding_failure.iter())
         {
             sequence::validate_buffered(error)?;
+        }
+        if placement.constant && placement.placement != JniPlacement::Package {
+            return Err(format!(
+                "constant `{pkg}.{name}` requires package placement"
+            ));
+        }
+        if placement.constant
+            && (!f.params.is_empty()
+                || callback
+                || error.is_some()
+                || constants::has_handle_type(&flat.types, f.ret.ty)
+                || kotlin::has_handles(logical, false))
+        {
+            return Err(format!("constant `{pkg}.{name}` must return a non-handle value from a nullary, non-Result call"));
         }
         let has_source_error = outcomes.source_error.is_some();
         let has_binding_failure = outcomes.binding_failure.is_some();
@@ -2465,6 +2534,13 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             values: &return_values,
             sequence: fold.as_ref().map(|fold| &fold.output),
         })?;
+        if placement.constant
+            && (kotlin_output.delivered.len() != 1 || kotlin_output.result_types == ["Unit"])
+        {
+            return Err(format!(
+                "constant `{pkg}.{name}` must return one Kotlin value"
+            ));
+        }
         let build_parameters = kotlin_output.callback_type_parameters()?;
         let KotlinOutput {
             delivered,
@@ -2677,11 +2753,23 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             );
         } else {
             let text = packages.entry(pkg.clone()).or_default();
-            text.push_str(&format!(
-                "{throws}public fun {generic}{}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n",
-                kotlin_identifier(name),
-                kt_params.join(", ")
-            ));
+            let identifier = kotlin_identifier(name);
+            if placement.constant {
+                if let Some(getter) = constant_names
+                    .get(pkg.as_str())
+                    .and_then(|names| constants::case_preserving_getter(name, names))
+                {
+                    text.push_str(&format!("@get:kotlin.jvm.JvmName(\"{getter}\")\n"));
+                }
+                text.push_str(&format!(
+                    "public val {identifier}: {ret} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler<{ret}> {{ message -> kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
+                ));
+            } else {
+                text.push_str(&format!(
+                    "{throws}public fun {generic}{identifier}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n",
+                    kt_params.join(", ")
+                ));
+            }
         }
     }
     let empty = members::KotlinMembers::default();
@@ -2720,7 +2808,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         }
     }
     let guards = &flat.guards;
-    rust.extend(quote!(#(#guards)*));
+    let getters = &flat.metadata.constant_getters;
+    rust.extend(quote!(#(#getters)* #(#guards)*));
     Ok(JniGen {
         rust: prebindgen_conversions::rust_source(rust)?,
         kotlin: files,

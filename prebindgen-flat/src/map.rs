@@ -186,6 +186,7 @@ impl<A: Schema> Flat<A> {
             metadata,
             functions,
             types,
+            constants: self.constants,
             guards: self.guards,
         })
     }

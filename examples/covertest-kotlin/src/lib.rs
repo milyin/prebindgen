@@ -129,3 +129,11 @@ mod row_metadata;
 mod isolated_errors {
     include!(concat!(env!("OUT_DIR"), "/isolated-errors.rs"));
 }
+
+fn cover_version() -> String {
+    // The first access fails, the next succeeds and later reads use the cache.
+    use std::sync::atomic::{AtomicU8, Ordering};
+    static ATTEMPTS: AtomicU8 = AtomicU8::new(0);
+    assert_eq!(ATTEMPTS.fetch_add(1, Ordering::Relaxed), 1);
+    format!("cover-{}", env!("CARGO_PKG_VERSION"))
+}

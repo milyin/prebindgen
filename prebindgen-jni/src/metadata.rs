@@ -78,6 +78,7 @@ pub struct JniModule {
     pub native_init: String,
     /// Use bulk for materialized collection outputs with automatic transport.
     pub bulk_collection_outputs: bool,
+    pub(crate) constant_getters: Vec<syn::ItemFn>,
 }
 /// Where a foreign binding appears in its Kotlin package.
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -111,6 +112,8 @@ impl JniPlacement {
 pub struct JniFunction {
     /// This export delivers a returned sequence through a visitor/folder.
     pub callback_return: bool,
+    /// Emit this nullary export as a lazy Kotlin property.
+    pub constant: bool,
     /// Fully qualified destination package.
     pub package: String,
     /// Scope within the destination package.

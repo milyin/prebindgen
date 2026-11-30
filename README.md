@@ -51,9 +51,9 @@ checks; the [adapter guide](docs/declaration-codec.md) explains the next contrac
 | [example-flat](examples/example-flat) | Calculator/Error aliases, Caption and Foo with primitive fields |
 | [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator/Caption/Foo creation, Foo ID extraction and typed release |
 | [perftest-flat](examples/perftest-flat) | Payload scalar fields, Stamp, Summary, Unsigned, BlobValue and Report projections |
-| [perftest-c](examples/perftest-c/build.rs) | Storage, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs |
+| [perftest-c](examples/perftest-c/build.rs) | Storage, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and a reusable Payload callback through JNI |
-| [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors and custom converters |
+| [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Feature-stamped helper crate for a multi-source example whose bindings remain commented |
 | [emitcheck](examples/emitcheck/build.rs) | Plain string/byte-vector fields compile; callback entry points remain commented, so it currently emits no API wrappers |
 
@@ -477,6 +477,23 @@ C uses `Cbindgen::builder().source(...)`, `.expand(...)`, `.function(fun!(...))`
 `.prefix(...)` and `.opaque_ptr(name, type)`. Opaque declarations generate distinct
 C pointer types and typed destructors. Its old naming and cbindgen postprocessing
 settings remain commented out in the example manifests.
+
+## Exported constants
+
+Mark public Rust constants with `#[prebindgen]` and select them in the binding
+builder. C's `Cbindgen::constant("LIMIT")` emits a nullary getter such as
+`uint64_t pb_limit(void)`. Rust evaluates the value in the source crate, so
+the initializer can use private constants or const functions.
+
+Kotlin's `package!().constant(constant!(LIMIT))` emits a typed top-level
+`val`. Use `.fun(fun!(read_limit))` for a captured nullary function,
+`.with(type, path)` for a binding-local nullary function, or
+`.expr(type, expression)` for a binding-local Rust expression. In the last
+two forms, pass the Rust type explicitly. When the builder uses `.source(...)`,
+the source crate's public names are in scope inside the expression. Kotlin
+evaluates the property on first access and caches the first successful result.
+The property must yield a single non-handle value. Use a function for
+`Result` or handle-owning outputs.
 
 ## Preparation and generation APIs
 

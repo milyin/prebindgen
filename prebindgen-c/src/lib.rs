@@ -1141,6 +1141,7 @@ pub struct Cbindgen {
     outputs: Vec<crate::COutputConfig>,
     error_mappers: Vec<(syn::Type, String)>,
     functions: Vec<crate::DeclCFunction>,
+    constants: Vec<String>,
     prefix: String,
     pointers: Vec<(String, syn::Type)>,
     owned: Vec<(String, syn::Type, OpaqueLayout, Option<String>)>,
@@ -1164,6 +1165,7 @@ impl Cbindgen {
             outputs: Vec::new(),
             error_mappers: Vec::new(),
             functions: Vec::new(),
+            constants: Vec::new(),
             prefix: "pb".into(),
             pointers: Vec::new(),
             owned: Vec::new(),
@@ -1250,6 +1252,16 @@ impl Cbindgen {
         self
     }
 
+    /// Export a named Rust constant through a nullary C getter.
+    ///
+    /// The getter uses the normal C output conversion and the lowercase source
+    /// name with the configured symbol prefix. Rust evaluates the initializer
+    /// in the source crate, including references to private helpers.
+    pub fn constant(mut self, source: impl Into<String>) -> Self {
+        self.constants.push(source.into());
+        self
+    }
+
     /// Allow binding conversion errors to abort the last declared non-Result
     /// function. Required for fallible conversions without a Result error channel.
     /// Result functions continue to report errors through their explicit output.
@@ -1287,6 +1299,7 @@ impl Cbindgen {
             outputs: Vec::new(),
             error_mappers: Vec::new(),
             functions: Vec::new(),
+            constants: Vec::new(),
             prefix: "pb".into(),
             pointers: Vec::new(),
             owned: Vec::new(),
@@ -1433,7 +1446,7 @@ impl Cbindgen {
                 let source = prebindgen::Source::builder(path)
                     .enable_target_filtering(Some(&target))
                     .build();
-                let flat = Flat::parse_selected(
+                let flat = Flat::parse_selected_with_constants(
                     source.items_all(),
                     &crate::declarations::source_items(
                         &self.inputs,
@@ -1462,6 +1475,7 @@ impl Cbindgen {
                         .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
                         .chain(self.owned.iter().map(|(_, ty, _, _)| ty.clone()))
                         .collect::<Vec<_>>(),
+                    &self.constants,
                 )?;
                 layout_sources.push(source);
                 flat
@@ -1581,6 +1595,24 @@ impl Cbindgen {
                 target_layout: None,
             });
         }
+        let mut declarations = self.functions;
+        for source in self.constants {
+            let constant = flat.constant(&source)?;
+            let ty = constant.ty.clone();
+            let path = &constant.path;
+            let expression = syn::parse_quote!(#path);
+            let export = source.trim_start_matches("r#").to_ascii_lowercase();
+            let getter = prebindgen_declarations::ident(&format!("__pb_constant_{export}"))?;
+            let implementation = prebindgen_declarations::install_value_getter(
+                &mut flat,
+                getter.clone(),
+                &ty,
+                &expression,
+            )
+            .map_err(|error| format!("constant `{source}`: {error}"))?;
+            flat.metadata.constant_getters.push(implementation);
+            declarations.push(DeclCFunction::new(getter).name(export));
+        }
         prebindgen_declarations::prepare_value_conversions(
             &mut flat,
             &self.conversions,
@@ -1634,7 +1666,7 @@ impl Cbindgen {
         }
         owned::accessors(&mut flat)?;
         crate::CSourceResolver::new(&mut flat, self.inputs, self.outputs, self.error_mappers)?;
-        for decl in self.functions {
+        for decl in declarations {
             let export = decl.foreign.as_deref().unwrap_or(&decl.name);
             let metadata = CFunction {
                 abort_on_failure: self.panics.contains(export),
@@ -2612,7 +2644,8 @@ The pointer must be null or a live allocation of the declared type returned by t
         });
     }
     let guards = &flat.guards;
-    tokens.extend(quote!(#(#guards)*));
+    let getters = &flat.metadata.constant_getters;
+    tokens.extend(quote!(#(#getters)* #(#guards)*));
     header.push_str("#ifdef __cplusplus\n}\n#endif\n#endif\n");
     Ok(CGeneration {
         rust: prebindgen_conversions::rust_source(tokens)?,

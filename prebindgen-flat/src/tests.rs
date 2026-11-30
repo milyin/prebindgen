@@ -516,3 +516,44 @@ fn qualified_source_selection_respects_the_capture_origin() {
     assert!(selected.type_info(&syn::parse_quote!(crate::Value)).is_ok());
     assert!(!selected.types.contains_key("Error"));
 }
+
+#[test]
+fn selects_named_constants_and_their_types_alongside_guards() {
+    let items = syn::parse_file(
+        "pub enum Mode { Enabled } pub const SETTING: Mode = Mode::Enabled;
+         pub const OTHER: u32 = 8; const _: () = assert!(true);",
+    )
+    .unwrap()
+    .items;
+    let flat = Flat::<TestSchema>::parse_selected_with_constants(
+        items.into_iter().map(|item| (item, Default::default())),
+        &[],
+        &[],
+        &["SETTING".into()],
+    )
+    .unwrap();
+    assert_eq!(
+        type_key(&flat.constant("SETTING").unwrap().ty),
+        "crate :: Mode"
+    );
+    assert!(flat.constant("OTHER").is_err());
+    assert_eq!(
+        flat.guards
+            .iter()
+            .filter(|guard| guard.ident == "_")
+            .count(),
+        2
+    );
+    assert!(flat.functions.is_empty());
+}
+
+#[test]
+fn parses_named_constants_without_turning_them_into_guards() {
+    let flat =
+        parse("pub const LIMIT: u64 = private_limit(); const _: () = assert!(true);").unwrap();
+    let constant = flat.constant("LIMIT").unwrap();
+    let path = &constant.path;
+    assert_eq!(quote::quote!(#path).to_string(), "source_crate :: LIMIT");
+    assert_eq!(flat.guards.len(), 1);
+    assert_eq!(flat.guards[0].ident, "_");
+}

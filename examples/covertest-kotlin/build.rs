@@ -48,9 +48,9 @@
 //! | `.interface_name(…)`                  | `Priority` → generated `PriorityKind` interface (#54) |
 //! | base-package functions               | `string_new` (declared in a `package!()`) |
 //! | `constant!` (bare = `#[prebindgen]` const) | `COVER_MAGIC` (`Long`) + `COVER_TAG` (`String`) → top-level `val`s |
-//! | `constant!(N).fun(fun!(…))`           | `cover_tag_runtime()` → eagerly-initialized `val COVER_TAG_RUNTIME` |
-//! | `constant!(N).with(ty!, path!)`       | `val COVER_VERSION` from binding-local `crate::cover_version()` |
-//! | `constant!(N).expr(ty!, expr!)`       | `COVER_BANNER` = binding-defined `format!` expression |
+//! | `constant!(N).fun(fun!(…))`           | `cover_tag_runtime()` → lazy `val COVER_TAG_RUNTIME` |
+//! | `constant!(N).with(type, path)`       | `val COVER_VERSION` from binding-local `crate::cover_version()` |
+//! | `constant!(N).expr(type, expr)`       | `COVER_BANNER` = binding-defined `format!` expression |
 //! | per-fn `.expand_param(name, …)` identity-only | `summary_total_raw` (raw handle param, overrides the type default) |
 //! | per-fn `.expand_return(…)` identity-only | `storage_summary_handle` (raw handle return) |
 //! | per-fn `.expand_param(name, …)` variants | `storage_expect_summary` |
@@ -128,7 +128,9 @@ fn strip_flat_class_prefix(class: &str, name: &str) -> String {
 
 */
 use prebindgen_declarations::{convert, from, into, try_from, try_into};
-use prebindgen_jni::{callback, data_class, enum_class, package, ptr_class, sealed_class, JniGen};
+use prebindgen_jni::{
+    callback, constant, data_class, enum_class, package, ptr_class, sealed_class, JniGen,
+};
 use prebindgen_jni::{expand_param, expand_return, fields, fun, param_fields};
 
 #[path = "build_support/bulk_normalization.rs"]
@@ -1850,38 +1852,17 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // `Payload`.
         .package(
             package!()
-                // `#[prebindgen]` consts: each surfaces as a generated nullary JNI
-                // getter extern + an eagerly-initialized top-level Kotlin `val`
-                // (`COVER_MAGIC: Long`, `COVER_TAG: String`) in the base package.
-                /* Unsupported: this builder feature is not implemented.
-.constant(constant!(COVER_MAGIC))
-*/
-                /* Unsupported: this builder feature is not implemented.
-.constant(constant!(COVER_TAG))
-*/
-                // Fn-sourced constant: a nullary `#[prebindgen]` fn surfaced
-                // as an eagerly-initialized top-level `val`
-                // (`COVER_TAG_RUNTIME: String`) — the value comes from the
-                // fn at class-load, not from a Rust `const`.
-                /* Unsupported: this builder feature is not implemented.
-.constant(constant!(COVER_TAG_RUNTIME).fun(fun!(cover_tag_runtime)))
-*/
-                // Binding-local-fn-sourced constant (`.with`, the const
-                // analog of convert!'s `_with`): a nullary fn in THIS crate,
-                // named by path, stated value type.
-                /* Unsupported: this builder feature is not implemented.
-.constant(constant!(COVER_VERSION).with(ty!(String), path!(crate::cover_version)))
-*/
-                // Expression-sourced constant: an arbitrary binding-defined
-                // expression (composing source-crate items via
-                // `use perftest_flat::*;`) evaluated once at class-load —
-                // no dedicated accessor fn in the source crate.
-                /* Unsupported: this builder feature is not implemented.
-.constant(
+                .constant(constant!(COVER_MAGIC))
+                .constant(constant!(COVER_TAG))
+                .constant(constant!(COVER_BYTES))
+                .constant(constant!(COVER_MAGIC).name("foo"))
+                .constant(constant!(OTHER).expr(syn::parse_quote!(i64), syn::parse_quote!(42)).name("Foo"))
+                .constant(constant!(COVER_TAG_RUNTIME).fun(fun!(cover_tag_runtime)))
+                .constant(constant!(COVER_VERSION).with(syn::parse_quote!(String), syn::parse_quote!(crate::cover_version)))
+                .constant(
                     constant!(COVER_BANNER)
-                        .expr(ty!(String), expr!(format!("{COVER_TAG}:{COVER_MAGIC:#x}"))),
+                        .expr(syn::parse_quote!(String), syn::parse_quote!(format!("{COVER_TAG}:{COVER_MAGIC:#x}"))),
                 )
-*/
                 .class(
                     ptr_class!(Storage)
                         // #54: emit the generated `StorageApi` interface (the
