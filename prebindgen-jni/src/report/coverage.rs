@@ -242,14 +242,14 @@ impl EmittedReferences<'_> {
                     &expr.path,
                     "unqualified callable path unresolved",
                 );
-            } else if direct_call && path.glob_ambiguous {
+            } else if path.glob_ambiguous {
                 self.unknown_glob_call(location, &expr.path);
             }
             return;
         };
         let paths = self.captures.get(name);
         let matches_capture = paths.is_some_and(|paths| paths.contains(&path.parts));
-        if path.glob_ambiguous && direct_call && !matches_capture {
+        if path.glob_ambiguous && !matches_capture {
             self.unknown_glob_call(location, &expr.path);
         } else if matches_capture {
             if path.glob_ambiguous {

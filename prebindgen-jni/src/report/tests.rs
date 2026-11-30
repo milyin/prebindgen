@@ -1304,3 +1304,61 @@ fn debug_assertion_operands_do_not_prove_coverage() {
     assert!(mixed.markdown().contains("| `make` | Selected helper |"));
     assert!(!mixed.coverage_is_complete());
 }
+
+#[test]
+fn glob_supplied_callable_values_prevent_complete_coverage() {
+    for (expression, site_path, expected) in [
+        (
+            syn::parse_quote!({
+                mod local {
+                    pub use ::source_api::make as renamed;
+                }
+                use local::*;
+                let callback = renamed;
+                callback(String::from("abc"))
+            }),
+            "renamed",
+            "Unknown",
+        ),
+        (
+            syn::parse_quote!({
+                mod local {
+                    pub use ::source_api as renamed;
+                }
+                use local::*;
+                let callback = renamed::make;
+                callback(String::from("abc"))
+            }),
+            "renamed :: make",
+            "Unknown",
+        ),
+        (
+            syn::parse_quote!({
+                mod local {
+                    pub use ::source_api::make as renamed;
+                }
+                use local::*;
+                let callback = renamed;
+                callback(String::from("abc")) + ::source_api::make(String::from("abc"))
+            }),
+            "renamed",
+            "Selected helper",
+        ),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report
+            .markdown()
+            .contains(&format!("| `make` | {expected} |")));
+        assert!(!report.coverage_is_complete());
+        let [site] = report.unknown_callable_sites() else {
+            panic!("{}", report.markdown());
+        };
+        assert!(site.contains("constant initializer"));
+        assert!(site.contains("public val `value`"));
+        assert!(site.contains(site_path));
+        assert!(site.contains("callable identity unresolved through glob import"));
+        if expected == "Selected helper" {
+            assert!(report.unbound_functions().is_empty());
+        }
+    }
+}
