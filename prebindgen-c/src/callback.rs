@@ -285,6 +285,12 @@ fn has_reference(ty: &syn::Type) -> bool {
         || prebindgen_flat::sequence_parts(ty).is_some_and(|(ty, _)| has_reference(ty))
 }
 impl CCallback {
+    pub(crate) fn public_name(&self, module: &CModule) -> String {
+        module
+            .naming
+            .apply(CNameKind::Callback, &self.signature, self.name.clone())
+    }
+
     pub(crate) fn slice_views(&self, out: &mut BTreeMap<String, Primitive>) {
         for argument in &self.arguments {
             crate::borrowed::collect(&argument.output.outcomes.success, out);
@@ -629,7 +635,7 @@ fn render(context: &CContext, code: &TokenStream, source: &syn::Ident) -> Result
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn emit<R, E, P>(
     callbacks: &BTreeMap<String, Rc<CCallback>>,
-    prefix: &str,
+    module: &CModule,
     pointers: &BTreeMap<String, prebindgen_flat::TypeInfo<CType, (), (), R, E, P>>,
     enums: &[(&String, &prebindgen_declarations::EnumMapping)],
     symbols: &mut BTreeSet<String>,
@@ -664,9 +670,8 @@ pub(crate) fn emit<R, E, P>(
         impl Drop for __PbCallbackOwner { fn drop(&mut self){if let Some(drop)=self.drop {unsafe {drop(self.context)}}} }
     ));
     for callback in callbacks.values() {
-        if !symbols.insert(callback.name.clone()) {
-            return Err("duplicate C callback symbol".into());
-        }
+        let c_name = callback.public_name(module);
+        naming::reserve(symbols, &c_name, "duplicate C callback symbol")?;
         let context = callback.context();
         let mut schemas = Vec::new();
         let mut output_carriers = BTreeSet::new();
@@ -693,7 +698,7 @@ pub(crate) fn emit<R, E, P>(
             schemas,
             &output_carriers,
             &context,
-            prefix,
+            module,
             pointers,
             symbols,
             tokens,
@@ -703,9 +708,9 @@ pub(crate) fn emit<R, E, P>(
         let result = callback.return_rust_type();
         let c_result = match return_fields.as_slice() {
             [] => "void".into(),
-            [field] => c_ty(field, prefix, pointers, &context),
+            [field] => c_ty(field, module, pointers, &context),
             _ => {
-                let name = format!("{}_result", callback.name);
+                let name = format!("{c_name}_result");
                 if !symbols.insert(name.clone()) {
                     return Err("duplicate C callback result symbol".into());
                 }
@@ -721,7 +726,7 @@ pub(crate) fn emit<R, E, P>(
                 for (i, w) in return_fields.iter().enumerate() {
                     header.push_str(&format!(
                         "    {} v{i};\n",
-                        c_ty(w, prefix, pointers, &context)
+                        c_ty(w, module, pointers, &context)
                     ));
                 }
                 header.push_str(&format!("}} {name};\n"));
@@ -733,21 +738,23 @@ pub(crate) fn emit<R, E, P>(
         let release_field=callback.has_release().then(||quote!(pub release_result:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,*const #result)>,));
         tokens.extend(quote!(#[repr(C)] #[derive(Clone,Copy)] pub struct #name {pub run:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,#(#types),*)->#result>,pub context:*mut ::core::ffi::c_void,pub drop:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,#release_field}));
         let release_declaration = if callback.has_release() {
-            format!("    void (*release_result)(void *context, const {c_result} *result);\n")
+            let mut params = emission::CParameters::default();
+            params.push("void *", "context");
+            params.push(format!("const {c_result} *"), "result");
+            format!("    void (*release_result)({});\n", params.render())
         } else {
             String::new()
         };
-        use std::fmt::Write as _;
-        let mut args = String::new();
+        let mut args = emission::CParameters::default();
+        args.push("void *", "context");
         for (index, field) in fields.iter().enumerate() {
-            write!(
-                args,
-                ", {} arg{index}",
-                c_ty(field, prefix, pointers, &context)
-            )
-            .expect("writing to a String");
+            args.push(
+                format!("{} ", c_ty(field, module, pointers, &context)),
+                format!("arg{index}"),
+            );
         }
-        header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)(void *context{args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {name};\n",callback.signature));
+        let args = args.render();
+        header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)({args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n",callback.signature));
     }
     Ok(())
 }

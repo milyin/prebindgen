@@ -262,7 +262,8 @@ pub(crate) fn collect(ty: &syn::Type, types: &mut std::collections::BTreeMap<Str
 pub(crate) fn emit(
     owner: &COwned,
     layout: crate::layouts::StorageLayout,
-    prefix: &str,
+    c_name: &str,
+    drop: &naming::Export,
     tokens: &mut TokenStream,
     header: &mut String,
 ) {
@@ -272,10 +273,14 @@ pub(crate) fn emit(
         let size = layout.size;
         let align = layout.alignment;
         let a = syn::LitInt::new(&align.to_string(), proc_macro2::Span::call_site());
-        (quote!(#[allow(non_camel_case_types)] #[repr(C, align(#a))] #[derive(Clone,Copy)] pub struct #ident { storage: ::core::mem::MaybeUninit<[u8;#size]> }),format!("typedef struct {{\n#ifdef __cplusplus\n    alignas({align})\n#else\n    _Alignas({align})\n#endif\n    unsigned char _storage[{size}];\n}} {prefix}_{};\n",owner.name))
+        (quote!(#[allow(non_camel_case_types)] #[repr(C, align(#a))] #[derive(Clone,Copy)] pub struct #ident { storage: ::core::mem::MaybeUninit<[u8;#size]> }),format!("typedef struct {{\n#ifdef __cplusplus\n    alignas({align})\n#else\n    _Alignas({align})\n#endif\n    unsigned char _storage[{size}];\n}} {c_name};\n"))
     };
     let guard = format_ident!("__PbOwnedGuard_{}", owner.name);
-    let drop = format_ident!("{prefix}_drop_{}", owner.name);
+    let naming::Export {
+        name: drop,
+        attribute: drop_attr,
+        rust: drop_rust,
+    } = drop;
     let empty = &owner.empty;
     tokens.extend(quote! {
         #definition
@@ -291,12 +296,12 @@ pub(crate) fn emit(
             fn empty() -> Self { Self::from_rust(#empty) }
         }
         #[doc="# Safety\nThe pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid."]
-        #[no_mangle] pub unsafe extern "C" fn #drop(value:*mut #ident) {
+        #drop_attr pub unsafe extern "C" fn #drop_rust(value:*mut #ident) {
             if let Err(error) = ::prebindgen_runtime::boundary(|| { if !value.is_null() {let _previous = ::core::ptr::replace(value as *mut #native, #empty);} Ok(()) }) { panic!("C destructor failed: {}",error); }
         }
     });
     header.push_str(&c);
-    header.push_str(&format!("/* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */\nvoid {drop}({prefix}_{} *value);\n",owner.name));
+    header.push_str(&format!("/* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */\nvoid {drop}({c_name} *value);\n"));
 }
 
 /// Register ordinary Rust helper functions so expansions can reference them.
@@ -381,7 +386,7 @@ pub(crate) fn accessors(flat: &mut CBindings) -> Result<()> {
 }
 pub(crate) fn emit_accessors<R, E, P>(
     owner: &COwned,
-    prefix: &str,
+    module: &CModule,
     types: &std::collections::BTreeMap<String, prebindgen_flat::TypeInfo<CType, (), (), R, E, P>>,
     symbols: &mut std::collections::BTreeSet<String>,
     tokens: &mut TokenStream,
@@ -391,49 +396,70 @@ pub(crate) fn emit_accessors<R, E, P>(
         return Ok(());
     }
     let carrier = owner.ident();
-    let len = format_ident!("{prefix}_{}_len", owner.name);
-    if !symbols.insert(len.to_string()) {
+    let prefix = &module.prefix;
+    let c_name = module.type_name(&owner.name);
+    let accessor =
+        |operation| module.export(CNameKind::Function, &format!("{}_{operation}", owner.name));
+    let naming::Export {
+        name: len,
+        attribute: export_attr,
+        rust: rust_name,
+    } = accessor("len")?;
+    if !symbols.insert(len.clone()) {
         return Err("generated owner length accessor collides with a C symbol".into());
     }
-    tokens.extend(quote!(#[doc="# Safety\nThe owner must be live, aligned, and of this exact type."] #[no_mangle] pub unsafe extern "C" fn #len(value:*const #carrier)->usize {(*value).as_rust().len()}));
-    header.push_str(&format!(
-        "size_t {len}(const {prefix}_{} *value);\n",
-        owner.name
-    ));
+    tokens.extend(quote!(#[doc="# Safety\nThe owner must be live, aligned, and of this exact type."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->usize {(*value).as_rust().len()}));
+    header.push_str(&format!("size_t {len}(const {c_name} *value);\n",));
     let key = prebindgen_flat::type_key(&owner.ty);
     if matches!(key.as_str(), "String" | "Vec < u8 >") {
-        let view = format_ident!("{prefix}_{}_view", owner.name);
+        let naming::Export {
+            name: view,
+            attribute: export_attr,
+            rust: rust_name,
+        } = accessor("view")?;
         let helper = owner.helper("view");
-        if !symbols.insert(view.to_string()) {
+        if !symbols.insert(view.clone()) {
             return Err("generated owner view accessor collides with a C symbol".into());
         }
-        tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and unmodified while its returned view is used. Obtaining a mutable view invalidates earlier views, even if no bytes are changed."] #[no_mangle] pub unsafe extern "C" fn #view(value:*const #carrier)->__PbBuffer {let bytes=#helper((*value).as_rust());__PbBuffer{data:bytes.as_ptr(),len:bytes.len()}}));
-        header.push_str(&format!("/* Borrowed view; never free it. The owner retains the allocation. A later mutable view invalidates earlier views. */\n{prefix}_buffer_view {view}(const {prefix}_{} *value);\n",owner.name));
+        tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and unmodified while its returned view is used. Obtaining a mutable view invalidates earlier views, even if no bytes are changed."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->__PbBuffer {let bytes=#helper((*value).as_rust());__PbBuffer{data:bytes.as_ptr(),len:bytes.len()}}));
+        header.push_str(&format!("/* Borrowed view; never free it. The owner retains the allocation. A later mutable view invalidates earlier views. */\n{prefix}_buffer_view {view}(const {c_name} *value);\n"));
         if key == "Vec < u8 >" {
-            let view_mut = format_ident!("{prefix}_{}_view_mut", owner.name);
+            let naming::Export {
+                name: view_mut,
+                attribute: export_attr,
+                rust: rust_name,
+            } = accessor("view_mut")?;
             let helper_mut = owner.helper("view_mut");
-            if !symbols.insert(view_mut.to_string()) {
+            if !symbols.insert(view_mut.clone()) {
                 return Err(
                     "generated owner mutable view accessor collides with a C symbol".into(),
                 );
             }
-            tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and stationary. Preserve exclusive access to its allocation until the returned view's last use; do not access, consume or drop the owner during that borrow."] #[no_mangle] pub unsafe extern "C" fn #view_mut(value:*mut #carrier)->__PbBufferMut {let bytes=#helper_mut((*value).as_rust_mut());__PbBufferMut{data:bytes.as_mut_ptr(),len:bytes.len()}}));
-            header.push_str(&format!("/* Exclusive borrowed view; never free it. Keep the owner alive and preserve exclusive access until the view's last use. */\n{prefix}_buffer_view_mut {view_mut}({prefix}_{} *value);\n",owner.name));
+            tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and stationary. Preserve exclusive access to its allocation until the returned view's last use; do not access, consume or drop the owner during that borrow."] #export_attr pub unsafe extern "C" fn #rust_name(value:*mut #carrier)->__PbBufferMut {let bytes=#helper_mut((*value).as_rust_mut());__PbBufferMut{data:bytes.as_mut_ptr(),len:bytes.len()}}));
+            header.push_str(&format!("/* Exclusive borrowed view; never free it. Keep the owner alive and preserve exclusive access until the view's last use. */\n{prefix}_buffer_view_mut {view_mut}({c_name} *value);\n"));
         }
     } else if let Some((element, _)) = prebindgen_flat::sequence_parts(&owner.ty) {
         if let Some(primitive) = crate::borrowed::primitive(element, types) {
-            let view = format_ident!("{prefix}_{}_view", owner.name);
+            let naming::Export {
+                name: view,
+                attribute: export_attr,
+                rust: rust_name,
+            } = accessor("view")?;
             let helper = owner.helper("view");
-            if !symbols.insert(view.to_string()) {
+            if !symbols.insert(view.clone()) {
                 return Err("generated owner view accessor collides with a C symbol".into());
             }
             let rust_view = crate::borrowed::ident(primitive);
             let c_view = crate::borrowed::c_name(primitive, prefix);
-            tokens.extend(quote!(#[doc="# Safety\nKeep the owner alive; do not mutate it, obtain overlapping exclusive/mutable access, consume or destroy it until the returned view's last use."] #[no_mangle] pub unsafe extern "C" fn #view(value:*const #carrier)->#rust_view {let values=#helper((*value).as_rust()); #rust_view {data:values.as_ptr(),len:values.len()}}));
-            header.push_str(&format!("/* Borrowed view; never free. Keep the owner alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. */\n{c_view} {view}(const {prefix}_{} *value);\n", owner.name));
+            tokens.extend(quote!(#[doc="# Safety\nKeep the owner alive; do not mutate it, obtain overlapping exclusive/mutable access, consume or destroy it until the returned view's last use."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->#rust_view {let values=#helper((*value).as_rust()); #rust_view {data:values.as_ptr(),len:values.len()}}));
+            header.push_str(&format!("/* Borrowed view; never free. Keep the owner alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. */\n{c_view} {view}(const {c_name} *value);\n"));
         }
-        let get = format_ident!("{prefix}_{}_get", owner.name);
-        if !symbols.insert(get.to_string()) {
+        let naming::Export {
+            name: get,
+            attribute: export_attr,
+            rust: rust_name,
+        } = accessor("get")?;
+        if !symbols.insert(get.clone()) {
             return Err("generated owner element accessor collides with a C symbol".into());
         }
         let declared = types
@@ -445,7 +471,7 @@ pub(crate) fn emit_accessors<R, E, P>(
                     .or_else(|| t.metadata.owned().map(|o| &o.name))
             });
         let c_element = if let Some(name) = declared {
-            format!("{prefix}_{name}")
+            module.type_name(name)
         } else if let Some(Value::Scalar(primitive)) = Value::of(element)
             .filter(|v| !matches!(v, Value::Scalar(Primitive::I128 | Primitive::U128)))
         {
@@ -453,8 +479,8 @@ pub(crate) fn emit_accessors<R, E, P>(
         } else {
             "void".into()
         };
-        tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and unmodified while an element pointer is used. The index must be smaller than the owner length."] #[no_mangle] pub unsafe extern "C" fn #get(value:*const #carrier,index:usize)->*const #element {(*value).as_rust().get_unchecked(index) as *const #element}));
-        header.push_str(&format!("/* Borrowed element; index must be smaller than the owner length. */\nconst {c_element} *{get}(const {prefix}_{} *value,size_t index);\n",owner.name));
+        tokens.extend(quote!(#[doc="# Safety\nThe owner must remain live and unmodified while an element pointer is used. The index must be smaller than the owner length."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier,index:usize)->*const #element {(*value).as_rust().get_unchecked(index) as *const #element}));
+        header.push_str(&format!("/* Borrowed element; index must be smaller than the owner length. */\nconst {c_element} *{get}(const {c_name} *value,size_t index);\n"));
     }
     Ok(())
 }

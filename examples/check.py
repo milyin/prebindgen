@@ -35,6 +35,10 @@ for name in ["example-cbindgen", "perftest-c"]:
 # Public headers remain usable from C++, including aligned inline owners.
 for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h")]:
     subprocess.run([os.environ.get("CXX","c++"),"-std=c++11","-Wall","-Wextra","-Werror","-fsyntax-only","-x","c++","-include",str(outputs[name]/header),"/dev/null"],check=True)
+# Exercise policy-selected public names in standalone C and C++ headers.
+# The workspace build may leave dev-dependencies undownloaded.
+subprocess.run(["cargo", "test", "-p", "prebindgen-c",
+                "naming::tests::naming_policy_headers_compile", "--", "--ignored"], check=True)
 # Borrowed views cannot be passed to the owning buffer destructor.
 wrong_view=build/"wrong-view-drop.c"
 wrong_view.write_text('#include "bindings.h"\nvoid wrong(perftest_buffer_view view) { perftest_free_buffer(view); }\n')

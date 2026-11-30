@@ -126,7 +126,7 @@ fn field_names(layout: &COutputWireNode) -> Vec<String> {
 
 pub(crate) fn emit<R, E, P>(
     errors: &[&ErrorBinding],
-    prefix: &str,
+    module: &CModule,
     pointers: &std::collections::BTreeMap<
         String,
         prebindgen_flat::TypeInfo<CType, (), (), R, E, P>,
@@ -138,12 +138,14 @@ pub(crate) fn emit<R, E, P>(
     for error in errors {
         let plan = error.plan()?;
         let name = &error.name;
-        let c_name = format!("{prefix}_{name}");
-        let drop_name = format_ident!("{prefix}_drop_{name}");
-        for symbol in [c_name.clone(), drop_name.to_string()] {
-            if !symbols.insert(symbol) {
-                return Err("C error type/destructor symbol collision".into());
-            }
+        let c_name = module.type_name(name);
+        let naming::Export {
+            name: drop_name,
+            attribute: drop_attr,
+            rust: drop_rust,
+        } = module.export(CNameKind::Destructor, name)?;
+        for symbol in [&c_name, &drop_name] {
+            naming::reserve(symbols, symbol, "C error type/destructor symbol collision")?;
         }
         let rust_name = format_ident!("__PbError_{name}");
         let source_ty = &error.ty;
@@ -181,7 +183,7 @@ pub(crate) fn emit<R, E, P>(
             .map(|(wire, _, _)| wire.name.to_string())
             .collect();
         sequence::emit_schemas(
-            schemas, &carriers, &context, prefix, pointers, symbols, tokens, header,
+            schemas, &carriers, &context, module, pointers, symbols, tokens, header,
         )?;
         let commit = plan.code_fragment_slot(
             OutputFragment::Commit {
@@ -225,7 +227,7 @@ pub(crate) fn emit<R, E, P>(
             prebindgen_declarations::ident(&c_field)?;
             header.push_str(&format!(
                 "    {} {c_field};\n",
-                c_ty(wire, prefix, pointers, &context)
+                c_ty(wire, module, pointers, &context)
             ));
         }
         let values = crate::group::result_packet_fields(&plan.outcomes.success)
@@ -298,7 +300,7 @@ pub(crate) fn emit<R, E, P>(
                 #prepare
             }
             #[doc="# Safety\nThe pointer must be null or writable storage containing a live error produced by this library."]
-            #[no_mangle]pub unsafe extern "C" fn #drop_name(error:*mut #rust_name) {
+            #drop_attr pub unsafe extern "C" fn #drop_rust(error:*mut #rust_name) {
                 if let Err(message)=::prebindgen_runtime::boundary(|| {#drop_body Ok(())}) {panic!("C error destructor failed: {}",message);}
             }
         });
@@ -316,15 +318,15 @@ pub(crate) fn result_function<
     E,
     P,
 >(
-    source_name: &syn::Ident,
+    export: &naming::Export,
     error_ty: &syn::Type,
     outputs: &[&Wire],
     function_output_layout: &CWireNode<Chain, Branch, Annotation, Container>,
     mut params: Vec<TokenStream>,
-    mut cparams: Vec<String>,
+    mut cparams: emission::CParameters,
     body: &TokenStream,
     context: &CContext,
-    prefix: &str,
+    module: &CModule,
     pointers: &std::collections::BTreeMap<
         String,
         prebindgen_flat::TypeInfo<CType, (), (), R, E, P>,
@@ -335,7 +337,11 @@ pub(crate) fn result_function<
     tokens: &mut TokenStream,
     header: &mut String,
 ) -> Result<()> {
-    let name = format_ident!("{prefix}_{source_name}");
+    let naming::Export {
+        name,
+        attribute: export_attr,
+        rust: rust_name,
+    } = export;
     let internal = &context.output_type;
     let out = &context.output_pointer;
     let accepted = &context.acknowledgement;
@@ -360,7 +366,7 @@ pub(crate) fn result_function<
         }
         (
             quote!(#rust),
-            format!("{prefix}_{}", typed.name),
+            module.type_name(&typed.name),
             quote! {
                 let mut delivered=false;
                 if ::prebindgen_runtime::boundary(|| unsafe {#report(<#error_ty as From<String>>::from(message),#error,&mut delivered)}).is_err() && !delivered {
@@ -388,7 +394,7 @@ pub(crate) fn result_function<
         let failure = wire::absent_output_value(&wire.kind, Some(niche))?;
         (
             quote!(#ty),
-            c_ty(wire, prefix, pointers, context),
+            c_ty(wire, module, pointers, context),
             failure,
             quote!(value.#field),
         )
@@ -406,19 +412,22 @@ pub(crate) fn result_function<
         let field = format_ident!("v{i}");
         let ty = wire.rust_type();
         params.push(quote!(#id:*mut #ty));
-        cparams.push(format!("{} *{id}", c_ty(wire, prefix, pointers, context)));
+        cparams.push(
+            format!("{} *", c_ty(wire, module, pointers, context)),
+            id.to_string(),
+        );
         writes.extend(quote!(std::ptr::write(#id,value.#field);));
         display.push(format!("*{id}"));
     }
     let acknowledgement = if consumes {
         params.push(quote!(ownership:*mut usize));
-        cparams.push("size_t *ownership".into());
+        cparams.push("size_t *", "ownership");
         quote!(std::ptr::write(ownership,#accepted.get());)
     } else {
         quote!()
     };
     params.push(quote!(#error:*mut #rust_error));
-    cparams.push(format!("{c_error} *{error}"));
+    cparams.push(format!("{c_error} *"), error.to_string());
     let mut comments = comments.to_owned();
     for (i, path) in display.iter().enumerate().rev() {
         comments = comments.replace(&format!("output->v{i}"), path);
@@ -439,7 +448,7 @@ pub(crate) fn result_function<
         header.push_str("/* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */\n");
     }
     header.push_str("/* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */\n");
-    header.push_str(&format!("{c_return} {name}({});\n", cparams.join(", ")));
+    header.push_str(&format!("{c_return} {name}({});\n", cparams.render()));
     let rollback = sequence::release(
         function_output_layout,
         &outputs
@@ -457,7 +466,7 @@ pub(crate) fn result_function<
     tokens.extend(quote! {
         #[doc="# Safety\nSuccess, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations."]
         #[allow(clippy::let_and_return,clippy::needless_range_loop,clippy::needless_borrow,clippy::let_unit_value,clippy::unnecessary_cast,clippy::useless_conversion)]
-        #[no_mangle]pub unsafe extern "C" fn #name(#(#params),*)->#rust_return {
+        #export_attr pub unsafe extern "C" fn #rust_name(#(#params),*)->#rust_return {
             #incoming_counter
             #[allow(unused_mut)]let mut #reported=false;
             let mut success_committed=false;

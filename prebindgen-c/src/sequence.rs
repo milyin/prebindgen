@@ -199,12 +199,22 @@ pub(crate) fn boundary_schemas<'a>(
         }
     }
 }
+// Keep legacy Rust row identifiers and header spellings for unrenamed exports.
+pub(crate) fn c_row_base(row: &syn::Ident, prefix: &str) -> String {
+    let row = row.to_string();
+    if let Some(base) = row.strip_prefix("__PbExportRow_") {
+        base.to_owned()
+    } else {
+        format!("{prefix}_{}", row.trim_start_matches("__PbRow_"))
+    }
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn emit_schemas<R, E, P>(
     schemas: Vec<(&prebindgen_conversions::Wire<CWire>, Element<'_>, CSequence)>,
     output_carriers: &std::collections::BTreeSet<String>,
     context: &CContext,
-    prefix: &str,
+    module: &CModule,
     pointers: &std::collections::BTreeMap<
         String,
         prebindgen_flat::TypeInfo<CType, (), (), R, E, P>,
@@ -213,16 +223,16 @@ pub(crate) fn emit_schemas<R, E, P>(
     tokens: &mut TokenStream,
     header: &mut String,
 ) -> Result<()> {
+    let prefix = &module.prefix;
     for (carrier, element, metadata) in schemas {
         if metadata != CSequence::Buffered {
             continue;
         }
         let row = &context.row_types[&carrier.name.to_string()];
-        let base = row.to_string();
-        let base = base.trim_start_matches("__PbRow_");
-        let c_row = format!("{prefix}_{base}_row");
-        let c_rows = format!("{prefix}_{base}_rows");
-        let free_rows = format_ident!("{prefix}_{base}_rows_free");
+        let base = c_row_base(row, prefix);
+        let c_row = format!("{base}_row");
+        let c_rows = format!("{base}_rows");
+        let free_rows = format_ident!("{base}_rows_free");
         let is_output = output_carriers.contains(&carrier.name.to_string());
         let mut row_symbols = vec![c_row.clone(), c_rows.clone()];
         if is_output {
@@ -247,7 +257,7 @@ pub(crate) fn emit_schemas<R, E, P>(
         for (i, w) in element.fields().enumerate() {
             header.push_str(&format!(
                 "    {} v{i};\n",
-                c_ty(w, prefix, pointers, context)
+                c_ty(w, module, pointers, context)
             ));
         }
         header.push_str(&format!(
