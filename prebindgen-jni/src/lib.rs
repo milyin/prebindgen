@@ -963,6 +963,10 @@ impl Codec for JniCodec {
     type OutOps = operations::JniOutputOps;
     type CompileState = compilation::JniCompileState;
 
+    fn checks_scalar_ranges(&self) -> bool {
+        true
+    }
+
     fn compile_input_tree(
         &self,
         cx: &prebindgen_declarations::Compiler<'_, Self>,

@@ -1,4 +1,4 @@
-//! Count full-buffer-sized native allocations on the invoking JVM test thread.
+//! Count native allocations on the invoking JVM test thread.
 //! The baseline uses the same runtime encoders, including JNI string encoding.
 use prebindgen_jni_runtime::jni::{objects::JClass, sys::jobject, JNIEnv};
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -6,12 +6,17 @@ use std::cell::Cell;
 
 struct Allocator;
 thread_local! {
-    static COUNTING: Cell<bool> = const { Cell::new(false) };
-    static LARGE_ALLOCATIONS: Cell<i64> = const { Cell::new(0) };
+    static MINIMUM_SIZE: Cell<Option<usize>> = const { Cell::new(None) };
+    static ALLOCATIONS: Cell<i64> = const { Cell::new(0) };
 }
 fn record(size: usize) {
-    if size >= 65536 && COUNTING.try_with(Cell::get).unwrap_or(false) {
-        let _ = LARGE_ALLOCATIONS.try_with(|count| count.set(count.get().wrapping_add(1)));
+    if MINIMUM_SIZE
+        .try_with(Cell::get)
+        .ok()
+        .flatten()
+        .is_some_and(|minimum| size >= minimum)
+    {
+        let _ = ALLOCATIONS.try_with(|count| count.set(count.get().wrapping_add(1)));
     }
 }
 #[global_allocator]
@@ -34,16 +39,28 @@ pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_start(
     _: JNIEnv<'_>,
     _: JClass<'_>,
 ) {
-    LARGE_ALLOCATIONS.with(|count| count.set(0));
-    COUNTING.with(|flag| flag.set(true));
+    start(65536);
 }
+#[no_mangle]
+pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_startAll(
+    _: JNIEnv<'_>,
+    _: JClass<'_>,
+) {
+    start(0);
+}
+
+fn start(minimum_size: usize) {
+    ALLOCATIONS.with(|count| count.set(0));
+    MINIMUM_SIZE.with(|minimum| minimum.set(Some(minimum_size)));
+}
+
 #[no_mangle]
 pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_stop(
     _: JNIEnv<'_>,
     _: JClass<'_>,
 ) -> i64 {
-    COUNTING.with(|flag| flag.set(false));
-    LARGE_ALLOCATIONS.with(Cell::get)
+    MINIMUM_SIZE.with(|minimum| minimum.set(None));
+    ALLOCATIONS.with(Cell::get)
 }
 #[no_mangle]
 pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_directText<'a>(

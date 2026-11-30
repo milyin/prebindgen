@@ -79,10 +79,11 @@ impl JniWire {
         self.jvm_type().kotlin_default()
     }
     pub(crate) fn kotlin_integer(&self, value: i64) -> String {
-        if matches!(self.jvm_type(), JvmType::Long) {
-            super::jvm::long_literal(value)
-        } else {
-            value.to_string()
+        match self.jvm_type() {
+            JvmType::Long => super::jvm::long_literal(value),
+            JvmType::Byte => format!("({value}).toByte()"),
+            JvmType::Short => format!("({value}).toShort()"),
+            _ => value.to_string(),
         }
     }
     /// Generate an expression reading a checked, boxed field of a Java `Object[]`.

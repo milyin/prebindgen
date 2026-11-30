@@ -1,5 +1,6 @@
 //! One JNI boundary value and its remaining niche availability.
 use super::*;
+use prebindgen_conversions::ScalarRange;
 pub(crate) mod jvm;
 mod transport;
 pub use transport::JniArgument;
@@ -57,6 +58,8 @@ pub enum JniWire {
     RScalar {
         /// Source primitive that determines the Rust/JVM conversion.
         primitive: Primitive,
+        /// Declared valid domain before JNI encoding, if narrower than the primitive.
+        valid_range: Option<ScalarRange>,
         /// Next excluded integer representation, or `None` when unavailable.
         next_integer_niche: Option<i64>,
     },
@@ -110,9 +113,34 @@ impl JniWire {
         let next_integer_niche = integer_niche_min(primitive).map(|_| -1);
         Self::RScalar {
             primitive,
+            valid_range: None,
             next_integer_niche,
         }
     }
+
+    pub(crate) fn apply_scalar_range(&mut self, range: ScalarRange) -> Result<()> {
+        let Self::RScalar {
+            primitive,
+            valid_range,
+            next_integer_niche,
+        } = self
+        else {
+            return Err("valid_range requires a JNI scalar wire".into());
+        };
+        let full = ScalarRange::primitive_bounds(*primitive)
+            .ok_or("valid_range requires an integral JNI scalar wire")?;
+        *valid_range = Some(range);
+        if next_integer_niche.is_none() {
+            let bounds = range.bounds();
+            let candidate = [*bounds.end() + 1, *bounds.start() - 1]
+                .into_iter()
+                .find(|value| full.contains(value));
+            // For u64 the signed jlong has the same bits (u64::MAX is -1).
+            *next_integer_niche = candidate.map(|value| value as i64);
+        }
+        Ok(())
+    }
+
     /// Describe a handle with its null niche initially available.
     pub fn handle(handle: BoxedWire, condition: impl Into<String>) -> Self {
         Self::RHandle {
@@ -166,10 +194,11 @@ impl JniWire {
             (
                 Self::RScalar {
                     primitive,
+                    valid_range,
                     next_integer_niche,
                 },
                 Some(JniNiche::Integer(n)),
-            ) if is_integer_niche(*primitive, n) => *next_integer_niche = Some(n),
+            ) if is_scalar_niche(*primitive, *valid_range, n) => *next_integer_niche = Some(n),
             (
                 Self::RHandle {
                     null_niche_available,
@@ -253,11 +282,14 @@ impl JniWire {
     // been cleared. Validate compatibility independently of the current state.
     pub(crate) fn validate_niche(&self, niche: &JniNiche) -> Result<()> {
         match (self, niche) {
-            (Self::RScalar { primitive, .. }, JniNiche::Integer(n))
-                if is_integer_niche(*primitive, *n) =>
-            {
-                Ok(())
-            }
+            (
+                Self::RScalar {
+                    primitive,
+                    valid_range,
+                    ..
+                },
+                JniNiche::Integer(n),
+            ) if is_scalar_niche(*primitive, *valid_range, *n) => Ok(()),
             (
                 Self::RHandle { .. }
                 | Self::KBulkBytes { .. }
@@ -295,6 +327,19 @@ pub(crate) fn integer_niche_min(primitive: Primitive) -> Option<i64> {
         Primitive::Char | Primitive::U8 | Primitive::U16 => Some(i32::MIN as i64),
         _ => None,
     }
+}
+
+fn is_scalar_niche(primitive: Primitive, range: Option<ScalarRange>, wire: i64) -> bool {
+    is_integer_niche(primitive, wire)
+        || range.is_some_and(|range| {
+            let value = if primitive == Primitive::U64 {
+                i128::from(wire as u64)
+            } else {
+                i128::from(wire)
+            };
+            ScalarRange::primitive_bounds(primitive).is_some_and(|full| full.contains(&value))
+                && !range.bounds().contains(&value)
+        })
 }
 
 fn is_integer_niche(primitive: Primitive, value: i64) -> bool {
@@ -466,6 +511,7 @@ mod tests {
     fn direct_enum_construction_is_checked_before_emission() {
         let wire = JniWire::RScalar {
             primitive: Primitive::I64,
+            valid_range: None,
             next_integer_niche: Some(-1),
         };
         assert!(wire.validate().unwrap_err().contains("incompatible"));
