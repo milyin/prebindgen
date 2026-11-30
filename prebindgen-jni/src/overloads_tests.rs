@@ -7,6 +7,8 @@ fn builder() -> JniGenBuilder {
          pub fn texts(value: Vec<String>) -> Item { 0 }
          pub fn numbers(value: Vec<i64>) -> Item { 0 }
          pub fn number(value: i64) -> Item { 0 }
+         pub fn text_pair(values: Vec<String>, count: i64) -> Item { 0 }
+         pub fn number_pair(values: Vec<i64>, count: i64) -> Item { 0 }
          pub fn empty() -> Item { 0 }
          pub fn inspect(value: Item) {}
          pub fn inspect_optional(value: Option<Item>) {}
@@ -96,6 +98,71 @@ fn erasure_and_no_split_diagnostics() {
     );
     let error = generate(true, true).err().unwrap();
     assert!(error.contains(expected), "{error}");
+}
+
+#[test]
+fn optional_only_checks_erased_multi_value_arms_before_filtering_overloads() {
+    let generate = |opt_out, split, include_identity| {
+        let expansion = expand_param!(Item)
+            .variant(fun!(text_pair))
+            .variant(fun!(number_pair));
+        let expansion = if include_identity {
+            expansion.variant_self()
+        } else {
+            expansion
+        };
+        let function = fun!(inspect_optional);
+        builder()
+            .expand(if opt_out {
+                expansion.no_split()
+            } else {
+                expansion
+            })
+            .package(package!().class(ptr_class!(Item)).fun(if split {
+                function.split_on_param("value")
+            } else {
+                function
+            }))
+            .build()
+    };
+
+    for split in [false, true] {
+        let error = generate(false, split, false)
+            .err()
+            .expect("optional-only expansion should collide");
+        assert!(error.contains("inspectOptional"), "{error}");
+        assert!(
+            error.contains("parameter `value`: alternatives 0 and 1 have the same erased JVM signature (java.util.List, Long)")
+                && error.contains(".no_split()"),
+            "{error}"
+        );
+    }
+
+    let selector = generate(true, false, false).unwrap();
+    assert_eq!(
+        selector.kotlin["test/Functions.kt"]
+            .matches("public fun inspectOptional(")
+            .count(),
+        1
+    );
+    let error = generate(true, true, false).err().unwrap();
+    assert!(error.contains("with a supported typed arm"), "{error}");
+
+    let selector = generate(true, false, true).unwrap();
+    let explicit = &selector.kotlin["test/Functions.kt"];
+    assert_eq!(explicit.matches("public fun inspectOptional(").count(), 1);
+
+    let split = generate(true, true, true).unwrap();
+    let wrappers = &split.kotlin["test/Functions.kt"];
+    assert_eq!(wrappers.matches("public fun inspectOptional(").count(), 2);
+    assert!(wrappers.starts_with(explicit));
+    assert!(wrappers.contains("public fun inspectOptional(`value`: test.Item?"));
+    assert!(wrappers.contains("valuePresent = `value` != null, valueVariant = 2"));
+    assert_eq!(split.rust, selector.rust);
+    assert_eq!(
+        split.kotlin["test/JNINative.kt"],
+        selector.kotlin["test/JNINative.kt"]
+    );
 }
 
 #[test]

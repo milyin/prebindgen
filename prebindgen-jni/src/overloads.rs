@@ -52,31 +52,47 @@ fn selector(
     let WireNode::Branch { meta, children, .. } = node else {
         return Ok(None);
     };
-    match meta {
+    let check_declaration = match meta {
         JniInputWireBranch::RExpansionChoices {
             skip_split_check: false,
-        } => {}
+        } => true,
         JniInputWireBranch::RExpansionChoices { .. } | JniInputWireBranch::RChoices
-            if requested => {}
+            if requested =>
+        {
+            false
+        }
         _ => return Ok(None),
-    }
+    };
     if children.len() < 2 {
         return Ok(None);
     }
-    if requested
-        && !input
-            .parameter_paths
-            .get(usize::from(optional))
-            .is_some_and(|path| path.0.as_slice() == [ComponentSegment::Selector])
+    let candidates = children
+        .iter()
+        .map(|child| kotlin::input_kotlin(child, &scoped))
+        .collect::<Result<Vec<_>>>()?;
+    // Declaration validation covers every arm in its original form. Option
+    // only limits which arms can be emitted as nullable Kotlin overloads.
+    if check_declaration {
+        check_arm_signatures(
+            candidates.iter().enumerate(),
+            site,
+            "; use .no_split() to keep the explicit selector",
+        )?;
+    }
+    if !requested {
+        return Ok(None);
+    }
+    if !input
+        .parameter_paths
+        .get(usize::from(optional))
+        .is_some_and(|path| path.0.as_slice() == [ComponentSegment::Selector])
     {
         return Err(format!(
             "{site}: cannot locate the explicit selector argument"
         ));
     }
     let mut arms = Vec::new();
-    let mut signatures = BTreeMap::new();
-    for (index, child) in children.iter().enumerate() {
-        let mut arm = kotlin::input_kotlin(child, &scoped)?;
+    for (index, mut arm) in candidates.into_iter().enumerate() {
         let positions = input
             .parameter_paths
             .iter()
@@ -85,9 +101,6 @@ fn selector(
                 (path.0.first() == Some(&ComponentSegment::Alternative(index))).then_some(pos)
             })
             .collect::<Vec<_>>();
-        if !requested && positions.len() != arm.parameters.len() {
-            continue;
-        }
         if positions.len() != arm.parameters.len() {
             return Err(format!(
                 "{site}: cannot match alternative {index} to its selector arguments"
@@ -101,33 +114,18 @@ fn selector(
             .iter()
             .any(|path| path.0.contains(&ComponentSegment::Selector))
         {
-            if requested {
-                return Err(format!(
-                    "{site}: alternative {index} exposes a nested selector"
-                ));
-            }
-            continue;
+            return Err(format!(
+                "{site}: alternative {index} exposes a nested selector"
+            ));
         }
         if optional {
             let ty = parameter_type(&arm.parameters[0]);
             if ty.ends_with('?') {
-                if requested {
-                    return Err(format!(
-                        "{site}: alternative {index} already accepts null as a payload"
-                    ));
-                }
-                continue;
+                return Err(format!(
+                    "{site}: alternative {index} already accepts null as a payload"
+                ));
             }
             arm.parameters[0].push('?');
-        }
-        let signature = signature(&arm.parameters, "");
-        if let Some(previous) = signatures.insert(signature.clone(), index) {
-            let hint = if requested {
-                ""
-            } else {
-                "; use .no_split() to keep the explicit selector"
-            };
-            return Err(format!("{site}: alternatives {previous} and {index} have the same erased JVM signature ({signature}){hint}"));
         }
         arms.push(Alternative {
             index,
@@ -135,7 +133,25 @@ fn selector(
             input: arm,
         });
     }
+    if optional || !check_declaration {
+        check_arm_signatures(arms.iter().map(|arm| (arm.index, &arm.input)), site, "")?;
+    }
     Ok(Some(Selector { optional, arms }))
+}
+
+fn check_arm_signatures<'a>(
+    arms: impl Iterator<Item = (usize, &'a KotlinInput)>,
+    site: &str,
+    hint: &str,
+) -> Result<()> {
+    let mut signatures = BTreeMap::new();
+    for (index, arm) in arms {
+        let signature = signature(&arm.parameters, "");
+        if let Some(previous) = signatures.insert(signature.clone(), index) {
+            return Err(format!("{site}: alternatives {previous} and {index} have the same erased JVM signature ({signature}){hint}"));
+        }
+    }
+    Ok(())
 }
 
 pub(crate) struct Overload {
