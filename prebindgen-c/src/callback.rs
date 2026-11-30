@@ -60,7 +60,7 @@ fn schema<
                 ),
                 CWire::Tagged { value, by_value } => format!("tagged:{}:{by_value}", value.name),
                 CWire::Enum { name, .. } => format!("enum:{name}"),
-                CWire::Scalar { .. } => type_key(&wire.rust_type()),
+                CWire::Scalar { .. } | CWire::UninitScalar { .. } => type_key(&wire.rust_type()),
                 CWire::Rows => "rows".into(),
                 CWire::View => "view".into(),
                 CWire::SliceView { element } => {

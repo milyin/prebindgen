@@ -157,6 +157,19 @@ const _: () = {
 /**# Safety
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
 #[no_mangle]
+pub unsafe extern "C" fn owner_drop_storage(ptr: *mut perftest_flat::Storage) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !ptr.is_null() {
+            drop(Box::from_raw(ptr));
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+/**# Safety
+The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
+#[no_mangle]
 pub unsafe extern "C" fn owner_drop_child(ptr: *mut perftest_flat::InlineChild) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !ptr.is_null() {
@@ -255,11 +268,80 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn owner_drop_packet(value: *mut __PbOwned_packet) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut perftest_flat::InlinePacket,
-                    perftest_flat::inline_packet_empty(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut perftest_flat::InlinePacket,
+                perftest_flat::inline_packet_empty(),
+            );
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+#[allow(non_camel_case_types)]
+#[repr(C, align(8))]
+#[derive(Clone, Copy)]
+pub struct __PbOwned_payload {
+    storage: ::core::mem::MaybeUninit<[u8; 32usize]>,
+}
+const _: () = {
+    assert!(
+        ::core::mem::size_of:: < __PbOwned_payload > () == ::core::mem::size_of:: <
+        perftest_flat::Payload > (), "opaque owner size differs from its Rust type"
+    );
+    assert!(
+        ::core::mem::align_of:: < __PbOwned_payload > () == ::core::mem::align_of:: <
+        perftest_flat::Payload > (), "opaque owner alignment differs from its Rust type"
+    );
+};
+#[allow(non_camel_case_types)]
+struct __PbOwnedGuard_payload(__PbOwned_payload);
+impl Drop for __PbOwnedGuard_payload {
+    fn drop(&mut self) {
+        unsafe {
+            ::core::ptr::drop_in_place(
+                &mut self.0 as *mut __PbOwned_payload as *mut perftest_flat::Payload,
+            );
+        }
+    }
+}
+#[allow(dead_code)]
+impl __PbOwned_payload {
+    fn from_rust(value: perftest_flat::Payload) -> Self {
+        let mut storage = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write(
+                storage.as_mut_ptr().cast::<perftest_flat::Payload>(),
+                value,
+            );
+            storage.assume_init()
+        }
+    }
+    fn guard(value: perftest_flat::Payload) -> __PbOwnedGuard_payload {
+        __PbOwnedGuard_payload(Self::from_rust(value))
+    }
+    unsafe fn as_rust(&self) -> &perftest_flat::Payload {
+        &*(self as *const Self as *const perftest_flat::Payload)
+    }
+    unsafe fn as_rust_mut(&mut self) -> &mut perftest_flat::Payload {
+        &mut *(self as *mut Self as *mut perftest_flat::Payload)
+    }
+    unsafe fn into_rust(self) -> perftest_flat::Payload {
+        ::core::ptr::read(&self as *const Self as *const perftest_flat::Payload)
+    }
+    fn empty() -> Self {
+        Self::from_rust(<perftest_flat::Payload as ::core::default::Default>::default())
+    }
+}
+/**# Safety
+The pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid.*/
+#[no_mangle]
+pub unsafe extern "C" fn owner_drop_payload(value: *mut __PbOwned_payload) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !value.is_null() {
+            let _previous = ::core::ptr::replace(
+                value as *mut perftest_flat::Payload,
+                <perftest_flat::Payload as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -325,11 +407,9 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn owner_drop_text(value: *mut __PbOwned_text) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut String,
-                    <String as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut String,
+                <String as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -411,11 +491,9 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn owner_drop_numbers(value: *mut __PbOwned_numbers) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut Vec<i64>,
-                    <Vec<i64> as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut Vec<i64>,
+                <Vec<i64> as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -508,11 +586,9 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn owner_drop_bytes(value: *mut __PbOwned_bytes) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut Vec<u8>,
-                    <Vec<u8> as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut Vec<u8>,
+                <Vec<u8> as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -5460,6 +5536,63 @@ pub unsafe extern "C" fn owner_owned_resource_id(
     value.v0
 }
 #[repr(C)]
+pub struct owner_payload_take_id_result {
+    pub v0: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_payload_take_id(p0_w1: *mut __PbOwned_payload) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<owner_payload_take_id_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Payload;
+            let p0_w1_empty = if true {
+                Some(<perftest_flat::Payload as ::core::default::Default>::default())
+            } else {
+                None
+            };
+            let p0_w0 = if true {
+                {
+                    let value = unsafe {
+                        ::core::ptr::replace(
+                            p0_w1_pointer,
+                            p0_w1_empty.expect("prepared empty owner"),
+                        )
+                    };
+                    {}
+                    Some(value)
+                }
+            } else {
+                None
+            };
+            let p0_w0: perftest_flat::Payload = p0_w0.expect("active inline owner");
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::payload_take_id(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let result = owner_payload_take_id_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct owner_shared_input_bytes_result {
     pub v0: usize,
 }
@@ -5589,6 +5722,199 @@ pub unsafe extern "C" fn owner_shared_input_vector(
     let value = storage.assume_init();
     value.v0
 }
+#[repr(C)]
+pub struct owner_storage_get_into_uninit_result {
+    pub v0: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_get_into_uninit(
+    p0_w1: *const perftest_flat::Storage,
+    p1_w1: *mut __PbOwned_payload,
+) -> u8 {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_storage_get_into_uninit_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &perftest_flat::Storage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: &mut ::core::mem::MaybeUninit<perftest_flat::Payload> = unsafe {
+                &mut *p1_w1.cast()
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_get_into_uninit(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = u8::from(source_value);
+            let result = owner_storage_get_into_uninit_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct owner_storage_new_result {
+    pub v0: *mut perftest_flat::Storage,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_new() -> *mut perftest_flat::Storage {
+    let mut storage = std::mem::MaybeUninit::<owner_storage_new_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let source_value = perftest_flat::storage_new();
+            let ret_w0: *mut perftest_flat::Storage = Box::into_raw(
+                Box::new(source_value),
+            );
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = owner_storage_new_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct owner_storage_put_by_take_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_put_by_take(
+    p0_w1: *mut perftest_flat::Storage,
+    p1_w2: i64,
+    p1_w4: i32,
+    p1_w6: f64,
+    p1_w8: u8,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_storage_put_by_take_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &mut perftest_flat::Storage = unsafe { &mut (*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1: i64 = ::core::convert::Into::into(p1_w2);
+            let p1_w0_argument_0 = p1_w1;
+            let p1_w3: i32 = ::core::convert::Into::into(p1_w4);
+            let p1_w0_argument_1 = p1_w3;
+            let p1_w5: f64 = ::core::convert::Into::into(p1_w6);
+            let p1_w0_argument_2 = p1_w5;
+            let p1_w7: bool = ::core::convert::Into::into(p1_w8 != 0);
+            let p1_w0_argument_3 = p1_w7;
+            let p1_w0: perftest_flat::Payload = perftest_flat::payload_new(
+                p1_w0_argument_0,
+                p1_w0_argument_1,
+                p1_w0_argument_2,
+                p1_w0_argument_3,
+            );
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_put_by_take(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = owner_storage_put_by_take_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
+#[repr(C)]
+pub struct owner_uninit_write_address_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_uninit_write_address(
+    p0_w1: *mut ::core::primitive::usize,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_uninit_write_address_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: &mut ::core::mem::MaybeUninit<usize> = unsafe {
+                &mut *p0_w1.cast()
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::uninit_write_address(
+                __prebindgen_argument_0,
+            );
+            let result = owner_uninit_write_address_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
 const _: () = {
     konst::assertc_eq!(
         perftest_flat::FEATURES, "",
@@ -5629,6 +5955,14 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::OwnedResource > () != 0,
     "flat object `OwnedResource` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Payload > () != 0,
+    "flat object `Payload` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Storage > () != 0,
+    "flat object `Storage` must have nonzero size"
 );
 const _: () = assert!(
     perftest_flat::InputTag::Low as i128 == - 3i32 as i128,

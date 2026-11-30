@@ -64,3 +64,26 @@ static void check_inline_owners(void) {
     assert(owner_inline_packet_drops()==before+8);
     puts("C inline owners PASS: retained allocation/capacity, views, typed drop, moves, callbacks and rollback");
 }
+
+static void check_uninit_storage(void) {
+    owner_storage *storage = owner_storage_new();
+    owner_payload untouched;
+    memset(&untouched, 0xa5, sizeof(untouched));
+    unsigned char before[sizeof(untouched)];
+    memcpy(before, &untouched, sizeof(before));
+    assert(!owner_storage_get_into_uninit(storage, &untouched));
+    assert(memcmp(before, &untouched, sizeof(before)) == 0);
+
+    owner_storage_put_by_take(storage, 42, 3, 1.5, 1);
+    owner_payload payload;
+    assert(owner_storage_get_into_uninit(storage, &payload));
+    assert(owner_payload_take_id(&payload) == 42);
+    assert(owner_storage_get_into_uninit(storage, &payload));
+    owner_drop_payload(&payload);
+    owner_drop_storage(storage);
+
+    uintptr_t address;
+    owner_uninit_write_address(&address);
+    assert(address == (uintptr_t)&address);
+    puts("C MaybeUninit storage PASS: conditional initialization, consumption, reuse and caller address");
+}

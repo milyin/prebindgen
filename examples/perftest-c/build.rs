@@ -974,9 +974,6 @@ fn main() {
     cbindgen = cbindgen.function(pq!(storage_get_into_init)).panic();
     */
     /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(storage_get_into_uninit)).panic();
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
     cbindgen = cbindgen.function(pq!(payload_handler_new));
     */
     /* Unsupported: this declaration requires unsupported conversions or builder options.
@@ -1249,6 +1246,25 @@ fn main() {
             packet_layout,
             fun!(inline_packet_empty),
         )
+        .opaque_ptr("storage", pq!(Storage))
+        .opaque_owned_struct(
+            "payload",
+            pq!(Payload),
+            prebindgen_c::OpaqueLayout::auto::<perftest_flat::Payload>(),
+        )
+        .function(fun!(storage_new))
+        .panic()
+        .function(
+            fun!(storage_put_by_take)
+                .expand_param("payload", expand_param!(Payload).variant(fun!(payload_new))),
+        )
+        .panic()
+        .function(fun!(storage_get_into_uninit))
+        .panic()
+        .function(fun!(payload_take_id))
+        .panic()
+        .function(fun!(uninit_write_address))
+        .panic()
         .opaque_ptr("child", pq!(InlineChild))
         .opaque_ptr("boxed_numbers", pq!(Vec<i32>))
         .error_mapper(pq!(String), fun!(inline_packet_error));
