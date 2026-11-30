@@ -82,10 +82,10 @@
 <a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">if </span>!requested {
 <a href=#83 id=83 data-nosnippet>83</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
 <a href=#84 id=84 data-nosnippet>84</a>    }
-<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">if </span>!input
+<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">if </span>input
 <a href=#86 id=86 data-nosnippet>86</a>        .parameter_paths
 <a href=#87 id=87 data-nosnippet>87</a>        .get(usize::from(optional))
-<a href=#88 id=88 data-nosnippet>88</a>        .is_some_and(|path| path.<span class="number">0</span>.as_slice() == [ComponentSegment::Selector])
+<a href=#88 id=88 data-nosnippet>88</a>        .is_none_or(|path| path.<span class="number">0</span>.as_slice() != [ComponentSegment::Selector])
 <a href=#89 id=89 data-nosnippet>89</a>    {
 <a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
 <a href=#91 id=91 data-nosnippet>91</a>            <span class="string">"{site}: cannot locate the explicit selector argument"
