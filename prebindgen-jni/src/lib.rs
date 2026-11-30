@@ -13,7 +13,7 @@ use prebindgen_conversions::{Conversion, OutputConversion, WireKind};
 use prebindgen_flat::{type_key, Flat, Result};
 
 pub use prebindgen_declarations::{
-    convert, from, into, try_from, try_into, DeclConvert, DeclConvertSource, Projection,
+    convert, from, into, sig, try_from, try_into, DeclConvert, DeclConvertSource, Projection,
     ProjectionMode,
 };
 mod bindings;
@@ -2860,6 +2860,9 @@ macro_rules! fun {
         $crate::DeclJniFunction::new(
             $crate::__declaration_ident(stringify!($name)).expect("source identifier"),
         )
+    };
+    ($path:path) => {
+        $crate::DeclJniFunction::new_path(stringify!($path))
     };
 }
 

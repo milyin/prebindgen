@@ -6,7 +6,7 @@ pub use prebindgen_conversions::Access;
 use prebindgen_conversions::OutputConversion;
 use prebindgen_conversions::{Conversion, InputConversion, WireKind};
 pub use prebindgen_declarations::{
-    convert, from, into, try_from, try_into, DeclConvert, DeclConvertSource,
+    convert, from, into, sig, try_from, try_into, DeclConvert, DeclConvertSource,
 };
 use prebindgen_flat::{Flat, Primitive, Result};
 
@@ -4628,6 +4628,9 @@ macro_rules! fun {
         $crate::DeclCFunction::new(
             $crate::__declaration_ident(stringify!($name)).expect("source identifier"),
         )
+    };
+    ($path:path) => {
+        $crate::DeclCFunction::new_path(stringify!($path))
     };
 }
 

@@ -4241,6 +4241,14 @@ pub fn wire_duration_millis(value: &WireDuration) -> u64 {
     value.as_millis() as u64
 }
 #[prebindgen]
+pub fn local_duration_echo(value: WireDuration) -> WireDuration {
+    value
+}
+#[prebindgen]
+pub fn local_duration_overflow() -> WireDuration {
+    WireDuration::from_secs(u64::MAX)
+}
+#[prebindgen]
 pub enum WireRecoveryMode {
     PeriodicQueries(WireDuration),
     Heartbeat,
