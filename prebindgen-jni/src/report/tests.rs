@@ -1226,3 +1226,81 @@ fn opaque_item_macros_prevent_relative_spelling_credit() {
         assert!(!proven.coverage_is_complete());
     }
 }
+
+#[test]
+fn opaque_reexported_callable_values_remain_unknown() {
+    for expression in [
+        syn::parse_quote!({
+            mod local {
+                pub use ::source_api::make as renamed;
+            }
+            let callback = local::renamed;
+            callback(String::from("abc"))
+        }),
+        syn::parse_quote!({
+            let callback = ::source_api::make;
+            callback(String::from("abc"))
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        let [site] = report.unknown_callable_sites() else {
+            panic!("{}", report.markdown());
+        };
+        assert!(site.contains("constant initializer"));
+        assert!(site.contains("public val `value`"));
+        assert!(site.contains("local :: renamed") || site.contains("source_api :: make"));
+    }
+}
+
+#[test]
+fn debug_assertion_operands_do_not_prove_coverage() {
+    for expression in [
+        syn::parse_quote!({
+            debug_assert!(::source_api::make(String::from("abc")) == 3);
+            7i64
+        }),
+        syn::parse_quote!({
+            debug_assert_eq!(::source_api::make(String::from("abc")), 3);
+            7i64
+        }),
+        syn::parse_quote!({
+            use ::core::debug_assert_ne as check;
+            check!(::source_api::make(String::from("abc")), 0);
+            7i64
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        let [site] = report.unknown_callable_sites() else {
+            panic!("{}", report.markdown());
+        };
+        assert!(site.contains("constant initializer"));
+        assert!(site.contains("debug-assertions configuration"));
+    }
+
+    let unconditional = constant_report(
+        syn::parse_quote!({
+            assert_eq!(source_api::make(String::from("abc")), 3);
+            7i64
+        }),
+        Some("source-api"),
+    );
+    assert!(unconditional
+        .markdown()
+        .contains("| `make` | Selected helper |"));
+    assert!(unconditional.coverage_is_complete());
+
+    let mixed = constant_report(
+        syn::parse_quote!({
+            debug_assert_eq!(source_api::make(String::from("abc")), 3);
+            assert_eq!(source_api::make(String::from("abc")), 3);
+            7i64
+        }),
+        Some("source-api"),
+    );
+    assert!(mixed.markdown().contains("| `make` | Selected helper |"));
+    assert!(!mixed.coverage_is_complete());
+}

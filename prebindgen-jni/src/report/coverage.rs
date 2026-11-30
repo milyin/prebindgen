@@ -143,16 +143,15 @@ impl EmittedReferences<'_> {
         ));
     }
 
-    fn unknown_configuration(&mut self, syntax: impl ToTokens) {
+    fn unknown_unattributed(&mut self, syntax: impl ToTokens, reason: &str) {
         if let Some(location) = self.location {
             self.references.unattributed_call = true;
-            self.unknown_at(
-                location,
-                None,
-                syntax,
-                "callable presence unresolved under cfg or cfg_attr",
-            );
+            self.unknown_at(location, None, syntax, reason);
         }
+    }
+
+    fn unknown_configuration(&mut self, syntax: impl ToTokens) {
+        self.unknown_unattributed(syntax, "callable presence unresolved under cfg or cfg_attr");
     }
 
     fn skip_conditional(&mut self, attrs: &[syn::Attribute]) -> bool {
@@ -228,11 +227,8 @@ impl EmittedReferences<'_> {
             return;
         }
         if let Some(opaque) = path.opaque_root {
-            // A spellable relative path is not proof of the callable behind it.
-            if direct_call {
-                self.references.unattributed_call = true;
-                self.unknown_at(location, None, &expr.path, opaque.reason());
-            }
+            // An opaque path may also escape as a callable value.
+            self.unknown_unattributed(&expr.path, opaque.reason());
             return;
         }
         let [root, .., name] = path.parts.as_slice() else {
@@ -511,6 +507,13 @@ impl VisitMut for EmittedReferences<'_> {
                     return;
                 }
             }
+            Some(ExpressionMacro::DebugAssertion) => {
+                self.unknown_unattributed(
+                    &invocation.path,
+                    "callable presence unresolved under debug-assertions configuration",
+                );
+                return;
+            }
             Some(ExpressionMacro::Assertion) => {
                 if let Ok(mut args) = Punctuated::<Expr, Token![,]>::parse_terminated
                     .parse2(invocation.tokens.clone())
@@ -575,6 +578,7 @@ impl VisitMut for EmittedReferences<'_> {
 enum ExpressionMacro {
     Matches,
     Assertion,
+    DebugAssertion,
 }
 
 impl ExpressionMacro {
@@ -589,8 +593,8 @@ impl ExpressionMacro {
         };
         match name {
             "matches" => Some(Self::Matches),
-            "assert" | "assert_eq" | "assert_ne" | "debug_assert" | "debug_assert_eq"
-            | "debug_assert_ne" => Some(Self::Assertion),
+            "assert" | "assert_eq" | "assert_ne" => Some(Self::Assertion),
+            "debug_assert" | "debug_assert_eq" | "debug_assert_ne" => Some(Self::DebugAssertion),
             _ => None,
         }
     }
