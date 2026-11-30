@@ -124,6 +124,8 @@ mod boundary_faults;
 
 mod buffer_allocations;
 
+mod isolated_worker;
+
 mod row_metadata;
 
 mod isolated_errors {

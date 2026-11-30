@@ -66,9 +66,9 @@ borrowed_drop.write_text('#include "bindings.h"\nvoid wrong(const perftest_gette
 rejected = subprocess.run(cc + ["-fsyntax-only", "-I" + str(outputs["perftest-c"]), str(borrowed_drop)], capture_output=True, text=True)
 if rejected.returncode == 0 or "const" not in rejected.stderr:
     raise RuntimeError("C compiler did not diagnose destroying a borrowed pointer: " + rejected.stderr)
-def run_java(arguments):
+def run_java(arguments, *, timeout=None):
     completed = subprocess.run(["java", "-Xcheck:jni", *arguments],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     print(completed.stdout, end="")
     completed.check_returncode()
     for line in completed.stdout.splitlines():
@@ -91,6 +91,15 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     if name == "covertest-kotlin":
         # A separate cold JVM makes the lock stack limit independent of earlier JIT warmup.
         run_java(["-Xss1m", "-Djava.library.path=" + str(lib), "-jar", str(jar), "handle-lock-stack"])
+        # Only the Java launcher is on the system classpath in this JVM.
+        launcher = build / "isolated-worker-launcher"
+        launcher.mkdir(exist_ok=True)
+        subprocess.run(["javac", "-d", str(launcher),
+                        "examples/covertest-kotlin/java/IsolatedWorkerJava.java"], check=True)
+        result = run_java(["-Djava.library.path=" + str(lib), "-cp", str(launcher),
+                           "IsolatedWorkerJava", str(jar)], timeout=60)
+        if "java.lang.IllegalStateException: expected isolated worker callback failure" not in result:
+            raise RuntimeError("The isolated worker callback exception was not reported")
 
 # Java callers can recover through the same typed domain-error callback.
 java_test = build / "ResultJava.java"
