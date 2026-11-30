@@ -1,6 +1,6 @@
 //! Single-value conversion declarations and preparation into Flat.
 use crate::DeclFunction;
-use prebindgen_conversions::{LocalValueFunction, ValueConversion, ValueSource};
+use prebindgen_conversions::{LocalValueFunction, ScalarRange, ValueConversion, ValueSource};
 use prebindgen_flat::{same_type, type_key, Flat, Primitive, Result, Schema};
 use syn::Type;
 
@@ -68,6 +68,7 @@ impl DeclConvertSource {
         let conversion = ValueConversion {
             representation,
             source,
+            valid_range: None,
         };
         let representation = &conversion.representation;
         if same_type(
@@ -259,6 +260,7 @@ pub struct DeclConvert<Extension = std::convert::Infallible> {
     pub input: Option<DeclConvertSource>,
     /// Canonical outgoing representation, when selected.
     pub output: Option<DeclConvertSource>,
+    valid_range: Option<ScalarRange>,
     duplicate: bool,
 }
 impl<Extension> DeclConvert<Extension> {
@@ -269,6 +271,7 @@ impl<Extension> DeclConvert<Extension> {
             ty,
             input: None,
             output: None,
+            valid_range: None,
             duplicate: false,
         }
     }
@@ -279,6 +282,7 @@ impl<Extension> DeclConvert<Extension> {
             ty: self.ty,
             input: self.input,
             output: self.output,
+            valid_range: self.valid_range,
             duplicate: self.duplicate,
         }
     }
@@ -294,6 +298,38 @@ impl<Extension> DeclConvert<Extension> {
         self.output = Some(source.into());
         self
     }
+    /// Set the inclusive valid domain of the fixed-width integer representation.
+    ///
+    /// Checked adapters can reject invalid payloads and reserve excluded values
+    /// for absence. Trusted C retains its existing unchecked conversion policy.
+    pub fn valid_range(mut self, range: std::ops::RangeInclusive<impl Into<i128>>) -> Self {
+        self.valid_range = Some(ScalarRange::new(range));
+        self
+    }
+
+    /// Resolve one selected direction, including the declared domain.
+    pub fn resolve_direction<S: Schema>(
+        &self,
+        flat: &Flat<S>,
+        ty: &Type,
+        input: bool,
+    ) -> Result<ValueConversion> {
+        let source = if input { &self.input } else { &self.output };
+        let mut conversion = source
+            .as_ref()
+            .ok_or(if input {
+                "local input conversion has no input source"
+            } else {
+                "local output conversion has no output source"
+            })?
+            .resolve(flat, ty, input)?;
+        if let Some(range) = self.valid_range {
+            range.validate(&conversion.representation)?;
+        }
+        conversion.valid_range = self.valid_range;
+        Ok(conversion)
+    }
+
     /// Reject duplicate or directionally invalid conversion declarations.
     pub fn validate(&self) -> Result<()> {
         if self.duplicate {
@@ -366,7 +402,7 @@ pub fn prepare_value_conversions<S: Schema, Extension>(
                 .unwrap_or_default()
         });
         for (input, source) in [(true, decl.input.as_ref()), (false, decl.output.as_ref())] {
-            if let Some(source) = source {
+            if source.is_some() {
                 let dest = if input {
                     &mut pair.input
                 } else {
@@ -375,7 +411,7 @@ pub fn prepare_value_conversions<S: Schema, Extension>(
                 if dest.is_some() {
                     return Err(format!("duplicate conversion for `{key}`"));
                 }
-                *dest = Some(source.resolve(flat, &ty, input)?);
+                *dest = Some(decl.resolve_direction(flat, &ty, input)?);
             }
         }
     }
@@ -451,6 +487,9 @@ pub fn validate_conversion<S: Schema>(
     conversion: &ValueConversion,
     input: bool,
 ) -> Result<()> {
+    if let Some(range) = conversion.valid_range {
+        range.validate(&conversion.representation)?;
+    }
     let representation = match conversion_function(flat, &conversion.source)? {
         Some(helper) => {
             let result_value = same_type(

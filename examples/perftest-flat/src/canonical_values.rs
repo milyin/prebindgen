@@ -324,3 +324,36 @@ pub fn canonical_consume_rows_bulk(values: Vec<CanonOwned>) -> i64 {
 pub fn canonical_millis_views() -> CanonMillis {
     CanonMillis { value: 37 }
 }
+
+// Captured equivalents of the consumer's millisecond conversion helpers.
+#[prebindgen]
+pub type BoundedDuration = std::time::Duration;
+
+#[prebindgen]
+pub fn bounded_duration_from_millis(ms: u64) -> BoundedDuration {
+    BoundedDuration::from_millis(ms)
+}
+
+#[prebindgen]
+pub fn bounded_duration_to_millis(value: BoundedDuration) -> Result<u64, String> {
+    u64::try_from(value.as_millis()).map_err(|_| "Duration milliseconds exceed u64".into())
+}
+
+#[prebindgen]
+pub fn bounded_duration_optional(value: Option<BoundedDuration>) -> Option<BoundedDuration> {
+    value
+}
+
+#[prebindgen]
+pub fn bounded_duration_required(value: BoundedDuration) -> BoundedDuration {
+    value
+}
+
+#[prebindgen]
+pub fn bounded_duration_invalid(overflow: bool) -> Option<BoundedDuration> {
+    Some(if overflow {
+        BoundedDuration::from_secs(u64::MAX)
+    } else {
+        BoundedDuration::from_millis(u64::MAX)
+    })
+}

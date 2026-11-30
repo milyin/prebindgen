@@ -4256,6 +4256,19 @@ pub fn local_duration_echo(value: WireDuration) -> WireDuration {
 pub fn local_duration_overflow() -> WireDuration {
     WireDuration::from_secs(u64::MAX)
 }
+
+#[prebindgen]
+pub fn local_duration_optional(value: Option<WireDuration>) -> Option<WireDuration> {
+    value
+}
+#[prebindgen]
+pub fn local_duration_invalid(overflow: bool) -> Option<WireDuration> {
+    Some(if overflow {
+        local_duration_overflow()
+    } else {
+        WireDuration::from_millis(u64::MAX)
+    })
+}
 #[prebindgen]
 pub enum WireRecoveryMode {
     PeriodicQueries(WireDuration),

@@ -274,11 +274,7 @@ impl JniSourceResolver {
             }
             JniInputConfig::Leaf(JniInputLeafOp::ConfigConversion(decl)) => {
                 decl.validate()?;
-                let source = decl
-                    .input
-                    .as_ref()
-                    .ok_or("local input conversion has no input source")?;
-                let conversion = source.resolve(flat, ty, true)?;
+                let conversion = decl.resolve_direction(flat, ty, true)?;
                 self.resolve_input_conversion(
                     flat,
                     codec,
@@ -797,11 +793,7 @@ impl JniSourceResolver {
                 ),
             JniOutputConfig::Leaf(JniOutputLeafOp::ConfigConversion(decl)) => {
                 decl.validate()?;
-                let source = decl
-                    .output
-                    .as_ref()
-                    .ok_or("local output conversion has no output source")?;
-                let conversion = source.resolve(flat, ty, false)?;
+                let conversion = decl.resolve_direction(flat, ty, false)?;
                 self.resolve_output_conversion(
                     flat,
                     codec,
@@ -1165,6 +1157,7 @@ impl JniSourceResolver {
                 let failure_output = if let Some(name) = error {
                     let conversion = ValueConversion {
                         representation: syn::parse_quote!(String),
+                        valid_range: None,
                         source: prebindgen_conversions::ValueSource::Function(name.clone()),
                     };
                     self.resolve_output_conversion(
