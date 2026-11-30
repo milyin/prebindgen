@@ -122,115 +122,117 @@
 <a href=#122 id=122 data-nosnippet>122</a>    </span><span class="kw">pub </span>name: String,
 <a href=#123 id=123 data-nosnippet>123</a>    <span class="doccomment">/// Declaration order used when rendering functions.
 <a href=#124 id=124 data-nosnippet>124</a>    </span><span class="kw">pub </span>order: usize,
-<a href=#125 id=125 data-nosnippet>125</a>}
-<a href=#126 id=126 data-nosnippet>126</a><span class="doccomment">/// Kotlin/JNI declaration information shared by occurrences of a Rust type.
-<a href=#127 id=127 data-nosnippet>127</a></span><span class="attr">#[derive(Clone, Debug, Default)]
-<a href=#128 id=128 data-nosnippet>128</a></span><span class="kw">pub struct </span>JniType {
-<a href=#129 id=129 data-nosnippet>129</a>    <span class="doccomment">/// Standalone callback interface attached to its canonical callback type.
-<a href=#130 id=130 data-nosnippet>130</a>    /// Configured selects this type's input default; later stages retain its recipe/converter.
-<a href=#131 id=131 data-nosnippet>131</a>    </span><span class="kw">pub </span>callback:
-<a href=#132 id=132 data-nosnippet>132</a>        <span class="prelude-ty">Option</span>&lt;prebindgen_conversions::BindingState&lt;(), <span class="kw">crate</span>::JniInput, <span class="kw">crate</span>::JniInputConverter&gt;&gt;,
-<a href=#133 id=133 data-nosnippet>133</a>    <span class="doccomment">/// Input/output defaults stored on this type, including callback signatures.
-<a href=#134 id=134 data-nosnippet>134</a>    </span><span class="kw">pub </span>defaults:
-<a href=#135 id=135 data-nosnippet>135</a>        prebindgen_declarations::DeclTypeDefaults&lt;<span class="kw">crate</span>::JniInputConfig, <span class="kw">crate</span>::JniOutputConfig&gt;,
-<a href=#136 id=136 data-nosnippet>136</a>    <span class="doccomment">/// Canonical value conversions selected for this source type.
-<a href=#137 id=137 data-nosnippet>137</a>    </span><span class="kw">pub </span>conversion: prebindgen_conversions::ValueConversions,
-<a href=#138 id=138 data-nosnippet>138</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) class: <span class="prelude-ty">Option</span>&lt;Rc&lt;Class&gt;&gt;,
-<a href=#139 id=139 data-nosnippet>139</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) error_class: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#140 id=140 data-nosnippet>140</a>}
-<a href=#141 id=141 data-nosnippet>141</a>
-<a href=#142 id=142 data-nosnippet>142</a><span class="kw">impl </span>JniType {
-<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>enumeration(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Rc&lt;JniEnum&gt;&gt; {
-<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">match </span><span class="kw-2">&amp;</span><span class="self">self</span>.class.as_ref()<span class="question-mark">?</span>.representation {
-<a href=#145 id=145 data-nosnippet>145</a>            ClassRepresentation::Enum(enumeration) =&gt; <span class="prelude-val">Some</span>(enumeration),
-<a href=#146 id=146 data-nosnippet>146</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#147 id=147 data-nosnippet>147</a>        }
-<a href=#148 id=148 data-nosnippet>148</a>    }
-<a href=#149 id=149 data-nosnippet>149</a>}
-<a href=#150 id=150 data-nosnippet>150</a>
-<a href=#151 id=151 data-nosnippet>151</a><span class="doccomment">/// One JNI export attached to its original source function.
-<a href=#152 id=152 data-nosnippet>152</a></span><span class="kw">pub type </span>JniBinding&lt;I = JniInputConverter, O = JniOutputConverter&gt; =
-<a href=#153 id=153 data-nosnippet>153</a>    prebindgen_declarations::DeclBinding&lt;
-<a href=#154 id=154 data-nosnippet>154</a>        <span class="kw">crate</span>::JniInputConfig,
-<a href=#155 id=155 data-nosnippet>155</a>        <span class="kw">crate</span>::JniOutputConfig,
-<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw">crate</span>::JniInput,
-<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">crate</span>::JniOutput,
-<a href=#158 id=158 data-nosnippet>158</a>        I,
-<a href=#159 id=159 data-nosnippet>159</a>        O,
-<a href=#160 id=160 data-nosnippet>160</a>        JniFunction,
-<a href=#161 id=161 data-nosnippet>161</a>    &gt;;
-<a href=#162 id=162 data-nosnippet>162</a>
-<a href=#163 id=163 data-nosnippet>163</a><span class="comment">// Borrow the actual Flat type table, independent of its export converter types.
-<a href=#164 id=164 data-nosnippet>164</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">type </span>JniTypes = BTreeMap&lt;String, prebindgen_flat::TypeInfo&lt;JniType, data::JniField&gt;&gt;;
-<a href=#165 id=165 data-nosnippet>165</a>
-<a href=#166 id=166 data-nosnippet>166</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>handle_classes(types: <span class="kw-2">&amp;</span>JniTypes) -&gt; <span class="kw">impl </span>Iterator&lt;Item = (<span class="kw-2">&amp;</span>syn::Type, <span class="kw-2">&amp;</span>Class)&gt; {
-<a href=#167 id=167 data-nosnippet>167</a>    <span class="kw">let </span><span class="kw-2">mut </span>classes = types
-<a href=#168 id=168 data-nosnippet>168</a>        .values()
-<a href=#169 id=169 data-nosnippet>169</a>        .filter_map(|source| {
-<a href=#170 id=170 data-nosnippet>170</a>            source
-<a href=#171 id=171 data-nosnippet>171</a>                .metadata
-<a href=#172 id=172 data-nosnippet>172</a>                .class
-<a href=#173 id=173 data-nosnippet>173</a>                .as_deref()
-<a href=#174 id=174 data-nosnippet>174</a>                .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Handle { .. }))
-<a href=#175 id=175 data-nosnippet>175</a>                .map(|class| (<span class="kw-2">&amp;</span>source.ty, class))
-<a href=#176 id=176 data-nosnippet>176</a>        })
-<a href=#177 id=177 data-nosnippet>177</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#178 id=178 data-nosnippet>178</a>    <span class="comment">// Preserve emitted declaration order across captured and external types.
-<a href=#179 id=179 data-nosnippet>179</a>    </span>classes.sort_by_key(|(ty, <span class="kw">_</span>)| type_key(ty));
-<a href=#180 id=180 data-nosnippet>180</a>    classes.into_iter()
-<a href=#181 id=181 data-nosnippet>181</a>}
-<a href=#182 id=182 data-nosnippet>182</a>
-<a href=#183 id=183 data-nosnippet>183</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_handle&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#184 id=184 data-nosnippet>184</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
-<a href=#185 id=185 data-nosnippet>185</a>    ty: <span class="kw-2">&amp;</span>syn::Type,
-<a href=#186 id=186 data-nosnippet>186</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>syn::Type, <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Class)&gt; {
-<a href=#187 id=187 data-nosnippet>187</a>    <span class="kw">let </span>source = types
-<a href=#188 id=188 data-nosnippet>188</a>        .values()
-<a href=#189 id=189 data-nosnippet>189</a>        .find(|entry| prebindgen_flat::same_type(<span class="kw-2">&amp;</span>entry.ty, ty))
-<a href=#190 id=190 data-nosnippet>190</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"unregistered JNI source type `{}`"</span>, type_key(ty)))<span class="question-mark">?</span>;
-<a href=#191 id=191 data-nosnippet>191</a>    <span class="kw">let </span>class = source
-<a href=#192 id=192 data-nosnippet>192</a>        .metadata
-<a href=#193 id=193 data-nosnippet>193</a>        .class
-<a href=#194 id=194 data-nosnippet>194</a>        .as_deref()
-<a href=#195 id=195 data-nosnippet>195</a>        .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Handle { .. }))
-<a href=#196 id=196 data-nosnippet>196</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"no handle class for `{}`"</span>, type_key(ty)))<span class="question-mark">?</span>;
-<a href=#197 id=197 data-nosnippet>197</a>    <span class="prelude-val">Ok</span>((<span class="kw-2">&amp;</span>source.ty, class))
-<a href=#198 id=198 data-nosnippet>198</a>}
-<a href=#199 id=199 data-nosnippet>199</a>
-<a href=#200 id=200 data-nosnippet>200</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_type&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#201 id=201 data-nosnippet>201</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
-<a href=#202 id=202 data-nosnippet>202</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
-<a href=#203 id=203 data-nosnippet>203</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::TypeInfo&lt;JniType, data::JniField&gt;&gt; {
-<a href=#204 id=204 data-nosnippet>204</a>    types
-<a href=#205 id=205 data-nosnippet>205</a>        .get(reference.key())
-<a href=#206 id=206 data-nosnippet>206</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"missing JNI source type entry `{}`"</span>, reference.key()))
-<a href=#207 id=207 data-nosnippet>207</a>}
-<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_data_class&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#209 id=209 data-nosnippet>209</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
-<a href=#210 id=210 data-nosnippet>210</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
-<a href=#211 id=211 data-nosnippet>211</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::Record&lt;data::JniField&gt;, <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Class)&gt; {
-<a href=#212 id=212 data-nosnippet>212</a>    <span class="kw">let </span>source = source_type(types, reference)<span class="question-mark">?</span>;
-<a href=#213 id=213 data-nosnippet>213</a>    <span class="kw">let </span>class = source
-<a href=#214 id=214 data-nosnippet>214</a>        .metadata
-<a href=#215 id=215 data-nosnippet>215</a>        .class
-<a href=#216 id=216 data-nosnippet>216</a>        .as_deref()
-<a href=#217 id=217 data-nosnippet>217</a>        .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Data { .. }))
-<a href=#218 id=218 data-nosnippet>218</a>        .ok_or(<span class="string">"record conversion requires a declared data class"</span>)<span class="question-mark">?</span>;
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="kw">match </span><span class="kw-2">&amp;</span>source.definition {
-<a href=#220 id=220 data-nosnippet>220</a>        prebindgen_flat::TypeDefinition::Record(record) =&gt; <span class="prelude-val">Ok</span>((record, class)),
-<a href=#221 id=221 data-nosnippet>221</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"`{}` is not a source record"</span>, reference.key())),
-<a href=#222 id=222 data-nosnippet>222</a>    }
-<a href=#223 id=223 data-nosnippet>223</a>}
-<a href=#224 id=224 data-nosnippet>224</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_enum&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#225 id=225 data-nosnippet>225</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
-<a href=#226 id=226 data-nosnippet>226</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
-<a href=#227 id=227 data-nosnippet>227</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::PayloadEnum&lt;(), data::JniField&gt;&gt; {
-<a href=#228 id=228 data-nosnippet>228</a>    <span class="kw">match </span><span class="kw-2">&amp;</span>source_type(types, reference)<span class="question-mark">?</span>.definition {
-<a href=#229 id=229 data-nosnippet>229</a>        prebindgen_flat::TypeDefinition::PayloadEnum(enumeration) =&gt; <span class="prelude-val">Ok</span>(enumeration),
-<a href=#230 id=230 data-nosnippet>230</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#231 id=231 data-nosnippet>231</a>            <span class="string">"`{}` is not a source payload enum"</span>,
-<a href=#232 id=232 data-nosnippet>232</a>            reference.key()
-<a href=#233 id=233 data-nosnippet>233</a>        )),
-<a href=#234 id=234 data-nosnippet>234</a>    }
-<a href=#235 id=235 data-nosnippet>235</a>}
+<a href=#125 id=125 data-nosnippet>125</a>    <span class="doccomment">/// Rust parameter names whose selector alternatives receive typed Kotlin overloads.
+<a href=#126 id=126 data-nosnippet>126</a>    </span><span class="kw">pub </span>split_parameters: Vec&lt;String&gt;,
+<a href=#127 id=127 data-nosnippet>127</a>}
+<a href=#128 id=128 data-nosnippet>128</a><span class="doccomment">/// Kotlin/JNI declaration information shared by occurrences of a Rust type.
+<a href=#129 id=129 data-nosnippet>129</a></span><span class="attr">#[derive(Clone, Debug, Default)]
+<a href=#130 id=130 data-nosnippet>130</a></span><span class="kw">pub struct </span>JniType {
+<a href=#131 id=131 data-nosnippet>131</a>    <span class="doccomment">/// Standalone callback interface attached to its canonical callback type.
+<a href=#132 id=132 data-nosnippet>132</a>    /// Configured selects this type's input default; later stages retain its recipe/converter.
+<a href=#133 id=133 data-nosnippet>133</a>    </span><span class="kw">pub </span>callback:
+<a href=#134 id=134 data-nosnippet>134</a>        <span class="prelude-ty">Option</span>&lt;prebindgen_conversions::BindingState&lt;(), <span class="kw">crate</span>::JniInput, <span class="kw">crate</span>::JniInputConverter&gt;&gt;,
+<a href=#135 id=135 data-nosnippet>135</a>    <span class="doccomment">/// Input/output defaults stored on this type, including callback signatures.
+<a href=#136 id=136 data-nosnippet>136</a>    </span><span class="kw">pub </span>defaults:
+<a href=#137 id=137 data-nosnippet>137</a>        prebindgen_declarations::DeclTypeDefaults&lt;<span class="kw">crate</span>::JniInputConfig, <span class="kw">crate</span>::JniOutputConfig&gt;,
+<a href=#138 id=138 data-nosnippet>138</a>    <span class="doccomment">/// Canonical value conversions selected for this source type.
+<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="kw">pub </span>conversion: prebindgen_conversions::ValueConversions,
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) class: <span class="prelude-ty">Option</span>&lt;Rc&lt;Class&gt;&gt;,
+<a href=#141 id=141 data-nosnippet>141</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) error_class: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#142 id=142 data-nosnippet>142</a>}
+<a href=#143 id=143 data-nosnippet>143</a>
+<a href=#144 id=144 data-nosnippet>144</a><span class="kw">impl </span>JniType {
+<a href=#145 id=145 data-nosnippet>145</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>enumeration(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Rc&lt;JniEnum&gt;&gt; {
+<a href=#146 id=146 data-nosnippet>146</a>        <span class="kw">match </span><span class="kw-2">&amp;</span><span class="self">self</span>.class.as_ref()<span class="question-mark">?</span>.representation {
+<a href=#147 id=147 data-nosnippet>147</a>            ClassRepresentation::Enum(enumeration) =&gt; <span class="prelude-val">Some</span>(enumeration),
+<a href=#148 id=148 data-nosnippet>148</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#149 id=149 data-nosnippet>149</a>        }
+<a href=#150 id=150 data-nosnippet>150</a>    }
+<a href=#151 id=151 data-nosnippet>151</a>}
+<a href=#152 id=152 data-nosnippet>152</a>
+<a href=#153 id=153 data-nosnippet>153</a><span class="doccomment">/// One JNI export attached to its original source function.
+<a href=#154 id=154 data-nosnippet>154</a></span><span class="kw">pub type </span>JniBinding&lt;I = JniInputConverter, O = JniOutputConverter&gt; =
+<a href=#155 id=155 data-nosnippet>155</a>    prebindgen_declarations::DeclBinding&lt;
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw">crate</span>::JniInputConfig,
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">crate</span>::JniOutputConfig,
+<a href=#158 id=158 data-nosnippet>158</a>        <span class="kw">crate</span>::JniInput,
+<a href=#159 id=159 data-nosnippet>159</a>        <span class="kw">crate</span>::JniOutput,
+<a href=#160 id=160 data-nosnippet>160</a>        I,
+<a href=#161 id=161 data-nosnippet>161</a>        O,
+<a href=#162 id=162 data-nosnippet>162</a>        JniFunction,
+<a href=#163 id=163 data-nosnippet>163</a>    &gt;;
+<a href=#164 id=164 data-nosnippet>164</a>
+<a href=#165 id=165 data-nosnippet>165</a><span class="comment">// Borrow the actual Flat type table, independent of its export converter types.
+<a href=#166 id=166 data-nosnippet>166</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">type </span>JniTypes = BTreeMap&lt;String, prebindgen_flat::TypeInfo&lt;JniType, data::JniField&gt;&gt;;
+<a href=#167 id=167 data-nosnippet>167</a>
+<a href=#168 id=168 data-nosnippet>168</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>handle_classes(types: <span class="kw-2">&amp;</span>JniTypes) -&gt; <span class="kw">impl </span>Iterator&lt;Item = (<span class="kw-2">&amp;</span>syn::Type, <span class="kw-2">&amp;</span>Class)&gt; {
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">let </span><span class="kw-2">mut </span>classes = types
+<a href=#170 id=170 data-nosnippet>170</a>        .values()
+<a href=#171 id=171 data-nosnippet>171</a>        .filter_map(|source| {
+<a href=#172 id=172 data-nosnippet>172</a>            source
+<a href=#173 id=173 data-nosnippet>173</a>                .metadata
+<a href=#174 id=174 data-nosnippet>174</a>                .class
+<a href=#175 id=175 data-nosnippet>175</a>                .as_deref()
+<a href=#176 id=176 data-nosnippet>176</a>                .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Handle { .. }))
+<a href=#177 id=177 data-nosnippet>177</a>                .map(|class| (<span class="kw-2">&amp;</span>source.ty, class))
+<a href=#178 id=178 data-nosnippet>178</a>        })
+<a href=#179 id=179 data-nosnippet>179</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#180 id=180 data-nosnippet>180</a>    <span class="comment">// Preserve emitted declaration order across captured and external types.
+<a href=#181 id=181 data-nosnippet>181</a>    </span>classes.sort_by_key(|(ty, <span class="kw">_</span>)| type_key(ty));
+<a href=#182 id=182 data-nosnippet>182</a>    classes.into_iter()
+<a href=#183 id=183 data-nosnippet>183</a>}
+<a href=#184 id=184 data-nosnippet>184</a>
+<a href=#185 id=185 data-nosnippet>185</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_handle&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#186 id=186 data-nosnippet>186</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
+<a href=#187 id=187 data-nosnippet>187</a>    ty: <span class="kw-2">&amp;</span>syn::Type,
+<a href=#188 id=188 data-nosnippet>188</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>syn::Type, <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Class)&gt; {
+<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">let </span>source = types
+<a href=#190 id=190 data-nosnippet>190</a>        .values()
+<a href=#191 id=191 data-nosnippet>191</a>        .find(|entry| prebindgen_flat::same_type(<span class="kw-2">&amp;</span>entry.ty, ty))
+<a href=#192 id=192 data-nosnippet>192</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"unregistered JNI source type `{}`"</span>, type_key(ty)))<span class="question-mark">?</span>;
+<a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">let </span>class = source
+<a href=#194 id=194 data-nosnippet>194</a>        .metadata
+<a href=#195 id=195 data-nosnippet>195</a>        .class
+<a href=#196 id=196 data-nosnippet>196</a>        .as_deref()
+<a href=#197 id=197 data-nosnippet>197</a>        .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Handle { .. }))
+<a href=#198 id=198 data-nosnippet>198</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"no handle class for `{}`"</span>, type_key(ty)))<span class="question-mark">?</span>;
+<a href=#199 id=199 data-nosnippet>199</a>    <span class="prelude-val">Ok</span>((<span class="kw-2">&amp;</span>source.ty, class))
+<a href=#200 id=200 data-nosnippet>200</a>}
+<a href=#201 id=201 data-nosnippet>201</a>
+<a href=#202 id=202 data-nosnippet>202</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_type&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#203 id=203 data-nosnippet>203</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
+<a href=#204 id=204 data-nosnippet>204</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
+<a href=#205 id=205 data-nosnippet>205</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::TypeInfo&lt;JniType, data::JniField&gt;&gt; {
+<a href=#206 id=206 data-nosnippet>206</a>    types
+<a href=#207 id=207 data-nosnippet>207</a>        .get(reference.key())
+<a href=#208 id=208 data-nosnippet>208</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"missing JNI source type entry `{}`"</span>, reference.key()))
+<a href=#209 id=209 data-nosnippet>209</a>}
+<a href=#210 id=210 data-nosnippet>210</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_data_class&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#211 id=211 data-nosnippet>211</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
+<a href=#212 id=212 data-nosnippet>212</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
+<a href=#213 id=213 data-nosnippet>213</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::Record&lt;data::JniField&gt;, <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Class)&gt; {
+<a href=#214 id=214 data-nosnippet>214</a>    <span class="kw">let </span>source = source_type(types, reference)<span class="question-mark">?</span>;
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">let </span>class = source
+<a href=#216 id=216 data-nosnippet>216</a>        .metadata
+<a href=#217 id=217 data-nosnippet>217</a>        .class
+<a href=#218 id=218 data-nosnippet>218</a>        .as_deref()
+<a href=#219 id=219 data-nosnippet>219</a>        .filter(|class| <span class="macro">matches!</span>(class.representation, ClassRepresentation::Data { .. }))
+<a href=#220 id=220 data-nosnippet>220</a>        .ok_or(<span class="string">"record conversion requires a declared data class"</span>)<span class="question-mark">?</span>;
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">match </span><span class="kw-2">&amp;</span>source.definition {
+<a href=#222 id=222 data-nosnippet>222</a>        prebindgen_flat::TypeDefinition::Record(record) =&gt; <span class="prelude-val">Ok</span>((record, class)),
+<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"`{}` is not a source record"</span>, reference.key())),
+<a href=#224 id=224 data-nosnippet>224</a>    }
+<a href=#225 id=225 data-nosnippet>225</a>}
+<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>source_enum&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#227 id=227 data-nosnippet>227</a>    types: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniTypes,
+<a href=#228 id=228 data-nosnippet>228</a>    reference: <span class="kw-2">&amp;</span>prebindgen_flat::TypeRef,
+<a href=#229 id=229 data-nosnippet>229</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>prebindgen_flat::PayloadEnum&lt;(), data::JniField&gt;&gt; {
+<a href=#230 id=230 data-nosnippet>230</a>    <span class="kw">match </span><span class="kw-2">&amp;</span>source_type(types, reference)<span class="question-mark">?</span>.definition {
+<a href=#231 id=231 data-nosnippet>231</a>        prebindgen_flat::TypeDefinition::PayloadEnum(enumeration) =&gt; <span class="prelude-val">Ok</span>(enumeration),
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#233 id=233 data-nosnippet>233</a>            <span class="string">"`{}` is not a source payload enum"</span>,
+<a href=#234 id=234 data-nosnippet>234</a>            reference.key()
+<a href=#235 id=235 data-nosnippet>235</a>        )),
+<a href=#236 id=236 data-nosnippet>236</a>    }
+<a href=#237 id=237 data-nosnippet>237</a>}
 </code></pre></div></section></main></body></html>

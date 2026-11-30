@@ -939,7 +939,7 @@
 <a href=#939 id=939 data-nosnippet>939</a>            <span class="macro">quote!</span>()
 <a href=#940 id=940 data-nosnippet>940</a>        }
 <a href=#941 id=941 data-nosnippet>941</a>        WireNode::Annotation { meta: JniInputWireAnnotation::RField { .. } | JniInputWireAnnotation::RParam { .. }, child, .. } =&gt; receive_native_return_owners(child, types)<span class="question-mark">?</span>,
-<a href=#942 id=942 data-nosnippet>942</a>        WireNode::Branch { meta: JniInputWireBranch::RChoices | JniInputWireBranch::KSealed { .. } | JniInputWireBranch::KEnumParams { .. }, controls, children } =&gt; {
+<a href=#942 id=942 data-nosnippet>942</a>        WireNode::Branch { meta: JniInputWireBranch::RChoices | JniInputWireBranch::RExpansionChoices { .. } | JniInputWireBranch::KSealed { .. } | JniInputWireBranch::KEnumParams { .. }, controls, children } =&gt; {
 <a href=#943 id=943 data-nosnippet>943</a>            <span class="kw">let </span>selector=<span class="kw-2">&amp;</span>controls[<span class="number">0</span>].name;
 <a href=#944 id=944 data-nosnippet>944</a>            <span class="kw">let </span>scans=children.iter().enumerate().map(|(i,child)| {
 <a href=#945 id=945 data-nosnippet>945</a>                <span class="kw">let </span>scan=receive_native_return_owners(child, types)<span class="question-mark">?</span>; <span class="kw">if </span>scan.is_empty(){<span class="kw">return </span><span class="prelude-val">Ok</span>(TokenStream::new());} <span class="kw">let </span>i=i <span class="kw">as </span>i32;
