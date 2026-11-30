@@ -60,7 +60,7 @@
 <a href=#60 id=60 data-nosnippet>60</a>                ),
 <a href=#61 id=61 data-nosnippet>61</a>                CWire::Tagged { value, by_value } =&gt; <span class="macro">format!</span>(<span class="string">"tagged:{}:{by_value}"</span>, value.name),
 <a href=#62 id=62 data-nosnippet>62</a>                CWire::Enum { name, .. } =&gt; <span class="macro">format!</span>(<span class="string">"enum:{name}"</span>),
-<a href=#63 id=63 data-nosnippet>63</a>                CWire::Scalar { .. } =&gt; type_key(<span class="kw-2">&amp;</span>wire.rust_type()),
+<a href=#63 id=63 data-nosnippet>63</a>                CWire::Scalar { .. } | CWire::UninitScalar { .. } =&gt; type_key(<span class="kw-2">&amp;</span>wire.rust_type()),
 <a href=#64 id=64 data-nosnippet>64</a>                CWire::Rows =&gt; <span class="string">"rows"</span>.into(),
 <a href=#65 id=65 data-nosnippet>65</a>                CWire::View =&gt; <span class="string">"view"</span>.into(),
 <a href=#66 id=66 data-nosnippet>66</a>                CWire::SliceView { element } =&gt; {

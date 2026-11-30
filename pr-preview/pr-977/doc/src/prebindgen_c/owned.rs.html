@@ -297,7 +297,7 @@
 <a href=#297 id=297 data-nosnippet>297</a>        }
 <a href=#298 id=298 data-nosnippet>298</a>        <span class="attr">#[doc=<span class="string">"# Safety\nThe pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid."</span>]
 <a href=#299 id=299 data-nosnippet>299</a>        </span>#drop_attr <span class="kw">pub unsafe extern </span><span class="string">"C" </span><span class="kw">fn </span>#drop_rust(value:<span class="kw-2">*mut </span>#ident) {
-<a href=#300 id=300 data-nosnippet>300</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error) = ::prebindgen_runtime::boundary(|| { <span class="kw">if </span>!value.is_null() {drop(::core::ptr::replace(value <span class="kw">as </span><span class="kw-2">*mut </span>#native, #empty));} <span class="prelude-val">Ok</span>(()) }) { <span class="macro">panic!</span>(<span class="string">"C destructor failed: {}"</span>,error); }
+<a href=#300 id=300 data-nosnippet>300</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error) = ::prebindgen_runtime::boundary(|| { <span class="kw">if </span>!value.is_null() {<span class="kw">let </span>_previous = ::core::ptr::replace(value <span class="kw">as </span><span class="kw-2">*mut </span>#native, #empty);} <span class="prelude-val">Ok</span>(()) }) { <span class="macro">panic!</span>(<span class="string">"C destructor failed: {}"</span>,error); }
 <a href=#301 id=301 data-nosnippet>301</a>        }
 <a href=#302 id=302 data-nosnippet>302</a>    });
 <a href=#303 id=303 data-nosnippet>303</a>    header.push_str(<span class="kw-2">&amp;</span>c);
