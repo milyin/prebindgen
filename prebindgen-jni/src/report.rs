@@ -4,6 +4,7 @@ use prebindgen_conversions::{BoundFunction, ValueSource, Wire, WireNode};
 use std::borrow::Cow;
 use std::fmt::{Debug, Write};
 
+mod coverage;
 mod plans;
 
 /// Deterministic diagnostics produced by [`JniGenBuilder::build_with_report`].
@@ -26,8 +27,7 @@ impl JniSurfaceReport {
 
 #[derive(Default)]
 pub(crate) struct ReportBuilder {
-    captures: BTreeSet<String>,
-    pub(crate) helper_candidates: BTreeSet<String>,
+    captures: coverage::CapturedFunctions,
     pub(crate) constant_sources: BTreeSet<String>,
     exports: BTreeMap<String, Vec<String>>,
     plans: plans::Plans,
@@ -35,13 +35,7 @@ pub(crate) struct ReportBuilder {
 
 impl ReportBuilder {
     pub(crate) fn capture_functions(&mut self, items: &[(syn::Item, prebindgen::SourceLocation)]) {
-        self.captures.extend(items.iter().filter_map(|(item, _)| {
-            if let syn::Item::Fn(function) = item {
-                Some(function.sig.ident.to_string())
-            } else {
-                None
-            }
-        }));
+        self.captures.record(items);
     }
 
     pub(crate) fn capture_plans(&mut self, flat: &JniBindings) {
@@ -117,8 +111,9 @@ impl ReportBuilder {
     pub(crate) fn finish(
         mut self,
         flat: &JniBindings,
+        rust: &str,
         excluded: impl Fn(&str) -> bool,
-    ) -> JniSurfaceReport {
+    ) -> Result<JniSurfaceReport> {
         let mut markdown = format!(
             "# Resolved JNI surface\n\nBase package: `{}`\n",
             flat.metadata.package
@@ -180,14 +175,14 @@ impl ReportBuilder {
 
         markdown.push_str("\n## Source function coverage\n\n");
         markdown.push_str("| Function | Status |\n| --- | --- |\n");
-        self.captures.extend(
-            flat.functions
-                .keys()
-                .filter(|name| !constant_getters.contains_key(*name))
-                .cloned(),
-        );
+        for (name, function) in &flat.functions {
+            if !constant_getters.contains_key(name) {
+                self.captures.record_path(name, &function.path);
+            }
+        }
+        let referenced = self.captures.emitted_references(rust)?;
         let mut unbound = Vec::new();
-        for name in &self.captures {
+        for name in self.captures.names() {
             let function = flat.functions.get(name);
             let status = if function.is_some_and(|f| !f.metadata.is_empty())
                 || self.constant_sources.contains(name)
@@ -195,7 +190,7 @@ impl ReportBuilder {
                 "Bound"
             } else if excluded(name) {
                 "Intentionally excluded"
-            } else if function.is_some() && self.helper_candidates.contains(name) {
+            } else if referenced.contains(name) {
                 "Selected helper"
             } else {
                 unbound.push(name.clone());
@@ -203,7 +198,7 @@ impl ReportBuilder {
             };
             writeln!(markdown, "| `{name}` | {status} |").unwrap();
         }
-        JniSurfaceReport { unbound, markdown }
+        Ok(JniSurfaceReport { unbound, markdown })
     }
 }
 

@@ -261,3 +261,145 @@ fn report_resolves_explicit_local_helpers_without_claiming_same_named_captures()
     );
     assert_eq!(report.unbound_functions(), &["read"]);
 }
+
+#[test]
+fn unused_constructor_declaration_does_not_hide_unbound_capture() {
+    let source = "
+        pub type Item = i64;
+        pub type Part = i32;
+        pub fn unused_make(value: Part) -> Item { 0 }
+        pub fn make_part(value: String) -> Part { 0 }
+        pub fn ping() -> i64 { 1 }
+        pub fn consume(item: Item) -> i64 { item }
+    ";
+    let builder = |used| {
+        let mut package = package!().fun(fun!(ping));
+        if used {
+            package = package.fun(fun!(consume));
+        }
+        JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .expand(expand_param!(Item).variant(fun!(unused_make)))
+            .expand(expand_param!(Part).variant(fun!(make_part)))
+            .package(package)
+    };
+    for used in [false, true] {
+        let ordinary = builder(used).build().unwrap();
+        let (reported, report) = builder(used).build_with_report(|_| false).unwrap();
+        assert_eq!(ordinary.rust, reported.rust);
+        assert_eq!(ordinary.kotlin, reported.kotlin);
+        let status = if used { "Selected helper" } else { "Unbound" };
+        for helper in ["unused_make", "make_part"] {
+            assert!(report
+                .markdown()
+                .contains(&format!("| `{helper}` | {status} |")));
+        }
+        if used {
+            assert!(report.unbound_functions().is_empty());
+        } else {
+            assert_eq!(
+                report.unbound_functions(),
+                &["consume", "make_part", "unused_make"]
+            );
+        }
+    }
+
+    let (_, report) = builder(true)
+        .build_with_report(|name| matches!(name, "consume" | "make_part"))
+        .unwrap();
+    assert!(report.markdown().contains("| `consume` | Bound |"));
+    assert!(report
+        .markdown()
+        .contains("| `make_part` | Intentionally excluded |"));
+}
+
+#[test]
+fn coverage_tracks_emitted_conversion_projection_and_error_helpers() {
+    let source = "
+        pub type Item = i32;
+        pub type View = String;
+        pub type Error = i64;
+        pub fn from_text(value: String) -> Item { 1 }
+        pub fn to_number(item: &Item) -> u32 { 1 }
+        pub fn view_item(view: &View) -> Item { 1 }
+        pub fn message(error: &Error) -> String { String::new() }
+        pub fn ping() -> i64 { 1 }
+        pub fn render(item: Item) -> Result<View, Error> { Ok(String::new()) }
+    ";
+    let builder = |used| {
+        let mut package = package!().fun(fun!(ping));
+        if used {
+            package = package.fun(fun!(render));
+        }
+        JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .convert(
+                convert!(Item)
+                    .input(fun!(from_text))
+                    .output(fun!(to_number)),
+            )
+            .expand(expand_return!(View).field(fun!(view_item)))
+            .error_mapper(syn::parse_quote!(Error), fun!(message))
+            .package(package)
+    };
+    for used in [false, true] {
+        let ordinary = builder(used).build().unwrap();
+        let (reported, report) = builder(used).build_with_report(|_| false).unwrap();
+        assert_eq!(ordinary.rust, reported.rust);
+        assert_eq!(ordinary.kotlin, reported.kotlin);
+        let status = if used { "Selected helper" } else { "Unbound" };
+        for helper in ["from_text", "to_number", "view_item", "message"] {
+            assert!(
+                report
+                    .markdown()
+                    .contains(&format!("| `{helper}` | {status} |")),
+                "{}",
+                report.markdown()
+            );
+        }
+        if used {
+            assert!(report.unbound_functions().is_empty());
+        }
+    }
+}
+
+#[test]
+fn coverage_keeps_helper_attribution_for_each_export_of_one_source() {
+    let source = "
+        pub fn read(value: i64) -> i64 { value }
+        pub fn from_a(value: String) -> i64 { 1 }
+        pub fn from_b(value: String) -> i64 { 2 }
+    ";
+    let builder =
+        || {
+            JniGen::builder()
+                .items(items(source))
+                .set_package_prefix("test")
+                .package(DeclJniPackage::new("a").fun(
+                    fun!(read).expand_param("value", expand_param!(i64).variant(fun!(from_a))),
+                ))
+                .package(DeclJniPackage::new("b").fun(
+                    fun!(read).expand_param("value", expand_param!(i64).variant(fun!(from_b))),
+                ))
+        };
+    let ordinary = builder().build().unwrap();
+    let (reported, report) = builder().build_with_report(|_| false).unwrap();
+    assert_eq!(ordinary.rust, reported.rust);
+    assert_eq!(ordinary.kotlin, reported.kotlin);
+    assert!(report.unbound_functions().is_empty());
+    let markdown = report.markdown();
+    for (package, helper) in [("a", "from_a"), ("b", "from_b")] {
+        let heading = format!("## `test.{package}`");
+        let entry = markdown
+            .split_once(&heading)
+            .unwrap()
+            .1
+            .split("\n## ")
+            .next()
+            .unwrap();
+        assert!(entry.contains(&format!("constructor {helper}(")), "{entry}");
+        assert!(markdown.contains(&format!("| `{helper}` | Selected helper |")));
+    }
+}

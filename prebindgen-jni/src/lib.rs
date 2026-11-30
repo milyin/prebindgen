@@ -595,9 +595,6 @@ impl JniGenBuilder {
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
             .collect();
-        if let Some(report) = &mut report {
-            report.helper_candidates.extend(references.iter().cloned());
-        }
         let (mut flat, mut callback_sources, source_module) =
             match (self.flat, self.source, self.items) {
                 (Some(flat), None, None) => (flat, Vec::new(), None),
@@ -831,8 +828,9 @@ impl JniGenBuilder {
     ///
     /// The exclusion predicate receives the short name of a captured function
     /// without an export. It acknowledges intentional exclusions for this report
-    /// only. The report also exposes unexpected unbound functions so callers can
-    /// issue warnings or enforce their own policy. With [`Self::flat`], the
+    /// only. Qualified references in emitted Rust establish helper coverage.
+    /// The report exposes unexpected unbound functions so callers can issue
+    /// warnings or enforce their own policy. With [`Self::flat`], the
     /// inventory is limited to the functions supplied in that model.
     pub fn build_with_report(
         self,
@@ -843,7 +841,8 @@ impl JniGenBuilder {
         report.capture_plans(&flat);
         let flat = compile(flat)?;
         let generation = generate_bindings(&flat, Some(&mut report))?;
-        Ok((generation, report.finish(&flat, excluded)))
+        let report = report.finish(&flat, &generation.rust, excluded)?;
+        Ok((generation, report))
     }
 }
 /// A foreign class representation, independent of its Rust definition kind.
