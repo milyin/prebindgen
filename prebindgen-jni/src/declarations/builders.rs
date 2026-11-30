@@ -42,6 +42,11 @@ impl JniBulkExpansion for DeclJniExpandReturn {
     }
 }
 /// Start input expansion using this adapter's node constructors.
+///
+/// A constructor alternative can return the target value directly or return
+/// `Result<T, E>` with the target as its success type. The generated Rust code
+/// requires a stringifiable error (`E: ToString`) and routes it through the
+/// binding-error path before invoking the source function.
 pub fn expand_param(ty: Type) -> DeclJniExpandParam {
     prebindgen_declarations::DeclExpandParam::new(
         ty,

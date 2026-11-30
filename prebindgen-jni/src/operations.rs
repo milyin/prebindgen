@@ -13,6 +13,8 @@ pub struct JniInputOps;
 #[derive(Clone, Debug)]
 pub struct JniOutputOps;
 impl InputOps for JniInputOps {
+    const FALLIBLE_CONSTRUCTORS: bool = true;
+
     type Leaf = JniInputLeafOp;
     type Unary = JniInputUnary;
     type Branch = JniInputBranch;

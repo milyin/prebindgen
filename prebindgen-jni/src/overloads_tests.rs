@@ -4,6 +4,8 @@ fn builder() -> JniGenBuilder {
     let source = syn::parse_file(
         "pub type Item = i64;
          pub fn text(value: String) -> Item { 0 }
+         pub fn try_text(value: String) -> Result<Item, String> { unimplemented!() }
+         pub fn wrong_ok(value: String) -> Result<bool, String> { unimplemented!() }
          pub fn texts(value: Vec<String>) -> Item { 0 }
          pub fn numbers(value: Vec<i64>) -> Item { 0 }
          pub fn number(value: i64) -> Item { 0 }
@@ -30,6 +32,44 @@ fn builder() -> JniGenBuilder {
                 .map(|item| (item, Default::default())),
         )
         .set_package_prefix("test")
+}
+
+#[test]
+fn fallible_constructor_reuses_the_selector_abi_and_checks_its_ok_type() {
+    let generate = |constructor: &str, split| {
+        let f = fun!(inspect).expand_param(
+            "value",
+            expand_param!(Item)
+                .variant(DeclJniFunction::new(syn::parse_str(constructor).unwrap()))
+                .variant_self(),
+        );
+        builder()
+            .package(package!().class(ptr_class!(Item)).fun(if split {
+                f.split_on_param("value")
+            } else {
+                f
+            }))
+            .build()
+    };
+    let selector = generate("try_text", false).unwrap();
+    let typed = generate("try_text", true).unwrap();
+    assert_eq!(selector.rust, typed.rust);
+    assert_eq!(
+        selector.kotlin["test/JNINative.kt"],
+        typed.kotlin["test/JNINative.kt"]
+    );
+    assert_eq!(
+        typed.kotlin["test/Functions.kt"]
+            .matches("public fun inspect(")
+            .count(),
+        3
+    );
+    let error = generate("wrong_ok", true).err().unwrap();
+    assert!(error.contains("alternative 0: constructor `wrong_ok`"));
+    assert!(
+        error.contains("with Ok payload `bool`, expected `crate :: Item`"),
+        "{error}"
+    );
 }
 
 #[test]
