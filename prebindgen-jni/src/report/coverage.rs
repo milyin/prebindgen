@@ -94,6 +94,13 @@ impl EmittedReferences<'_> {
             _ => self.visit_expr_mut(condition),
         }
     }
+
+    fn visit_condition_body(&mut self, condition: &mut Expr, body: &mut syn::Block) {
+        self.scopes.push(Scope::default());
+        self.visit_condition(condition);
+        self.visit_block_mut(body);
+        self.scopes.pop();
+    }
 }
 
 impl VisitMut for EmittedReferences<'_> {
@@ -136,13 +143,14 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_expr_if_mut(&mut self, expr: &mut syn::ExprIf) {
-        self.scopes.push(Scope::default());
-        self.visit_condition(&mut expr.cond);
-        self.visit_block_mut(&mut expr.then_branch);
-        self.scopes.pop();
+        self.visit_condition_body(&mut expr.cond, &mut expr.then_branch);
         if let Some((_, otherwise)) = &mut expr.else_branch {
             self.visit_expr_mut(otherwise);
         }
+    }
+
+    fn visit_expr_while_mut(&mut self, expr: &mut syn::ExprWhile) {
+        self.visit_condition_body(&mut expr.cond, &mut expr.body);
     }
 
     fn visit_expr_for_loop_mut(&mut self, expr: &mut syn::ExprForLoop) {

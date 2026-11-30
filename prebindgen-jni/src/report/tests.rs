@@ -631,6 +631,53 @@ fn for_patterns_shadow_aliases_only_in_the_loop_body() {
     ]);
 }
 
+#[test]
+fn while_let_patterns_shadow_aliases_only_after_a_successful_binding() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!({
+                let mut item = Some(|_: String| 7i64);
+                let mut result = 0i64;
+                while let Some(selected) = item.take() {
+                    result = selected(String::new());
+                }
+                result
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                let mut items = [String::from("abc")].into_iter();
+                let mut result = 0i64;
+                while let Some(selected) = items.next().map(|value| selected(value)) {
+                    result = selected;
+                }
+                result
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                let mut item = Some(|_: String| 7i64);
+                while let Some(selected) = item.take() {
+                    selected(String::new());
+                }
+                selected(String::new())
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                while selected(String::new()) > 0 {
+                    break;
+                }
+                0i64
+            }),
+            true,
+        ),
+    ]);
+}
+
 fn assert_pattern_coverage<const N: usize>(cases: [(syn::Expr, bool); N]) {
     for (expression, selected) in cases {
         assert_constant_coverage(
