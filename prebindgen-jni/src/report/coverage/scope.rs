@@ -30,6 +30,7 @@ impl Path {
 pub(super) struct Scope {
     imports: BTreeMap<String, Path>,
     modules: BTreeSet<String>,
+    type_parameters: BTreeSet<String>,
     values: BTreeSet<String>,
     bindings: BTreeSet<String>,
     has_glob: bool,
@@ -147,8 +148,18 @@ impl Scope {
         Bindings(&mut self.bindings).visit_pat_mut(pattern);
     }
 
+    pub(super) fn generics(generics: &syn::Generics) -> Self {
+        Self {
+            type_parameters: generics
+                .type_params()
+                .map(|param| param.ident.to_string())
+                .collect(),
+            ..Self::default()
+        }
+    }
+
     pub(super) fn function(signature: &mut syn::Signature) -> Self {
-        let mut scope = Self::default();
+        let mut scope = Self::generics(&signature.generics);
         for argument in &mut signature.inputs {
             if let syn::FnArg::Typed(argument) = argument {
                 scope.bind_pattern(&mut argument.pat);
@@ -191,6 +202,11 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
         let single = path.parts.len() == 1;
         let mut imported = None;
         for (index, scope) in scopes.iter().enumerate().rev() {
+            // A generic type root is a type, rather than a module or extern crate.
+            // Imports resolve item paths and cannot bind a generic parameter.
+            if !single && !importing && scope.type_parameters.contains(root) {
+                return None;
+            }
             let shadowed = if single {
                 !is_macro
                     && (scope.values.contains(root) || !importing && scope.bindings.contains(root))

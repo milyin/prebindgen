@@ -88,7 +88,14 @@ impl Location {
 pub(super) struct References<'a> {
     pub(super) found: BTreeMap<String, BTreeSet<(String, &'a Location)>>,
     pub(super) unknown: BTreeSet<String>,
-    pub(super) uncertain: BTreeSet<String>,
+    uncertain: BTreeSet<String>,
+    unattributed_glob_call: bool,
+}
+
+impl References<'_> {
+    pub(super) fn is_uncertain(&self, name: &str) -> bool {
+        self.unattributed_glob_call || self.uncertain.contains(name)
+    }
 }
 
 struct EmittedReferences<'a> {
@@ -155,6 +162,16 @@ impl EmittedReferences<'_> {
                     Some(name),
                     &expr.path,
                     "unqualified callable path unresolved",
+                );
+            } else if direct_call && path.glob_ambiguous {
+                // A glob may have renamed the callable. Its unresolved call
+                // can affect any otherwise uncovered capture.
+                self.references.unattributed_glob_call = true;
+                self.unknown_at(
+                    location,
+                    None,
+                    &expr.path,
+                    "callable identity unresolved through glob import",
                 );
             }
             return;
@@ -284,6 +301,18 @@ impl VisitMut for EmittedReferences<'_> {
     fn visit_item_fn_mut(&mut self, function: &mut syn::ItemFn) {
         self.scopes.push(Scope::function(&mut function.sig));
         syn::visit_mut::visit_item_fn_mut(self, function);
+        self.scopes.pop();
+    }
+
+    fn visit_item_impl_mut(&mut self, item: &mut syn::ItemImpl) {
+        self.scopes.push(Scope::generics(&item.generics));
+        syn::visit_mut::visit_item_impl_mut(self, item);
+        self.scopes.pop();
+    }
+
+    fn visit_item_trait_mut(&mut self, item: &mut syn::ItemTrait) {
+        self.scopes.push(Scope::generics(&item.generics));
+        syn::visit_mut::visit_item_trait_mut(self, item);
         self.scopes.pop();
     }
 

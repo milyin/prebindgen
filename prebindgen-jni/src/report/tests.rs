@@ -966,3 +966,74 @@ fn glob_imports_cannot_prove_a_relative_external_callable() {
         assert!(known.coverage_is_complete(), "{}", known.markdown());
     }
 }
+
+#[test]
+fn generic_type_parameters_shadow_relative_callable_roots() {
+    let bound = constant_report(
+        syn::parse_quote!({
+            trait Local {
+                fn make(_: String) -> i64;
+            }
+            struct Concrete;
+            impl Local for Concrete {
+                fn make(_: String) -> i64 {
+                    7
+                }
+            }
+            fn run<source_api: Local>() -> i64 {
+                source_api::make(String::new())
+            }
+            run::<Concrete>()
+        }),
+        Some("source-api"),
+    );
+    assert!(bound.markdown().contains("| `make` | Unbound |"));
+    assert!(!bound.coverage_is_complete());
+
+    let absolute = constant_report(
+        syn::parse_quote!({
+            fn run<source_api>() -> i64 {
+                ::source_api::make(String::new())
+            }
+            run::<()>()
+        }),
+        Some("source-api"),
+    );
+    assert!(absolute.markdown().contains("| `make` | Selected helper |"));
+    assert!(absolute.coverage_is_complete());
+}
+
+#[test]
+fn a_glob_call_with_no_matching_spelling_is_uncertain() {
+    let relative = constant_report(
+        syn::parse_quote!({
+            mod local {
+                pub use ::source_api::make as selected;
+            }
+            use local::*;
+            selected(String::new())
+        }),
+        Some("source-api"),
+    );
+    assert!(relative.markdown().contains("| `make` | Unknown |"));
+    assert!(relative.markdown().contains("| `ping` | Bound |"));
+    assert_eq!(relative.unbound_functions(), &["make"]);
+    assert!(!relative.coverage_is_complete());
+    let [site] = relative.unknown_callable_sites() else {
+        panic!("{}", relative.markdown());
+    };
+    assert!(site.contains("constant initializer"));
+    assert!(site.contains("public val `value`"));
+    assert!(site.contains("selected"));
+    assert!(site.contains("glob import"));
+
+    let explicit = constant_report(
+        syn::parse_quote!({
+            use ::source_api::make as selected;
+            selected(String::new())
+        }),
+        Some("source-api"),
+    );
+    assert!(explicit.markdown().contains("| `make` | Selected helper |"));
+    assert!(explicit.coverage_is_complete());
+}

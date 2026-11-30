@@ -224,7 +224,7 @@ impl ReportBuilder {
                 "Selected helper"
             } else {
                 unbound.push(name.clone());
-                if referenced.uncertain.contains(name) {
+                if referenced.is_uncertain(name) {
                     "Unknown"
                 } else {
                     "Unbound"
