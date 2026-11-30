@@ -4,6 +4,7 @@ use syn::visit_mut::VisitMut;
 #[derive(Clone)]
 pub(super) struct Path {
     absolute: bool,
+    pub(super) glob_ambiguous: bool,
     pub(super) parts: Vec<String>,
 }
 
@@ -11,6 +12,7 @@ impl Path {
     pub(super) fn from_syn(path: &syn::Path) -> Self {
         Self {
             absolute: path.leading_colon.is_some(),
+            glob_ambiguous: false,
             parts: path
                 .segments
                 .iter()
@@ -48,6 +50,7 @@ impl Scope {
                         local.to_string(),
                         Path {
                             absolute: true,
+                            glob_ambiguous: false,
                             parts: vec![item.ident.to_string()],
                         },
                     );
@@ -129,7 +132,14 @@ impl Scope {
             parts.push(name.to_owned());
         }
         if !parts.is_empty() {
-            self.imports.insert(local, Path { absolute, parts });
+            self.imports.insert(
+                local,
+                Path {
+                    absolute,
+                    glob_ambiguous: false,
+                    parts,
+                },
+            );
         }
     }
 
@@ -175,22 +185,24 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
     }
     let mut seen = BTreeSet::new();
     let mut importing = false;
-    while !path.rooted() {
+    let mut competing_glob = false;
+    'resolve: while !path.rooted() {
         let root = path.parts.first()?;
         let single = path.parts.len() == 1;
         let mut imported = None;
-        let mut glob_in_scope = false;
         for (index, scope) in scopes.iter().enumerate().rev() {
-            if single
-                && !is_macro
-                && (scope.values.contains(root) || !importing && scope.bindings.contains(root))
-            {
+            let shadowed = if single {
+                !is_macro
+                    && (scope.values.contains(root) || !importing && scope.bindings.contains(root))
+            } else {
+                scope.modules.contains(root)
+            };
+            if shadowed {
+                if competing_glob {
+                    break 'resolve;
+                }
                 return None;
             }
-            if !single && scope.modules.contains(root) {
-                return None;
-            }
-            glob_in_scope |= scope.has_glob;
             if let Some(target) = scope.imports.get(root) {
                 // An import binding its own crate name can resolve in the enclosing scope.
                 if !seen.insert((index, root.clone())) {
@@ -199,18 +211,18 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
                 imported = Some((index, target.clone()));
                 break;
             }
+            // A closer glob can supply the root. An explicit import in the
+            // same scope takes precedence over that scope's glob imports.
+            competing_glob |= scope.has_glob;
         }
         let Some((index, mut target)) = imported else {
-            // A glob can supply a bare macro instead of the prelude macro.
-            if is_macro && single && glob_in_scope {
-                return None;
-            }
-            return Some(path);
+            break;
         };
         target.parts.extend(path.parts.into_iter().skip(1));
         path = target;
         scopes = &scopes[..=index];
         importing = true;
     }
+    path.glob_ambiguous = competing_glob;
     Some(path)
 }

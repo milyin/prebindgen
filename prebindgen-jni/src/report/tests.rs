@@ -905,3 +905,64 @@ fn opaque_sites_prevent_complete_coverage_with_no_unbound_functions() {
     assert_eq!(report.unknown_callable_sites().len(), 1);
     assert!(!report.coverage_is_complete());
 }
+
+#[test]
+fn glob_imports_cannot_prove_a_relative_external_callable() {
+    let report = |expression: syn::Expr| {
+        constant_report(
+            syn::parse_quote!({
+                mod local {
+                    pub mod source_api {
+                        pub fn make(_: String) -> i64 { 7 }
+                    }
+                }
+                use local::*;
+                #expression
+            }),
+            Some("source-api"),
+        )
+    };
+    let relative = report(syn::parse_quote!(source_api::make(String::new())));
+    assert!(relative.markdown().contains("| `make` | Unknown |"));
+    assert_eq!(relative.unbound_functions(), &["make"]);
+    assert!(!relative.coverage_is_complete());
+    let [site] = relative.unknown_callable_sites() else {
+        panic!("{}", relative.markdown());
+    };
+    assert!(site.contains("public val `value`"));
+    assert!(site.contains("constant initializer"));
+    assert!(site.contains("source_api :: make"));
+    assert!(site.contains("glob import may supply a different callable path root"));
+
+    let nearer_glob = constant_report(
+        syn::parse_quote!({
+            mod source_api {
+                pub fn make(_: String) -> i64 {
+                    7
+                }
+            }
+            mod imported {
+                pub use ::source_api;
+            }
+            {
+                use imported::*;
+                source_api::make(String::new())
+            }
+        }),
+        Some("source-api"),
+    );
+    assert!(nearer_glob.markdown().contains("| `make` | Unknown |"));
+    assert!(!nearer_glob.coverage_is_complete());
+
+    for expression in [
+        syn::parse_quote!(::source_api::make(String::new())),
+        syn::parse_quote!({
+            use ::source_api as selected;
+            selected::make(String::new())
+        }),
+    ] {
+        let known = report(expression);
+        assert!(known.markdown().contains("| `make` | Selected helper |"));
+        assert!(known.coverage_is_complete(), "{}", known.markdown());
+    }
+}

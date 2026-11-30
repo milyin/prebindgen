@@ -108,16 +108,26 @@ impl EmittedReferences<'_> {
             .location
             .filter(|location| location.role == CONSTANT_GETTER)
         {
-            if let Some(name) = name {
-                self.references.uncertain.insert(name.to_owned());
-            }
-            self.references.unknown.insert(format!(
-                "`{}` ({}), `` {} `` — {reason}",
-                location.export,
-                location.role,
-                syntax.into_token_stream()
-            ));
+            self.unknown_at(location, name, syntax, reason);
         }
+    }
+
+    fn unknown_at(
+        &mut self,
+        location: &Location,
+        name: Option<&str>,
+        syntax: impl ToTokens,
+        reason: &str,
+    ) {
+        if let Some(name) = name {
+            self.references.uncertain.insert(name.to_owned());
+        }
+        self.references.unknown.insert(format!(
+            "`{}` ({}), `` {} `` — {reason}",
+            location.export,
+            location.role,
+            syntax.into_token_stream()
+        ));
     }
 
     fn reference(&mut self, expr: &syn::ExprPath, direct_call: bool) {
@@ -153,7 +163,14 @@ impl EmittedReferences<'_> {
             return;
         };
         if paths.contains(&path.parts) {
-            if direct_call {
+            if path.glob_ambiguous {
+                self.unknown_at(
+                    location,
+                    Some(name),
+                    &expr.path,
+                    "glob import may supply a different callable path root",
+                );
+            } else if direct_call {
                 self.references
                     .found
                     .entry(name.clone())
@@ -301,7 +318,9 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_macro_mut(&mut self, invocation: &mut syn::Macro) {
-        let name = self.resolve(&invocation.path, true);
+        let name = self
+            .resolve(&invocation.path, true)
+            .filter(|path| !path.glob_ambiguous);
         let name = name.as_ref().and_then(|path| match path.parts.as_slice() {
             [name] => Some(name.as_str()),
             [root, name] if root == "std" || root == "core" => Some(name.as_str()),
