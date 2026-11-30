@@ -396,23 +396,33 @@ cloning or allocating. Optional references use null for absence. This also works
 in the success value of `Result`. The C caller must
 keep the referenced storage alive at a stable address and obey Rust's aliasing
 rules, including exclusive access while using a mutable borrow. Never free or
-pass a borrowed pointer to a consuming function. These rules also apply to shared
-C callback arguments, whose loans last only for the callback invocation. JNI
-diagnoses unconfigured borrowed opaque outputs; select an explicit owning copy
-or expand the referenced value into fields.
+pass a borrowed pointer to a consuming function. These rules also apply to direct
+shared and mutable opaque C callback arguments, whose loans last only for the
+callback invocation. JNI diagnoses unconfigured borrowed opaque outputs. Select
+an explicit owning copy or expand the referenced value into fields.
 For example, a function returning `&Child` can
 use `.expand_return(expand_return!(Child).field(fun!(child_name)))` to deliver a
 name instead of a child pointer/handle. Explicit borrowed projections select
-independent owning copies for opaque leaves. Mutable callback arguments and
-mutable value/collection conversions requiring
-copying or write-back remain unsupported. JNI rejects mutable reference returns
-instead of replacing them with independently owned copies.
+independent owning copies for opaque leaves. Mutable value/collection conversions
+requiring copying or write-back remain unsupported. JNI rejects mutable reference
+returns.
 For direct loans, reference inputs must use persistent opaque pointers or borrowed
-text/byte buffers. A reference input reconstructed from record fields, a collection
-or a constructor can own temporary storage, so generation rejects lending from
-such a call unless the return is explicitly `'static`. Select an independent copy
+text, byte or compatible numeric views. A reference input reconstructed from
+record fields, a collection or a constructor can own temporary storage, so
+generation rejects lending from such a call unless the return is explicitly
+`'static`. Select an independent copy
 with `.expand_return(expand_return!(Child).field_self_cloned())` when `Child: Clone`.
 This check runs during generation and adds no runtime bookkeeping.
+
+C functions take or return `&mut [T]` and `&mut [T; N]` through writable
+`<prefix>_<type>_slice_view_mut` descriptors for layout-compatible integer and
+floating-point types. Mutable byte slices use `<prefix>_buffer_view_mut`.
+The descriptor points to the original storage. Give a fixed-array input exactly
+`N` elements. The storage must be initialized, aligned, and live, with exclusive
+access throughout the call and until any returned loan's last use. Release the
+underlying storage only through its actual owner. An empty input can use a null
+data pointer.
+
 This changes unexpanded C opaque-reference returns from owning copies to loans.
 Existing C callers must stop freeing or consuming these results and retain their
 source owner, or select the explicit copy projection above. Explicit `'static`
@@ -1139,7 +1149,7 @@ an object array. Multi-output delivery uses a builder lambda, outside input
 locks; a throwing builder closes output handles, including escaped references.
 Further JNI object-array ABI optimization remains separate work.
 
-C source callback parameters, data-carrying enums, maps/sets, mutable text views, mutable byte inputs, methods,
+C source callback parameters, data-carrying enums, maps/sets, mutable text views, methods,
 `convert!`, field renaming, local function declarations, split
 overloads and shared selector argument storage remain outside this subset.
 

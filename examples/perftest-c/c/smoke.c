@@ -14,6 +14,7 @@ static perftest_buffer_view bytes_view(const perftest_owned_vec_u8_672e72343c1b4
 #include "inline_owners.h"
 #include "mutable_byte_views.h"
 #include "numeric_loans.h"
+#include "mutable_loans.h"
 #include "shared_inputs.h"
 #include "output_owners.h"
 #include "buffer_inputs.h"
@@ -553,6 +554,8 @@ int main(void) {
     check_optional_payloads_and_rows();
     check_canonical_values();
     check_numeric_loans();
+    check_mutable_numeric_loans();
+    check_mutable_opaque_callback();
     check_shared_inputs();
     check_inline_owners();
     check_uninit_storage();

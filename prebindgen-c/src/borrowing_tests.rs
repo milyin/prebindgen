@@ -105,3 +105,106 @@ fn cow_constructor_temporaries_cannot_back_escaping_c_loans() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn mutable_numeric_inputs_and_outputs_use_writable_views() {
+    for element in [
+        "i8", "i16", "i32", "i64", "isize", "u8", "u16", "u32", "u64", "usize", "f32", "f64",
+    ] {
+        let source = format!(
+            "pub fn slice(v:&mut [{element}])->&mut [{element}]{{}}
+            pub fn fixed(v:&mut [{element};3])->&mut [{element};3]{{}}"
+        );
+        let generated = Cbindgen::new(model(&source))
+            .function(fun!(slice))
+            .panic()
+            .function(fun!(fixed))
+            .panic()
+            .build()
+            .unwrap();
+        let numeric = format!("pb_{element}_slice_view_mut");
+        let slice = if element == "u8" {
+            "pb_buffer_view_mut"
+        } else {
+            &numeric
+        };
+        assert!(generated
+            .header
+            .contains(&format!("{slice} pb_slice({slice} ")));
+        assert!(generated
+            .header
+            .contains(&format!("{numeric} pb_fixed({numeric} ")));
+        assert!(!generated.rust.contains("OutputRows"));
+        assert!(!generated.header.contains("rows_free"));
+    }
+}
+
+#[test]
+fn incompatible_mutable_collection_inputs_and_outputs_remain_rejected() {
+    for ty in ["[bool]", "[char; 2]", "[i128]", "[u128; 2]", "[Item]"] {
+        let source =
+            format!("pub struct Item{{pub id:i64}} pub fn loan(v:&mut {ty})->&mut {ty}{{}}");
+        assert!(
+            Cbindgen::new(model(&source))
+                .function(fun!(loan))
+                .panic()
+                .build()
+                .is_err(),
+            "{ty}"
+        );
+        let source = format!("pub struct Item{{pub id:i64}} pub fn loan()->&'static mut {ty}{{}}");
+        assert!(
+            Cbindgen::new(model(&source))
+                .function(fun!(loan))
+                .panic()
+                .build()
+                .is_err(),
+            "{ty}"
+        );
+    }
+    let input: syn::Item = syn::parse_quote!(
+        pub fn loan(v: &'static mut [i64]) {}
+    );
+    let error = CBindings::parse([(input, Default::default())])
+        .err()
+        .unwrap();
+    assert!(error.contains("explicit reference lifetimes"), "{error}");
+    let source = "pub fn loan()->&'static mut [i64]{}";
+    assert!(Cbindgen::new(model(source))
+        .function(fun!(loan).expand_return(expand_return!(&mut [i64]).field_self_cloned()))
+        .panic()
+        .build()
+        .is_err());
+}
+
+#[test]
+fn mutable_opaque_callback_arguments_use_direct_pointers() {
+    let source =
+        "pub struct Item{pub id:i64} pub fn emit(cb:impl Fn(&mut Item, Option<&mut Item>)){}";
+    let generated = Cbindgen::new(model(source))
+        .opaque_ptr("item", syn::parse_quote!(Item))
+        .function(fun!(emit))
+        .panic()
+        .build()
+        .unwrap();
+    assert!(generated
+        .header
+        .contains("void (*run)(void *context, pb_item * arg0, pb_item * arg1)"));
+    assert!(generated
+        .header
+        .contains("exclusive access for the duration of run"));
+    assert!(!generated.rust.contains("Box::new("));
+
+    for arg in ["&mut i64", "&mut [i64]", "Vec<&mut Item>"] {
+        let source = format!("pub struct Item{{pub id:i64}} pub fn emit(cb:impl Fn({arg})){{}}");
+        assert!(
+            Cbindgen::new(model(&source))
+                .opaque_ptr("item", syn::parse_quote!(Item))
+                .function(fun!(emit))
+                .panic()
+                .build()
+                .is_err(),
+            "{arg}"
+        );
+    }
+}

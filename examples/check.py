@@ -51,10 +51,14 @@ mutable_drop.write_text('#include "bindings.h"\nvoid wrong(perftest_buffer_view_
 rejected=subprocess.run(cc+["-fsyntax-only","-I"+str(outputs["perftest-c"]),str(mutable_drop)],capture_output=True,text=True)
 if rejected.returncode==0 or "incompatible" not in rejected.stderr:
     raise RuntimeError("C compiler did not reject destroying a mutable borrowed view: "+rejected.stderr)
-# Numeric views retain shared access and cannot be passed to an owning destructor.
-for expression in ["perftest_free_buffer(view)", "view.data[0] = 1"]:
+# Neither numeric carrier can be passed to a destructor. Shared views reject writes.
+for carrier, expression in [
+    ("perftest_i64_slice_view", "perftest_free_buffer(view)"),
+    ("perftest_i64_slice_view", "view.data[0] = 1"),
+    ("perftest_i64_slice_view_mut", "perftest_free_buffer(view)"),
+]:
     invalid_view = build / "wrong-numeric-view.c"
-    invalid_view.write_text('#include "bindings.h"\nvoid wrong(perftest_i64_slice_view view) { '+expression+'; }\n')
+    invalid_view.write_text('#include "bindings.h"\nvoid wrong('+carrier+' view) { '+expression+'; }\n')
     rejected = subprocess.run(cc+["-fsyntax-only", "-I"+str(outputs["perftest-c"]), str(invalid_view)], capture_output=True, text=True)
     if rejected.returncode == 0:
         raise RuntimeError("C compiler accepted invalid numeric view access: "+expression)
