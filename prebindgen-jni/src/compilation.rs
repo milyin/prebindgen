@@ -6,6 +6,7 @@ use super::operations::{
     JniInput, JniInputArrow, JniInputBranch, JniInputLeafOp, JniInputOps, JniInputUnary, JniOutput,
     JniOutputBranch, JniOutputLeafOp, JniOutputOps, JniOutputUnary,
 };
+use prebindgen_conversions::{InputConversion, OutputConversion, ScalarRange, WireNode};
 use prebindgen_declarations::*;
 use prebindgen_flat::{Flat, Result};
 use proc_macro2::TokenStream;
@@ -129,8 +130,11 @@ impl Consumes for JniOutput {
         }
     }
 }
-impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniCompileState>>
-    JniCompiler<'_, '_, C>
+impl<C> JniCompiler<'_, '_, C>
+where
+    C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniCompileState>,
+    C::Input: InputConversion<Wire = crate::JniWire>,
+    C::Output: OutputConversion<Wire = crate::JniWire>,
 {
     pub(crate) fn input_named(
         &self,
@@ -185,7 +189,12 @@ impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniComp
             JniInput::Unary {
                 operation: JniInputUnary::Convert { conversion },
                 child: input,
-            } => self.input_conversion(ty, conversion, input, extra, active, names),
+            } => {
+                let mut plan =
+                    self.input_conversion(ty, conversion, input, extra, active, names)?;
+                apply_scalar_range(&mut plan.node, conversion.valid_range)?;
+                Ok(plan)
+            }
             JniInput::Unary {
                 operation: JniInputUnary::Temporary,
                 child: inner,
@@ -488,7 +497,12 @@ impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniComp
             JniOutput::Unary {
                 operation: JniOutputUnary::Convert { conversion },
                 child: output,
-            } => return self.output_conversion(ty, conversion, output, extra, value, borrowed),
+            } => {
+                let mut plan =
+                    self.output_conversion(ty, conversion, output, extra, value, borrowed)?;
+                apply_scalar_range(&mut plan.outcomes.success, conversion.valid_range)?;
+                return Ok(plan);
+            }
             JniOutput::Unary {
                 operation: JniOutputUnary::Bulk,
                 child: inner,
@@ -791,6 +805,21 @@ impl<C: Codec<InOps = JniInputOps, OutOps = JniOutputOps, CompileState = JniComp
         self.cx
             .output_owner_getters(ty, &views, owner, extra, value)
     }
+}
+
+fn apply_scalar_range<Chain, Branch, Annotation, Container>(
+    node: &mut WireNode<crate::JniWire, Chain, Branch, Annotation, Container>,
+    range: Option<ScalarRange>,
+) -> Result<()> {
+    if let Some(range) = range {
+        if let WireNode::Leaf(wires) = node {
+            if let [wire] = wires.as_mut_slice() {
+                return wire.kind.apply_scalar_range(range);
+            }
+        }
+        return Err("valid_range requires a single JNI scalar representation".into());
+    }
+    Ok(())
 }
 
 fn require_bulk<C: Codec + ?Sized>(codec: &C, direction: Direction) -> Result<()> {

@@ -3,6 +3,7 @@ package io.prebindgen.covertest
 import io.prebindgen.covertest.canonical.*
 
 fun checkCanonicalValues() {
+    checkBoundedDuration()
     for (number in listOf(Long.MIN_VALUE, -1L, 0L, Long.MAX_VALUE)) {
         check(canonicalMillisEcho(number) == number)
         check(canonicalMillisOptional(number) == number)
@@ -101,4 +102,35 @@ fun checkCanonicalValues() {
     check(canonicalTokenValue(returned) == 54L)
     returned.close()
     check(canonicalLive() == 0L)
+}
+
+internal fun checkBoundedDuration() {
+    val largest = ULong.MAX_VALUE - 1uL
+    check(boundedDurationOptional(null) == null)
+    for (ms in listOf(0uL, Long.MAX_VALUE.toULong() + 1uL, largest)) {
+        check(boundedDurationOptional(ms) == ms)
+        check(boundedDurationRequired(ms) == ms)
+    }
+
+    val native = JNINative::class.java.declaredMethods.single {
+        it.name.startsWith("call_bounded_duration_optional_")
+    }
+    check(native.returnType == java.lang.Long.TYPE)
+    check(native.parameterCount == 2 && native.parameterTypes.first() == java.lang.Long.TYPE)
+    for (bits in listOf(-1L, 0L, Long.MIN_VALUE, -2L)) {
+        check(native.invokePacket(bits).contentEquals(arrayOf(null, bits)))
+    }
+
+    check(boundedDurationOptional(ULong.MAX_VALUE, onError = JniErrorHandler {
+        check(it == "invalid option payload"); 41uL
+    }) == 41uL)
+    check(boundedDurationRequired(ULong.MAX_VALUE, onError = JniErrorHandler {
+        check(it == "conversion representation outside valid_range"); 42uL
+    }) == 42uL)
+    check(boundedDurationInvalid(false, onError = JniErrorHandler {
+        check(it == "conversion representation outside valid_range"); 43uL
+    }) == 43uL)
+    check(boundedDurationInvalid(true, onError = JniErrorHandler {
+        check(it == "Duration milliseconds exceed u64"); 44uL
+    }) == 44uL)
 }

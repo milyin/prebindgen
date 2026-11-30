@@ -45,3 +45,21 @@ fn reference_elements_require_explicit_supported_views() {
         "{error}"
     );
 }
+
+#[test]
+fn bounded_scalar_preserves_trusted_c_code_and_abi() {
+    let source = "pub struct Value{pub n:u64} pub fn make(n:u64)->Value{} pub fn read(v:Value)->u64{} pub fn echo(v:Option<Value>)->Option<Value>{}";
+    let conversion = convert!(Value).input(fun!(make)).output(fun!(read));
+    let generate = |declaration| {
+        Cbindgen::new(model(source))
+            .convert(declaration)
+            .function(fun!(echo))
+            .panic()
+            .build()
+            .unwrap()
+    };
+    let plain = generate(conversion.clone());
+    let bounded = generate(conversion.valid_range(0u64..=u64::MAX - 1));
+    assert_eq!(bounded.rust, plain.rust);
+    assert_eq!(bounded.header, plain.header);
+}

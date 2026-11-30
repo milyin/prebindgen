@@ -255,11 +255,7 @@ impl CSourceResolver {
             }
             CInputConfig::Leaf(CInputLeafOp::ConfigConversion(decl)) => {
                 decl.validate()?;
-                let source = decl
-                    .input
-                    .as_ref()
-                    .ok_or("local input conversion has no input source")?;
-                let conversion = source.resolve(flat, ty, true)?;
+                let conversion = decl.resolve_direction(flat, ty, true)?;
                 self.resolve_input_conversion(
                     flat,
                     codec,
@@ -720,11 +716,7 @@ impl CSourceResolver {
                 ),
             COutputConfig::Leaf(COutputLeafOp::ConfigConversion(decl)) => {
                 decl.validate()?;
-                let source = decl
-                    .output
-                    .as_ref()
-                    .ok_or("local output conversion has no output source")?;
-                let conversion = source.resolve(flat, ty, false)?;
+                let conversion = decl.resolve_direction(flat, ty, false)?;
                 self.resolve_output_conversion(
                     flat,
                     codec,

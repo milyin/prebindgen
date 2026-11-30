@@ -68,7 +68,7 @@ pub fn validate_wire_names<'a, W: crate::WireKind + 'a>(
 mod generation_tests;
 
 mod canonical;
-pub use canonical::{ValueConversion, ValueConversions, ValueSource};
+pub use canonical::{ScalarRange, ValueConversion, ValueConversions, ValueSource};
 mod contract;
 pub use contract::*;
 mod wire_tree;

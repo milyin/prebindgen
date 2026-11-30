@@ -284,3 +284,33 @@ fn local_conversion_views_and_selectors_keep_container_scope() {
     assert!(generated.rust.contains("read"));
     assert!(generated.kotlin["test/Functions.kt"].contains("option"));
 }
+
+#[test]
+fn declared_scalar_range_requires_ordered_bounds_in_the_representation() {
+    for (range, source) in [
+        (std::ops::RangeInclusive::new(3, 2), from!(i64)),
+        (-1..=1, from!(u64)),
+        (0..=256, from!(u8)),
+        (0..=1, from!(f64)),
+    ] {
+        let error = builder(VALUE)
+            .convert(convert!(Value).input(source).valid_range(range))
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains("valid_range"), "{error}");
+    }
+}
+
+#[test]
+fn declared_unsigned_long_niche_preserves_signed_jni_bits() {
+    let mut wire = JniWire::scalar(Primitive::U64);
+    wire.apply_scalar_range(prebindgen_conversions::ScalarRange::new(0..=u64::MAX - 1))
+        .unwrap();
+    let absent = JniNiche::Integer(-1);
+    assert_eq!(wire.available_niche(), Some(absent.clone()));
+    assert!(optional::remaining(&wire, &absent).is_none());
+    wire.set_niche(None).unwrap();
+    wire.validate_niche(&absent).unwrap();
+    assert!(wire.validate_niche(&JniNiche::Integer(-2)).is_err());
+}
