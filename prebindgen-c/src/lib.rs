@@ -37,6 +37,8 @@ pub use owned::COwned;
 mod layouts;
 pub use layouts::{OpaqueLayout, OpaqueLayouts};
 mod bindings;
+mod naming;
+pub use naming::CNameKind;
 mod metadata;
 pub use metadata::{
     CBinding, CEnum, CFunction, CFunctionData, CModule, CRepresentation, CSchema, CType,
@@ -1143,6 +1145,7 @@ pub struct Cbindgen {
     functions: Vec<crate::DeclCFunction>,
     constants: Vec<String>,
     prefix: String,
+    naming: naming::Naming,
     pointers: Vec<(String, syn::Type)>,
     owned: Vec<(String, syn::Type, OpaqueLayout, Option<String>)>,
     layout_file: Option<std::path::PathBuf>,
@@ -1167,6 +1170,7 @@ impl Cbindgen {
             functions: Vec::new(),
             constants: Vec::new(),
             prefix: "pb".into(),
+            naming: Default::default(),
             pointers: Vec::new(),
             owned: Vec::new(),
             layout_file: None,
@@ -1245,8 +1249,8 @@ impl Cbindgen {
     ///
     /// `decl` names the function, normally with `fun!`, and carries its overrides.
     ///
-    /// Function renaming is currently unsupported; exports use the symbol prefix
-    /// and original source name.
+    /// Use `fun!(source).name("alias")` to export `{prefix}_alias`. An explicit
+    /// name bypasses the function policy. Multiple names may bind the same source.
     pub fn function(mut self, decl: crate::DeclCFunction) -> Self {
         self.functions.push(decl);
         self
@@ -1255,7 +1259,7 @@ impl Cbindgen {
     /// Export a named Rust constant through a nullary C getter.
     ///
     /// The getter uses the normal C output conversion and the lowercase source
-    /// name with the configured symbol prefix. Rust evaluates the initializer
+    /// name with the configured symbol prefix by default. Rust evaluates the initializer
     /// in the source crate, including references to private helpers.
     pub fn constant(mut self, source: impl Into<String>) -> Self {
         self.constants.push(source.into());
@@ -1301,6 +1305,7 @@ impl Cbindgen {
             functions: Vec::new(),
             constants: Vec::new(),
             prefix: "pb".into(),
+            naming: Default::default(),
             pointers: Vec::new(),
             owned: Vec::new(),
             layout_file: None,
@@ -1313,13 +1318,35 @@ impl Cbindgen {
             panics: Default::default(),
         }
     }
-    /// Set the prefix for exported functions, C types and destructors.
+    /// Set the default prefix for exported functions, C types and destructors.
     ///
     /// Defaults to `pb`. The prefix is validated as an identifier during build.
     pub fn prefix(mut self, prefix: &str) -> Self {
         self.prefix = prefix.into();
         self
     }
+    /// Set a project-wide policy for public C names.
+    ///
+    /// The policy receives the name's role, its unprefixed base (the Rust
+    /// signature for callback carriers), and its full default public spelling. Return
+    /// a complete C identifier, including any desired prefix. Use the default
+    /// spelling for roles the project leaves as-is. The policy must return the
+    /// same result for the same inputs.
+    ///
+    /// Explicit function aliases keep their prefixed spelling. Names passed to
+    /// type declarations are bases for the type and lifecycle policies. Enum
+    /// constants derive from the final type name. Occurrence-specific callback
+    /// aliases derive from the final function name. Built-in carriers and
+    /// collection row names use the module prefix. Callback-return variants
+    /// enter the function policy with their `_each` suffix already attached.
+    pub fn naming_policy(
+        mut self,
+        policy: impl Fn(CNameKind, &str, &str) -> String + 'static,
+    ) -> Self {
+        self.naming = naming::Naming::new(policy);
+        self
+    }
+
     /// Select the binding target outside Cargo, or override Cargo's `TARGET`.
     /// Native measurements are used only for the generator's own platform.
     pub fn target(mut self, target: impl Into<String>) -> Self {
@@ -1352,7 +1379,7 @@ impl Cbindgen {
     ///
     /// # Arguments
     ///
-    /// * `name` — the C name, without the prefix: the header declares the type
+    /// * `name` — the C naming base. By default the header declares the type
     ///   `{prefix}_{name}` and the destructor `{prefix}_drop_{name}`.
     /// * `ty` — the source type behind the pointer, as written in the source crate.
     pub fn opaque_ptr(mut self, name: &str, ty: syn::Type) -> Self {
@@ -1483,6 +1510,7 @@ impl Cbindgen {
             _ => return Err("supply exactly one source or flat model".into()),
         };
         flat.metadata.prefix = self.prefix;
+        flat.metadata.naming = self.naming;
         flat.metadata.target = Some((target.clone(), pointer_width, target_info.to_cfg_tokens()));
         let mut enum_names = std::collections::BTreeSet::new();
         for (name, ty) in self.enums {
@@ -1595,7 +1623,14 @@ impl Cbindgen {
                 target_layout: None,
             });
         }
-        let mut declarations = self.functions;
+        let mut declarations = self
+            .functions
+            .into_iter()
+            .map(|decl| {
+                let literal = decl.foreign.is_some();
+                (decl, literal)
+            })
+            .collect::<Vec<_>>();
         for source in self.constants {
             let constant = flat.constant(&source)?;
             let ty = constant.ty.clone();
@@ -1611,7 +1646,7 @@ impl Cbindgen {
             )
             .map_err(|error| format!("constant `{source}`: {error}"))?;
             flat.metadata.constant_getters.push(implementation);
-            declarations.push(DeclCFunction::new(getter).name(export));
+            declarations.push((DeclCFunction::new(getter).name(export), false));
         }
         prebindgen_declarations::prepare_value_conversions(
             &mut flat,
@@ -1666,10 +1701,11 @@ impl Cbindgen {
         }
         owned::accessors(&mut flat)?;
         crate::CSourceResolver::new(&mut flat, self.inputs, self.outputs, self.error_mappers)?;
-        for decl in declarations {
+        for (decl, literal_name) in declarations {
             let export = decl.foreign.as_deref().unwrap_or(&decl.name);
             let metadata = CFunction {
                 abort_on_failure: self.panics.contains(export),
+                literal_name,
                 ..Default::default()
             };
             bindings::install(&mut flat, decl, Some(metadata))?;
@@ -1762,18 +1798,19 @@ fn c_scalar(p: Primitive, prefix: &str) -> String {
 }
 fn c_ty<F, V, R, E, P>(
     wire: &Wire,
-    prefix: &str,
+    module: &CModule,
     pointers: &std::collections::BTreeMap<String, prebindgen_flat::TypeInfo<CType, F, V, R, E, P>>,
     context: &CContext,
 ) -> String {
+    let prefix = &module.prefix;
     match &wire.kind {
         CWire::Tagged { value, by_value } => format!(
-            "{prefix}_{}{}",
-            value.name,
+            "{}{}",
+            module.type_name(&value.name),
             if *by_value { "" } else { " *" }
         ),
-        CWire::Callback { callback } => callback.name.clone(),
-        CWire::Enum { name, .. } => format!("{prefix}_{name}"),
+        CWire::Callback { callback } => callback.public_name(module),
+        CWire::Enum { name, .. } => module.type_name(name),
         CWire::Scalar { primitive: p, .. } => c_scalar(*p, prefix),
         CWire::Pointer { pointer: p, .. } => {
             let name = pointers
@@ -1786,7 +1823,7 @@ fn c_ty<F, V, R, E, P>(
             } else {
                 ""
             };
-            format!("{qualifier}{prefix}_{name} *")
+            format!("{qualifier}{} *", module.type_name(name))
         }
         CWire::View => format!("{prefix}_buffer_view"),
         CWire::SliceView { element } => borrowed::c_name(*element, prefix),
@@ -1797,16 +1834,16 @@ fn c_ty<F, V, R, E, P>(
             by_value,
         } => {
             if *by_value {
-                format!("{prefix}_{}", owner.name)
+                module.type_name(&owner.name)
             } else {
                 format!(
-                    "{}{prefix}_{} *",
+                    "{}{} *",
                     if *access == Access::Shared {
                         "const "
                     } else {
                         ""
                     },
-                    owner.name
+                    module.type_name(&owner.name)
                 )
             }
         }
@@ -1938,7 +1975,8 @@ where
     >,
 {
     let functions = bindings::views(flat)?;
-    let prefix = &flat.metadata.prefix;
+    let module = &flat.metadata;
+    let prefix = &module.prefix;
     prebindgen_declarations::ident(prefix)?;
     let pointers = &flat.types;
     let enums = flat
@@ -1972,11 +2010,17 @@ where
         .collect::<Vec<_>>();
     pointer_entries.sort_by_key(|(order, _, _)| *order);
     let mut calls = Vec::new();
-    let free = format_ident!("{prefix}_free_buffer");
-    let free_error = format_ident!("{prefix}_free_error");
+    let naming::Export {
+        name: free,
+        attribute: free_attr,
+        rust: free_rust,
+    } = module.export(CNameKind::Release, "free_buffer")?;
+    let naming::Export {
+        name: free_error,
+        attribute: free_error_attr,
+        rust: free_error_rust,
+    } = module.export(CNameKind::Release, "free_error")?;
     let mut symbols = std::collections::BTreeSet::from([
-        free.to_string(),
-        free_error.to_string(),
         format!("{prefix}_buffer_view"),
         format!("{prefix}_buffer_view_mut"),
         format!("{prefix}_buffer"),
@@ -1984,32 +2028,39 @@ where
         format!("{prefix}_H"),
         format!("{prefix}_TARGET"),
     ]);
+    for release in [&free, &free_error] {
+        naming::reserve(&mut symbols, release, "duplicate C release symbol")?;
+    }
     for (name, mapping) in &enums {
         prebindgen_declarations::ident(name)?;
-        if !symbols.insert(format!("{prefix}_{name}")) {
-            return Err("duplicate C enum symbol".into());
-        }
+        let name = module.type_name(name);
+        naming::reserve(&mut symbols, &name, "duplicate C enum symbol")?;
         for (variant, _) in &mapping.variants {
             let variant = variant.to_string();
-            if !symbols.insert(format!(
-                "{prefix}_{name}_{}",
-                variant.trim_start_matches("r#")
-            )) {
+            if !symbols.insert(format!("{name}_{}", variant.trim_start_matches("r#"))) {
                 return Err("duplicate C enum constant".into());
             }
         }
     }
     for name in pointers.values().filter_map(|t| t.metadata.pointer()) {
         prebindgen_declarations::ident(name)?;
-        if !symbols.insert(format!("{prefix}_{name}")) {
-            return Err("C enum and pointer names collide".into());
-        }
-        if !symbols.insert(format!("{prefix}_drop_{name}")) {
-            return Err("duplicate C destructor".into());
-        }
+        naming::reserve(
+            &mut symbols,
+            &module.type_name(name),
+            "duplicate C pointer symbol",
+        )?;
+        naming::reserve(
+            &mut symbols,
+            &module.public_name(CNameKind::Destructor, name),
+            "duplicate C destructor",
+        )?;
     }
     for f in functions.iter() {
         let metadata = f.metadata;
+        let base = f.name.to_string();
+        let base = base.trim_start_matches("r#");
+        let export = module.function_export(base, metadata.literal_name)?;
+        naming::reserve(&mut symbols, &export.name, "duplicate C export")?;
         if metadata.requires_abort
             && !metadata.abort_on_failure
             && f.output_conversion()?
@@ -2036,7 +2087,7 @@ where
                 validate_layout(node)?;
             }
         }
-        let result_type = format_ident!("{prefix}_{}_result", f.name);
+        let result_type = format_ident!("{}_result", export.rust);
         if !symbols.insert(result_type.to_string()) {
             return Err("duplicate C result type symbol".into());
         }
@@ -2095,7 +2146,7 @@ where
                     .map(|(wire, _, _)| {
                         (
                             wire.name.to_string(),
-                            format_ident!("__PbRow_{}_{}", f.name, wire.name),
+                            format_ident!("__PbRow_{}_{}", base, wire.name),
                         )
                     })
                     .collect()
@@ -2129,9 +2180,6 @@ where
                 .map(|w| w.name.clone())
                 .collect::<Vec<_>>(),
         )?;
-        if !symbols.insert(format!("{prefix}_{}", f.name)) {
-            return Err("duplicate C export".into());
-        }
         let mut all_wires = crate::group::function_parameters(f)?
             .chain(crate::group::result_packet_fields(
                 &f.output_conversion()?.output_outcomes().success,
@@ -2151,7 +2199,7 @@ where
         for wire in all_wires {
             validate_wire_declaration(wire, pointers, &enums)?;
         }
-        calls.push((f, body, context));
+        calls.push((f, export, body, context));
     }
     let helpers = flat
         .functions
@@ -2187,14 +2235,14 @@ where
            if !error.is_null(){std::ptr::write(error,std::ffi::CString::new(message.replace('\0',"?")).unwrap().into_raw());}
        }
        #[doc="# Safety\nThe pointer must be null or an unfreed error string returned by this library."]
-       #[no_mangle]pub unsafe extern "C" fn #free_error(error:*mut std::ffi::c_char){if !error.is_null(){drop(std::ffi::CString::from_raw(error));}}
+       #free_error_attr pub unsafe extern "C" fn #free_error_rust(error:*mut std::ffi::c_char){if !error.is_null(){drop(std::ffi::CString::from_raw(error));}}
        // Input pointers are borrowed only during the call; output buffers are owned.
        unsafe fn __pb_read<'a>(b:__PbBuffer)->&'a [u8]{
         if b.len==0{&[]}else{std::slice::from_raw_parts(b.data,b.len)}
        }
        #[doc = "# Safety
     The buffer must have been returned by this library and not already freed."]
-    #[no_mangle] pub unsafe extern "C" fn #free(b:__PbBuffer){if !b.data.is_null(){drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(b.data as *mut u8,b.len)));}}
+    #free_attr pub unsafe extern "C" fn #free_rust(b:__PbBuffer){if !b.data.is_null(){drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(b.data as *mut u8,b.len)));}}
       };
     let mut header=format!("#ifndef {prefix}_H\n#define {prefix}_H\n#include <stdint.h>\n#include <stddef.h>\n#include <stdbool.h>\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\ntypedef struct {{ uint64_t hi; uint64_t lo; }} {prefix}_int128;\n typedef struct {{ const uint8_t *data; size_t len; }} {prefix}_buffer;\nvoid {free}({prefix}_buffer b);\nvoid {free_error}(char *error);\n");
     header.push_str("/* Trusted C ABI: arguments and callback results are not validated. Required pointers must be nonnull, correctly aligned, live and of the declared type; buffers and row ranges must be valid for their lengths. Strings must be UTF-8; characters, enum tags, option tags, selectors and fixed-array lengths must have valid declared representations. Owned values transfer exactly once. Shared/exclusive loans must satisfy Rust aliasing and lifetime rules, including interior pointers. Output pointers must be writable and disjoint from live inputs and each other. Row storage must remain live and unchanged throughout conversion and cleanup. Violating these preconditions is undefined behavior. Explicitly nullable values retain their documented meaning. */\n");
@@ -2238,7 +2286,8 @@ where
     }
     for (name, mapping) in &enums {
         prebindgen_declarations::ident(name)?;
-        header.push_str(&format!("typedef int32_t {prefix}_{name};\n"));
+        let name = module.type_name(name);
+        header.push_str(&format!("typedef int32_t {name};\n"));
         for (variant, value) in &mapping.variants {
             let variant = variant.to_string();
             let value = if *value == i32::MIN {
@@ -2247,23 +2296,28 @@ where
                 value.to_string()
             };
             header.push_str(&format!(
-                "#define {prefix}_{name}_{} (({prefix}_{name})({value}))\n",
+                "#define {name}_{} (({name})({value}))\n",
                 variant.trim_start_matches("r#")
             ));
         }
     }
     header.push_str("/* Field paths below start at a source parameter or return and list their ABI values.\n * Optional groups below name their discriminator. Rules apply only in active\n * selector arms and present enclosing groups. Absent payload wires are ignored. */\n");
     for (_, name, ty) in &pointer_entries {
-        let drop = format_ident!("{prefix}_drop_{name}");
+        let naming::Export {
+            name: drop,
+            attribute: drop_attr,
+            rust: drop_rust,
+        } = module.export(CNameKind::Destructor, name)?;
+        let name = module.type_name(name);
         tokens.extend(quote!{
             #[doc = "# Safety
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call."]
-            #[no_mangle] pub unsafe extern "C" fn #drop(ptr:*mut #ty){
+            #drop_attr pub unsafe extern "C" fn #drop_rust(ptr:*mut #ty){
                 if let Err(error) = ::prebindgen_runtime::boundary(||{if !ptr.is_null(){drop(Box::from_raw(ptr));}Ok(())}) { panic!("C destructor failed: {}", error); }
             }
         });
         header.push_str(&format!(
-            "typedef struct {prefix}_{name} {prefix}_{name};\nvoid {drop}({prefix}_{name} *ptr);\n"
+            "typedef struct {name} {name};\nvoid {drop}({name} *ptr);\n"
         ));
     }
     header.push_str(&format!(
@@ -2283,15 +2337,18 @@ The pointer must be null or a live allocation of the declared type returned by t
                 )
             })?;
             layout.validate()?;
-            if !symbols.insert(format!("{prefix}_{}", owner.name))
-                || !symbols.insert(format!("{prefix}_drop_{}", owner.name))
-            {
-                return Err("duplicate C inline owner name or destructor".into());
-            }
-            owned::emit(owner, layout, prefix, &mut tokens, &mut header);
+            let name = module.type_name(&owner.name);
+            let drop = module.export(CNameKind::Destructor, &owner.name)?;
+            naming::reserve(&mut symbols, &name, "duplicate C inline owner name")?;
+            naming::reserve(
+                &mut symbols,
+                &drop.name,
+                "duplicate C inline owner destructor",
+            )?;
+            owned::emit(owner, layout, &name, &drop, &mut tokens, &mut header);
             owned::emit_accessors(
                 owner,
-                prefix,
+                module,
                 &flat.types,
                 &mut symbols,
                 &mut tokens,
@@ -2334,14 +2391,15 @@ The pointer must be null or a live allocation of the declared type returned by t
     }
     callback::emit(
         &callbacks,
-        prefix,
+        module,
         pointers,
         &enums,
         &mut symbols,
         &mut tokens,
         &mut header,
     )?;
-    for f in functions.iter() {
+    for (f, export, _, _) in &calls {
+        let name = &export.name;
         for param in &f.params {
             {
                 let slot = param.ty.slot;
@@ -2357,21 +2415,26 @@ The pointer must be null or a live allocation of the declared type returned by t
                         .collect::<Vec<_>>();
                 for (wire, callback) in &callbacks {
                     let alias = if callbacks.len() == 1 {
-                        format!("{prefix}_{}_{}", f.name, param.name)
+                        format!("{name}_{}", param.name.to_string().trim_start_matches("r#"))
                     } else {
-                        format!("{prefix}_{}_{}_{}", f.name, param.name, wire.name)
+                        format!(
+                            "{name}_{}_{}",
+                            param.name.to_string().trim_start_matches("r#"),
+                            wire.name
+                        )
                     };
                     if !symbols.insert(alias.clone()) {
                         return Err("C callback alias symbol collision".into());
                     }
-                    header.push_str(&format!("typedef {} {alias};\n", callback.name));
+                    let carrier = callback.public_name(module);
+                    header.push_str(&format!("typedef {carrier} {alias};\n"));
                     let callback_context = callback.context();
                     let returned = callback.return_fields();
                     if !returned.is_empty() {
                         let ty = if returned.len() == 1 {
-                            c_ty(returned[0], prefix, pointers, &callback_context)
+                            c_ty(returned[0], module, pointers, &callback_context)
                         } else {
-                            format!("{}_result", callback.name)
+                            format!("{carrier}_result")
                         };
                         let result_alias = format!("{alias}_return");
                         if !symbols.insert(result_alias.clone()) {
@@ -2384,16 +2447,27 @@ The pointer must be null or a live allocation of the declared type returned by t
                                 ty.strip_suffix("_rows")
                                     .ok_or("invalid C callback row alias")?
                             );
-                            header.push_str(&format!("typedef {row} {result_alias}_row;\n"));
+                            let row_alias = format!("{result_alias}_row");
+                            naming::reserve(
+                                &mut symbols,
+                                &row_alias,
+                                "C callback row alias collision",
+                            )?;
+                            header.push_str(&format!("typedef {row} {row_alias};\n"));
                         }
                     }
                     for (index, arg) in callback.argument_fields().into_iter().enumerate() {
                         if matches!(arg.kind, CWire::Rows) {
-                            let ty = c_ty(arg, prefix, pointers, &callback_context);
+                            let ty = c_ty(arg, module, pointers, &callback_context);
                             let arg_alias = format!("{alias}_arg{index}");
                             if !symbols.insert(arg_alias.clone()) {
                                 return Err("C callback argument alias collision".into());
                             }
+                            naming::reserve(
+                                &mut symbols,
+                                &format!("{arg_alias}_free"),
+                                "C callback argument release alias collision",
+                            )?;
                             header.push_str(&format!("typedef {ty} {arg_alias};\nstatic inline void {arg_alias}_free({arg_alias} value) {{ {ty}_free(value); }}\n"));
                         }
                     }
@@ -2413,14 +2487,19 @@ The pointer must be null or a live allocation of the declared type returned by t
     }
     errors::emit(
         &errors,
-        prefix,
+        module,
         pointers,
         &mut symbols,
         &mut tokens,
         &mut header,
     )?;
     header.push_str("/* Non-Result calls return their first value directly; additional values use output pointers.\n * Binding failures require explicit .panic() and abort. Destructors return void. */\n");
-    for (f, body, context) in calls {
+    for (f, export, body, context) in calls {
+        let naming::Export {
+            name,
+            attribute: export_attr,
+            rust: rust_name,
+        } = &export;
         let mut schemas = Vec::new();
         for slot in f.input_conversions()? {
             sequence::boundary_schemas((slot.input_node()).into(), &mut schemas);
@@ -2439,15 +2518,14 @@ The pointer must be null or a live allocation of the declared type returned by t
             schemas,
             &output_carriers,
             &context,
-            prefix,
+            module,
             pointers,
             &mut symbols,
             &mut tokens,
             &mut header,
         )?;
         let out = &context.output_pointer;
-        let name = format_ident!("{prefix}_{}", f.name);
-        let result = format_ident!("{name}_result");
+        let result = format_ident!("{rust_name}_result");
         let inputs = crate::group::function_parameters(f)?.collect::<Vec<_>>();
         let outputs =
             crate::group::result_packet_fields(&f.output_conversion()?.output_outcomes().success)
@@ -2513,7 +2591,7 @@ The pointer must be null or a live allocation of the declared type returned by t
             let n = &w.name;
             let ty = w.kind.rust_type();
             params.push(quote!(#n:#ty));
-            cparams.push(format!("{} {n}", c_ty(w, prefix, pointers, &context)));
+            cparams.push(format!("{} {n}", c_ty(w, module, pointers, &context)));
         }
         let body = if sequence::callback_delivery(
             &f.output_conversion()?.output_outcomes().success,
@@ -2530,7 +2608,7 @@ The pointer must be null or a live allocation of the declared type returned by t
             fields.extend(
                 crate::group::callback_parameters(element)
                     .enumerate()
-                    .map(|(i, wire)| format!("{} v{i}", c_ty(wire, prefix, pointers, &context))),
+                    .map(|(i, wire)| format!("{} v{i}", c_ty(wire, module, pointers, &context))),
             );
             cparams.push(format!("void (*callback)({})", fields.join(", ")));
             cparams.push("void *context".into());
@@ -2566,7 +2644,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                 .iter()
                 .any(|i| takes_input_owners(i.input_node()));
             errors::result_function(
-                f.name,
+                &export,
                 error_ty,
                 &outputs,
                 &f.output_conversion()?.output_outcomes().success,
@@ -2574,7 +2652,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                 cparams,
                 &body,
                 &context,
-                prefix,
+                module,
                 pointers,
                 &errors,
                 consumes,
@@ -2595,7 +2673,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                 params.push(quote!(#pointer:*mut #ty));
                 cparams.push(format!(
                     "{} *{pointer}",
-                    c_ty(wire, prefix, pointers, &context)
+                    c_ty(wire, module, pointers, &context)
                 ));
 
                 writes.extend(quote!(std::ptr::write(#pointer, value.#field);));
@@ -2609,7 +2687,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                 let ty = wire.rust_type();
                 (
                     quote!(->#ty),
-                    c_ty(wire, prefix, pointers, &context),
+                    c_ty(wire, module, pointers, &context),
                     quote!(value.v0),
                 )
             }
@@ -2633,7 +2711,7 @@ The pointer must be null or a live allocation of the declared type returned by t
          #definition
          #[doc = "# Safety\nAdditional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call."]
          #[allow(clippy::let_and_return,clippy::needless_range_loop,clippy::needless_borrow,clippy::let_unit_value,clippy::unnecessary_cast,clippy::useless_conversion)]
-         #[no_mangle] pub unsafe extern "C" fn #name(#(#params),*) #return_type {
+         #export_attr pub unsafe extern "C" fn #rust_name(#(#params),*) #return_type {
             let mut storage=std::mem::MaybeUninit::<#result>::uninit();
             let #out=storage.as_mut_ptr();
             if let Err(error)=::prebindgen_runtime::boundary(||{#body}) {panic!("C binding failed: {}",error);}

@@ -17,7 +17,7 @@ pub struct CTagged {
     pub rust: syn::Ident,
     /// Whether active payload fields may own resources.
     pub owned: bool,
-    /// Target-library destructor symbol.
+    /// Rust identifier of the target-library destructor.
     pub destructor: syn::Ident,
 }
 /// Source identity of a tag and its ordered alternatives.
@@ -123,9 +123,12 @@ fn storage_type(w: &CWire) -> syn::Type {
         .rust_type(),
     }
 }
-fn c_member(name: &str) -> Result<syn::Ident> {
+pub(crate) fn is_c_keyword(name: &str) -> bool {
     const KEYWORDS:&str="auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Alignas _Alignof _Atomic _Bool _Complex _Generic _Imaginary _Noreturn _Static_assert _Thread_local typeof typeof_unqual _BitInt _Decimal32 _Decimal64 _Decimal128 bool true false NULL alignas alignof constexpr nullptr static_assert thread_local alignas alignof and and_eq asm bitand bitor catch char8_t char16_t char32_t class compl concept const_cast consteval constinit co_await co_return co_yield decltype delete dynamic_cast explicit export false friend mutable namespace new noexcept not not_eq operator or or_eq private protected public reinterpret_cast requires static_cast template this throw true try typeid typename using virtual wchar_t xor xor_eq";
-    if !name.is_ascii() || KEYWORDS.split_whitespace().any(|w| w == name) {
+    KEYWORDS.split_whitespace().any(|keyword| keyword == name)
+}
+fn c_member(name: &str) -> Result<syn::Ident> {
+    if !name.is_ascii() || is_c_keyword(name) {
         return Err(format!(
             "enum member `{name}` is not a supported C identifier"
         ));
@@ -212,7 +215,7 @@ pub(crate) fn shape<
     }
     Ok((
         Rc::new(CTagged {
-            destructor: format_ident!("{}_drop_{}", flat.metadata.prefix, name),
+            destructor: flat.metadata.export(CNameKind::Destructor, &name)?.rust,
             name,
             rust: rust.clone(),
             owned,
@@ -532,15 +535,22 @@ pub(crate) fn emit<
                 };
             }
             seen.insert(value.name.clone(), signature);
-            let prefix = &flat.metadata.prefix;
-            let name = format!("{prefix}_{}", value.name);
+            let module = &flat.metadata;
+            let name = module.type_name(&value.name);
             let native = &value.rust;
             let destructor = &value.destructor;
-            let take = format_ident!("{prefix}_take_{}", value.name);
-            for symbol in [&name, &destructor.to_string(), &take.to_string()] {
-                if !symbols.insert(symbol.clone()) {
-                    return Err(format!("duplicate C symbol `{symbol}`"));
-                }
+            let naming::Export {
+                name: drop_name,
+                attribute: drop_attr,
+                ..
+            } = module.export(CNameKind::Destructor, &value.name)?;
+            let naming::Export {
+                name: take,
+                attribute: take_attr,
+                rust: take_rust,
+            } = module.export(CNameKind::Take, &value.name)?;
+            for symbol in [&name, &drop_name, &take] {
+                naming::reserve(symbols, symbol, "duplicate C tagged symbol")?;
             }
             let mut definitions =
                 syn::parse2::<syn::File>(layout.definition()).map_err(|e| e.to_string())?;
@@ -602,7 +612,7 @@ pub(crate) fn emit<
                         )?;
                         members.push_str(&format!(
                             "        {} {};\n",
-                            super::c_ty(&stored, prefix, &flat.types, &context),
+                            super::c_ty(&stored, module, &flat.types, &context),
                             member.to_string().trim_start_matches("r#")
                         ));
                         if matches!(w.kind, CWire::Rows | CWire::Callback { .. }) {
@@ -645,16 +655,16 @@ pub(crate) fn emit<
                     format!("    union {{\n{union}    }} payload;\n")
                 }
             ));
-            header.push_str(&format!("/* Owning tagged value: never copy ownership. Tag -1 is empty. Drop releases only the selected payload. Take transfers the carrier and empties its old slot. */\nvoid {destructor}({name} *value);\n{name} {take}({name} *value);\n"));
+            header.push_str(&format!("/* Owning tagged value: never copy ownership. Tag -1 is empty. Drop releases only the selected payload. Take transfers the carrier and empties its old slot. */\nvoid {drop_name}({name} *value);\n{name} {take}({name} *value);\n"));
             tokens.extend(quote!(#definition
                 #[allow(dead_code)] impl #native {fn empty()->Self {#empty}}
                 #[doc="# Safety\nValue must point to a live carrier of this exact type, or be null."]
-                #[no_mangle] pub unsafe extern "C" fn #destructor(value:*mut #native) {
+                #drop_attr pub unsafe extern "C" fn #destructor(value:*mut #native) {
                     if value.is_null(){return;} let tag=(*value).tag;(*value).tag=-1;
                     match tag {-1=>{},#(#drops,)*_=>::core::hint::unreachable_unchecked()}
                 }
                 #[doc="# Safety\nValue must point to a live carrier of this exact type."]
-                #[no_mangle] pub unsafe extern "C" fn #take(value:*mut #native)->#native {::core::ptr::replace(value,#native::empty())}
+                #take_attr pub unsafe extern "C" fn #take_rust(value:*mut #native)->#native {::core::ptr::replace(value,#native::empty())}
             ));
         }
     }

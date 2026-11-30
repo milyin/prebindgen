@@ -21,6 +21,7 @@ impl prebindgen_flat::Schema for CSchema {
 pub struct CModule {
     /// Prefix of generated symbols and declarations.
     pub prefix: String,
+    pub(crate) naming: naming::Naming,
     pub(crate) constant_getters: Vec<syn::ItemFn>,
     pub(crate) target: Option<(String, u32, TokenStream)>,
     pub(crate) layout_artifact: Option<crate::OpaqueLayouts>,
@@ -29,15 +30,51 @@ impl Default for CModule {
     fn default() -> Self {
         Self {
             prefix: "pb".into(),
+            naming: Default::default(),
             constant_getters: Vec::new(),
             layout_artifact: None,
             target: None,
         }
     }
 }
+impl CModule {
+    fn default_name(&self, kind: CNameKind, base: &str) -> String {
+        let prefix = &self.prefix;
+        match kind {
+            CNameKind::Destructor => format!("{prefix}_drop_{base}"),
+            CNameKind::Take => format!("{prefix}_take_{base}"),
+            _ => format!("{prefix}_{base}"),
+        }
+    }
+
+    pub(crate) fn public_name(&self, kind: CNameKind, base: &str) -> String {
+        self.naming.apply(kind, base, self.default_name(kind, base))
+    }
+
+    pub(crate) fn export(&self, kind: CNameKind, base: &str) -> Result<naming::Export> {
+        let default = self.default_name(kind, base);
+        let name = self.naming.apply(kind, base, default.clone());
+        naming::Export::new(name, &default)
+    }
+
+    pub(crate) fn function_export(&self, base: &str, literal: bool) -> Result<naming::Export> {
+        if literal {
+            let default = self.default_name(CNameKind::Function, base);
+            naming::Export::new(default.clone(), &default)
+        } else {
+            self.export(CNameKind::Function, base)
+        }
+    }
+
+    pub(crate) fn type_name(&self, base: &str) -> String {
+        self.public_name(CNameKind::Type, base)
+    }
+}
 /// Export decisions belonging to one function binding.
 #[derive(Clone, Debug, Default)]
 pub struct CFunction {
+    /// Whether the binding name is an explicit suffix and bypasses project naming.
+    pub literal_name: bool,
     /// This export delivers a returned sequence through a visitor/folder.
     pub callback_return: bool,
     /// Whether conversion failure deliberately aborts this non-Result binding.

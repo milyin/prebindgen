@@ -204,7 +204,7 @@ pub(crate) fn emit_schemas<R, E, P>(
     schemas: Vec<(&prebindgen_conversions::Wire<CWire>, Element<'_>, CSequence)>,
     output_carriers: &std::collections::BTreeSet<String>,
     context: &CContext,
-    prefix: &str,
+    module: &CModule,
     pointers: &std::collections::BTreeMap<
         String,
         prebindgen_flat::TypeInfo<CType, (), (), R, E, P>,
@@ -213,6 +213,7 @@ pub(crate) fn emit_schemas<R, E, P>(
     tokens: &mut TokenStream,
     header: &mut String,
 ) -> Result<()> {
+    let prefix = &module.prefix;
     for (carrier, element, metadata) in schemas {
         if metadata != CSequence::Buffered {
             continue;
@@ -247,7 +248,7 @@ pub(crate) fn emit_schemas<R, E, P>(
         for (i, w) in element.fields().enumerate() {
             header.push_str(&format!(
                 "    {} v{i};\n",
-                c_ty(w, prefix, pointers, context)
+                c_ty(w, module, pointers, context)
             ));
         }
         header.push_str(&format!(
