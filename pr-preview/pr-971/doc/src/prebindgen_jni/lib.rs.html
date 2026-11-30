@@ -13,7 +13,7 @@
 <a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span>prebindgen_flat::{type_key, Flat, <span class="prelude-ty">Result</span>};
 <a href=#14 id=14 data-nosnippet>14</a>
 <a href=#15 id=15 data-nosnippet>15</a><span class="kw">pub use </span>prebindgen_declarations::{
-<a href=#16 id=16 data-nosnippet>16</a>    convert, from, into, try_from, try_into, DeclConvert, DeclConvertSource, Projection,
+<a href=#16 id=16 data-nosnippet>16</a>    convert, from, into, sig, try_from, try_into, DeclConvert, DeclConvertSource, Projection,
 <a href=#17 id=17 data-nosnippet>17</a>    ProjectionMode,
 <a href=#18 id=18 data-nosnippet>18</a>};
 <a href=#19 id=19 data-nosnippet>19</a><span class="kw">mod </span>bindings;
@@ -2881,33 +2881,36 @@
 <a href=#2881 id=2881 data-nosnippet>2881</a>            <span class="macro-nonterminal">$crate::__declaration_ident</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$name</span>)).expect(<span class="string">"source identifier"</span>),
 <a href=#2882 id=2882 data-nosnippet>2882</a>        )
 <a href=#2883 id=2883 data-nosnippet>2883</a>    };
-<a href=#2884 id=2884 data-nosnippet>2884</a>}
-<a href=#2885 id=2885 data-nosnippet>2885</a>
-<a href=#2886 id=2886 data-nosnippet>2886</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
-<a href=#2887 id=2887 data-nosnippet>2887</a></span><span class="kw">pub mod </span>prelude {
-<a href=#2888 id=2888 data-nosnippet>2888</a>    <span class="kw">pub use crate</span>::{
-<a href=#2889 id=2889 data-nosnippet>2889</a>        JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
-<a href=#2890 id=2890 data-nosnippet>2890</a>        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
-<a href=#2891 id=2891 data-nosnippet>2891</a>    };
-<a href=#2892 id=2892 data-nosnippet>2892</a>}
-<a href=#2893 id=2893 data-nosnippet>2893</a>
-<a href=#2894 id=2894 data-nosnippet>2894</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
-<a href=#2895 id=2895 data-nosnippet>2895</a>
-<a href=#2896 id=2896 data-nosnippet>2896</a><span class="attr">#[cfg(test)]
-<a href=#2897 id=2897 data-nosnippet>2897</a></span><span class="kw">fn </span>test_export&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#2898 id=2898 data-nosnippet>2898</a>    flat: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniBindings,
-<a href=#2899 id=2899 data-nosnippet>2899</a>    name: <span class="kw-2">&amp;</span>str,
-<a href=#2900 id=2900 data-nosnippet>2900</a>) -&gt; prebindgen_conversions::BoundFunction&lt;<span class="lifetime">'a</span>, JniInputConverter, JniOutputConverter, JniFunction&gt; {
-<a href=#2901 id=2901 data-nosnippet>2901</a>    bindings::views(flat)
-<a href=#2902 id=2902 data-nosnippet>2902</a>        .unwrap()
-<a href=#2903 id=2903 data-nosnippet>2903</a>        .into_iter()
-<a href=#2904 id=2904 data-nosnippet>2904</a>        .find(|f| f.name == name)
-<a href=#2905 id=2905 data-nosnippet>2905</a>        .expect(<span class="string">"prepared export"</span>)
-<a href=#2906 id=2906 data-nosnippet>2906</a>}
-<a href=#2907 id=2907 data-nosnippet>2907</a>
-<a href=#2908 id=2908 data-nosnippet>2908</a><span class="attr">#[cfg(test)]
-<a href=#2909 id=2909 data-nosnippet>2909</a></span><span class="kw">mod </span>source_facts_tests;
+<a href=#2884 id=2884 data-nosnippet>2884</a>    (<span class="macro-nonterminal">$path</span>:path) =&gt; {
+<a href=#2885 id=2885 data-nosnippet>2885</a>        <span class="macro-nonterminal">$crate::DeclJniFunction::new_path</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$path</span>))
+<a href=#2886 id=2886 data-nosnippet>2886</a>    };
+<a href=#2887 id=2887 data-nosnippet>2887</a>}
+<a href=#2888 id=2888 data-nosnippet>2888</a>
+<a href=#2889 id=2889 data-nosnippet>2889</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
+<a href=#2890 id=2890 data-nosnippet>2890</a></span><span class="kw">pub mod </span>prelude {
+<a href=#2891 id=2891 data-nosnippet>2891</a>    <span class="kw">pub use crate</span>::{
+<a href=#2892 id=2892 data-nosnippet>2892</a>        JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
+<a href=#2893 id=2893 data-nosnippet>2893</a>        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
+<a href=#2894 id=2894 data-nosnippet>2894</a>    };
+<a href=#2895 id=2895 data-nosnippet>2895</a>}
+<a href=#2896 id=2896 data-nosnippet>2896</a>
+<a href=#2897 id=2897 data-nosnippet>2897</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
+<a href=#2898 id=2898 data-nosnippet>2898</a>
+<a href=#2899 id=2899 data-nosnippet>2899</a><span class="attr">#[cfg(test)]
+<a href=#2900 id=2900 data-nosnippet>2900</a></span><span class="kw">fn </span>test_export&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#2901 id=2901 data-nosnippet>2901</a>    flat: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniBindings,
+<a href=#2902 id=2902 data-nosnippet>2902</a>    name: <span class="kw-2">&amp;</span>str,
+<a href=#2903 id=2903 data-nosnippet>2903</a>) -&gt; prebindgen_conversions::BoundFunction&lt;<span class="lifetime">'a</span>, JniInputConverter, JniOutputConverter, JniFunction&gt; {
+<a href=#2904 id=2904 data-nosnippet>2904</a>    bindings::views(flat)
+<a href=#2905 id=2905 data-nosnippet>2905</a>        .unwrap()
+<a href=#2906 id=2906 data-nosnippet>2906</a>        .into_iter()
+<a href=#2907 id=2907 data-nosnippet>2907</a>        .find(|f| f.name == name)
+<a href=#2908 id=2908 data-nosnippet>2908</a>        .expect(<span class="string">"prepared export"</span>)
+<a href=#2909 id=2909 data-nosnippet>2909</a>}
 <a href=#2910 id=2910 data-nosnippet>2910</a>
 <a href=#2911 id=2911 data-nosnippet>2911</a><span class="attr">#[cfg(test)]
-<a href=#2912 id=2912 data-nosnippet>2912</a></span><span class="kw">mod </span>bulk_scope_tests;
+<a href=#2912 id=2912 data-nosnippet>2912</a></span><span class="kw">mod </span>source_facts_tests;
+<a href=#2913 id=2913 data-nosnippet>2913</a>
+<a href=#2914 id=2914 data-nosnippet>2914</a><span class="attr">#[cfg(test)]
+<a href=#2915 id=2915 data-nosnippet>2915</a></span><span class="kw">mod </span>bulk_scope_tests;
 </code></pre></div></section></main></body></html>

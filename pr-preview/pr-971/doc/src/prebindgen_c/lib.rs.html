@@ -6,7 +6,7 @@
 <a href=#6 id=6 data-nosnippet>6</a></span><span class="kw">use </span>prebindgen_conversions::OutputConversion;
 <a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>prebindgen_conversions::{Conversion, InputConversion, WireKind};
 <a href=#8 id=8 data-nosnippet>8</a><span class="kw">pub use </span>prebindgen_declarations::{
-<a href=#9 id=9 data-nosnippet>9</a>    convert, from, into, try_from, try_into, DeclConvert, DeclConvertSource,
+<a href=#9 id=9 data-nosnippet>9</a>    convert, from, into, sig, try_from, try_into, DeclConvert, DeclConvertSource,
 <a href=#10 id=10 data-nosnippet>10</a>};
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>prebindgen_flat::{Flat, Primitive, <span class="prelude-ty">Result</span>};
 <a href=#12 id=12 data-nosnippet>12</a>
@@ -4646,32 +4646,35 @@
 <a href=#4646 id=4646 data-nosnippet>4646</a>            <span class="macro-nonterminal">$crate::__declaration_ident</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$name</span>)).expect(<span class="string">"source identifier"</span>),
 <a href=#4647 id=4647 data-nosnippet>4647</a>        )
 <a href=#4648 id=4648 data-nosnippet>4648</a>    };
-<a href=#4649 id=4649 data-nosnippet>4649</a>}
-<a href=#4650 id=4650 data-nosnippet>4650</a>
-<a href=#4651 id=4651 data-nosnippet>4651</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
-<a href=#4652 id=4652 data-nosnippet>4652</a></span><span class="kw">pub mod </span>prelude {
-<a href=#4653 id=4653 data-nosnippet>4653</a>    <span class="kw">pub use crate</span>::{CInputConfigExt, CInputExt, COutputConfigExt, COutputExt};
-<a href=#4654 id=4654 data-nosnippet>4654</a>}
-<a href=#4655 id=4655 data-nosnippet>4655</a>
-<a href=#4656 id=4656 data-nosnippet>4656</a><span class="doccomment">/// The C adapter has no bulk transport, including in callback-delivery variants.
-<a href=#4657 id=4657 data-nosnippet>4657</a>/// ```compile_fail
-<a href=#4658 id=4658 data-nosnippet>4658</a>/// use prebindgen_c::{CInput, COutput, expand_return, fun};
-<a href=#4659 id=4659 data-nosnippet>4659</a>/// let _ = fun!(rows).callback_return_only().expand_return(expand_return!(i64).field_self().bulk());
-<a href=#4660 id=4660 data-nosnippet>4660</a>/// ```
-<a href=#4661 id=4661 data-nosnippet>4661</a>/// ```compile_fail
-<a href=#4662 id=4662 data-nosnippet>4662</a>/// use prebindgen_c::{CInputConfig, prelude::*};
-<a href=#4663 id=4663 data-nosnippet>4663</a>/// let _ = CInputConfig::auto().bulk();
-<a href=#4664 id=4664 data-nosnippet>4664</a>/// ```
-<a href=#4665 id=4665 data-nosnippet>4665</a>/// ```compile_fail
-<a href=#4666 id=4666 data-nosnippet>4666</a>/// use prebindgen_c::{COutputConfig, prelude::*};
-<a href=#4667 id=4667 data-nosnippet>4667</a>/// let _ = COutputConfig::auto().bulk();
-<a href=#4668 id=4668 data-nosnippet>4668</a>/// ```
-<a href=#4669 id=4669 data-nosnippet>4669</a></span><span class="kw">const _</span>: () = ();
-<a href=#4670 id=4670 data-nosnippet>4670</a>
-<a href=#4671 id=4671 data-nosnippet>4671</a><span class="attr">#[cfg(test)]
-<a href=#4672 id=4672 data-nosnippet>4672</a></span><span class="kw">mod </span>borrowing_tests;
-<a href=#4673 id=4673 data-nosnippet>4673</a><span class="attr">#[cfg(test)]
-<a href=#4674 id=4674 data-nosnippet>4674</a></span><span class="kw">mod </span>structural_tests;
-<a href=#4675 id=4675 data-nosnippet>4675</a>
-<a href=#4676 id=4676 data-nosnippet>4676</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
+<a href=#4649 id=4649 data-nosnippet>4649</a>    (<span class="macro-nonterminal">$path</span>:path) =&gt; {
+<a href=#4650 id=4650 data-nosnippet>4650</a>        <span class="macro-nonterminal">$crate::DeclCFunction::new_path</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$path</span>))
+<a href=#4651 id=4651 data-nosnippet>4651</a>    };
+<a href=#4652 id=4652 data-nosnippet>4652</a>}
+<a href=#4653 id=4653 data-nosnippet>4653</a>
+<a href=#4654 id=4654 data-nosnippet>4654</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
+<a href=#4655 id=4655 data-nosnippet>4655</a></span><span class="kw">pub mod </span>prelude {
+<a href=#4656 id=4656 data-nosnippet>4656</a>    <span class="kw">pub use crate</span>::{CInputConfigExt, CInputExt, COutputConfigExt, COutputExt};
+<a href=#4657 id=4657 data-nosnippet>4657</a>}
+<a href=#4658 id=4658 data-nosnippet>4658</a>
+<a href=#4659 id=4659 data-nosnippet>4659</a><span class="doccomment">/// The C adapter has no bulk transport, including in callback-delivery variants.
+<a href=#4660 id=4660 data-nosnippet>4660</a>/// ```compile_fail
+<a href=#4661 id=4661 data-nosnippet>4661</a>/// use prebindgen_c::{CInput, COutput, expand_return, fun};
+<a href=#4662 id=4662 data-nosnippet>4662</a>/// let _ = fun!(rows).callback_return_only().expand_return(expand_return!(i64).field_self().bulk());
+<a href=#4663 id=4663 data-nosnippet>4663</a>/// ```
+<a href=#4664 id=4664 data-nosnippet>4664</a>/// ```compile_fail
+<a href=#4665 id=4665 data-nosnippet>4665</a>/// use prebindgen_c::{CInputConfig, prelude::*};
+<a href=#4666 id=4666 data-nosnippet>4666</a>/// let _ = CInputConfig::auto().bulk();
+<a href=#4667 id=4667 data-nosnippet>4667</a>/// ```
+<a href=#4668 id=4668 data-nosnippet>4668</a>/// ```compile_fail
+<a href=#4669 id=4669 data-nosnippet>4669</a>/// use prebindgen_c::{COutputConfig, prelude::*};
+<a href=#4670 id=4670 data-nosnippet>4670</a>/// let _ = COutputConfig::auto().bulk();
+<a href=#4671 id=4671 data-nosnippet>4671</a>/// ```
+<a href=#4672 id=4672 data-nosnippet>4672</a></span><span class="kw">const _</span>: () = ();
+<a href=#4673 id=4673 data-nosnippet>4673</a>
+<a href=#4674 id=4674 data-nosnippet>4674</a><span class="attr">#[cfg(test)]
+<a href=#4675 id=4675 data-nosnippet>4675</a></span><span class="kw">mod </span>borrowing_tests;
+<a href=#4676 id=4676 data-nosnippet>4676</a><span class="attr">#[cfg(test)]
+<a href=#4677 id=4677 data-nosnippet>4677</a></span><span class="kw">mod </span>structural_tests;
+<a href=#4678 id=4678 data-nosnippet>4678</a>
+<a href=#4679 id=4679 data-nosnippet>4679</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
 </code></pre></div></section></main></body></html>

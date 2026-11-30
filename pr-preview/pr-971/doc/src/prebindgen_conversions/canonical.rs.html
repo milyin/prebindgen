@@ -6,28 +6,41 @@
 <a href=#6 id=6 data-nosnippet>6</a></span><span class="kw">pub enum </span>ValueSource {
 <a href=#7 id=7 data-nosnippet>7</a>    <span class="doccomment">/// Captured helper function, identified in the same Flat function table.
 <a href=#8 id=8 data-nosnippet>8</a>    </span>Function(String),
-<a href=#9 id=9 data-nosnippet>9</a>    <span class="doccomment">/// Fully qualified `Into`, or `TryInto` when fallible, for the stated types.
-<a href=#10 id=10 data-nosnippet>10</a>    </span>Into {
-<a href=#11 id=11 data-nosnippet>11</a>        <span class="doccomment">/// Whether the operation returns `Result` and can fail conversion.
-<a href=#12 id=12 data-nosnippet>12</a>        </span>fallible: bool,
-<a href=#13 id=13 data-nosnippet>13</a>    },
-<a href=#14 id=14 data-nosnippet>14</a>}
-<a href=#15 id=15 data-nosnippet>15</a><span class="doccomment">/// One prepared direction of a source type's single-value representation.
-<a href=#16 id=16 data-nosnippet>16</a></span><span class="attr">#[derive(Clone, Debug, PartialEq)]
-<a href=#17 id=17 data-nosnippet>17</a></span><span class="kw">pub struct </span>ValueConversion {
-<a href=#18 id=18 data-nosnippet>18</a>    <span class="doccomment">/// The Rust type representing the source value on the foreign side.
-<a href=#19 id=19 data-nosnippet>19</a>    </span><span class="kw">pub </span>representation: Type,
-<a href=#20 id=20 data-nosnippet>20</a>    <span class="doccomment">/// Operation constructing the source value or producing its representation.
-<a href=#21 id=21 data-nosnippet>21</a>    </span><span class="kw">pub </span>source: ValueSource,
-<a href=#22 id=22 data-nosnippet>22</a>}
-<a href=#23 id=23 data-nosnippet>23</a><span class="doccomment">/// Independent input/output representations shared by occurrences of a type.
-<a href=#24 id=24 data-nosnippet>24</a>///
-<a href=#25 id=25 data-nosnippet>25</a>/// These are binding decisions, not extra source declarations or runtime state.
-<a href=#26 id=26 data-nosnippet>26</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq)]
-<a href=#27 id=27 data-nosnippet>27</a></span><span class="kw">pub struct </span>ValueConversions {
-<a href=#28 id=28 data-nosnippet>28</a>    <span class="doccomment">/// Foreign representation into an owned source value.
-<a href=#29 id=29 data-nosnippet>29</a>    </span><span class="kw">pub </span>input: <span class="prelude-ty">Option</span>&lt;ValueConversion&gt;,
-<a href=#30 id=30 data-nosnippet>30</a>    <span class="doccomment">/// Owned or borrowed source value into its foreign representation.
-<a href=#31 id=31 data-nosnippet>31</a>    </span><span class="kw">pub </span>output: <span class="prelude-ty">Option</span>&lt;ValueConversion&gt;,
-<a href=#32 id=32 data-nosnippet>32</a>}
+<a href=#9 id=9 data-nosnippet>9</a>    <span class="doccomment">/// Binding-local helper with a resolved signature, independently of capture.
+<a href=#10 id=10 data-nosnippet>10</a>    </span>LocalFunction(Box&lt;LocalValueFunction&gt;),
+<a href=#11 id=11 data-nosnippet>11</a>    <span class="doccomment">/// Fully qualified `Into`, or `TryInto` when fallible, for the stated types.
+<a href=#12 id=12 data-nosnippet>12</a>    </span>Into {
+<a href=#13 id=13 data-nosnippet>13</a>        <span class="doccomment">/// Whether the operation returns `Result` and can fail conversion.
+<a href=#14 id=14 data-nosnippet>14</a>        </span>fallible: bool,
+<a href=#15 id=15 data-nosnippet>15</a>    },
+<a href=#16 id=16 data-nosnippet>16</a>}
+<a href=#17 id=17 data-nosnippet>17</a><span class="doccomment">/// The types and Rust path needed to generate a direct call to a local helper.
+<a href=#18 id=18 data-nosnippet>18</a></span><span class="attr">#[derive(Clone, Debug, PartialEq)]
+<a href=#19 id=19 data-nosnippet>19</a></span><span class="kw">pub struct </span>LocalValueFunction {
+<a href=#20 id=20 data-nosnippet>20</a>    <span class="doccomment">/// Path relative to the generated Rust's crate or scope.
+<a href=#21 id=21 data-nosnippet>21</a>    </span><span class="kw">pub </span>path: syn::Path,
+<a href=#22 id=22 data-nosnippet>22</a>    <span class="doccomment">/// Type of the helper's single argument.
+<a href=#23 id=23 data-nosnippet>23</a>    </span><span class="kw">pub </span>param: Type,
+<a href=#24 id=24 data-nosnippet>24</a>    <span class="doccomment">/// Full return type, including any conversion error.
+<a href=#25 id=25 data-nosnippet>25</a>    </span><span class="kw">pub </span>ret: Type,
+<a href=#26 id=26 data-nosnippet>26</a>}
+<a href=#27 id=27 data-nosnippet>27</a>
+<a href=#28 id=28 data-nosnippet>28</a><span class="doccomment">/// One prepared direction of a source type's single-value representation.
+<a href=#29 id=29 data-nosnippet>29</a></span><span class="attr">#[derive(Clone, Debug, PartialEq)]
+<a href=#30 id=30 data-nosnippet>30</a></span><span class="kw">pub struct </span>ValueConversion {
+<a href=#31 id=31 data-nosnippet>31</a>    <span class="doccomment">/// The Rust type representing the source value on the foreign side.
+<a href=#32 id=32 data-nosnippet>32</a>    </span><span class="kw">pub </span>representation: Type,
+<a href=#33 id=33 data-nosnippet>33</a>    <span class="doccomment">/// Operation constructing the source value or producing its representation.
+<a href=#34 id=34 data-nosnippet>34</a>    </span><span class="kw">pub </span>source: ValueSource,
+<a href=#35 id=35 data-nosnippet>35</a>}
+<a href=#36 id=36 data-nosnippet>36</a><span class="doccomment">/// Independent input/output representations shared by occurrences of a type.
+<a href=#37 id=37 data-nosnippet>37</a>///
+<a href=#38 id=38 data-nosnippet>38</a>/// These are binding decisions, not extra source declarations or runtime state.
+<a href=#39 id=39 data-nosnippet>39</a></span><span class="attr">#[derive(Clone, Debug, Default, PartialEq)]
+<a href=#40 id=40 data-nosnippet>40</a></span><span class="kw">pub struct </span>ValueConversions {
+<a href=#41 id=41 data-nosnippet>41</a>    <span class="doccomment">/// Foreign representation into an owned source value.
+<a href=#42 id=42 data-nosnippet>42</a>    </span><span class="kw">pub </span>input: <span class="prelude-ty">Option</span>&lt;ValueConversion&gt;,
+<a href=#43 id=43 data-nosnippet>43</a>    <span class="doccomment">/// Owned or borrowed source value into its foreign representation.
+<a href=#44 id=44 data-nosnippet>44</a>    </span><span class="kw">pub </span>output: <span class="prelude-ty">Option</span>&lt;ValueConversion&gt;,
+<a href=#45 id=45 data-nosnippet>45</a>}
 </code></pre></div></section></main></body></html>
