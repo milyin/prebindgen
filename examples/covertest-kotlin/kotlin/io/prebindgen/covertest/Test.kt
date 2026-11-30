@@ -15,6 +15,8 @@ private fun expectInvalid(action: () -> Unit) {
 fun main(args: Array<String>) {
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
+    if (args.contentEquals(arrayOf("members"))) { checkMembers(); return }
+    checkMembers()
     check(COVER_MAGIC == 0xC0FFEEL)
     check(COVER_TAG == "covertest")
     check(COVER_BYTES.contentEquals(byteArrayOf(0, -128, -1)))

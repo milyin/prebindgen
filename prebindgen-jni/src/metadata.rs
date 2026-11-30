@@ -80,6 +80,33 @@ pub struct JniModule {
     pub bulk_collection_outputs: bool,
     pub(crate) constant_getters: Vec<syn::ItemFn>,
 }
+/// Where a foreign binding appears in its Kotlin package.
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum JniPlacement {
+    /// A package-level function.
+    #[default]
+    Package,
+    /// An instance method on the named class.
+    Method(String),
+    /// A factory on the named class's companion object.
+    Companion(String),
+}
+impl JniPlacement {
+    pub(crate) fn class(&self) -> Option<&str> {
+        match self {
+            Self::Package => None,
+            Self::Method(class) | Self::Companion(class) => Some(class),
+        }
+    }
+    pub(crate) fn identity(&self) -> (&str, &str) {
+        match self {
+            Self::Package => ("package", ""),
+            Self::Method(class) => ("method", class),
+            Self::Companion(class) => ("companion", class),
+        }
+    }
+}
+
 /// Export and placement decisions belonging to one function.
 #[derive(Clone, Debug, Default)]
 pub struct JniFunction {
@@ -89,6 +116,8 @@ pub struct JniFunction {
     pub constant: bool,
     /// Fully qualified destination package.
     pub package: String,
+    /// Scope within the destination package.
+    pub placement: JniPlacement,
     /// Destination function name.
     pub name: String,
     /// Declaration order used when rendering functions.
