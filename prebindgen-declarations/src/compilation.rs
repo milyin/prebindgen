@@ -224,13 +224,8 @@ impl<C: Codec> Compiler<'_, C> {
     ) -> Result<CodecInputPlan<C>> {
         {
             let f = self.flat.function(function)?;
-            if !same_type(&f.ret.ty, ty) {
-                return Err(format!(
-                    "constructor `{function}` returns `{}`, expected `{}`",
-                    type_key(&f.ret.ty),
-                    type_key(ty)
-                ));
-            }
+            let constructor_fallible =
+                crate::source::constructor_fallibility::<C::InOps>(function, &f.ret.ty, ty)?;
             if f.params.len() != args.len() {
                 return Err(format!("constructor `{function}`: wrong argument count"));
             }
@@ -238,7 +233,7 @@ impl<C: Codec> Compiler<'_, C> {
             let mut call_args = Vec::new();
             let mut wires = Vec::new();
             let mut storage = TokenStream::new();
-            let mut fallible = false;
+            let mut fallible = constructor_fallible;
             for (i, (param, child)) in f.params.iter().zip(args).enumerate() {
                 let mut p = self.input(&param.ty.ty, child, extra, active)?;
                 self.prefix_input(
@@ -252,9 +247,15 @@ impl<C: Codec> Compiler<'_, C> {
                 plans.push((target, p));
             }
             let path = &f.path;
+            let call = quote!(#path(#(#call_args),*));
+            let call = if constructor_fallible {
+                quote!(#call.map_err(|error| ::std::string::ToString::to_string(&error))?)
+            } else {
+                call
+            };
             let mut plan = InputPlan::new(
                 WireNode::default(),
-                quote!(let # var :# ty =# path (# (# call_args) ,*) ;),
+                quote!(let #var: #ty = #call;),
                 quote!(# var),
             );
             for (target, p) in plans.iter().rev() {

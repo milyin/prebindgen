@@ -2,6 +2,10 @@
 
 /// Operations used when foreign values enter Rust.
 pub trait InputOps: Clone + std::fmt::Debug {
+    /// Whether source constructors may return `Result<T, E>` and propagate
+    /// a stringified error through the adapter's input failure path.
+    const FALLIBLE_CONSTRUCTORS: bool = false;
+
     /// Terminal input conversion.
     type Leaf: Clone + std::fmt::Debug;
     /// Operation on one input conversion.

@@ -10,6 +10,7 @@ import io.prebindgen.covertest.scopedinputs.*
 fun checkInputContracts() {
     checkScopedInputs()
     checkBorrowedSelector()
+    checkFallibleSelector()
     checkSelectorProducts()
     checkUnsignedSelectors()
     for (milliseconds in listOf(0L, 1L, -1L, 123456789L, Long.MIN_VALUE, Long.MAX_VALUE)) {
@@ -45,6 +46,74 @@ private fun checkUnsignedSelectors() {
     check(scopedUnsignedSelectProduct(2uL, 3uL) == 23uL)
     check(scopedUnsignedSelectProduct(0, 2L, 0uL, 1, 0L, 3uL) == 23uL)
     println("unsigned selectors PASS: signed, unsigned, explicit, nullable and mixed products")
+}
+
+private fun checkFallibleSelector() {
+    val handle = scopedInputNew(30)
+    val constructions = fallibleSelectorConstructions()
+    val calls = fallibleSelectorCalls()
+    val drops = scopedInputDrops()
+    val bytes = byteArrayOf(1, 2)
+    var bindingErrors = 0
+    var domainErrors = 0
+    var expectedBindingError: String? = null
+    val binding = JniErrorHandler<Long> {
+        check(it == expectedBindingError && it != null)
+        bindingErrors++
+        -1L
+    }
+    val domain = ResultFailureHandler<Long> {
+        check(it == -7L)
+        domainErrors++
+        -2L
+    }
+    try {
+        check(fallibleSelectorRead("20", bytes, binding, domain) == 21L)
+        check(fallibleSelectorCalls() == calls + 1uL)
+        check(fallibleSelectorConstructions() == constructions + 1uL)
+        check(scopedInputDrops() == drops + 1uL)
+
+        check(fallibleSelectorRead(handle, bytes, binding, domain) == 31L)
+        check(fallibleSelectorCalls() == calls + 2uL)
+        check(fallibleSelectorConstructions() == constructions + 1uL)
+        check(scopedInputDrops() == drops + 1uL)
+
+        expectedBindingError = "invalid resource ID"
+        check(fallibleSelectorRead("bad", bytes, binding, domain) == -1L)
+        check(bindingErrors == 1 && domainErrors == 0)
+        check(fallibleSelectorCalls() == calls + 2uL)
+        check(fallibleSelectorConstructions() == constructions + 2uL)
+        check(scopedInputDrops() == drops + 1uL)
+
+        expectedBindingError = "wrong fixed array length"
+        check(fallibleSelectorRead("20", ByteArray(0), binding, domain) == -1L)
+        check(bindingErrors == 2 && domainErrors == 0)
+        check(fallibleSelectorCalls() == calls + 2uL)
+        check(fallibleSelectorConstructions() == constructions + 3uL)
+        check(scopedInputDrops() == drops + 2uL)
+
+        expectedBindingError = null
+        check(fallibleSelectorRead("-8", bytes, binding, domain) == -2L)
+        check(bindingErrors == 2 && domainErrors == 1)
+        check(fallibleSelectorCalls() == calls + 3uL)
+        check(fallibleSelectorConstructions() == constructions + 4uL)
+        check(scopedInputDrops() == drops + 3uL)
+        check(scopedInputId(handle) == 30L)
+    } finally {
+        handle.close()
+    }
+    check(scopedInputDrops() == drops + 4uL)
+    val owned = scopedInputNew(42)
+    try {
+        check(fallibleSelectorTake("20") == 20L)
+        check(fallibleSelectorConstructions() == constructions + 5uL)
+        check(fallibleSelectorTake(owned) == 42L && owned.isClosed)
+        check(fallibleSelectorConstructions() == constructions + 5uL)
+        check(scopedInputDrops() == drops + 6uL)
+    } finally {
+        owned.close()
+    }
+    println("fallible selector PASS: text, handle, rejection, later decode failure and domain error")
 }
 
 private fun checkBorrowedSelector() {
