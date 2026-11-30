@@ -1362,3 +1362,68 @@ fn glob_supplied_callable_values_prevent_complete_coverage() {
         }
     }
 }
+
+#[test]
+fn test_only_items_do_not_prove_ordinary_callable_presence() {
+    let conditional = constant_report(
+        syn::parse_quote!({
+            #[test]
+            fn only_in_tests() {
+                let _ = ::source_api::make(String::from("abc"));
+            }
+            7i64
+        }),
+        Some("source-api"),
+    );
+    assert!(conditional.markdown().contains("| `make` | Unknown |"));
+    assert!(!conditional.coverage_is_complete());
+    assert!(conditional.unknown_callable_sites().iter().any(|site| {
+        site.contains("constant initializer")
+            && site.contains("test")
+            && site.contains("callable presence unresolved")
+    }));
+
+    let unconditional = constant_report(
+        syn::parse_quote!({
+            fn available() -> i64 {
+                ::source_api::make(String::from("abc"))
+            }
+            available()
+        }),
+        Some("source-api"),
+    );
+    assert!(unconditional
+        .markdown()
+        .contains("| `make` | Selected helper |"));
+    assert!(unconditional.coverage_is_complete());
+}
+
+#[test]
+fn format_operands_keep_uncertainty_on_mentioned_captures() {
+    for expression in [
+        syn::parse_quote!(format!("{}", ::source_api::make(String::from("abc")))
+            .parse::<i64>()
+            .unwrap()),
+        syn::parse_quote!({
+            use ::source_api::make as selected;
+            use ::std::format as render;
+            render!("{value}", value = selected(String::from("abc")))
+                .parse::<i64>()
+                .unwrap()
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        assert!(report.unknown_callable_sites().iter().any(|site| {
+            site.contains("constant initializer") && site.contains("macro expansion unavailable")
+        }));
+    }
+
+    let literal = constant_report(
+        syn::parse_quote!(format!("make").len() as i64),
+        Some("source-api"),
+    );
+    assert!(literal.markdown().contains("| `make` | Unbound |"));
+    assert!(!literal.coverage_is_complete());
+}

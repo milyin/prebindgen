@@ -1,4 +1,5 @@
 use prebindgen_flat::Result;
+use proc_macro2::{TokenStream, TokenTree};
 use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::parse::{Parse, ParseStream, Parser};
@@ -151,7 +152,10 @@ impl EmittedReferences<'_> {
     }
 
     fn unknown_configuration(&mut self, syntax: impl ToTokens) {
-        self.unknown_unattributed(syntax, "callable presence unresolved under cfg or cfg_attr");
+        self.unknown_unattributed(
+            syntax,
+            "callable presence unresolved under cfg, cfg_attr or test",
+        );
     }
 
     fn skip_conditional(&mut self, attrs: &[syn::Attribute]) -> bool {
@@ -172,6 +176,33 @@ impl EmittedReferences<'_> {
             path,
             "callable identity unresolved through glob import",
         );
+    }
+
+    fn note_format_operand_mentions(&mut self, tokens: TokenStream) {
+        // Operand tokens can mention a capture, but are not evidence that
+        // the macro invokes it. Literal text is not an identifier.
+        for token in tokens {
+            match token {
+                TokenTree::Group(group) => self.note_format_operand_mentions(group.stream()),
+                TokenTree::Ident(ident) => {
+                    let name = ident.to_string();
+                    if self.captures.contains_key(&name) {
+                        self.references.uncertain.insert(name);
+                    } else if let Some(path) = self.resolve(&syn::Path::from(ident), false) {
+                        if let Some(name) = path.parts.last() {
+                            if self
+                                .captures
+                                .get(name)
+                                .is_some_and(|captures| captures.contains(&path.parts))
+                            {
+                                self.references.uncertain.insert(name.clone());
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
     }
 
     fn block_has_opaque_item_macro(&self, block: &syn::Block) -> bool {
@@ -507,6 +538,9 @@ impl VisitMut for EmittedReferences<'_> {
                     return;
                 }
             }
+            Some(ExpressionMacro::Format) => {
+                self.note_format_operand_mentions(invocation.tokens.clone());
+            }
             Some(ExpressionMacro::DebugAssertion) => {
                 self.unknown_unattributed(
                     &invocation.path,
@@ -579,6 +613,7 @@ enum ExpressionMacro {
     Matches,
     Assertion,
     DebugAssertion,
+    Format,
 }
 
 impl ExpressionMacro {
@@ -593,6 +628,7 @@ impl ExpressionMacro {
         };
         match name {
             "matches" => Some(Self::Matches),
+            "format" => Some(Self::Format),
             "assert" | "assert_eq" | "assert_ne" => Some(Self::Assertion),
             "debug_assert" | "debug_assert_eq" | "debug_assert_ne" => Some(Self::DebugAssertion),
             _ => None,

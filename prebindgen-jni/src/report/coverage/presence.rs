@@ -5,7 +5,7 @@ use syn::{Attribute, Expr, ImplItem, Item, TraitItem};
 pub(super) fn conditional(attrs: &[Attribute]) -> Option<&Attribute> {
     attrs.iter().find(|attr| {
         let path = attr.path();
-        path.is_ident("cfg") || path.is_ident("cfg_attr")
+        path.is_ident("cfg") || path.is_ident("cfg_attr") || path.is_ident("test")
     })
 }
 
