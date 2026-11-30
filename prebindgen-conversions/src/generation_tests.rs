@@ -57,6 +57,142 @@ impl Output {
 }
 
 #[test]
+fn fixed_byte_array_decoders_preserve_slice_and_predecoded_contracts() {
+    let mut functions = TokenStream::new();
+    for (name, ty) in [
+        ("owned", syn::parse_quote!([u8; 3])),
+        ("borrowed", syn::parse_quote!(&[u8; 3])),
+    ] {
+        let name = format_ident!("{name}");
+        let plan: InputPlan<syn::Type> = crate::value::input(
+            &ty,
+            syn::parse_quote!(raw),
+            syn::parse_quote!(value),
+            quote!(raw),
+            syn::parse_quote!(&[u8]),
+        )
+        .unwrap();
+        assert!(plan.fallible);
+        let body = plan
+            .bind(
+                &syn::parse_quote!(decoded),
+                quote!({
+                    check(decoded);
+                    Ok(())
+                }),
+            )
+            .unwrap();
+        functions.extend(quote! {
+            fn #name(raw: &[u8], check: impl FnOnce(#ty)) -> Result<(), String> {
+                #body
+            }
+        });
+    }
+    for (name, ty, carrier, decode) in [
+        (
+            "owned_array",
+            syn::parse_quote!([u8; 3]),
+            syn::parse_quote!([u8; 3]),
+            quote!(raw),
+        ),
+        (
+            "borrowed_array",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!([u8; 3]),
+            quote!(raw),
+        ),
+        (
+            "borrowed_into",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!(AdapterBytes),
+            quote!(raw),
+        ),
+        (
+            "predecoded_from_slice",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!(&[u8]),
+            quote!([raw[0], raw[1], raw[2]]),
+        ),
+    ] {
+        let name = format_ident!("{name}");
+        let carrier: syn::Type = carrier;
+        let mut plan: InputPlan<syn::Type> = crate::value::input(
+            &ty,
+            syn::parse_quote!(raw),
+            syn::parse_quote!(value),
+            decode,
+            carrier.clone(),
+        )
+        .unwrap();
+        plan.fallible = false;
+        let body = plan
+            .bind(&syn::parse_quote!(decoded), quote!(check(decoded)))
+            .unwrap();
+        functions.extend(quote! {
+            fn #name(raw: #carrier, check: impl FnOnce(#ty)) {
+                #body
+            }
+        });
+    }
+    let code = quote! {
+        struct AdapterBytes([u8; 3]);
+        impl From<AdapterBytes> for [u8; 3] {
+            fn from(value: AdapterBytes) -> Self { value.0 }
+        }
+        #functions
+
+        fn main() {
+            let expected_bytes = [0, 128, 255];
+            owned_array(expected_bytes, |decoded| assert_eq!(decoded, expected_bytes));
+            borrowed_array(expected_bytes, |decoded| assert_eq!(decoded, &expected_bytes));
+            borrowed_into(AdapterBytes(expected_bytes), |decoded| assert_eq!(decoded, &expected_bytes));
+            predecoded_from_slice(&expected_bytes, |decoded| assert_eq!(decoded, &expected_bytes));
+
+            let mut source = expected_bytes;
+            let mut copied = None;
+            owned(&source, |decoded| copied = Some(decoded)).unwrap();
+            source.fill(42);
+            assert_eq!(source, [42; 3]);
+            assert_eq!(copied, Some(expected_bytes));
+
+            let backing = [0, 128, 255, 7];
+            let exact = &backing[..3];
+            borrowed(exact, |decoded| {
+                assert_eq!(decoded, &expected_bytes);
+                assert_eq!(decoded.as_ptr(), exact.as_ptr());
+            }).unwrap();
+            for wrong_width in [&backing[..2], &backing[..]] {
+                let expected = Err("wrong fixed array length".to_owned());
+                assert_eq!(owned(wrong_width, |_| panic!("unexpected continuation")), expected);
+                assert_eq!(borrowed(wrong_width, |_| panic!("unexpected continuation")), expected);
+            }
+        }
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("fixed_bytes.rs");
+    let executable = dir.path().join("fixed_bytes");
+    std::fs::write(&source, code.to_string()).unwrap();
+    let compiled = std::process::Command::new("rustc")
+        .arg("--edition=2021")
+        .arg(&source)
+        .arg("-o")
+        .arg(&executable)
+        .output()
+        .unwrap();
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let run = std::process::Command::new(executable).output().unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+}
+
+#[test]
 fn generated_call_enforces_order_across_validation_and_delivery_failures() {
     let items = syn::parse_file("pub fn add(a:i32,b:i32)->i32 { log(\"source\"); a+b }").unwrap();
     let mut flat = Flat::<syn::Type>::parse(

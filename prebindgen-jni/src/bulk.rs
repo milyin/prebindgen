@@ -387,7 +387,17 @@ pub(crate) fn input_leaf(
         }
         Some(Value::Bytes) => {
             let decode = decode_buffer(false, &w);
-            super::input_bytes(ty, w, v, decode, JniWire::FrameBytes)
+            if prebindgen_flat::fixed_byte_array_length(ty).is_some() {
+                prebindgen_conversions::value::input_fixed_bytes(
+                    ty,
+                    w,
+                    v,
+                    decode,
+                    JniWire::FrameBytes,
+                )
+            } else {
+                prebindgen_conversions::value::input(ty, w, v, decode, JniWire::FrameBytes)
+            }
         }
         Some(Value::Scalar(p @ (Primitive::I128 | Primitive::U128))) => {
             let native = p.rust_type();
