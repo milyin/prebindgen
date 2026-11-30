@@ -46,16 +46,7 @@ impl Consumes for TestOutput {
             TestOutput::Unary {
                 operation: TestOutputUnary::Convert { conversion, .. },
                 ..
-            } => match &conversion.source {
-                prebindgen_conversions::ValueSource::Function(name) => {
-                    flat.function(name).is_ok_and(|f| {
-                        f.params
-                            .first()
-                            .is_some_and(|p| !matches!(p.ty.ty, Type::Reference(_)))
-                    })
-                }
-                prebindgen_conversions::ValueSource::Into { .. } => true,
-            },
+            } => conversion_consumes(flat, conversion),
             TestOutput::Unary {
                 operation: TestOutputUnary::Sequence { mode, .. },
                 ..

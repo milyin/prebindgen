@@ -16,6 +16,17 @@ mod independent_input_contracts {
 mod output_rows;
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
+fn from_millis(ms: u64) -> std::time::Duration {
+    std::time::Duration::from_millis(ms)
+}
+
+fn to_millis(value: &std::time::Duration) -> Result<u64, String> {
+    value
+        .as_millis()
+        .try_into()
+        .map_err(|_| "duration milliseconds exceed u64".into())
+}
+
 // Binding-error delivery and its native fallback must preserve pending JVM exceptions.
 #[no_mangle]
 pub extern "system" fn Java_io_prebindgen_covertest_ResultRuntimeProbe_pendingException(
@@ -123,6 +134,8 @@ pub extern "system" fn Java_io_prebindgen_covertest_CallbackRowsRuntimeProbe_mal
 mod boundary_faults;
 
 mod buffer_allocations;
+
+mod isolated_worker;
 
 mod row_metadata;
 

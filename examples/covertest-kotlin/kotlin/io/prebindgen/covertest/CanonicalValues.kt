@@ -1,8 +1,21 @@
 package io.prebindgen.covertest
 
 import io.prebindgen.covertest.canonical.*
+import io.prebindgen.covertest.localduration.localDurationEcho
+import io.prebindgen.covertest.localduration.localDurationOverflow
 
 fun checkCanonicalValues() {
+    for (millis in listOf(0UL, 1UL, Long.MAX_VALUE.toULong() + 1UL, ULong.MAX_VALUE)) {
+        check(localDurationEcho(millis) == millis)
+    }
+    var durationErrors = 0
+    check(localDurationOverflow(onError = io.prebindgen.covertest.JniErrorHandler {
+        check(it == "duration milliseconds exceed u64")
+        durationErrors += 1
+        71UL
+    }) == 71UL)
+    check(durationErrors == 1)
+    println("Binding-local Duration JNI round trip and error recovery passed")
     for (number in listOf(Long.MIN_VALUE, -1L, 0L, Long.MAX_VALUE)) {
         check(canonicalMillisEcho(number) == number)
         check(canonicalMillisOptional(number) == number)
