@@ -323,7 +323,7 @@ pub(crate) fn result_function<
     outputs: &[&Wire],
     function_output_layout: &CWireNode<Chain, Branch, Annotation, Container>,
     mut params: Vec<TokenStream>,
-    mut cparams: Vec<String>,
+    mut cparams: emission::CParameters,
     body: &TokenStream,
     context: &CContext,
     module: &CModule,
@@ -412,19 +412,22 @@ pub(crate) fn result_function<
         let field = format_ident!("v{i}");
         let ty = wire.rust_type();
         params.push(quote!(#id:*mut #ty));
-        cparams.push(format!("{} *{id}", c_ty(wire, module, pointers, context)));
+        cparams.push(
+            format!("{} *", c_ty(wire, module, pointers, context)),
+            id.to_string(),
+        );
         writes.extend(quote!(std::ptr::write(#id,value.#field);));
         display.push(format!("*{id}"));
     }
     let acknowledgement = if consumes {
         params.push(quote!(ownership:*mut usize));
-        cparams.push("size_t *ownership".into());
+        cparams.push("size_t *", "ownership");
         quote!(std::ptr::write(ownership,#accepted.get());)
     } else {
         quote!()
     };
     params.push(quote!(#error:*mut #rust_error));
-    cparams.push(format!("{c_error} *{error}"));
+    cparams.push(format!("{c_error} *"), error.to_string());
     let mut comments = comments.to_owned();
     for (i, path) in display.iter().enumerate().rev() {
         comments = comments.replace(&format!("output->v{i}"), path);
@@ -445,7 +448,7 @@ pub(crate) fn result_function<
         header.push_str("/* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */\n");
     }
     header.push_str("/* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */\n");
-    header.push_str(&format!("{c_return} {name}({});\n", cparams.join(", ")));
+    header.push_str(&format!("{c_return} {name}({});\n", cparams.render()));
     let rollback = sequence::release(
         function_output_layout,
         &outputs

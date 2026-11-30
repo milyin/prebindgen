@@ -738,21 +738,23 @@ pub(crate) fn emit<R, E, P>(
         let release_field=callback.has_release().then(||quote!(pub release_result:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,*const #result)>,));
         tokens.extend(quote!(#[repr(C)] #[derive(Clone,Copy)] pub struct #name {pub run:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,#(#types),*)->#result>,pub context:*mut ::core::ffi::c_void,pub drop:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,#release_field}));
         let release_declaration = if callback.has_release() {
-            format!("    void (*release_result)(void *context, const {c_result} *result);\n")
+            let mut params = emission::CParameters::default();
+            params.push("void *", "context");
+            params.push(format!("const {c_result} *"), "result");
+            format!("    void (*release_result)({});\n", params.render())
         } else {
             String::new()
         };
-        use std::fmt::Write as _;
-        let mut args = String::new();
+        let mut args = emission::CParameters::default();
+        args.push("void *", "context");
         for (index, field) in fields.iter().enumerate() {
-            write!(
-                args,
-                ", {} arg{index}",
-                c_ty(field, module, pointers, &context)
-            )
-            .expect("writing to a String");
+            args.push(
+                format!("{} ", c_ty(field, module, pointers, &context)),
+                format!("arg{index}"),
+            );
         }
-        header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)(void *context{args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n",callback.signature));
+        let args = args.render();
+        header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)({args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n",callback.signature));
     }
     Ok(())
 }

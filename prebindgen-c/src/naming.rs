@@ -105,6 +105,91 @@ pub(crate) fn reserve(
     Ok(())
 }
 
+// These names can already be in scope through the mandatory stdint.h,
+// stddef.h and stdbool.h includes. Check final spellings, including companions.
+pub(crate) fn check_header_names(symbols: &std::collections::BTreeSet<String>) -> Result<()> {
+    for name in symbols {
+        if mandatory_header_identifier(name) {
+            return Err(format!(
+                "public C identifier `{name}` conflicts with a standard header"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn mandatory_header_identifier(name: &str) -> bool {
+    if matches!(
+        name,
+        "size_t"
+            | "ptrdiff_t"
+            | "max_align_t"
+            | "wchar_t"
+            | "nullptr_t"
+            | "rsize_t"
+            | "offsetof"
+            | "NULL"
+            | "std"
+            | "bool"
+            | "true"
+            | "false"
+            | "PTRDIFF_MIN"
+            | "PTRDIFF_MAX"
+            | "PTRDIFF_WIDTH"
+            | "SIZE_MAX"
+            | "SIZE_WIDTH"
+            | "RSIZE_MAX"
+            | "SIG_ATOMIC_MIN"
+            | "SIG_ATOMIC_MAX"
+            | "SIG_ATOMIC_WIDTH"
+            | "WCHAR_MIN"
+            | "WCHAR_MAX"
+            | "WCHAR_WIDTH"
+            | "WINT_MIN"
+            | "WINT_MAX"
+            | "WINT_WIDTH"
+    ) {
+        return true;
+    }
+
+    // stdint.h permits integer typedefs and companion macros for extended widths.
+    let width = |part: &str| {
+        matches!(part.as_bytes().first(), Some(b'1'..=b'9'))
+            && part.bytes().all(|byte| byte.is_ascii_digit())
+    };
+    if let Some(base) = name.strip_suffix("_t") {
+        return ["uint", "int"].into_iter().any(|stem| {
+            base.strip_prefix(stem).is_some_and(|part| {
+                matches!(part, "ptr" | "max")
+                    || width(
+                        part.strip_prefix("_least")
+                            .or_else(|| part.strip_prefix("_fast"))
+                            .unwrap_or(part),
+                    )
+            })
+        });
+    }
+    let Some((base, suffix)) = name.rsplit_once('_') else {
+        return false;
+    };
+    ["UINT", "INT"].into_iter().any(|stem| {
+        base.strip_prefix(stem).is_some_and(|part| {
+            let extended = part
+                .strip_prefix("_LEAST")
+                .or_else(|| part.strip_prefix("_FAST"));
+            match suffix {
+                "MAX" | "WIDTH" => matches!(part, "PTR" | "MAX") || width(extended.unwrap_or(part)),
+                "MIN" => {
+                    stem == "INT"
+                        && (matches!(part, "PTR" | "MAX") || width(extended.unwrap_or(part)))
+                }
+                "C" => part == "MAX" || width(part),
+                _ => false,
+            }
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,5 +288,169 @@ mod tests {
             .err()
             .unwrap();
         assert_eq!(error, "duplicate C export: `pb_alias`");
+    }
+    fn callback_header(name: &'static str) -> Result<crate::CGeneration> {
+        Cbindgen::new(model(
+            "pub enum Code { Good, Bad } pub fn call(callback: impl Fn(i64, Code)) {}",
+        ))
+        .enum_type("code", parse_quote!(Code))
+        .function(fun!(call))
+        .naming_policy(move |kind, _, default| {
+            if kind == CNameKind::Type {
+                name.into()
+            } else {
+                default.into()
+            }
+        })
+        .build()
+    }
+
+    fn rows_header() -> crate::CGeneration {
+        use crate::{COutputConfig, COutputConfigExt, COutputUnary};
+        use prebindgen_declarations::{ProjectionMode, SequenceDelivery};
+
+        let copied_rows = || COutputConfig::Unary {
+            operation: COutputUnary::Sequence {
+                delivery: SequenceDelivery::Value,
+                mode: Some(ProjectionMode::Borrowed),
+            },
+            child: Box::new(COutputConfig::auto()),
+        };
+        Cbindgen::new(model(
+            "pub fn rows() -> &'static [bool] {} pub fn other() -> &'static [bool] {}",
+        ))
+        .function(fun!(rows).output(copied_rows()))
+        .panic()
+        .function(fun!(other).name("rows").output(copied_rows()))
+        .panic()
+        .naming_policy(|kind, base, default| {
+            if kind == CNameKind::Function {
+                format!("project_{base}")
+            } else {
+                default.into()
+            }
+        })
+        .build()
+        .unwrap()
+    }
+
+    #[test]
+    fn collection_companions_follow_the_final_export_names() {
+        let generated = rows_header();
+        for name in ["pb_rows", "project_rows"] {
+            assert!(generated
+                .header
+                .contains(&format!("{name}_ret_w0_rows {name}(void);")));
+            assert!(generated.header.contains(&format!(
+                "void {name}_ret_w0_rows_free({name}_ret_w0_rows rows);"
+            )));
+        }
+        assert!(generated.rust.contains("pub struct __PbRow_rows_ret_w0"));
+        assert!(generated
+            .rust
+            .contains("pub struct __PbExportRow_project_rows_ret_w0"));
+    }
+
+    #[test]
+    fn callback_parameter_names_preserve_typedef_visibility() {
+        for (typedef, signature) in [
+            (
+                "code_t",
+                "void (*run)(void *context, int64_t arg0, code_t arg1);",
+            ),
+            (
+                "context",
+                "void (*run)(void *, int64_t arg0, context arg1);",
+            ),
+            ("arg0", "void (*run)(void *context, int64_t, arg0 arg1);"),
+        ] {
+            let generated = callback_header(typedef).unwrap();
+            assert!(generated.header.contains(signature), "{signature}");
+        }
+    }
+
+    #[test]
+    fn final_names_respect_mandatory_header_identifiers() {
+        for name in [
+            "uint8_t",
+            "uint_fast16_t",
+            "ptrdiff_t",
+            "max_align_t",
+            "offsetof",
+            "INTMAX_C",
+        ] {
+            assert_eq!(
+                callback_header(name).err().unwrap(),
+                format!("public C identifier `{name}` conflicts with a standard header")
+            );
+        }
+        let error = Cbindgen::new(model("pub enum Code { MAX }"))
+            .enum_type("code", parse_quote!(Code))
+            .naming_policy(|kind, _, default| {
+                if kind == CNameKind::Type {
+                    "UINT8".into()
+                } else {
+                    default.into()
+                }
+            })
+            .build()
+            .err()
+            .unwrap();
+        assert_eq!(
+            error,
+            "public C identifier `UINT8_MAX` conflicts with a standard header"
+        );
+
+        let generated = Cbindgen::new(model("pub enum Code { Good } pub fn call() {}"))
+            .enum_type("uint8_t", parse_quote!(Code))
+            .function(fun!(call).name("size_t"))
+            .build()
+            .unwrap();
+        assert!(generated.header.contains("typedef int32_t pb_uint8_t;"));
+        assert!(generated.header.contains("void pb_size_t(void);"));
+        assert!(callback_header("uint8_t_value").is_ok());
+    }
+
+    #[test]
+    #[ignore = "requires C11 and C++11 compilers"]
+    fn naming_policy_headers_compile() {
+        let dir = tempfile::tempdir().unwrap();
+        for (file, generated) in [
+            ("control.h", callback_header("code_t").unwrap()),
+            ("context.h", callback_header("context").unwrap()),
+            ("arg0.h", callback_header("arg0").unwrap()),
+            ("collections.h", rows_header()),
+        ] {
+            let header = dir.path().join(file);
+            generated.write_header(&header).unwrap();
+            for (env, default, language, standard) in [
+                ("CC", "cc", "c", "-std=c11"),
+                ("CXX", "c++", "c++", "-std=c++11"),
+            ] {
+                let compiler = std::env::var_os(env).unwrap_or_else(|| default.into());
+                let output = std::process::Command::new(compiler)
+                    .args([
+                        standard,
+                        "-Wall",
+                        "-Wextra",
+                        "-Werror",
+                        "-fsyntax-only",
+                        "-x",
+                        language,
+                        "-",
+                    ])
+                    .arg("-include")
+                    .arg(&header)
+                    .stdin(std::process::Stdio::null())
+                    .output()
+                    .unwrap();
+                assert!(
+                    output.status.success(),
+                    "{file} ({language}): {}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                println!("{file} ({language}) passed");
+            }
+        }
     }
 }

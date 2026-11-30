@@ -1336,9 +1336,10 @@ impl Cbindgen {
     /// Explicit function aliases keep their prefixed spelling. Names passed to
     /// type declarations are bases for the type and lifecycle policies. Enum
     /// constants derive from the final type name. Occurrence-specific callback
-    /// aliases derive from the final function name. Built-in carriers and
-    /// collection row names use the module prefix. Callback-return variants
-    /// enter the function policy with their `_each` suffix already attached.
+    /// aliases and function collection companions derive from the final export
+    /// name. Shared carriers use the module prefix by default. Names supplied
+    /// by the generated header's standard includes are reserved. Callback-return
+    /// variants enter the function policy with their `_each` suffix attached.
     pub fn naming_policy(
         mut self,
         policy: impl Fn(CNameKind, &str, &str) -> String + 'static,
@@ -1849,10 +1850,8 @@ fn c_ty<F, V, R, E, P>(
         }
         CWire::Buffer => format!("{prefix}_buffer"),
         CWire::Rows => format!(
-            "{prefix}_{}_rows",
-            context.row_types[&wire.name.to_string()]
-                .to_string()
-                .trim_start_matches("__PbRow_")
+            "{}_rows",
+            sequence::c_row_base(&context.row_types[&wire.name.to_string()], prefix)
         ),
     }
 }
@@ -2141,13 +2140,15 @@ where
                     (&f.output_conversion()?.output_outcomes().success).into(),
                     &mut schemas,
                 );
+                let stem = if export.rust == export.name {
+                    format!("__PbRow_{base}")
+                } else {
+                    format!("__PbExportRow_{}", export.name)
+                };
                 schemas
                     .into_iter()
                     .map(|(wire, _, _)| {
-                        (
-                            wire.name.to_string(),
-                            format_ident!("__PbRow_{}_{}", base, wire.name),
-                        )
+                        (wire.name.to_string(), format_ident!("{stem}_{}", wire.name))
                     })
                     .collect()
             },
@@ -2586,12 +2587,15 @@ The pointer must be null or a live allocation of the declared type returned by t
             }
         }
         let mut params = Vec::new();
-        let mut cparams = Vec::new();
+        let mut cparams = emission::CParameters::default();
         for w in crate::group::function_parameters(f)? {
             let n = &w.name;
             let ty = w.kind.rust_type();
             params.push(quote!(#n:#ty));
-            cparams.push(format!("{} {n}", c_ty(w, module, pointers, &context)));
+            cparams.push(
+                format!("{} ", c_ty(w, module, pointers, &context)),
+                n.to_string(),
+            );
         }
         let body = if sequence::callback_delivery(
             &f.output_conversion()?.output_outcomes().success,
@@ -2604,14 +2608,16 @@ The pointer must be null or a live allocation of the declared type returned by t
                 .collect::<Vec<_>>();
             params.push(quote!(__pb_callback:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,#(#types),*)>));
             params.push(quote!(__pb_callback_context:*mut ::core::ffi::c_void));
-            let mut fields = vec!["void *context".to_string()];
-            fields.extend(
-                crate::group::callback_parameters(element)
-                    .enumerate()
-                    .map(|(i, wire)| format!("{} v{i}", c_ty(wire, module, pointers, &context))),
-            );
-            cparams.push(format!("void (*callback)({})", fields.join(", ")));
-            cparams.push("void *context".into());
+            let mut fields = emission::CParameters::default();
+            fields.push("void *", "context");
+            for (i, wire) in crate::group::callback_parameters(element).enumerate() {
+                fields.push(
+                    format!("{} ", c_ty(wire, module, pointers, &context)),
+                    format!("v{i}"),
+                );
+            }
+            cparams.push_callback("callback", fields);
+            cparams.push("void *", "context");
             header.push_str("/* Each callback invocation transfers ownership of its element fields. Earlier deliveries remain caller-owned on later failure. Moved inputs already belong to Rust during callbacks; the ownership output is written on return. Borrowed inputs must stay live throughout callbacks; callbacks must not unwind or longjmp. */\n");
             body
         } else {
@@ -2671,10 +2677,10 @@ The pointer must be null or a live allocation of the declared type returned by t
             if i > 0 {
                 let pointer = format_ident!("out{i}");
                 params.push(quote!(#pointer:*mut #ty));
-                cparams.push(format!(
-                    "{} *{pointer}",
-                    c_ty(wire, module, pointers, &context)
-                ));
+                cparams.push(
+                    format!("{} *", c_ty(wire, module, pointers, &context)),
+                    pointer.to_string(),
+                );
 
                 writes.extend(quote!(std::ptr::write(#pointer, value.#field);));
             }
@@ -2698,14 +2704,7 @@ The pointer must be null or a live allocation of the declared type returned by t
         } else {
             quote!(let value=storage.assume_init();)
         };
-        header.push_str(&format!(
-            "{c_return} {name}({});\n",
-            if cparams.is_empty() {
-                "void".into()
-            } else {
-                cparams.join(", ")
-            }
-        ));
+        header.push_str(&format!("{c_return} {name}({});\n", cparams.render()));
         let definition = prebindgen_reprc::Record::new(result.clone(), fields)?.definition();
         tokens.extend(quote! {
          #definition
@@ -2721,6 +2720,7 @@ The pointer must be null or a live allocation of the declared type returned by t
          }
         });
     }
+    naming::check_header_names(&symbols)?;
     let guards = &flat.guards;
     let getters = &flat.metadata.constant_getters;
     tokens.extend(quote!(#(#getters)* #(#guards)*));
