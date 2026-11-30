@@ -4169,6 +4169,52 @@ pub fn scoped_input_from_text(text: &str) -> OwnedResource {
 pub fn scoped_input_select(first: &OwnedResource, other: &OwnedResource, bytes: &[u8; 2]) -> i64 {
     first.id + other.id + i64::from(bytes[0])
 }
+
+static FALLIBLE_SELECTOR_CONSTRUCTIONS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+static FALLIBLE_SELECTOR_CALLS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+
+#[prebindgen]
+pub type FallibleSelectorError = FallibleSelectorErrorImpl;
+
+pub struct FallibleSelectorErrorImpl(&'static str);
+
+impl std::fmt::Display for FallibleSelectorErrorImpl {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.0)
+    }
+}
+
+#[prebindgen]
+pub fn fallible_selector_constructions() -> usize {
+    FALLIBLE_SELECTOR_CONSTRUCTIONS.load(std::sync::atomic::Ordering::Relaxed)
+}
+#[prebindgen]
+pub fn fallible_selector_calls() -> usize {
+    FALLIBLE_SELECTOR_CALLS.load(std::sync::atomic::Ordering::Relaxed)
+}
+#[prebindgen]
+pub fn fallible_selector_from_text(text: String) -> Result<OwnedResource, FallibleSelectorError> {
+    FALLIBLE_SELECTOR_CONSTRUCTIONS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    text.parse()
+        .map(scoped_input_new)
+        .map_err(|_| FallibleSelectorErrorImpl("invalid resource ID"))
+}
+#[prebindgen]
+pub fn fallible_selector_read(
+    value: &OwnedResource,
+    bytes: &[u8; 2],
+) -> Result<i64, ResultFailure> {
+    FALLIBLE_SELECTOR_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    result_scalar(value.id + i64::from(bytes[0]))
+}
+
+#[prebindgen]
+pub fn fallible_selector_take(value: OwnedResource) -> i64 {
+    value.id
+}
+
 #[prebindgen]
 pub fn scoped_input_mode(mode: i64) -> i64 {
     assert_ne!(mode, 1, "failure before second ownership take");

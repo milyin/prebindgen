@@ -2576,6 +2576,33 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(scoped_input_id))
                 .fun(fun!(scoped_input_drops))
                 .fun(fun!(scoped_input_pair))
+                .fun(fun!(fallible_selector_constructions))
+                .fun(fun!(fallible_selector_calls))
+                .fun(
+                    fun!(fallible_selector_take)
+                        .expand_param(
+                            "value",
+                            expand_param!(OwnedResource)
+                                .variant(fun!(fallible_selector_from_text))
+                                .variant_self(),
+                        )
+                        .split_on_param("value"),
+                )
+                .fun(
+                    fun!(fallible_selector_read)
+                        .expand_param(
+                            "value",
+                            expand_param!(&OwnedResource)
+                                .variant_with(
+                                    prebindgen_jni::JniInputConfig::call(
+                                        "fallible_selector_from_text",
+                                    )
+                                    .reconstruct(),
+                                )
+                                .variant_self(),
+                        )
+                        .split_on_param("value"),
+                )
                 .fun(
                     fun!(scoped_input_select)
                         .expand_param(

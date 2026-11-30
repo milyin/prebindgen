@@ -2,9 +2,7 @@
 #[cfg(test)]
 use crate::FunctionRecipe;
 use crate::{DeclFunction, InputNode, InputOps, OutputOps};
-#[cfg(test)]
-use prebindgen_flat::result_parts;
-use prebindgen_flat::{same_type, type_key, Flat, Result, Schema};
+use prebindgen_flat::{result_parts, same_type, type_key, Flat, Result, Schema};
 use std::collections::BTreeMap;
 use syn::Type;
 
@@ -167,13 +165,7 @@ pub fn resolve_constructor<I: InputOps, O: OutputOps, Recipe>(
     operation: impl FnOnce(String) -> I::Branch,
 ) -> Result<InputNode<I, O>> {
     let f = flat.function(function)?;
-    if !same_type(&f.ret.ty, expected) {
-        return Err(format!(
-            "constructor `{function}` returns `{}`, expected `{}`",
-            type_key(&f.ret.ty),
-            type_key(expected)
-        ));
-    }
+    constructor_fallibility::<I>(function, &f.ret.ty, expected)?;
     if arguments.len() != f.params.len() {
         return Err(format!("constructor `{function}`: wrong argument count"));
     }
@@ -186,6 +178,34 @@ pub fn resolve_constructor<I: InputOps, O: OutputOps, Recipe>(
             .map(|(p, child)| resolve(&p.ty.ty, child))
             .collect::<Result<_>>()?,
     })
+}
+
+pub(crate) fn constructor_fallibility<I: InputOps>(
+    function: &str,
+    actual: &Type,
+    expected: &Type,
+) -> Result<bool> {
+    if same_type(actual, expected) {
+        return Ok(false);
+    }
+    if I::FALLIBLE_CONSTRUCTORS {
+        if let Some((ok, _)) = result_parts(actual) {
+            if same_type(ok, expected) {
+                return Ok(true);
+            }
+            return Err(format!(
+                "constructor `{function}` returns `{}` with Ok payload `{}`, expected `{}`",
+                type_key(actual),
+                type_key(ok),
+                type_key(expected)
+            ));
+        }
+    }
+    Err(format!(
+        "constructor `{function}` returns `{}`, expected `{}`",
+        type_key(actual),
+        type_key(expected)
+    ))
 }
 
 /// Resolve occurrence-local constructor arguments by source parameter name.

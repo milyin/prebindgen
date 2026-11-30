@@ -694,6 +694,10 @@ internal object JNINative {
     @JvmStatic external fun call_scoped_input_id_62981d7db5d21b17(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_pair_6d47da5d16732d9b(scoped_first: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fallible_selector_constructions_2b2f2be8db5413db(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fallible_selector_calls_7441c6c31f506300(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fallible_selector_take_90b58a38bbd1a879(p0_w1: Int, p0_w4: String?, p0_w6: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fallible_selector_read_60080eee7ed57449(p0_w1: Int, p0_w5: String?, p0_w8: Long, p1_w1: ByteArray?, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     @JvmStatic external fun call_scoped_input_select_348a9bf6a202336d(p0_w1: Long, p1_w1: Int, p1_w5: String?, p1_w8: Long, p2_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_failure_c9f0d4981e8bf21b(scoped_first: Long, p1_w3: Long, p1_w5: Long, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     internal interface SequenceCapacity { fun reserve(capacity: Int) }
