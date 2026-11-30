@@ -112,6 +112,12 @@ pub trait Codec {
         Ok(())
     }
 
+    /// Whether declared scalar ranges are checked during value conversion.
+    /// Unchecked adapters rely on their callers' representation contract.
+    fn checks_scalar_ranges(&self) -> bool {
+        false
+    }
+
     /// Decode a leaf in the compiler-selected physical representation and scope.
     fn input_leaf(&self, request: InputLeaf<'_, Self>) -> Result<CodecInputPlan<Self>>;
     /// Prepare the source expression and defer owned output transfers until commit.

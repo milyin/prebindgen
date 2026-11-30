@@ -106,6 +106,15 @@ Kotlin data-class properties, options, collection elements and callbacks use the
 same value conversion. C's native whole-vector owners retain their representation;
 explicitly expanding a sequence applies the element conversions.
 
+For a fixed-width integer representation up to 64 bits, `.valid_range(min..=max)`
+declares the inclusive domain of the conversion. JNI checks incoming values before
+calling the input helper and checks outgoing values after the output helper.
+An optional scalar can use an excluded integer for absence. For example,
+`.valid_range(0u64..=u64::MAX - 1)` leaves `u64::MAX` available for `None` in one
+primitive JNI `long`. Kotlin exposes `ULong?` and routes a present value that
+collides with the sentinel through the binding error handler. Trusted C retains
+its existing ABI and representation preconditions.
+
 Local overrides use the same declaration:
 
 ```rust,ignore

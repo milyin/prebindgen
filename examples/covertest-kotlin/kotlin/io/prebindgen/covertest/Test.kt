@@ -16,6 +16,7 @@ fun main(args: Array<String>) {
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
     if (args.contentEquals(arrayOf("selector-allocations"))) { checkSelectorAllocations(); return }
+    if (args.contentEquals(arrayOf("bounded-duration"))) { checkBoundedDuration(); println("checked bounded Duration"); return }
     if (args.contentEquals(arrayOf("members"))) { checkMembers(); return }
     checkMembers()
     check(COVER_MAGIC == 0xC0FFEEL)

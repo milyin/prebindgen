@@ -676,15 +676,16 @@ impl<C: Codec> Compiler<'_, C> {
         } else {
             expr
         };
+        let (range_check, checked) = self.scalar_range_check(conversion, &repr);
         let rest: CodecInputPlan<C> = prebindgen_conversions::InputPlan::new(
             child.node.clone(),
-            quote!(let #target:#ty=#expr;),
+            quote!(#range_check let #target:#ty=#expr;),
             quote!(#target),
         );
         let storage = std::mem::take(&mut child.storage);
         let code = child.bind(&repr, rest.code)?;
         Ok(prebindgen_conversions::InputPlan {
-            fallible: child.fallible || fallible,
+            fallible: child.fallible || fallible || checked,
             node: child.node,
             storage,
             code,
@@ -781,11 +782,34 @@ impl<C: Codec> Compiler<'_, C> {
             expr
         };
         let repr = self.name();
+        let (range_check, checked) = self.scalar_range_check(conversion, &repr);
         Ok((
             repr.clone(),
-            quote!(let #source=#value; let #repr=#expr;),
-            fallible,
+            quote!(let #source=#value; let #repr=#expr; #range_check),
+            fallible || checked,
         ))
+    }
+
+    fn scalar_range_check(
+        &self,
+        conversion: &ValueConversion,
+        repr: &syn::Ident,
+    ) -> (TokenStream, bool) {
+        if let Some(range) = conversion
+            .valid_range
+            .filter(|_| self.codec.checks_scalar_ranges())
+        {
+            let (min, max) = range.bounds().into_inner();
+            return (
+                quote! {
+                    if !(#min..=#max).contains(&<i128 as ::core::convert::From<_>>::from(#repr)) {
+                        return Err("conversion representation outside valid_range".into());
+                    }
+                },
+                true,
+            );
+        }
+        (TokenStream::new(), false)
     }
 
     #[allow(clippy::too_many_arguments)]

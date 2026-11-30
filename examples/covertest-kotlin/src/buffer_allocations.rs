@@ -6,11 +6,16 @@ use std::cell::Cell;
 
 struct Allocator;
 thread_local! {
-    static MIN_SIZE: Cell<usize> = const { Cell::new(usize::MAX) };
+    static MINIMUM_SIZE: Cell<Option<usize>> = const { Cell::new(None) };
     static ALLOCATIONS: Cell<i64> = const { Cell::new(0) };
 }
 fn record(size: usize) {
-    if size >= MIN_SIZE.try_with(Cell::get).unwrap_or(usize::MAX) {
+    if MINIMUM_SIZE
+        .try_with(Cell::get)
+        .ok()
+        .flatten()
+        .is_some_and(|minimum| size >= minimum)
+    {
         let _ = ALLOCATIONS.try_with(|count| count.set(count.get().wrapping_add(1)));
     }
 }
@@ -34,23 +39,27 @@ pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_start(
     _: JNIEnv<'_>,
     _: JClass<'_>,
 ) {
-    ALLOCATIONS.with(|count| count.set(0));
-    MIN_SIZE.with(|minimum| minimum.set(65536));
+    start(65536);
 }
 #[no_mangle]
 pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_startAll(
     _: JNIEnv<'_>,
     _: JClass<'_>,
 ) {
-    ALLOCATIONS.with(|count| count.set(0));
-    MIN_SIZE.with(|minimum| minimum.set(0));
+    start(0);
 }
+
+fn start(minimum_size: usize) {
+    ALLOCATIONS.with(|count| count.set(0));
+    MINIMUM_SIZE.with(|minimum| minimum.set(Some(minimum_size)));
+}
+
 #[no_mangle]
 pub extern "system" fn Java_io_prebindgen_covertest_BufferAllocationProbe_stop(
     _: JNIEnv<'_>,
     _: JClass<'_>,
 ) -> i64 {
-    MIN_SIZE.with(|minimum| minimum.set(usize::MAX));
+    MINIMUM_SIZE.with(|minimum| minimum.set(None));
     ALLOCATIONS.with(Cell::get)
 }
 #[no_mangle]
