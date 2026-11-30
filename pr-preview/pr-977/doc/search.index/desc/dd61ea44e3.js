@@ -1,0 +1,1 @@
+rd_("CeSelect bulk for automatically materialized output \xe2\x80\xa6")
