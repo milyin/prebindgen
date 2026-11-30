@@ -208,3 +208,40 @@ fn mutable_opaque_callback_arguments_use_direct_pointers() {
         );
     }
 }
+
+#[test]
+fn mutable_fixed_array_header_documents_the_parameter_extent() {
+    let source = "
+        pub fn fixed(values: &mut [f64; 3]) {}
+        pub fn empty(values: &mut [f64; 0]) {}
+        pub fn slice(values: &mut [f64]) {}
+        pub fn optional(values: Option<&mut [f64; 2]>) {}
+    ";
+    let header = Cbindgen::new(model(source))
+        .function(fun!(fixed))
+        .panic()
+        .function(fun!(empty))
+        .panic()
+        .function(fun!(slice))
+        .panic()
+        .function(fun!(optional))
+        .panic()
+        .build()
+        .unwrap()
+        .header;
+    let storage = "If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements.";
+    for (name, extent) in [("fixed", 3), ("empty", 0)] {
+        assert!(
+            header.contains(&format!(
+                "/* p0_w1 (values): Fixed-array input requires len == {extent}. {storage} */\nvoid pb_{name}(pb_f64_slice_view_mut p0_w1);"
+            )),
+            "{header}"
+        );
+    }
+    assert!(header.contains(&format!(
+        "When present, fixed-array input requires len == 2. {storage}"
+    )));
+    assert!(header.contains("\nvoid pb_slice(pb_f64_slice_view_mut p0_w1);"));
+    assert!(!header.contains(&format!("{storage} */\nvoid pb_slice(")));
+    assert!(header.contains("A null input data pointer is valid only for len zero."));
+}

@@ -2634,6 +2634,11 @@ The pointer must be null or a live allocation of the declared type returned by t
                         ));
                     }
                 }
+                if let Some(comment) =
+                    borrowed::describe_fixed_array_input(param.ty.ty, slot.input_node(), param.name)
+                {
+                    header.push_str(&comment);
+                }
                 header.push_str(&describe_groups(
                     slot.input_node(),
                     &inputs,
