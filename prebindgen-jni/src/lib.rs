@@ -1550,13 +1550,20 @@ impl JniCodec {
                 JniWire::text(),
             ),
             Some(Value::Bytes) => {
-                let bytes = match prebindgen_flat::fixed_byte_array_length(ty) {
-                    Some(width) => {
-                        quote!(::prebindgen_jni_runtime::fixed_bytes(&mut #env, &#w, const { #width })?)
-                    }
-                    None => quote!(::prebindgen_jni_runtime::bytes(&mut #env, &#w)?),
-                };
-                (bytes, JniWire::bytes())
+                if let Some(width) = prebindgen_flat::fixed_byte_array_length(ty) {
+                    let decode = quote!(::prebindgen_jni_runtime::fixed_bytes(&mut #env, &#w, const { #width })?);
+                    return prebindgen_conversions::value::input_fixed_bytes(
+                        ty,
+                        w,
+                        v,
+                        decode,
+                        JniWire::bytes(),
+                    );
+                }
+                (
+                    quote!(::prebindgen_jni_runtime::bytes(&mut #env, &#w)?),
+                    JniWire::bytes(),
+                )
             }
             None => {
                 return prebindgen_conversions::boxed::input(&storage(), ty, w, v, |b| {

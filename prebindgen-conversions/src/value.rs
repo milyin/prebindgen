@@ -53,10 +53,11 @@ impl Value {
 /// Decode one wire into the value type `ty` inside its conversion scope.
 ///
 /// The enclosing optional/selector invokes this operation only when active.
-/// Owned targets use `Into`, except fixed byte arrays, which use `TryInto`.
-/// For a shared fixed byte array, the generated code uses `AsRef<[u8]>` on the
-/// decoded storage and borrows the array from that slice without copying.
-/// A slice of the wrong length returns a `String` binding error for either target.
+/// Owned targets and the backing values for shared owned types use `Into`.
+/// Text and slice views use `AsRef` to borrow the decoded storage.
+/// A fixed byte array can also be decoded directly from a shared byte-slice wire
+/// when `decode` is the wire identifier. Use [`input_fixed_bytes`] when a
+/// decoder expression reads a different wire type or produces the byte storage.
 ///
 /// # Arguments
 ///
@@ -91,19 +92,21 @@ pub fn input<W: crate::WireKind, C, N, B, A, T>(
     if Value::of(ty).is_none() {
         return Err(format!("`{}` is not a value type", type_key(ty)));
     }
-    let fixed_bytes = prebindgen_flat::fixed_byte_array_length(ty).is_some();
-    let width_error =
-        quote!(.map_err(|_| ::std::string::String::from("wrong fixed array length"))?);
+    // The wire type also describes the decoded value for a direct passthrough.
+    if prebindgen_flat::fixed_byte_array_length(ty).is_some()
+        && syn::parse2::<syn::Ident>(decode.clone()).is_ok_and(|ident| ident == wire)
+        && matches!(kind.rust_type(), Type::Reference(r) if r.mutability.is_none()
+            && matches!(r.elem.as_ref(), Type::Slice(s)
+                if Primitive::from_type(&s.elem) == Some(Primitive::U8)))
+    {
+        return input_fixed_bytes(ty, wire, var, decode, kind);
+    }
     let (storage, code, value) = match ty {
         Type::Reference(r) => {
             let owned = &r.elem;
-            let (decode, value) = if fixed_bytes {
-                let slice = quote!(::core::convert::AsRef::<[u8]>::as_ref(#var.as_ref().expect("active value")));
-                (
-                    decode,
-                    quote!(<& #owned as ::core::convert::TryFrom<&[u8]>>::try_from(#slice) #width_error),
-                )
-            } else if type_key(owned) == "str" || matches!(owned.as_ref(), Type::Slice(_)) {
+            let (decode, value) = if type_key(owned) == "str"
+                || matches!(owned.as_ref(), Type::Slice(_))
+            {
                 (
                     decode,
                     quote!(::core::convert::AsRef::<#owned>::as_ref(#var.as_ref().expect("active value"))),
@@ -120,14 +123,54 @@ pub fn input<W: crate::WireKind, C, N, B, A, T>(
                 value,
             )
         }
-        _ if fixed_bytes => (
-            quote!(),
-            quote!(let #var = ::core::convert::TryInto::<#ty>::try_into(#decode) #width_error;),
-            quote!(#var),
-        ),
         _ => (
             quote!(),
             quote!(let #var:#ty=::core::convert::Into::into(#decode);),
+            quote!(#var),
+        ),
+    };
+    let mut plan = InputPlan::new(
+        crate::WireNode::Leaf(vec![Wire { name: wire, kind }]),
+        code,
+        value,
+    );
+    plan.storage = storage;
+    plan.fallible = true;
+    Ok(plan)
+}
+
+/// Decode byte storage into an owned or shared fixed-size byte array.
+///
+/// The arguments match [`input`]. For owned targets, `decode` supplies a value
+/// convertible with `TryInto`, such as a slice or a vector. For shared targets,
+/// it supplies storage implementing `AsRef<[u8]>`. The plan keeps the storage
+/// in scope so the shared array borrows its bytes without copying.
+/// A slice of the wrong length returns a `String` binding error.
+pub fn input_fixed_bytes<W: crate::WireKind, C, N, B, A, T>(
+    ty: &Type,
+    wire: syn::Ident,
+    var: syn::Ident,
+    decode: TokenStream,
+    kind: W,
+) -> Result<InputPlan<W, C, N, B, A, T>> {
+    if prebindgen_flat::fixed_byte_array_length(ty).is_none() {
+        return Err(format!("`{}` is not a fixed byte array type", type_key(ty)));
+    }
+    let width_error =
+        quote!(.map_err(|_| ::std::string::String::from("wrong fixed array length"))?);
+    let (storage, code, value) = match ty {
+        Type::Reference(r) => {
+            let owned = &r.elem;
+            let slice = quote!(::core::convert::AsRef::<[u8]>::as_ref(#var.as_ref().expect("active value")));
+            (
+                quote!(#[allow(unused_mut,unused_assignments)] let mut #var=None;),
+                quote!(#var=Some(#decode);),
+                quote!(<& #owned as ::core::convert::TryFrom<&[u8]>>::try_from(#slice) #width_error),
+            )
+        }
+        _ => (
+            quote!(),
+            quote!(let #var = ::core::convert::TryInto::<#ty>::try_into(#decode) #width_error;),
             quote!(#var),
         ),
     };

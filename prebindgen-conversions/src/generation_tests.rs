@@ -57,7 +57,7 @@ impl Output {
 }
 
 #[test]
-fn fixed_byte_array_decoders_validate_width_and_preserve_borrowed_storage() {
+fn fixed_byte_array_decoders_preserve_slice_and_predecoded_contracts() {
     let mut functions = TokenStream::new();
     for (name, ty) in [
         ("owned", syn::parse_quote!([u8; 3])),
@@ -88,15 +88,77 @@ fn fixed_byte_array_decoders_validate_width_and_preserve_borrowed_storage() {
             }
         });
     }
+    for (name, ty, carrier, decode) in [
+        (
+            "owned_array",
+            syn::parse_quote!([u8; 3]),
+            syn::parse_quote!([u8; 3]),
+            quote!(raw),
+        ),
+        (
+            "borrowed_array",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!([u8; 3]),
+            quote!(raw),
+        ),
+        (
+            "borrowed_into",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!(AdapterBytes),
+            quote!(raw),
+        ),
+        (
+            "predecoded_from_slice",
+            syn::parse_quote!(&[u8; 3]),
+            syn::parse_quote!(&[u8]),
+            quote!([raw[0], raw[1], raw[2]]),
+        ),
+    ] {
+        let name = format_ident!("{name}");
+        let carrier: syn::Type = carrier;
+        let mut plan: InputPlan<syn::Type> = crate::value::input(
+            &ty,
+            syn::parse_quote!(raw),
+            syn::parse_quote!(value),
+            decode,
+            carrier.clone(),
+        )
+        .unwrap();
+        plan.fallible = false;
+        let body = plan
+            .bind(&syn::parse_quote!(decoded), quote!(check(decoded)))
+            .unwrap();
+        functions.extend(quote! {
+            fn #name(raw: #carrier, check: impl FnOnce(#ty)) {
+                #body
+            }
+        });
+    }
     let code = quote! {
+        struct AdapterBytes([u8; 3]);
+        impl From<AdapterBytes> for [u8; 3] {
+            fn from(value: AdapterBytes) -> Self { value.0 }
+        }
         #functions
 
         fn main() {
+            let expected_bytes = [0, 128, 255];
+            owned_array(expected_bytes, |decoded| assert_eq!(decoded, expected_bytes));
+            borrowed_array(expected_bytes, |decoded| assert_eq!(decoded, &expected_bytes));
+            borrowed_into(AdapterBytes(expected_bytes), |decoded| assert_eq!(decoded, &expected_bytes));
+            predecoded_from_slice(&expected_bytes, |decoded| assert_eq!(decoded, &expected_bytes));
+
+            let mut source = expected_bytes;
+            let mut copied = None;
+            owned(&source, |decoded| copied = Some(decoded)).unwrap();
+            source.fill(42);
+            assert_eq!(source, [42; 3]);
+            assert_eq!(copied, Some(expected_bytes));
+
             let backing = [0, 128, 255, 7];
             let exact = &backing[..3];
-            owned(exact, |decoded| assert_eq!(decoded, [0, 128, 255])).unwrap();
             borrowed(exact, |decoded| {
-                assert_eq!(decoded, &[0, 128, 255]);
+                assert_eq!(decoded, &expected_bytes);
                 assert_eq!(decoded.as_ptr(), exact.as_ptr());
             }).unwrap();
             for wrong_width in [&backing[..2], &backing[..]] {
