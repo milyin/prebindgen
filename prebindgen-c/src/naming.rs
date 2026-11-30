@@ -411,6 +411,41 @@ mod tests {
         assert!(callback_header("uint8_t_value").is_ok());
     }
 
+    fn tagged_payload_header(name: &'static str) -> crate::CGeneration {
+        Cbindgen::new(model(
+            "pub enum Code { Good, Bad }
+             pub enum Event { One { code: Code }, Empty }
+             pub fn make_event() -> Event {}",
+        ))
+        .enum_type("code", parse_quote!(Code))
+        .tagged_union("event", parse_quote!(Event))
+        .function(fun!(make_event))
+        .panic()
+        .naming_policy(move |kind, base, default| {
+            if kind == CNameKind::Type && base == "code" {
+                name.into()
+            } else {
+                default.into()
+            }
+        })
+        .build()
+        .unwrap()
+    }
+
+    #[test]
+    fn tagged_payload_preserves_policy_selected_typedef_visibility() {
+        for name in ["tag", "payload", "One", "code"] {
+            let header = tagged_payload_header(name).header;
+            assert!(header.contains(&format!("typedef int32_t {name};")));
+            assert!(header.contains(&format!(
+                "#ifdef __cplusplus\n        ::{name} code;\n#else\n        {name} code;\n#endif"
+            )));
+        }
+        let default = tagged_payload_header("pb_code").header;
+        assert!(default.contains("        pb_code code;"));
+        assert!(!default.contains("::pb_code code;"));
+    }
+
     #[test]
     #[ignore = "requires C11 and C++11 compilers"]
     fn naming_policy_headers_compile() {
@@ -420,6 +455,11 @@ mod tests {
             ("context.h", callback_header("context").unwrap()),
             ("arg0.h", callback_header("arg0").unwrap()),
             ("collections.h", rows_header()),
+            ("tagged-control.h", tagged_payload_header("pb_code")),
+            ("tagged-tag.h", tagged_payload_header("tag")),
+            ("tagged-payload.h", tagged_payload_header("payload")),
+            ("tagged-variant.h", tagged_payload_header("One")),
+            ("tagged-field.h", tagged_payload_header("code")),
         ] {
             let header = dir.path().join(file);
             generated.write_header(&header).unwrap();

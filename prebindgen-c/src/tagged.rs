@@ -585,7 +585,7 @@ pub(crate) fn emit<
             let mut drops = vec![];
             for (a, arm) in children.iter().enumerate() {
                 c_member(source.variants[a].trim_start_matches("r#"))?;
-                let mut members = String::new();
+                let mut fields = Vec::new();
 
                 for (field, wires) in arm_fields(arm)? {
                     for (i, w) in wires.iter().enumerate() {
@@ -610,10 +610,9 @@ pub(crate) fn emit<
                                 .map(|e| (&e.name, e.mapping.as_ref()))
                                 .collect::<Vec<_>>(),
                         )?;
-                        members.push_str(&format!(
-                            "        {} {};\n",
+                        fields.push((
                             super::c_ty(&stored, module, &flat.types, &context),
-                            member.to_string().trim_start_matches("r#")
+                            member.to_string().trim_start_matches("r#").to_owned(),
                         ));
                         if matches!(w.kind, CWire::Rows | CWire::Callback { .. }) {
                             return Err(
@@ -623,9 +622,32 @@ pub(crate) fn emit<
                         }
                     }
                 }
-                if !members.is_empty() {
+                if !fields.is_empty() {
+                    union.push_str("    struct {\n");
+                    for (ty, member) in &fields {
+                        let (cv, base) = ty
+                            .strip_prefix("const ")
+                            .map_or(("", ty.as_str()), |base| ("const ", base));
+                        let type_name = base.trim_end_matches(" *");
+                        // C++ finds members of the enclosing records and union
+                        // before globals. Qualify only types those names can hide.
+                        if matches!(type_name, "tag" | "payload")
+                            || source
+                                .variants
+                                .iter()
+                                .any(|variant| type_name == variant.trim_start_matches("r#"))
+                            || fields.iter().any(|(_, field)| type_name == field)
+                        {
+                            union.push_str(&format!(
+                                "#ifdef __cplusplus\n        {cv}::{base} {member};\n#else\n"
+                            ));
+                            union.push_str(&format!("        {ty} {member};\n#endif\n"));
+                        } else {
+                            union.push_str(&format!("        {ty} {member};\n"));
+                        }
+                    }
                     union.push_str(&format!(
-                        "    struct {{\n{members}    }} {};\n",
+                        "    }} {};\n",
                         source.variants[a].trim_start_matches("r#")
                     ));
                 }
