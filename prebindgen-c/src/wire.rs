@@ -51,6 +51,11 @@ pub enum CWire {
         /// Next unused integer representation, or `None` when unavailable.
         next_integer_niche: Option<i32>,
     },
+    /// Pointer to caller storage for a directly compatible scalar.
+    UninitScalar {
+        /// Scalar whose native layout matches its C type.
+        primitive: Primitive,
+    },
     /// A primitive in its C scalar type.
     Scalar {
         /// Source primitive that determines the Rust/C conversion.
@@ -164,6 +169,7 @@ impl CWire {
             | Self::View
             | Self::MutableView
             | Self::Owned { .. }
+            | Self::UninitScalar { .. }
             | Self::SliceView { .. }
             | Self::Rows
             | Self::Callback { .. } => {}
@@ -187,6 +193,13 @@ impl CWire {
     pub(crate) fn validate(&self) -> Result<()> {
         if let Self::Enum { mapping, .. } = self {
             mapping.validate()?;
+        }
+        if let Self::UninitScalar { primitive } = self {
+            if !crate::borrowed::compatible(*primitive) {
+                return Err(
+                    "C MaybeUninit storage requires an identical scalar representation".into(),
+                );
+            }
         }
         if let Self::SliceView { element } = self {
             if !crate::borrowed::compatible(*element) {
@@ -240,6 +253,10 @@ impl WireKind for CWire {
                 syn::parse_quote!(#name)
             }
             CWire::Enum { .. } => syn::parse_quote!(i32),
+            CWire::UninitScalar { primitive } => {
+                let ty = crate::borrowed::native_element_type(*primitive);
+                syn::parse_quote!(*mut #ty)
+            }
             CWire::Scalar { primitive: p, .. } => match p {
                 Primitive::Bool => syn::parse_quote!(u8),
                 Primitive::Char => syn::parse_quote!(u32),
@@ -295,7 +312,7 @@ pub(crate) fn absent_output_value(wire: &CWire, niche: Option<&CNiche>) -> Resul
         CWire::Pointer { pointer, .. } if pointer.access == Access::Shared => {
             quote!(std::ptr::null())
         }
-        CWire::Pointer { .. } => quote!(std::ptr::null_mut()),
+        CWire::Pointer { .. } | CWire::UninitScalar { .. } => quote!(std::ptr::null_mut()),
         CWire::View | CWire::Buffer => {
             quote!(#buffer_type {data:std::ptr::null(),len:0})
         }

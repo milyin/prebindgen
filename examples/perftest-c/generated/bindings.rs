@@ -761,11 +761,9 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn perftest_drop_owned_string(value: *mut __PbOwned_owned_string) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut String,
-                    <String as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut String,
+                <String as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -858,11 +856,9 @@ pub unsafe extern "C" fn perftest_drop_owned_vec_i64_8f793c725f29723e(
 ) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut Vec<i64>,
-                    <Vec<i64> as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut Vec<i64>,
+                <Vec<i64> as ::core::default::Default>::default(),
             );
         }
         Ok(())
@@ -964,11 +960,9 @@ pub unsafe extern "C" fn perftest_drop_owned_vec_u8_672e72343c1b4cb4(
 ) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut Vec<u8>,
-                    <Vec<u8> as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut Vec<u8>,
+                <Vec<u8> as ::core::default::Default>::default(),
             );
         }
         Ok(())

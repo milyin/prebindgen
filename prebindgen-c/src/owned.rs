@@ -292,7 +292,7 @@ pub(crate) fn emit(
         }
         #[doc="# Safety\nThe pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid."]
         #[no_mangle] pub unsafe extern "C" fn #drop(value:*mut #ident) {
-            if let Err(error) = ::prebindgen_runtime::boundary(|| { if !value.is_null() {drop(::core::ptr::replace(value as *mut #native, #empty));} Ok(()) }) { panic!("C destructor failed: {}",error); }
+            if let Err(error) = ::prebindgen_runtime::boundary(|| { if !value.is_null() {let _previous = ::core::ptr::replace(value as *mut #native, #empty);} Ok(()) }) { panic!("C destructor failed: {}",error); }
         }
     });
     header.push_str(&c);

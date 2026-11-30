@@ -1304,6 +1304,16 @@ ownership only if its old copy is never used or dropped again. Failed Result
 calls leave success output storage untouched, so it must not be dropped unless
 it already held a live owner.
 
+A C parameter for Rust's `&mut MaybeUninit<T>` is a writable pointer to caller
+storage. Use a directly compatible numeric scalar or declare `T` with
+`opaque_owned_struct`. Rust receives that storage at the caller's address. Keep
+the pointer nonnull, aligned, and exclusive throughout the call. The source
+function specifies whether the slot needs a live value on entry and whether it
+holds one on return. An initializer may leave the slot untouched, even when
+the call returns normally. Drop or consume an inline owner only when the slot
+holds a live value. A slot passed as a source parameter can change before a
+`Result` returns an error.
+
 Loans into an inline object's own storage cannot accompany a newly returned owner:
 C may move that owner at any time. Such getter expansions are diagnosed. The
 generated String/Vec views point into heap allocations and may accompany

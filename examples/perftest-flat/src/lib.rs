@@ -32,8 +32,7 @@
 // bindings, so silence these lints crate-wide instead.
 #![allow(clippy::ptr_arg, clippy::type_complexity, clippy::too_many_arguments)]
 
-// Disabled: unsupported by the current binding subset
-// use std::mem::MaybeUninit;
+use std::mem::MaybeUninit;
 
 use prebindgen_proc_macro::{features, prebindgen, prebindgen_out_dir};
 
@@ -223,21 +222,31 @@ pub fn storage_put_by_take(s: &mut Storage, payload: Payload) {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Write the first stored payload into the caller's **uninitialized** `payload` slot
-// /// (without dropping whatever bytes were there) and return `true`; return `false`
-// /// (leaving the slot uninitialized — the caller must not read it) if the storage is
-// /// empty (`&mut MaybeUninit<Payload>` → `payload_t *`).
-// #[prebindgen]
-// pub fn storage_get_into_uninit(s: &Storage, payload: &mut MaybeUninit<Payload>) -> bool {
-//     match s.payloads.first() {
-//         Some(p) => {
-//             payload.write(p.clone());
-//             true
-//         }
-//         None => false,
-//     }
-// }
+/// Initialize the caller's payload slot with the first stored payload.
+/// Return false and leave the slot untouched when storage is empty.
+#[prebindgen]
+pub fn storage_get_into_uninit(s: &Storage, payload: &mut MaybeUninit<Payload>) -> bool {
+    match s.payloads.first() {
+        Some(p) => {
+            payload.write(p.clone());
+            true
+        }
+        None => false,
+    }
+}
+
+/// Consume the initialized payload and return its ID.
+#[prebindgen]
+pub fn payload_take_id(payload: Payload) -> i64 {
+    payload.id
+}
+
+/// Store the slot's address in the slot itself.
+#[prebindgen]
+pub fn uninit_write_address(slot: &mut core::mem::MaybeUninit<usize>) {
+    let address = slot.as_mut_ptr() as usize;
+    slot.write(address);
+}
 
 /// Retain a callback once so later storage deliveries reuse the same closure.
 #[prebindgen]

@@ -863,6 +863,10 @@ impl<M: Schema> Flat<M> {
                     let inner = inner.clone();
                     *ty = syn::parse_quote!(Option<#inner>);
                 }
+                if let Some(inner) = maybe_uninit_inner(ty) {
+                    let inner = inner.clone();
+                    *ty = syn::parse_quote!(::core::mem::MaybeUninit<#inner>);
+                }
                 if let Some(lifetime) = cow_bytes_lifetime(ty) {
                     *ty = syn::parse_quote!(::std::borrow::Cow<#lifetime, [u8]>);
                 }
@@ -926,7 +930,12 @@ impl<M: Schema> Flat<M> {
         match ty {
             Type::Tuple(t) if t.elems.is_empty() => Ok(()),
             Type::Reference(r) if r.lifetime.as_ref().is_none_or(|l| l.ident == "static") => {
-                self.validate_type(&r.elem)
+                let inner = if r.mutability.is_some() {
+                    maybe_uninit_inner(&r.elem).unwrap_or(&r.elem)
+                } else {
+                    &r.elem
+                };
+                self.validate_type(inner)
             }
             Type::Slice(s) => self.validate_type(&s.elem),
             Type::Array(a) => self.validate_type(&a.elem),
@@ -1058,6 +1067,36 @@ pub fn option_inner(ty: &Type) -> Option<&Type> {
     }
     match a.args.first()? {
         syn::GenericArgument::Type(t) => Some(t),
+        _ => None,
+    }
+}
+
+/// Extract the payload of a standard `MaybeUninit<T>` spelling.
+pub fn maybe_uninit_inner(ty: &Type) -> Option<&Type> {
+    let Type::Path(path) = ty else { return None };
+    if path.qself.is_some() {
+        return None;
+    }
+    let mut segments = path.path.segments.iter();
+    let last = segments.next_back()?;
+    if last.ident != "MaybeUninit" {
+        return None;
+    }
+    match (segments.next(), segments.next(), segments.next()) {
+        (None, None, None) => {}
+        (Some(root), Some(module), None)
+            if (root.ident == "std" || root.ident == "core")
+                && module.ident == "mem"
+                && matches!(root.arguments, syn::PathArguments::None)
+                && matches!(module.arguments, syn::PathArguments::None) => {}
+        _ => return None,
+    }
+    let syn::PathArguments::AngleBracketed(args) = &last.arguments else {
+        return None;
+    };
+    let mut args = args.args.iter();
+    match (args.next(), args.next()) {
+        (Some(syn::GenericArgument::Type(inner)), None) => Some(inner),
         _ => None,
     }
 }
