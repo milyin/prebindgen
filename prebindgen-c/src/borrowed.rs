@@ -199,6 +199,57 @@ pub(crate) fn input_sequence(
         quote!(#var.expect("active slice view")),
     ))
 }
+pub(crate) fn describe_fixed_array_input(
+    mut ty: &syn::Type,
+    mut node: &CInputWireNode,
+    parameter: &syn::Ident,
+) -> Option<String> {
+    let optional = prebindgen_flat::option_inner(ty).is_some();
+    while let (
+        Some(inner),
+        prebindgen_conversions::WireNode::Chain {
+            meta: CInputWireChain::Optional(_),
+            child,
+            ..
+        },
+    ) = (prebindgen_flat::option_inner(ty), node)
+    {
+        ty = inner;
+        node = child;
+    }
+
+    let syn::Type::Reference(reference) = ty else {
+        return None;
+    };
+    let syn::Type::Array(array) = reference.elem.as_ref() else {
+        return None;
+    };
+    let prebindgen_conversions::WireNode::Leaf(wires) = node else {
+        return None;
+    };
+    let [wire] = wires.as_slice() else {
+        return None;
+    };
+    if !matches!(wire.kind, CWire::SliceViewMut { .. }) {
+        return None;
+    }
+
+    let length = &array.len;
+    let extent = quote!(#length)
+        .to_string()
+        .replace("*/", "* /")
+        .replace(['\r', '\n'], " ");
+    let requirement = if optional {
+        "When present, fixed-array input"
+    } else {
+        "Fixed-array input"
+    };
+    Some(format!(
+        "/* {} ({parameter}): {requirement} requires len == {extent}. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */\n",
+        wire.name
+    ))
+}
+
 /// A loan anywhere in a packet, including fields inside converted rows.
 pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
@@ -256,7 +307,7 @@ pub(crate) fn emit(
         (
             quote!(*mut #ty),
             "",
-            "Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements and the declared length for a fixed array. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view.",
+            "Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view.",
         )
     } else {
         (
