@@ -6,7 +6,7 @@ pub struct JniSourceResolver {}
 fn input_body(input: JniInputConfig) -> JniInputConfig {
     match input {
         InputNode::Branch {
-            operation: JniInputBranch::Selector,
+            operation: JniInputBranch::Selector | JniInputBranch::ExpansionSelector { .. },
             children: mut arms,
         } if arms.len() == 1 => arms.remove(0),
         InputNode::Unary {
@@ -612,14 +612,22 @@ impl JniSourceResolver {
                 )
             }
             InputNode::Branch {
-                operation: JniInputBranch::Selector,
+                operation:
+                    operation @ (JniInputBranch::Selector | JniInputBranch::ExpansionSelector { .. }),
                 children: arms,
             } => {
                 if arms.is_empty() {
                     return Err("an input selector needs at least one alternative".into());
                 }
                 Ok(InputNode::Branch {
-                    operation: JniInputBranch::Selector,
+                    operation: match operation {
+                        JniInputBranch::ExpansionSelector { skip_split_check } => {
+                            JniInputBranch::ExpansionSelector {
+                                skip_split_check: *skip_split_check,
+                            }
+                        }
+                        _ => JniInputBranch::Selector,
+                    },
                     children: arms
                         .iter()
                         .enumerate()

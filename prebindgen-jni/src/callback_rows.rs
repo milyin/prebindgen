@@ -212,6 +212,7 @@ fn receive(
         WireNode::Branch {
             meta:
                 JniInputWireBranch::RChoices
+                | JniInputWireBranch::RExpansionChoices { .. }
                 | JniInputWireBranch::KSealed { .. }
                 | JniInputWireBranch::KEnumParams { .. },
             controls,

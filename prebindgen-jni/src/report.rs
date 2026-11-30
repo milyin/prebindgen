@@ -63,6 +63,7 @@ impl ReportBuilder {
         binding: &BoundFunction<'_, I, O, JniFunction>,
         symbol: &syn::Ident,
         signature: &str,
+        typed_signatures: &[String],
         delivery: JniReturnDelivery,
     ) {
         let metadata = binding.metadata;
@@ -90,6 +91,10 @@ impl ReportBuilder {
         }
         let mut entry =
             format!("- {scope} `{destination}` · `` {signature} `` · Rust `{source}`\n");
+        for signature in typed_signatures {
+            let signature = signature.replace('\n', " ");
+            writeln!(entry, "  - Typed overload: `` {signature} ``").unwrap();
+        }
         let plan = self.plans.get(path, binding.name);
         for (index, param) in binding.params.iter().enumerate() {
             let conversion = plan.map_or("supplied converter", |call| call.inputs[index].as_str());

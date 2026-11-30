@@ -200,6 +200,11 @@ pub enum JniInputBranch<
     Record,
     /// Select one constructor alternative by its incoming tag.
     Selector,
+    /// An expansion's selector with Kotlin overload policy.
+    ExpansionSelector {
+        /// Skip the implicit splittability check.
+        skip_split_check: bool,
+    },
     /// Construct a value by calling a source function.
     Constructor {
         /// Unqualified source function name.
@@ -425,10 +430,11 @@ pub(crate) fn lift_input_bulk(tree: JniInput) -> JniInput {
             children: c.into_iter().map(lift_input_bulk).collect(),
         },
         JniInput::Branch {
-            operation: JniInputBranch::Selector,
+            operation:
+                operation @ (JniInputBranch::Selector | JniInputBranch::ExpansionSelector { .. }),
             children: c,
         } => JniInput::Branch {
-            operation: JniInputBranch::Selector,
+            operation,
             children: c.into_iter().map(lift_input_bulk).collect(),
         },
         JniInput::Branch {
@@ -852,6 +858,9 @@ impl From<JniInputBranch> for JniInputConfigBranch {
             JniInputBranch::Fields => Self::Fields,
             JniInputBranch::Record => Self::Record,
             JniInputBranch::Selector => Self::Selector,
+            JniInputBranch::ExpansionSelector { skip_split_check } => {
+                Self::ExpansionSelector { skip_split_check }
+            }
             JniInputBranch::Constructor { function } => Self::Constructor { function },
             JniInputBranch::Enum { value } => Self::Enum { value },
             JniInputBranch::Variant => Self::Variant,

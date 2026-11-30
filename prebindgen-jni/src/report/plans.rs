@@ -71,7 +71,9 @@ fn input(tree: &JniInput) -> String {
         } => {
             let label = match operation {
                 JniInputBranch::Constructor { function } => format!("constructor {function}"),
-                JniInputBranch::Selector => "alternatives (tag order)".into(),
+                JniInputBranch::Selector | JniInputBranch::ExpansionSelector { .. } => {
+                    "alternatives (tag order)".into()
+                }
                 _ => format!("{operation:?}"),
             };
             group(&label, children.iter().map(input))

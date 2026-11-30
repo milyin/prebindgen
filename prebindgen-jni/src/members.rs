@@ -89,7 +89,8 @@ impl KotlinMembers {
         function: KotlinFunction<'_>,
         wrapper_name: &str,
         receiver: Option<usize>,
-    ) -> String {
+        overloads: &[overloads::Overload],
+    ) -> (String, Vec<String>) {
         let KotlinFunction {
             throws,
             generic,
@@ -151,17 +152,47 @@ impl KotlinMembers {
         } else {
             (&mut self.companion, "        ")
         };
-        scope.push('\n');
-        for line in member.lines() {
-            scope.push_str(indent);
-            scope.push_str(line);
+        let mut push_member = |member: &str| {
             scope.push('\n');
+            for line in member.lines() {
+                scope.push_str(indent);
+                scope.push_str(line);
+                scope.push('\n');
+            }
+        };
+        push_member(&member);
+        let mut typed_signatures = Vec::new();
+        for overload in overloads {
+            let params = overload
+                .params
+                .iter()
+                .enumerate()
+                .filter_map(|(index, param)| {
+                    if overload.receiver == Some(index) {
+                        return None;
+                    }
+                    Some(match param.split_once(" = ") {
+                        Some((declaration, _)) => {
+                            // Defaults are the identical suffix of the selector wrapper.
+                            let index = wrapper_params.len() + index - overload.params.len();
+                            format!("{declaration} = {wrapper_name}_default_{index}()")
+                        }
+                        None => param.clone(),
+                    })
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            let name = kotlin_identifier(name);
+            let arguments = &overload.arguments;
+            let signature = format!("{throws}public fun {generic}{name}({params}): {ret}");
+            push_member(&format!("{signature} = this.{name}({arguments})"));
+            typed_signatures.push(signature);
         }
         let wrapper_params = wrapper_params.join(", ");
         self.wrappers.push_str(&format!(
             "\nprivate fun {generic}{wrapper_name}({wrapper_params}): {ret} = run {{\n    {body}\n}}\n"
         ));
-        signature
+        (signature, typed_signatures)
     }
 
     pub(crate) fn body(&self) -> String {

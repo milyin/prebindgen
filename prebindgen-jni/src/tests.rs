@@ -2831,6 +2831,7 @@ fn bulk_selector_and_empty_expansion_generate_valid_boundaries() {
                     expand_param!(i64)
                         .variant(fun!(identity))
                         .variant_self()
+                        .no_split()
                         .bulk(),
                 )
                 .expand_return(expand_return!(i64).field_self().bulk())
