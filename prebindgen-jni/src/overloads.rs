@@ -82,10 +82,10 @@ fn selector(
     if !requested {
         return Ok(None);
     }
-    if !input
+    if input
         .parameter_paths
         .get(usize::from(optional))
-        .is_some_and(|path| path.0.as_slice() == [ComponentSegment::Selector])
+        .is_none_or(|path| path.0.as_slice() != [ComponentSegment::Selector])
     {
         return Err(format!(
             "{site}: cannot locate the explicit selector argument"
