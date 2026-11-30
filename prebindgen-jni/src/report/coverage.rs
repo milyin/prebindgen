@@ -137,6 +137,18 @@ impl EmittedReferences<'_> {
         ));
     }
 
+    fn unknown_glob_call(&mut self, location: &Location, path: &syn::Path) {
+        // A glob may have renamed the callable or its root. The unresolved
+        // call can affect any otherwise uncovered capture.
+        self.references.unattributed_glob_call = true;
+        self.unknown_at(
+            location,
+            None,
+            path,
+            "callable identity unresolved through glob import",
+        );
+    }
+
     fn reference(&mut self, expr: &syn::ExprPath, direct_call: bool) {
         let Some(location) = self.location else {
             return;
@@ -164,22 +176,15 @@ impl EmittedReferences<'_> {
                     "unqualified callable path unresolved",
                 );
             } else if direct_call && path.glob_ambiguous {
-                // A glob may have renamed the callable. Its unresolved call
-                // can affect any otherwise uncovered capture.
-                self.references.unattributed_glob_call = true;
-                self.unknown_at(
-                    location,
-                    None,
-                    &expr.path,
-                    "callable identity unresolved through glob import",
-                );
+                self.unknown_glob_call(location, &expr.path);
             }
             return;
         };
-        let Some(paths) = self.captures.get(name) else {
-            return;
-        };
-        if paths.contains(&path.parts) {
+        let paths = self.captures.get(name);
+        let matches_capture = paths.is_some_and(|paths| paths.contains(&path.parts));
+        if path.glob_ambiguous && direct_call && !matches_capture {
+            self.unknown_glob_call(location, &expr.path);
+        } else if matches_capture {
             if path.glob_ambiguous {
                 self.unknown_at(
                     location,
@@ -200,7 +205,7 @@ impl EmittedReferences<'_> {
                     "callable value has no resolved invocation",
                 );
             }
-        } else if matches!(root.as_str(), "self" | "super" | "Self") {
+        } else if paths.is_some() && matches!(root.as_str(), "self" | "super" | "Self") {
             self.unknown(Some(name), &expr.path, "relative callable path unresolved");
         }
     }

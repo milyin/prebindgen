@@ -1037,3 +1037,37 @@ fn a_glob_call_with_no_matching_spelling_is_uncertain() {
     assert!(explicit.markdown().contains("| `make` | Selected helper |"));
     assert!(explicit.coverage_is_complete());
 }
+
+#[test]
+fn a_glob_can_supply_a_renamed_qualified_callable_root() {
+    let glob = constant_report(
+        syn::parse_quote!({
+            mod local {
+                pub mod renamed {
+                    pub use ::source_api::make as invoke;
+                }
+            }
+            use local::*;
+            renamed::invoke(String::from("abc"))
+        }),
+        Some("source-api"),
+    );
+    assert!(glob.markdown().contains("| `make` | Unknown |"));
+    assert!(!glob.coverage_is_complete());
+    let [site] = glob.unknown_callable_sites() else {
+        panic!("{}", glob.markdown());
+    };
+    assert!(site.contains("constant initializer"));
+    assert!(site.contains("renamed :: invoke"));
+    assert!(site.contains("glob import"));
+
+    let explicit = constant_report(
+        syn::parse_quote!({
+            use ::source_api as renamed;
+            renamed::make(String::from("abc"))
+        }),
+        Some("source-api"),
+    );
+    assert!(explicit.markdown().contains("| `make` | Selected helper |"));
+    assert!(explicit.coverage_is_complete());
+}

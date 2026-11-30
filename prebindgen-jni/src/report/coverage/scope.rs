@@ -33,18 +33,24 @@ pub(super) struct Scope {
     type_parameters: BTreeSet<String>,
     values: BTreeSet<String>,
     bindings: BTreeSet<String>,
-    has_glob: bool,
+    glob_names: BTreeSet<String>,
+    opaque_glob: bool,
     macros: BTreeSet<String>,
 }
 
 impl Scope {
     pub(super) fn items<'a>(items: impl Iterator<Item = &'a syn::Item>) -> Self {
         let mut scope = Self::default();
+        let mut glob_sources = Vec::new();
+        let mut inline_modules = BTreeMap::new();
         for item in items {
             match item {
-                syn::Item::Use(item) => {
-                    scope.import(&item.tree, item.leading_colon.is_some(), &mut Vec::new())
-                }
+                syn::Item::Use(item) => scope.import(
+                    &item.tree,
+                    item.leading_colon.is_some(),
+                    &mut Vec::new(),
+                    &mut glob_sources,
+                ),
                 syn::Item::ExternCrate(item) => {
                     let local = item.rename.as_ref().map_or(&item.ident, |(_, name)| name);
                     scope.imports.insert(
@@ -57,7 +63,13 @@ impl Scope {
                     );
                 }
                 syn::Item::Mod(item) => {
-                    scope.modules.insert(item.ident.to_string());
+                    let name = item.ident.to_string();
+                    if let Some((_, items)) =
+                        item.content.as_ref().filter(|_| item.attrs.is_empty())
+                    {
+                        inline_modules.insert(name.clone(), items);
+                    }
+                    scope.modules.insert(name);
                 }
                 syn::Item::Enum(item) => {
                     scope.modules.insert(item.ident.to_string());
@@ -89,19 +101,64 @@ impl Scope {
                 _ => {}
             }
         }
+        for source in glob_sources {
+            let names = source
+                .and_then(|source| inline_modules.get(&source))
+                .and_then(|items| Self::inline_binding_names(items));
+            if let Some(names) = names {
+                scope.glob_names.extend(names);
+            } else {
+                scope.opaque_glob = true;
+            }
+        }
         scope
     }
 
-    fn import(&mut self, tree: &syn::UseTree, absolute: bool, prefix: &mut Vec<String>) {
+    fn inline_binding_names(items: &[syn::Item]) -> Option<BTreeSet<String>> {
+        // A simple inline module can prove the absence of a competing root
+        // from its explicitly written bindings. Re-export targets, nested
+        // globs, attributes, and other item forms remain opaque.
+        let mut scope = Self::default();
+        let mut glob_sources = Vec::new();
+        for item in items {
+            match item {
+                syn::Item::Mod(item) if item.attrs.is_empty() => {
+                    scope.modules.insert(item.ident.to_string());
+                }
+                syn::Item::Use(item) if item.attrs.is_empty() => {
+                    scope.import(
+                        &item.tree,
+                        item.leading_colon.is_some(),
+                        &mut Vec::new(),
+                        &mut glob_sources,
+                    );
+                }
+                _ => return None,
+            }
+        }
+        if !glob_sources.is_empty() {
+            return None;
+        }
+        scope.modules.extend(scope.imports.into_keys());
+        Some(scope.modules)
+    }
+
+    fn import(
+        &mut self,
+        tree: &syn::UseTree,
+        absolute: bool,
+        prefix: &mut Vec<String>,
+        glob_sources: &mut Vec<Option<String>>,
+    ) {
         match tree {
             syn::UseTree::Path(path) => {
                 prefix.push(path.ident.to_string());
-                self.import(&path.tree, absolute, prefix);
+                self.import(&path.tree, absolute, prefix, glob_sources);
                 prefix.pop();
             }
             syn::UseTree::Group(group) => {
                 for tree in &group.items {
-                    self.import(tree, absolute, prefix);
+                    self.import(tree, absolute, prefix, glob_sources);
                 }
             }
             syn::UseTree::Name(name) => {
@@ -122,7 +179,13 @@ impl Scope {
                     prefix,
                 );
             }
-            syn::UseTree::Glob(_) => self.has_glob = true,
+            syn::UseTree::Glob(_) => {
+                let source = match prefix.as_slice() {
+                    [root] if !absolute => Some(root.clone()),
+                    _ => None,
+                };
+                glob_sources.push(source);
+            }
             _ => {}
         }
     }
@@ -229,7 +292,7 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
             }
             // A closer glob can supply the root. An explicit import in the
             // same scope takes precedence over that scope's glob imports.
-            competing_glob |= scope.has_glob;
+            competing_glob |= scope.opaque_glob || scope.glob_names.contains(root);
         }
         let Some((index, mut target)) = imported else {
             break;
