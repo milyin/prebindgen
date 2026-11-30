@@ -828,7 +828,8 @@ impl JniGenBuilder {
     ///
     /// The exclusion predicate receives the short name of a captured function
     /// without an export. It acknowledges intentional exclusions for this report
-    /// only. Qualified references in emitted Rust establish helper coverage.
+    /// only. Helper coverage follows qualified paths and explicit imports in
+    /// emitted Rust, including expression operands of standard assertions.
     /// The report exposes unexpected unbound functions so callers can issue
     /// warnings or enforce their own policy. With [`Self::flat`], the
     /// inventory is limited to the functions supplied in that model.

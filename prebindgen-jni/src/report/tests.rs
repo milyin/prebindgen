@@ -403,3 +403,131 @@ fn coverage_keeps_helper_attribution_for_each_export_of_one_source() {
         assert!(markdown.contains(&format!("| `{helper}` | Selected helper |")));
     }
 }
+
+#[test]
+fn constant_helper_coverage_resolves_aliases_in_scope() {
+    let cases: [(syn::Expr, bool); 4] = [
+        (
+            syn::parse_quote!({
+                use crate::make as selected;
+                selected(String::new())
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                use crate::make as selected;
+                0i64
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                use crate::make as selected;
+                let selected = |_: String| 7i64;
+                selected(String::new())
+            }),
+            false,
+        ),
+        (syn::parse_quote!(crate::make(String::new())), true),
+    ];
+    for (expression, selected) in cases {
+        assert_constant_coverage(expression, None, selected);
+    }
+}
+
+#[test]
+fn constant_helper_coverage_respects_module_and_macro_shadowing() {
+    let cases: [(syn::Expr, Option<&str>, bool); 5] = [
+        (
+            syn::parse_quote!({
+                mod source_api {
+                    pub fn make(_: String) -> i64 {
+                        7
+                    }
+                }
+                source_api::make(String::new())
+            }),
+            Some("source-api"),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                mod source_api {
+                    pub fn make(_: String) -> i64 {
+                        7
+                    }
+                }
+                ::source_api::make(String::new())
+            }),
+            Some("source-api"),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                assert_eq!(crate::make(String::new()), 0);
+                0i64
+            }),
+            None,
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                macro_rules! assert_eq {
+                    ($($tokens:tt)*) => {};
+                }
+                assert_eq!(crate::make(String::new()), 0);
+                0i64
+            }),
+            None,
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                assert_eq!("crate::make()", "crate::make()");
+                0i64
+            }),
+            None,
+            false,
+        ),
+    ];
+    for (expression, origin, selected) in cases {
+        assert_constant_coverage(expression, origin, selected);
+    }
+}
+
+fn assert_constant_coverage(expression: syn::Expr, origin: Option<&str>, selected: bool) {
+    let source = "
+        pub type Item = i64;
+        pub fn make(value: String) -> Item { value.len() as i64 }
+        pub fn ping() -> i64 { 1 }
+    ";
+    let builder = || {
+        JniGen::builder()
+            .items(items(source).map(|(item, mut location)| {
+                location.crate_name = origin.map(str::to_owned);
+                (item, location)
+            }))
+            .set_package_prefix("test")
+            .expand(expand_param!(Item).variant(fun!(make)))
+            .package(
+                package!()
+                    .fun(fun!(ping))
+                    .constant(constant!(value).expr(syn::parse_quote!(i64), expression.clone())),
+            )
+    };
+    let ordinary = builder().build().unwrap();
+    let (reported, report) = builder().build_with_report(|_| false).unwrap();
+    assert_eq!(ordinary.rust, reported.rust);
+    assert_eq!(ordinary.kotlin, reported.kotlin);
+    let row = if selected {
+        "| `make` | Selected helper |"
+    } else {
+        "| `make` | Unbound |"
+    };
+    assert!(report.markdown().contains(row), "{}", report.markdown());
+    assert_eq!(
+        report.unbound_functions().contains(&"make".to_string()),
+        !selected
+    );
+}
