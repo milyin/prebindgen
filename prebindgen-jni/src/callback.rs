@@ -939,7 +939,7 @@ fn receive_native_return_owners(
             quote!()
         }
         WireNode::Annotation { meta: JniInputWireAnnotation::RField { .. } | JniInputWireAnnotation::RParam { .. }, child, .. } => receive_native_return_owners(child, types)?,
-        WireNode::Branch { meta: JniInputWireBranch::RChoices | JniInputWireBranch::KSealed { .. } | JniInputWireBranch::KEnumParams { .. }, controls, children } => {
+        WireNode::Branch { meta: JniInputWireBranch::RChoices | JniInputWireBranch::RExpansionChoices { .. } | JniInputWireBranch::KSealed { .. } | JniInputWireBranch::KEnumParams { .. }, controls, children } => {
             let selector=&controls[0].name;
             let scans=children.iter().enumerate().map(|(i,child)| {
                 let scan=receive_native_return_owners(child, types)?; if scan.is_empty(){return Ok(TokenStream::new());} let i=i as i32;

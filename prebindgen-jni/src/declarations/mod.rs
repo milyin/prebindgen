@@ -16,7 +16,39 @@ use syn::Type;
 /// use prebindgen_jni::package;
 /// let _ = package!().fun(prebindgen_c::fun!(send));
 /// ```
-pub type DeclJniFunction = prebindgen_declarations::DeclFunction<JniInputConfig, JniOutputConfig>;
+pub type DeclJniFunction =
+    prebindgen_declarations::DeclFunction<JniInputConfig, JniOutputConfig, JniFunctionOptions>;
+
+/// Kotlin-specific function declaration options.
+#[derive(Clone, Debug, Default)]
+pub struct JniFunctionOptions {
+    pub(crate) split_parameters: Vec<String>,
+}
+
+/// Generate typed Kotlin overloads for an exported function.
+///
+/// ```
+/// use prebindgen_jni::{expand_param, fun, prelude::*};
+/// let send = fun!(send)
+///     .expand_param("value", expand_param!(Message).variant(fun!(from_text)).variant_self())
+///     .split_on_param("value");
+/// ```
+pub trait JniFunctionOverloads: Sized {
+    /// Keep the selector wrapper and add one overload for each alternative of
+    /// this Rust parameter. Repeated calls on different parameters generate
+    /// the Cartesian product. An optional selector contributes its single-value
+    /// alternatives, where a null argument selects absence.
+    fn split_on_param(self, parameter: impl AsRef<str>) -> Self;
+}
+impl JniFunctionOverloads for DeclJniFunction {
+    fn split_on_param(mut self, parameter: impl AsRef<str>) -> Self {
+        self.extension
+            .get_or_insert_with(Default::default)
+            .split_parameters
+            .push(parameter.as_ref().to_owned());
+        self
+    }
+}
 
 mod configuration;
 pub use configuration::*;

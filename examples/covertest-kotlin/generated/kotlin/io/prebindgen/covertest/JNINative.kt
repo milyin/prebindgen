@@ -691,6 +691,10 @@ internal object JNINative {
     @JvmStatic external fun call_data_floats_echo_cfa4c7cc9e4653c8(p0_w1_f0: ByteArray?, p0_w1_f1: Float, p0_w1_f2: Double, returns: Return_ByteArray_Float_Double3_ErrorEmpty_796e683dacd5930a): Unit
     @JvmStatic external fun call_blob_value_selected_bb0c7d8f79d57c4b(p0_w1: Int, p0_w3_f0_f0: Long, p0_w3_f0_f1: Long, p0_w3_f1: ByteArray?, p0_w6: Long, p0_w8: ByteArray?, returns: Return_Long_Long_ByteArray3_ErrorEmpty_aa6ead24a4efe458): Unit
     @JvmStatic external fun call_blob_value_views_9983ceb667085a50(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, returns: Return_Long_Long_ByteArray9_ErrorEmpty_3b29111153baa628): Unit
+    @JvmStatic external fun call_scoped_unsigned_select_3a80e42b1845a805(p0_w1: Int, p0_w4: Long, p0_w6: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_unsigned_select_explicit_4fc1c5fd07a86897(p0_w1: Int, p0_w4: Long, p0_w6: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_unsigned_select_optional_22ad7d480244e717(p0_w3: Int, p0_w6: Long, p0_w8: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_unsigned_select_product_81a62a9a7c0848e4(p0_w1: Int, p0_w4: Long, p0_w6: Long, p1_w1: Int, p1_w4: Long, p1_w6: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_new_70e3cb53d352b95c(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_id_62981d7db5d21b17(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

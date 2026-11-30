@@ -1458,6 +1458,7 @@ pub(crate) fn callback_cache(node: &JniInputWireNode, context: &JniContext) -> R
             WireNode::Branch {
                 meta:
                     JniInputWireBranch::RChoices
+                    | JniInputWireBranch::RExpansionChoices { .. }
                     | JniInputWireBranch::KSealed { .. }
                     | JniInputWireBranch::KEnumParams { .. },
                 controls,
@@ -1674,6 +1675,7 @@ fn cleanup_native(
         WireNode::Branch {
             meta:
                 JniInputWireBranch::RChoices
+                | JniInputWireBranch::RExpansionChoices { .. }
                 | JniInputWireBranch::KSealed { .. }
                 | JniInputWireBranch::KEnumParams { .. },
             controls,

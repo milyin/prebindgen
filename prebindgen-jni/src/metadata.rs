@@ -122,6 +122,8 @@ pub struct JniFunction {
     pub name: String,
     /// Declaration order used when rendering functions.
     pub order: usize,
+    /// Rust parameter names whose selector alternatives receive typed Kotlin overloads.
+    pub split_parameters: Vec<String>,
 }
 /// Kotlin/JNI declaration information shared by occurrences of a Rust type.
 #[derive(Clone, Debug, Default)]

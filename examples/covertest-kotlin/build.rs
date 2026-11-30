@@ -748,7 +748,8 @@ fn main() {
                          ),
                  ))
             .fun(fun!(bulk_optional_borrow_pair).expand_param("value",expand_param!(Option < BulkBorrowPair >).optional(expand_param!(BulkBorrowPair).variant(fun!(bulk_borrow_pair_new).expand_param("handle", expand_param!(& BulkHandle).variant_self()).expand_param("number", expand_param!(i64).variant_self()))).bulk()))
-            .fun(fun!(bulk_select).expand_param("value",expand_param!(i64).variant(fun!(bulk_scalar)).variant_self().bulk()).expand_return(expand_return!(i64).field_self().bulk()))
+            // Both arms take Long. The explicit selector distinguishes the conversions.
+            .fun(fun!(bulk_select).expand_param("value",expand_param!(i64).variant(fun!(bulk_scalar)).variant_self().no_split().bulk()).expand_return(expand_return!(i64).field_self().bulk()))
             .fun(fun!(bulk_kinds).expand_param("value",expand_param!(BulkKind).variant_self().bulk()).expand_return(expand_return!(BulkKind).field_self().bulk()))
             .fun(fun!(bulk_units).expand_param("value",expand_param!(Vec<()>).variant_self().bulk()).expand_return(expand_return!(Vec<()>).field_self_into().bulk()))
             .fun(fun!(bulk_flags).expand_param("value",expand_param!(bool).variant_self().bulk()).expand_return(expand_return!(bool).field_self().bulk()))
@@ -2459,7 +2460,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(report_label).expand_param("report", expand_param!(Report).variant(fun!(report_from_summary))))
             .fun(fun!(report_relabel).expand_param("report", expand_param!(Report).variant_self()))
             .fun(fun!(storage_len)).fun(fun!(storage_contains)).fun(fun!(storage_total_len)).fun(fun!(storage_accumulate_lengths))
-            .fun(fun!(storage_put_by_take)).fun(fun!(summary_merge))
+            .fun(fun!(storage_put_by_take))
+            .fun(fun!(summary_merge).split_on_param("primary").split_on_param("fallback"))
             .fun(fun!(storage_summary_handle).expand_return(expand_return!(Summary).field_self())))
         .package(package!("resources")
             .class(data_class!(ProjectionPair)).class(ptr_class!(ProjectionHandle))
@@ -2565,23 +2567,52 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 
     */
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    let signed_or_unsigned = expand_param!(u64)
+        .variant(fun!(scoped_unsigned_from_signed))
+        .variant_self();
     let configured = binding
         .package(
             package!("scopedinputs")
+                .fun(
+                    fun!(scoped_unsigned_select)
+                        .expand_param("value", signed_or_unsigned.clone())
+                        .split_on_param("value"),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_explicit)
+                        .expand_param("value", signed_or_unsigned.clone()),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_optional)
+                        .expand_param(
+                            "value",
+                            expand_param!(Option<u64>).optional(signed_or_unsigned.clone()),
+                        )
+                        .split_on_param("value"),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_product)
+                        .expand_param("left", signed_or_unsigned.clone())
+                        .expand_param("right", signed_or_unsigned)
+                        .split_on_param("left")
+                        .split_on_param("right"),
+                )
                 .fun(fun!(scoped_input_new))
                 .fun(fun!(scoped_input_id))
                 .fun(fun!(scoped_input_drops))
                 .fun(fun!(scoped_input_pair))
                 .fun(
-                    fun!(scoped_input_select).expand_param(
-                        "other",
-                        expand_param!(&OwnedResource)
-                            .variant_with(
-                                prebindgen_jni::JniInputConfig::call("scoped_input_from_text")
-                                    .reconstruct(),
-                            )
-                            .variant_self(),
-                    ),
+                    fun!(scoped_input_select)
+                        .expand_param(
+                            "other",
+                            expand_param!(&OwnedResource)
+                                .variant_with(
+                                    prebindgen_jni::JniInputConfig::call("scoped_input_from_text")
+                                        .reconstruct(),
+                                )
+                                .variant_self(),
+                        )
+                        .split_on_param("other"),
                 )
                 .fun(
                     fun!(scoped_input_failure).expand_param(

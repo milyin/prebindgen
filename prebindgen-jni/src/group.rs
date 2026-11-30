@@ -140,6 +140,11 @@ pub enum JniInputWireBranch {
     /// The nonempty child list is in selector order; inactive arms are not consumed.
     /// Constructors may produce the same source variant; this is not a source enum.
     RChoices,
+    /// The same selector ABI, with an expansion's Kotlin overload policy.
+    RExpansionChoices {
+        /// Skip the implicit splittability check.
+        skip_split_check: bool,
+    },
     /// Read one Kotlin sealed value and decode its selected Rust enum variant.
     /// The control tag selects the child payload in wire-tag order; metadata links
     /// the canonical enum and the Kotlin parameter/local holding its value.
@@ -314,7 +319,7 @@ impl BranchMetadata for JniInputWireBranch {
         }
     }
     fn is_alternatives(&self) -> bool {
-        matches!(self, Self::RChoices)
+        matches!(self, Self::RChoices | Self::RExpansionChoices { .. })
     }
 }
 impl BranchMetadata for JniOutputWireBranch {

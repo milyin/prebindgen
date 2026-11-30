@@ -89,6 +89,21 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
+        # Kotlin emits distinct JVM names even when primitive carriers match.
+        bytecode = subprocess.check_output(
+            ["javap", "-s", "-classpath", str(jar), "io.prebindgen.covertest.scopedinputs.FunctionsKt"],
+            text=True,
+        )
+        handler = "Lio/prebindgen/covertest/JniErrorHandler;"
+        methods = re.findall(r"(?m)^  public static final long (scopedUnsignedSelect[-\w]*)\([^\n]*\);\n"
+                             r"    descriptor: (\S+)$", bytecode)
+        for function, arguments, count in [("scopedUnsignedSelect", "J", 2), ("scopedUnsignedSelectProduct", "JJ", 4)]:
+            names = {method for method, descriptor in methods
+                     if (method == function or method.startswith(function + "-")) and descriptor == f"({arguments}{handler})J"}
+            if len(names) != count or function not in names:
+                raise RuntimeError(f"{function}: unexpected JVM names for identical carriers: {sorted(names)}")
+        print("unsigned selector bytecode PASS: distinct JVM names for identical descriptors")
+        run_java(["-Xint", "-Djava.library.path=" + str(lib), "-jar", str(jar), "selector-allocations"])
         # A separate cold JVM makes the lock stack limit independent of earlier JIT warmup.
         run_java(["-Xss1m", "-Djava.library.path=" + str(lib), "-jar", str(jar), "handle-lock-stack"])
         # Only the Java launcher is on the system classpath in this JVM.

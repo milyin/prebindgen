@@ -805,7 +805,7 @@ pub(crate) fn input_kotlin_when(
             child,
         } => crate::bulk::input_kotlin(controls, child, context, active),
         prebindgen_conversions::WireNode::Branch {
-            meta: JniInputWireBranch::RChoices,
+            meta: JniInputWireBranch::RChoices | JniInputWireBranch::RExpansionChoices { .. },
             children: elements,
             controls,
             ..

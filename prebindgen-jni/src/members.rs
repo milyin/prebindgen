@@ -89,6 +89,7 @@ impl KotlinMembers {
         function: KotlinFunction<'_>,
         wrapper_name: &str,
         receiver: Option<usize>,
+        overloads: &[overloads::Overload],
     ) {
         let KotlinFunction {
             throws,
@@ -150,11 +151,40 @@ impl KotlinMembers {
         } else {
             (&mut self.companion, "        ")
         };
-        scope.push('\n');
-        for line in member.lines() {
-            scope.push_str(indent);
-            scope.push_str(line);
+        let mut push_member = |member: &str| {
             scope.push('\n');
+            for line in member.lines() {
+                scope.push_str(indent);
+                scope.push_str(line);
+                scope.push('\n');
+            }
+        };
+        push_member(&member);
+        for overload in overloads {
+            let params = overload
+                .params
+                .iter()
+                .enumerate()
+                .filter_map(|(index, param)| {
+                    if overload.receiver == Some(index) {
+                        return None;
+                    }
+                    Some(match param.split_once(" = ") {
+                        Some((declaration, _)) => {
+                            // Defaults are the identical suffix of the selector wrapper.
+                            let index = wrapper_params.len() + index - overload.params.len();
+                            format!("{declaration} = {wrapper_name}_default_{index}()")
+                        }
+                        None => param.clone(),
+                    })
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            let name = kotlin_identifier(name);
+            let arguments = &overload.arguments;
+            push_member(&format!(
+                "{throws}public fun {generic}{name}({params}): {ret} = this.{name}({arguments})"
+            ));
         }
         let wrapper_params = wrapper_params.join(", ");
         self.wrappers.push_str(&format!(
