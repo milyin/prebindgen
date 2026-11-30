@@ -3,11 +3,29 @@ use syn::visit_mut::VisitMut;
 
 use super::presence;
 
+#[derive(Clone, Copy)]
+pub(super) enum OpaqueRoot {
+    LocalModule,
+    ItemMacro,
+}
+
+impl OpaqueRoot {
+    pub(super) fn reason(self) -> &'static str {
+        match self {
+            Self::LocalModule => "callable identity unresolved through local module or re-export",
+            Self::ItemMacro => {
+                "callable identity unresolved in a scope with opaque item macro expansion"
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct Path {
     absolute: bool,
     pub(super) glob_ambiguous: bool,
     pub(super) conditional_binding: bool,
+    pub(super) opaque_root: Option<OpaqueRoot>,
     pub(super) parts: Vec<String>,
 }
 
@@ -17,6 +35,7 @@ impl Path {
             absolute: path.leading_colon.is_some(),
             glob_ambiguous: false,
             conditional_binding: false,
+            opaque_root: None,
             parts: path
                 .segments
                 .iter()
@@ -34,6 +53,8 @@ impl Path {
 pub(super) struct Scope {
     imports: BTreeMap<String, Path>,
     modules: BTreeSet<String>,
+    forwarding_modules: BTreeSet<String>,
+    opaque_item_macro: bool,
     type_parameters: BTreeSet<String>,
     values: BTreeSet<String>,
     bindings: BTreeSet<String>,
@@ -73,6 +94,7 @@ impl Scope {
                             absolute: true,
                             glob_ambiguous: false,
                             conditional_binding: false,
+                            opaque_root: None,
                             parts: vec![item.ident.to_string()],
                         },
                     );
@@ -86,7 +108,22 @@ impl Scope {
                     {
                         inline_modules.insert(name.clone(), items);
                     }
+                    // Only recognize the possibility of forwarding. Do not
+                    // resolve imports or follow a nested module's export graph.
+                    if !item.attrs.is_empty()
+                        || item.content.as_ref().is_none_or(|(_, items)| {
+                            items.iter().any(|item| match item {
+                                syn::Item::Fn(item) => !item.attrs.is_empty(),
+                                _ => true,
+                            })
+                        })
+                    {
+                        scope.forwarding_modules.insert(name.clone());
+                    }
                     scope.modules.insert(name);
+                }
+                syn::Item::Macro(item) if item.ident.is_none() => {
+                    scope.opaque_item_macro = true;
                 }
                 syn::Item::Enum(item) => {
                     scope.modules.insert(item.ident.to_string());
@@ -129,6 +166,7 @@ impl Scope {
                 .chain(conditional_scope.imports.into_keys()),
         );
         scope.conditional_glob = !conditional_globs.is_empty();
+        scope.opaque_item_macro |= conditional_scope.opaque_item_macro;
         for source in glob_sources {
             let names = source
                 .filter(|source| !scope.conditional_names.contains(source))
@@ -231,6 +269,7 @@ impl Scope {
                     absolute,
                     glob_ambiguous: false,
                     conditional_binding: false,
+                    opaque_root: None,
                     parts,
                 },
             );
@@ -282,6 +321,10 @@ impl Scope {
         scope
     }
 
+    pub(super) fn mark_opaque_item_macro(&mut self) {
+        self.opaque_item_macro = true;
+    }
+
     pub(super) fn bind_macro(&mut self, name: &syn::Ident) {
         self.macros.insert(name.to_string());
     }
@@ -328,6 +371,7 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
     let mut seen = BTreeSet::new();
     let mut importing = false;
     let mut competing_glob = false;
+    let mut competing_item_macro = false;
     'resolve: while !path.rooted() {
         let root = path.parts.first()?;
         let single = path.parts.len() == 1;
@@ -349,8 +393,12 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
                 scope.modules.contains(root)
             };
             if shadowed {
-                if competing_glob {
+                if competing_glob || competing_item_macro {
                     break 'resolve;
+                }
+                if !single && scope.forwarding_modules.contains(root) {
+                    path.opaque_root = Some(OpaqueRoot::LocalModule);
+                    return Some(path);
                 }
                 return None;
             }
@@ -369,6 +417,7 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
                 return Some(path);
             }
             competing_glob |= scope.opaque_glob || scope.glob_names.contains(root);
+            competing_item_macro |= scope.opaque_item_macro;
         }
         let Some((index, mut target)) = imported else {
             break;
@@ -379,5 +428,8 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
         importing = true;
     }
     path.glob_ambiguous = competing_glob;
+    if competing_item_macro {
+        path.opaque_root = Some(OpaqueRoot::ItemMacro);
+    }
     Some(path)
 }

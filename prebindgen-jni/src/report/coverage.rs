@@ -175,6 +175,39 @@ impl EmittedReferences<'_> {
         );
     }
 
+    fn block_has_opaque_item_macro(&self, block: &syn::Block) -> bool {
+        let mut local_macros = BTreeSet::new();
+        for statement in &block.stmts {
+            match statement {
+                Stmt::Item(Item::Macro(item)) => {
+                    if let Some(name) = &item.ident {
+                        local_macros.insert(name.to_string());
+                    } else {
+                        return true;
+                    }
+                }
+                Stmt::Macro(item) => {
+                    let path = &item.mac.path;
+                    let locally_shadowed = path
+                        .get_ident()
+                        .is_some_and(|name| local_macros.contains(&name.to_string()));
+                    if locally_shadowed
+                        || presence::conditional(&item.attrs).is_some()
+                        || self
+                            .resolve(path, true)
+                            .as_ref()
+                            .and_then(ExpressionMacro::from_path)
+                            .is_none()
+                    {
+                        return true;
+                    }
+                }
+                _ => {}
+            }
+        }
+        false
+    }
+
     fn reference(&mut self, expr: &syn::ExprPath, direct_call: bool) {
         let Some(location) = self.location else {
             return;
@@ -192,6 +225,14 @@ impl EmittedReferences<'_> {
         };
         if path.conditional_binding {
             self.unknown_configuration(&expr.path);
+            return;
+        }
+        if let Some(opaque) = path.opaque_root {
+            // A spellable relative path is not proof of the callable behind it.
+            if direct_call {
+                self.references.unattributed_call = true;
+                self.unknown_at(location, None, &expr.path, opaque.reason());
+            }
             return;
         }
         let [root, .., name] = path.parts.as_slice() else {
@@ -344,6 +385,11 @@ impl VisitMut for EmittedReferences<'_> {
                 _ => None,
             },
         )));
+        // Item-producing statements can affect lookup throughout the block,
+        // including calls that textually precede the invocation.
+        if self.block_has_opaque_item_macro(block) {
+            self.scopes.last_mut().unwrap().mark_opaque_item_macro();
+        }
         syn::visit_mut::visit_block_mut(self, block);
         self.scopes.pop();
     }
@@ -445,20 +491,13 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_macro_mut(&mut self, invocation: &mut syn::Macro) {
-        let name = self
-            .resolve(&invocation.path, true)
-            .filter(|path| !path.glob_ambiguous);
-        if name.as_ref().is_some_and(|path| path.conditional_binding) {
+        let path = self.resolve(&invocation.path, true);
+        if path.as_ref().is_some_and(|path| path.conditional_binding) {
             self.unknown_configuration(&invocation.path);
             return;
         }
-        let name = name.as_ref().and_then(|path| match path.parts.as_slice() {
-            [name] => Some(name.as_str()),
-            [root, name] if root == "std" || root == "core" => Some(name.as_str()),
-            _ => None,
-        });
-        match name {
-            Some("matches") => {
+        match path.as_ref().and_then(ExpressionMacro::from_path) {
+            Some(ExpressionMacro::Matches) => {
                 if let Ok(mut args) = syn::parse2::<Matches>(invocation.tokens.clone()) {
                     self.visit_expr_mut(&mut args.scrutinee);
                     self.visit_pat_mut(&mut args.pattern);
@@ -472,10 +511,7 @@ impl VisitMut for EmittedReferences<'_> {
                     return;
                 }
             }
-            Some(
-                "assert" | "assert_eq" | "assert_ne" | "debug_assert" | "debug_assert_eq"
-                | "debug_assert_ne",
-            ) => {
+            Some(ExpressionMacro::Assertion) => {
                 if let Ok(mut args) = Punctuated::<Expr, Token![,]>::parse_terminated
                     .parse2(invocation.tokens.clone())
                 {
@@ -533,6 +569,30 @@ impl VisitMut for EmittedReferences<'_> {
             );
         }
         syn::visit_mut::visit_expr_method_call_mut(self, expr);
+    }
+}
+
+enum ExpressionMacro {
+    Matches,
+    Assertion,
+}
+
+impl ExpressionMacro {
+    fn from_path(path: &Path) -> Option<Self> {
+        if path.glob_ambiguous || path.conditional_binding || path.opaque_root.is_some() {
+            return None;
+        }
+        let name = match path.parts.as_slice() {
+            [name] => name.as_str(),
+            [root, name] if root == "std" || root == "core" => name.as_str(),
+            _ => return None,
+        };
+        match name {
+            "matches" => Some(Self::Matches),
+            "assert" | "assert_eq" | "assert_ne" | "debug_assert" | "debug_assert_eq"
+            | "debug_assert_ne" => Some(Self::Assertion),
+            _ => None,
+        }
     }
 }
 

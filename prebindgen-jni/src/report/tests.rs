@@ -1160,3 +1160,69 @@ fn conditional_bindings_do_not_prove_helper_identity() {
     );
     assert!(absolute.markdown().contains("| `make` | Selected helper |"));
 }
+
+#[test]
+fn local_module_forwarders_do_not_prove_callable_identity() {
+    for expression in [
+        syn::parse_quote!({
+            mod local {
+                pub use ::source_api::make as renamed;
+            }
+            local::renamed(String::from("abc"))
+        }),
+        syn::parse_quote!({
+            mod local {
+                pub use ::source_api::make as renamed;
+            }
+            use local::renamed as selected;
+            selected(String::from("abc"))
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        let [site] = report.unknown_callable_sites() else {
+            panic!("{}", report.markdown());
+        };
+        assert!(site.contains("constant initializer"));
+        assert!(site.contains("public val `value`"));
+        assert!(site.contains("local module or re-export"));
+    }
+}
+
+#[test]
+fn opaque_item_macros_prevent_relative_spelling_credit() {
+    let with_macro = |expression: syn::Expr| {
+        constant_report(
+            syn::parse_quote!({
+                macro_rules! define {
+                    () => { mod source_api { pub fn make(_: String) -> i64 { 7 } } }
+                }
+                let actual = #expression;
+                define!();
+                actual
+            }),
+            Some("source-api"),
+        )
+    };
+    let relative = with_macro(syn::parse_quote!(source_api::make(String::from("abc"))));
+    assert!(relative.markdown().contains("| `make` | Unknown |"));
+    assert!(!relative.coverage_is_complete());
+    assert!(relative.unknown_callable_sites().iter().any(|site| {
+        site.contains("source_api :: make")
+            && site.contains("constant initializer")
+            && site.contains("opaque item macro expansion")
+    }));
+
+    for expression in [
+        syn::parse_quote!(::source_api::make(String::from("abc"))),
+        syn::parse_quote!({
+            use ::source_api::make as selected;
+            selected(String::from("abc"))
+        }),
+    ] {
+        let proven = with_macro(expression);
+        assert!(proven.markdown().contains("| `make` | Selected helper |"));
+        assert!(!proven.coverage_is_complete());
+    }
+}
