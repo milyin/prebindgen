@@ -1,10 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use syn::visit_mut::VisitMut;
 
+use super::presence;
+
 #[derive(Clone)]
 pub(super) struct Path {
     absolute: bool,
     pub(super) glob_ambiguous: bool,
+    pub(super) conditional_binding: bool,
     pub(super) parts: Vec<String>,
 }
 
@@ -13,6 +16,7 @@ impl Path {
         Self {
             absolute: path.leading_colon.is_some(),
             glob_ambiguous: false,
+            conditional_binding: false,
             parts: path
                 .segments
                 .iter()
@@ -35,6 +39,8 @@ pub(super) struct Scope {
     bindings: BTreeSet<String>,
     glob_names: BTreeSet<String>,
     opaque_glob: bool,
+    conditional_names: BTreeSet<String>,
+    conditional_glob: bool,
     macros: BTreeSet<String>,
 }
 
@@ -43,13 +49,21 @@ impl Scope {
         let mut scope = Self::default();
         let mut glob_sources = Vec::new();
         let mut inline_modules = BTreeMap::new();
+        let mut conditional_scope = Self::default();
+        let mut conditional_globs = Vec::new();
         for item in items {
+            let is_conditional = presence::conditional(presence::item(item)).is_some();
+            let (scope, glob_sources) = if is_conditional {
+                (&mut conditional_scope, &mut conditional_globs)
+            } else {
+                (&mut scope, &mut glob_sources)
+            };
             match item {
                 syn::Item::Use(item) => scope.import(
                     &item.tree,
                     item.leading_colon.is_some(),
                     &mut Vec::new(),
-                    &mut glob_sources,
+                    glob_sources,
                 ),
                 syn::Item::ExternCrate(item) => {
                     let local = item.rename.as_ref().map_or(&item.ident, |(_, name)| name);
@@ -58,14 +72,17 @@ impl Scope {
                         Path {
                             absolute: true,
                             glob_ambiguous: false,
+                            conditional_binding: false,
                             parts: vec![item.ident.to_string()],
                         },
                     );
                 }
                 syn::Item::Mod(item) => {
                     let name = item.ident.to_string();
-                    if let Some((_, items)) =
-                        item.content.as_ref().filter(|_| item.attrs.is_empty())
+                    if let Some((_, items)) = item
+                        .content
+                        .as_ref()
+                        .filter(|_| !is_conditional && item.attrs.is_empty())
                     {
                         inline_modules.insert(name.clone(), items);
                     }
@@ -89,6 +106,9 @@ impl Scope {
                 syn::Item::Type(item) => {
                     scope.modules.insert(item.ident.to_string());
                 }
+                syn::Item::TraitAlias(item) => {
+                    scope.modules.insert(item.ident.to_string());
+                }
                 syn::Item::Fn(item) => {
                     scope.values.insert(item.sig.ident.to_string());
                 }
@@ -101,8 +121,17 @@ impl Scope {
                 _ => {}
             }
         }
+        scope.conditional_names.extend(
+            conditional_scope
+                .modules
+                .into_iter()
+                .chain(conditional_scope.values)
+                .chain(conditional_scope.imports.into_keys()),
+        );
+        scope.conditional_glob = !conditional_globs.is_empty();
         for source in glob_sources {
             let names = source
+                .filter(|source| !scope.conditional_names.contains(source))
                 .and_then(|source| inline_modules.get(&source))
                 .and_then(|items| Self::inline_binding_names(items));
             if let Some(names) = names {
@@ -201,6 +230,7 @@ impl Scope {
                 Path {
                     absolute,
                     glob_ambiguous: false,
+                    conditional_binding: false,
                     parts,
                 },
             );
@@ -208,24 +238,45 @@ impl Scope {
     }
 
     pub(super) fn bind_pattern(&mut self, pattern: &mut syn::Pat) {
-        Bindings(&mut self.bindings).visit_pat_mut(pattern);
+        let bindings = Bindings::collect(pattern);
+        if bindings.conditional {
+            self.conditional_names.extend(bindings.names);
+        } else {
+            self.bindings.extend(bindings.names);
+        }
+    }
+
+    pub(super) fn bind_conditional_pattern(&mut self, pattern: &mut syn::Pat) {
+        self.conditional_names
+            .extend(Bindings::collect(pattern).names);
+    }
+
+    pub(super) fn bind_conditional_macro(&mut self, name: &syn::Ident) {
+        self.conditional_names.insert(name.to_string());
     }
 
     pub(super) fn generics(generics: &syn::Generics) -> Self {
-        Self {
-            type_parameters: generics
-                .type_params()
-                .map(|param| param.ident.to_string())
-                .collect(),
-            ..Self::default()
+        let mut scope = Self::default();
+        for param in generics.type_params() {
+            let bindings = if presence::conditional(&param.attrs).is_some() {
+                &mut scope.conditional_names
+            } else {
+                &mut scope.type_parameters
+            };
+            bindings.insert(param.ident.to_string());
         }
+        scope
     }
 
     pub(super) fn function(signature: &mut syn::Signature) -> Self {
         let mut scope = Self::generics(&signature.generics);
         for argument in &mut signature.inputs {
             if let syn::FnArg::Typed(argument) = argument {
-                scope.bind_pattern(&mut argument.pat);
+                if presence::conditional(&argument.attrs).is_some() {
+                    scope.bind_conditional_pattern(&mut argument.pat);
+                } else {
+                    scope.bind_pattern(&mut argument.pat);
+                }
             }
         }
         scope
@@ -236,12 +287,29 @@ impl Scope {
     }
 }
 
-struct Bindings<'a>(&'a mut BTreeSet<String>);
-impl VisitMut for Bindings<'_> {
+#[derive(Default)]
+struct Bindings {
+    names: BTreeSet<String>,
+    conditional: bool,
+}
+
+impl Bindings {
+    fn collect(pattern: &mut syn::Pat) -> Self {
+        let mut bindings = Self::default();
+        bindings.visit_pat_mut(pattern);
+        bindings
+    }
+}
+
+impl VisitMut for Bindings {
     fn visit_expr_mut(&mut self, _expr: &mut syn::Expr) {}
 
+    fn visit_attribute_mut(&mut self, attr: &mut syn::Attribute) {
+        self.conditional |= presence::conditional(std::slice::from_ref(attr)).is_some();
+    }
+
     fn visit_pat_ident_mut(&mut self, binding: &mut syn::PatIdent) {
-        self.0.insert(binding.ident.to_string());
+        self.names.insert(binding.ident.to_string());
         syn::visit_mut::visit_pat_ident_mut(self, binding);
     }
 }
@@ -270,6 +338,10 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
             if !single && !importing && scope.type_parameters.contains(root) {
                 return None;
             }
+            if scope.conditional_names.contains(root) {
+                path.conditional_binding = true;
+                return Some(path);
+            }
             let shadowed = if single {
                 !is_macro
                     && (scope.values.contains(root) || !importing && scope.bindings.contains(root))
@@ -292,6 +364,10 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
             }
             // A closer glob can supply the root. An explicit import in the
             // same scope takes precedence over that scope's glob imports.
+            if scope.conditional_glob {
+                path.conditional_binding = true;
+                return Some(path);
+            }
             competing_glob |= scope.opaque_glob || scope.glob_names.contains(root);
         }
         let Some((index, mut target)) = imported else {

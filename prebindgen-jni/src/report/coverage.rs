@@ -6,6 +6,7 @@ use syn::punctuated::Punctuated;
 use syn::visit_mut::VisitMut;
 use syn::{Expr, Item, Stmt, Token};
 
+mod presence;
 mod scope;
 use scope::{Path, Scope};
 
@@ -55,11 +56,16 @@ impl CapturedFunctions {
             scopes: Vec::new(),
         };
         scan.scopes.push(Scope::items(file.items.iter()));
+        let file_configuration = presence::conditional(&file.attrs);
         for item in &mut file.items {
             if let Item::Fn(function) = item {
                 scan.location = locations.get(&function.sig.ident.to_string());
                 if scan.location.is_some() {
-                    scan.visit_item_fn_mut(function);
+                    if let Some(attr) = file_configuration {
+                        scan.unknown_configuration(attr);
+                    } else {
+                        scan.visit_item_mut(item);
+                    }
                 }
             }
         }
@@ -89,12 +95,12 @@ pub(super) struct References<'a> {
     pub(super) found: BTreeMap<String, BTreeSet<(String, &'a Location)>>,
     pub(super) unknown: BTreeSet<String>,
     uncertain: BTreeSet<String>,
-    unattributed_glob_call: bool,
+    unattributed_call: bool,
 }
 
 impl References<'_> {
     pub(super) fn is_uncertain(&self, name: &str) -> bool {
-        self.unattributed_glob_call || self.uncertain.contains(name)
+        self.unattributed_call || self.uncertain.contains(name)
     }
 }
 
@@ -137,10 +143,30 @@ impl EmittedReferences<'_> {
         ));
     }
 
+    fn unknown_configuration(&mut self, syntax: impl ToTokens) {
+        if let Some(location) = self.location {
+            self.references.unattributed_call = true;
+            self.unknown_at(
+                location,
+                None,
+                syntax,
+                "callable presence unresolved under cfg or cfg_attr",
+            );
+        }
+    }
+
+    fn skip_conditional(&mut self, attrs: &[syn::Attribute]) -> bool {
+        let Some(attr) = presence::conditional(attrs) else {
+            return false;
+        };
+        self.unknown_configuration(attr);
+        true
+    }
+
     fn unknown_glob_call(&mut self, location: &Location, path: &syn::Path) {
         // A glob may have renamed the callable or its root. The unresolved
         // call can affect any otherwise uncovered capture.
-        self.references.unattributed_glob_call = true;
+        self.references.unattributed_call = true;
         self.unknown_at(
             location,
             None,
@@ -164,6 +190,10 @@ impl EmittedReferences<'_> {
         let Some(path) = self.resolve(&expr.path, false) else {
             return;
         };
+        if path.conditional_binding {
+            self.unknown_configuration(&expr.path);
+            return;
+        }
         let [root, .., name] = path.parts.as_slice() else {
             if let Some(name) = path
                 .parts
@@ -220,6 +250,15 @@ impl EmittedReferences<'_> {
     }
 
     fn visit_condition(&mut self, condition: &mut Expr) {
+        if self.skip_conditional(presence::expr(condition)) {
+            if let Expr::Let(binding) = condition {
+                self.scopes
+                    .last_mut()
+                    .unwrap()
+                    .bind_conditional_pattern(&mut binding.pat);
+            }
+            return;
+        }
         match condition {
             Expr::Let(binding) => {
                 // The initializer sees the outer name. The rest of a successful
@@ -248,6 +287,50 @@ impl EmittedReferences<'_> {
 }
 
 impl VisitMut for EmittedReferences<'_> {
+    fn visit_item_mut(&mut self, item: &mut Item) {
+        if self.skip_conditional(presence::item(item)) {
+            // A conditional import or named item is already recorded by
+            // Scope::items. A textual macro starts shadowing at its definition.
+            if let Item::Macro(item) = item {
+                if let Some(name) = &item.ident {
+                    self.scopes.last_mut().unwrap().bind_conditional_macro(name);
+                }
+            }
+        } else {
+            syn::visit_mut::visit_item_mut(self, item);
+        }
+    }
+
+    fn visit_expr_mut(&mut self, expr: &mut Expr) {
+        if !self.skip_conditional(presence::expr(expr)) {
+            syn::visit_mut::visit_expr_mut(self, expr);
+        }
+    }
+
+    fn visit_impl_item_mut(&mut self, item: &mut syn::ImplItem) {
+        if !self.skip_conditional(presence::impl_item(item)) {
+            syn::visit_mut::visit_impl_item_mut(self, item);
+        }
+    }
+
+    fn visit_trait_item_mut(&mut self, item: &mut syn::TraitItem) {
+        if !self.skip_conditional(presence::trait_item(item)) {
+            syn::visit_mut::visit_trait_item_mut(self, item);
+        }
+    }
+
+    fn visit_stmt_macro_mut(&mut self, invocation: &mut syn::StmtMacro) {
+        if !self.skip_conditional(&invocation.attrs) {
+            syn::visit_mut::visit_stmt_macro_mut(self, invocation);
+        }
+    }
+
+    fn visit_field_value_mut(&mut self, field: &mut syn::FieldValue) {
+        if !self.skip_conditional(&field.attrs) {
+            syn::visit_mut::visit_field_value_mut(self, field);
+        }
+    }
+
     fn visit_item_mod_mut(&mut self, item: &mut syn::ItemMod) {
         if let Some((_, items)) = &mut item.content {
             self.visit_items(items);
@@ -266,11 +349,21 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_local_mut(&mut self, local: &mut syn::Local) {
-        syn::visit_mut::visit_local_mut(self, local);
-        self.scopes.last_mut().unwrap().bind_pattern(&mut local.pat);
+        if self.skip_conditional(&local.attrs) {
+            self.scopes
+                .last_mut()
+                .unwrap()
+                .bind_conditional_pattern(&mut local.pat);
+        } else {
+            syn::visit_mut::visit_local_mut(self, local);
+            self.scopes.last_mut().unwrap().bind_pattern(&mut local.pat);
+        }
     }
 
     fn visit_arm_mut(&mut self, arm: &mut syn::Arm) {
+        if self.skip_conditional(&arm.attrs) {
+            return;
+        }
         self.visit_pat_mut(&mut arm.pat);
         let mut scope = Scope::default();
         scope.bind_pattern(&mut arm.pat);
@@ -355,6 +448,10 @@ impl VisitMut for EmittedReferences<'_> {
         let name = self
             .resolve(&invocation.path, true)
             .filter(|path| !path.glob_ambiguous);
+        if name.as_ref().is_some_and(|path| path.conditional_binding) {
+            self.unknown_configuration(&invocation.path);
+            return;
+        }
         let name = name.as_ref().and_then(|path| match path.parts.as_slice() {
             [name] => Some(name.as_str()),
             [root, name] if root == "std" || root == "core" => Some(name.as_str()),
@@ -401,6 +498,9 @@ impl VisitMut for EmittedReferences<'_> {
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         let mut callee = &mut *call.func;
         loop {
+            if self.skip_conditional(presence::expr(callee)) {
+                return;
+            }
             match callee {
                 Expr::Paren(paren) => callee = &mut paren.expr,
                 Expr::Group(group) => callee = &mut group.expr,

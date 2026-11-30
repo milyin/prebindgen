@@ -1071,3 +1071,92 @@ fn a_glob_can_supply_a_renamed_qualified_callable_root() {
     assert!(explicit.markdown().contains("| `make` | Selected helper |"));
     assert!(explicit.coverage_is_complete());
 }
+
+#[test]
+fn conditional_calls_do_not_prove_coverage() {
+    for expression in [
+        syn::parse_quote!({
+            #[cfg(any())]
+            let _: i64 = ::source_api::make(String::from("abc"));
+            7i64
+        }),
+        syn::parse_quote!({
+            #[cfg_attr(all(), cfg(any()))]
+            assert_eq!(::source_api::make(String::from("abc")), 3);
+            7i64
+        }),
+        syn::parse_quote!({
+            match 0 {
+                #[cfg(any())]
+                1 => ::source_api::make(String::from("abc")),
+                _ => 7i64,
+            }
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        let [site] = report.unknown_callable_sites() else {
+            panic!("{}", report.markdown());
+        };
+        assert!(site.contains("constant initializer"));
+        assert!(site.contains("public val `value`"));
+        assert!(site.contains("callable presence unresolved"));
+    }
+
+    let unconditional = constant_report(
+        syn::parse_quote!(::source_api::make(String::from("abc"))),
+        Some("source-api"),
+    );
+    assert!(unconditional
+        .markdown()
+        .contains("| `make` | Selected helper |"));
+    assert!(unconditional.coverage_is_complete());
+}
+
+#[test]
+fn conditional_bindings_do_not_prove_helper_identity() {
+    for expression in [
+        syn::parse_quote!({
+            #[cfg(all())]
+            use ::source_api::make as selected;
+            selected(String::from("abc"))
+        }),
+        syn::parse_quote!({
+            use ::source_api::make as selected;
+            #[cfg_attr(all(), cfg(any()))]
+            let selected = |_: String| 7i64;
+            selected(String::from("abc"))
+        }),
+        syn::parse_quote!({
+            #[cfg(any())]
+            mod source_api {
+                pub fn make(_: String) -> i64 {
+                    7
+                }
+            }
+            source_api::make(String::from("abc"))
+        }),
+    ] {
+        let report = constant_report(expression, Some("source-api"));
+        assert!(report.markdown().contains("| `make` | Unknown |"));
+        assert!(!report.coverage_is_complete());
+        assert!(report.unknown_callable_sites().iter().any(|site| {
+            site.contains("constant initializer") && site.contains("callable presence unresolved")
+        }));
+    }
+
+    let absolute = constant_report(
+        syn::parse_quote!({
+            #[cfg(any())]
+            mod source_api {
+                pub fn make(_: String) -> i64 {
+                    7
+                }
+            }
+            ::source_api::make(String::from("abc"))
+        }),
+        Some("source-api"),
+    );
+    assert!(absolute.markdown().contains("| `make` | Selected helper |"));
+}
