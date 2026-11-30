@@ -17,8 +17,8 @@ pub use builders::{
 };
 mod convert;
 pub use convert::{
-    conversion_borrows, prepare_value_conversions, validate_conversion, DeclConvert,
-    DeclConvertSource, LocalConversion,
+    conversion_borrows, conversion_consumes, prepare_value_conversions, validate_conversion,
+    DeclConvert, DeclConvertSource, LocalConversion,
 };
 
 use prebindgen_conversions::Wire;

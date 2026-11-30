@@ -284,3 +284,93 @@ fn local_conversion_views_and_selectors_keep_container_scope() {
     assert!(generated.rust.contains("read"));
     assert!(generated.kotlin["test/Functions.kt"].contains("option"));
 }
+
+#[test]
+fn binding_local_conversions_resolve_without_captured_functions() {
+    let source = "
+        pub struct Value { pub n: i64 }
+        pub fn echo(value: Value) -> Value {}
+        pub fn read(unrelated: bool) -> bool {}
+    ";
+    let conversion = || {
+        convert!(Value)
+            .input(fun!(crate::helpers::make).sig(sig!((n: i64) -> Value)))
+            .output(fun!(crate::helpers::read).sig(sig!((value: &Value) -> Result<i64, String>)))
+    };
+    let prepare = |local| {
+        let builder = JniGen::builder().set_package_prefix("test").items(
+            syn::parse_file(source)
+                .unwrap()
+                .items
+                .into_iter()
+                .map(|item| (item, Default::default())),
+        );
+        if local {
+            builder.package(
+                package!().fun(
+                    fun!(echo)
+                        .expand_param("value", conversion())
+                        .expand_return(conversion()),
+                ),
+            )
+        } else {
+            builder
+                .convert(conversion())
+                .package(package!().fun(fun!(echo)))
+        }
+        .prepare()
+        .unwrap()
+    };
+    let global = prepare(false);
+    let local = prepare(true);
+    for flat in [&global, &local] {
+        assert!(flat.function("make").is_err());
+        assert!(flat.function("read").is_err());
+    }
+    let global = generate(&global).unwrap();
+    let local = generate(&local).unwrap();
+    assert_eq!(global.rust, local.rust);
+    assert_eq!(global.kotlin, local.kotlin);
+    assert!(local.rust.contains("crate::helpers::make("));
+    assert!(local.rust.contains("crate::helpers::read(&"));
+    assert!(local.rust.contains("map_err"));
+    assert!(local.kotlin.values().any(|text| text.contains(": Long")));
+    assert!(!local
+        .kotlin
+        .values()
+        .any(|text| text.contains("fun make") || text.contains("fun read")));
+}
+
+#[test]
+fn malformed_binding_local_conversion_signatures_fail_preparation() {
+    for (helper, diagnostic) in [
+        (fun!(crate::make), "requires an explicit signature"),
+        (
+            fun!(crate::make).sig(sig!((a: i64, b: i64) -> Value)),
+            "requires exactly one parameter",
+        ),
+        (
+            fun!(crate::make).sig(sig!((n: i64) -> bool)),
+            "must return `crate :: Value` or Result of that type",
+        ),
+        (
+            fun!(crate::make).sig(sig!((n: i64) -> Missing)),
+            "signature:",
+        ),
+    ] {
+        let error = builder(VALUE)
+            .convert(convert!(Value).input(helper))
+            .configure()
+            .expect_err("invalid conversion helper signature");
+        assert!(error.contains("crate::make"), "{error}");
+        assert!(error.contains(diagnostic), "{error}");
+    }
+    let error = builder(VALUE)
+        .convert(convert!(Value).output(fun!(crate::read).sig(sig!((v: i64) -> i64))))
+        .configure()
+        .expect_err("the output helper takes the wrong type");
+    assert!(
+        error.contains("output conversion `crate::read` must take `crate :: Value`"),
+        "{error}"
+    );
+}
