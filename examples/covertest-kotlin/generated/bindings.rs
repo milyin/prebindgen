@@ -130711,16 +130711,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
             {
                 let p1_w1_f0: i64 = ::core::convert::Into::into(p1_w2_f0);
                 let p1_w1_field_0 = p1_w1_f0;
-                let p1_w1_f1: [u8; 2] = ::core::convert::Into::into(
-                    <[u8; 2]>::try_from(
-                            ::prebindgen_jni_runtime::fixed_bytes(
-                                &mut jni_environment,
-                                &p1_w2_f1,
-                                const { 2 },
-                            )?,
-                        )
-                        .map_err(|_| "wrong fixed array length".to_owned())?,
-                );
+                let p1_w1_f1 = ::core::convert::TryInto::<
+                    [u8; 2],
+                >::try_into(
+                        ::prebindgen_jni_runtime::fixed_bytes(
+                            &mut jni_environment,
+                            &p1_w2_f1,
+                            const { 2 },
+                        )?,
+                    )
+                    .map_err(|_| ::std::string::String::from(
+                        "wrong fixed array length",
+                    ))?;
                 let p1_w1_field_1 = p1_w1_f1;
                 let p1_w1: crate::MemberRow = crate::MemberRow {
                     io: p1_w1_field_0,
@@ -130816,16 +130818,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: i64 = crate::parse_member_value(p0_w0_argument_0);
             let __prebindgen_argument_0 = p0_w0;
-            let p1_w0: [u8; 2] = ::core::convert::Into::into(
-                <[u8; 2]>::try_from(
-                        ::prebindgen_jni_runtime::fixed_bytes(
-                            &mut jni_environment,
-                            &p1_w1,
-                            const { 2 },
-                        )?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p1_w0 = ::core::convert::TryInto::<
+                [u8; 2],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p1_w1,
+                        const { 2 },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let __prebindgen_argument_1 = p1_w0;
             let source_value = crate::row_new(
                 __prebindgen_argument_0,
@@ -131017,16 +131019,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
         {
             let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
             let __prebindgen_argument_0 = p0_w0;
-            let p1_w0: [u8; 2] = ::core::convert::Into::into(
-                <[u8; 2]>::try_from(
-                        ::prebindgen_jni_runtime::fixed_bytes(
-                            &mut jni_environment,
-                            &p1_w1,
-                            const { 2 },
-                        )?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p1_w0 = ::core::convert::TryInto::<
+                [u8; 2],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p1_w1,
+                        const { 2 },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let __prebindgen_argument_1 = p1_w0;
             let source_value = crate::row_new(
                 __prebindgen_argument_0,
