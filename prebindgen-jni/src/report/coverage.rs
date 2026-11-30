@@ -1,6 +1,7 @@
 use prebindgen_flat::Result;
+use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
-use syn::parse::Parser;
+use syn::parse::{Parse, ParseStream, Parser};
 use syn::punctuated::Punctuated;
 use syn::visit_mut::VisitMut;
 use syn::{Expr, Item, Stmt, Token};
@@ -25,45 +26,149 @@ impl CapturedFunctions {
             if let Ok(path) =
                 syn::parse_str::<syn::Path>(&format!("{}::{name}", module.replace('-', "_")))
             {
-                if let Some(path) = Path::from_syn(&path) {
-                    paths.push(path.parts);
-                }
+                paths.push(Path::from_syn(&path).parts);
             }
         }
     }
 
     pub(super) fn record_path(&mut self, name: &str, path: &syn::Path) {
-        let captures = self.0.entry(name.to_owned()).or_default();
-        if let Some(path) = Path::from_syn(path) {
-            captures.push(path.parts);
-        }
+        self.0
+            .entry(name.to_owned())
+            .or_default()
+            .push(Path::from_syn(path).parts);
     }
 
     pub(super) fn names(&self) -> impl Iterator<Item = &String> {
         self.0.keys()
     }
 
-    pub(super) fn emitted_references(&self, rust: &str) -> Result<BTreeSet<String>> {
+    pub(super) fn emitted_references<'a>(
+        &'a self,
+        rust: &str,
+        locations: &'a BTreeMap<String, Location>,
+    ) -> Result<References<'a>> {
         let mut file = syn::parse_file(rust).map_err(|error| format!("generated Rust: {error}"))?;
         let mut scan = EmittedReferences {
             captures: &self.0,
-            found: BTreeSet::new(),
+            location: None,
+            references: References::default(),
             scopes: Vec::new(),
         };
-        scan.visit_file_mut(&mut file);
-        Ok(scan.found)
+        scan.scopes.push(Scope::items(file.items.iter()));
+        for item in &mut file.items {
+            if let Item::Fn(function) = item {
+                scan.location = locations.get(&function.sig.ident.to_string());
+                if scan.location.is_some() {
+                    scan.visit_item_fn_mut(function);
+                }
+            }
+        }
+        Ok(scan.references)
     }
+}
+
+#[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
+pub(super) struct Location {
+    pub(super) export: String,
+    pub(super) role: &'static str,
+}
+
+const CONSTANT_GETTER: &str = "constant initializer";
+
+impl Location {
+    pub(super) fn getter(export: String) -> Self {
+        Self {
+            export,
+            role: CONSTANT_GETTER,
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct References<'a> {
+    pub(super) found: BTreeMap<String, BTreeSet<(String, &'a Location)>>,
+    pub(super) unknown: BTreeSet<String>,
+    pub(super) uncertain: BTreeSet<String>,
 }
 
 struct EmittedReferences<'a> {
     captures: &'a BTreeMap<String, Vec<Vec<String>>>,
-    found: BTreeSet<String>,
+    location: Option<&'a Location>,
+    references: References<'a>,
     scopes: Vec<Scope>,
 }
 
 impl EmittedReferences<'_> {
     fn resolve(&self, path: &syn::Path, is_macro: bool) -> Option<Path> {
-        scope::resolve(Path::from_syn(path)?, &self.scopes, is_macro)
+        scope::resolve(Path::from_syn(path), &self.scopes, is_macro)
+    }
+
+    fn unknown(&mut self, name: Option<&str>, syntax: impl ToTokens, reason: &str) {
+        if let Some(location) = self
+            .location
+            .filter(|location| location.role == CONSTANT_GETTER)
+        {
+            if let Some(name) = name {
+                self.references.uncertain.insert(name.to_owned());
+            }
+            self.references.unknown.insert(format!(
+                "`{}` ({}), `` {} `` — {reason}",
+                location.export,
+                location.role,
+                syntax.into_token_stream()
+            ));
+        }
+    }
+
+    fn reference(&mut self, expr: &syn::ExprPath, direct_call: bool) {
+        let Some(location) = self.location else {
+            return;
+        };
+        if expr.qself.is_some() {
+            if let Some(name) = expr.path.segments.last().map(|part| part.ident.to_string()) {
+                if self.captures.contains_key(&name) {
+                    self.unknown(Some(&name), expr, "associated callable identity unresolved");
+                }
+            }
+            return;
+        }
+        let Some(path) = self.resolve(&expr.path, false) else {
+            return;
+        };
+        let [root, .., name] = path.parts.as_slice() else {
+            if let Some(name) = path
+                .parts
+                .last()
+                .filter(|name| self.captures.contains_key(*name))
+            {
+                self.unknown(
+                    Some(name),
+                    &expr.path,
+                    "unqualified callable path unresolved",
+                );
+            }
+            return;
+        };
+        let Some(paths) = self.captures.get(name) else {
+            return;
+        };
+        if paths.contains(&path.parts) {
+            if direct_call {
+                self.references
+                    .found
+                    .entry(name.clone())
+                    .or_default()
+                    .insert((path.parts.join("::"), location));
+            } else {
+                self.unknown(
+                    Some(name),
+                    expr,
+                    "callable value has no resolved invocation",
+                );
+            }
+        } else if matches!(root.as_str(), "self" | "super" | "Self") {
+            self.unknown(Some(name), &expr.path, "relative callable path unresolved");
+        }
     }
 
     fn visit_items(&mut self, items: &mut [Item]) {
@@ -104,10 +209,6 @@ impl EmittedReferences<'_> {
 }
 
 impl VisitMut for EmittedReferences<'_> {
-    fn visit_file_mut(&mut self, file: &mut syn::File) {
-        self.visit_items(&mut file.items);
-    }
-
     fn visit_item_mod_mut(&mut self, item: &mut syn::ItemMod) {
         if let Some((_, items)) = &mut item.content {
             self.visit_items(items);
@@ -164,14 +265,20 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_item_fn_mut(&mut self, function: &mut syn::ItemFn) {
-        let mut scope = Scope::default();
-        for argument in &mut function.sig.inputs {
-            if let syn::FnArg::Typed(argument) = argument {
-                scope.bind_pattern(&mut argument.pat);
-            }
-        }
-        self.scopes.push(scope);
+        self.scopes.push(Scope::function(&mut function.sig));
         syn::visit_mut::visit_item_fn_mut(self, function);
+        self.scopes.pop();
+    }
+
+    fn visit_impl_item_fn_mut(&mut self, method: &mut syn::ImplItemFn) {
+        self.scopes.push(Scope::function(&mut method.sig));
+        syn::visit_mut::visit_impl_item_fn_mut(self, method);
+        self.scopes.pop();
+    }
+
+    fn visit_trait_item_fn_mut(&mut self, method: &mut syn::TraitItemFn) {
+        self.scopes.push(Scope::function(&mut method.sig));
+        syn::visit_mut::visit_trait_item_fn_mut(self, method);
         self.scopes.pop();
     }
 
@@ -194,50 +301,112 @@ impl VisitMut for EmittedReferences<'_> {
     }
 
     fn visit_macro_mut(&mut self, invocation: &mut syn::Macro) {
-        let Some(path) = self.resolve(&invocation.path, true) else {
-            return;
-        };
-        // Assertion macros have expression operands. Other macros may discard
-        // or reinterpret their token trees and require expansion to inspect.
-        let name = match path.parts.as_slice() {
-            [name] => name,
-            [root, name] if root == "std" || root == "core" => name,
-            _ => return,
-        };
-        if matches!(
-            name.as_str(),
-            "assert"
-                | "assert_eq"
-                | "assert_ne"
-                | "debug_assert"
-                | "debug_assert_eq"
-                | "debug_assert_ne"
-        ) {
-            if let Ok(mut args) =
-                Punctuated::<Expr, Token![,]>::parse_terminated.parse2(invocation.tokens.clone())
-            {
-                for arg in &mut args {
-                    self.visit_expr_mut(arg);
+        let name = self.resolve(&invocation.path, true);
+        let name = name.as_ref().and_then(|path| match path.parts.as_slice() {
+            [name] => Some(name.as_str()),
+            [root, name] if root == "std" || root == "core" => Some(name.as_str()),
+            _ => None,
+        });
+        match name {
+            Some("matches") => {
+                if let Ok(mut args) = syn::parse2::<Matches>(invocation.tokens.clone()) {
+                    self.visit_expr_mut(&mut args.scrutinee);
+                    self.visit_pat_mut(&mut args.pattern);
+                    if let Some(mut guard) = args.guard {
+                        let mut scope = Scope::default();
+                        scope.bind_pattern(&mut args.pattern);
+                        self.scopes.push(scope);
+                        self.visit_condition(&mut guard);
+                        self.scopes.pop();
+                    }
+                    return;
                 }
             }
+            Some(
+                "assert" | "assert_eq" | "assert_ne" | "debug_assert" | "debug_assert_eq"
+                | "debug_assert_ne",
+            ) => {
+                if let Ok(mut args) = Punctuated::<Expr, Token![,]>::parse_terminated
+                    .parse2(invocation.tokens.clone())
+                {
+                    for arg in &mut args {
+                        self.visit_expr_mut(arg);
+                    }
+                    return;
+                }
+            }
+            _ => {}
+        }
+        // Opaque invocations can discard, synthesize or reinterpret tokens.
+        self.unknown(
+            None,
+            &invocation.path,
+            "macro expansion unavailable for callable attribution",
+        );
+    }
+
+    fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+        let mut callee = &mut *call.func;
+        loop {
+            match callee {
+                Expr::Paren(paren) => callee = &mut paren.expr,
+                Expr::Group(group) => callee = &mut group.expr,
+                _ => break,
+            }
+        }
+        if let Expr::Path(path) = callee {
+            self.reference(path, true);
+            syn::visit_mut::visit_expr_path_mut(self, path);
+            for arg in &mut call.args {
+                self.visit_expr_mut(arg);
+            }
+        } else {
+            syn::visit_mut::visit_expr_call_mut(self, call);
         }
     }
 
     fn visit_expr_path_mut(&mut self, expr: &mut syn::ExprPath) {
-        if expr.qself.is_none() {
-            if let Some(path) = self.resolve(&expr.path, false) {
-                if path.parts.len() > 1 {
-                    let name = path.parts.last().unwrap();
-                    if self
-                        .captures
-                        .get(name)
-                        .is_some_and(|paths| paths.contains(&path.parts))
-                    {
-                        self.found.insert(name.clone());
-                    }
-                }
-            }
-        }
+        self.reference(expr, false);
         syn::visit_mut::visit_expr_path_mut(self, expr);
+    }
+
+    fn visit_expr_method_call_mut(&mut self, expr: &mut syn::ExprMethodCall) {
+        let name = expr.method.to_string();
+        if self.captures.contains_key(&name) {
+            self.unknown(
+                Some(&name),
+                &expr.method,
+                "method receiver type and callable identity unresolved",
+            );
+        }
+        syn::visit_mut::visit_expr_method_call_mut(self, expr);
+    }
+}
+
+struct Matches {
+    scrutinee: Expr,
+    pattern: syn::Pat,
+    guard: Option<Expr>,
+}
+
+impl Parse for Matches {
+    fn parse(input: ParseStream) -> syn::Result<Self> {
+        let scrutinee = input.parse()?;
+        input.parse::<Token![,]>()?;
+        let pattern = syn::Pat::parse_multi_with_leading_vert(input)?;
+        let guard = if input.peek(Token![if]) {
+            input.parse::<Token![if]>()?;
+            Some(input.parse()?)
+        } else {
+            None
+        };
+        if input.peek(Token![,]) {
+            input.parse::<Token![,]>()?;
+        }
+        Ok(Self {
+            scrutinee,
+            pattern,
+            guard,
+        })
     }
 }

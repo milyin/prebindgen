@@ -829,9 +829,9 @@ impl JniGenBuilder {
     /// The exclusion predicate receives the short name of a captured function
     /// without an export. It acknowledges intentional exclusions for this report
     /// only. Helper coverage follows qualified paths and explicit imports in
-    /// emitted Rust, including expression operands of standard assertions.
-    /// The report exposes unexpected unbound functions so callers can issue
-    /// warnings or enforce their own policy. With [`Self::flat`], the
+    /// emitted Rust, including expression operands of supported standard macros.
+    /// Use [`JniSurfaceReport::coverage_is_complete`] to check both unbound
+    /// functions and unknown callable sites. With [`Self::flat`], the
     /// inventory is limited to the functions supplied in that model.
     pub fn build_with_report(
         self,
@@ -2803,7 +2803,7 @@ fn generate_bindings<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
         };
         if let Some(report) = &mut report {
-            report.export(f, &signature, context.return_delivery);
+            report.export(f, &sym, &signature, context.return_delivery);
         }
     }
     let empty = members::KotlinMembers::default();

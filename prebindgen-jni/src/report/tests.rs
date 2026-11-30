@@ -496,7 +496,26 @@ fn constant_helper_coverage_respects_module_and_macro_shadowing() {
     }
 }
 
-fn assert_constant_coverage(expression: syn::Expr, origin: Option<&str>, selected: bool) {
+fn assert_constant_coverage(
+    expression: syn::Expr,
+    origin: Option<&str>,
+    selected: bool,
+) -> JniSurfaceReport {
+    let report = constant_report(expression, origin);
+    let row = if selected {
+        "| `make` | Selected helper |"
+    } else {
+        "| `make` | Unbound |"
+    };
+    assert!(report.markdown().contains(row), "{}", report.markdown());
+    assert_eq!(
+        report.unbound_functions().contains(&"make".to_string()),
+        !selected
+    );
+    report
+}
+
+fn constant_report(expression: syn::Expr, origin: Option<&str>) -> JniSurfaceReport {
     let source = "
         pub type Item = i64;
         pub fn make(value: String) -> Item { value.len() as i64 }
@@ -520,16 +539,7 @@ fn assert_constant_coverage(expression: syn::Expr, origin: Option<&str>, selecte
     let (reported, report) = builder().build_with_report(|_| false).unwrap();
     assert_eq!(ordinary.rust, reported.rust);
     assert_eq!(ordinary.kotlin, reported.kotlin);
-    let row = if selected {
-        "| `make` | Selected helper |"
-    } else {
-        "| `make` | Unbound |"
-    };
-    assert!(report.markdown().contains(row), "{}", report.markdown());
-    assert_eq!(
-        report.unbound_functions().contains(&"make".to_string()),
-        !selected
-    );
+    report
 }
 
 #[test]
@@ -689,4 +699,209 @@ fn assert_pattern_coverage<const N: usize>(cases: [(syn::Expr, bool); N]) {
             selected,
         );
     }
+}
+
+#[test]
+fn methods_resolve_helper_aliases_in_their_own_parameter_scope() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!({
+                struct Scope;
+                impl Scope {
+                    fn run((selected,): (fn(String) -> i64,)) -> i64 {
+                        selected(String::new())
+                    }
+                }
+                Scope::run((|_| 7,))
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                struct Scope;
+                impl Scope {
+                    fn run() -> i64 {
+                        selected(String::new())
+                    }
+                }
+                let selected = |_: String| 7i64;
+                Scope::run()
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                trait DefaultCall {
+                    fn run(selected: fn(String) -> i64) -> i64 {
+                        selected(String::new())
+                    }
+                }
+                impl DefaultCall for () {}
+                <()>::run(|_| 7)
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                trait DefaultCall {
+                    fn run() -> i64 {
+                        selected(String::new())
+                    }
+                }
+                impl DefaultCall for () {}
+                <()>::run()
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                fn run() -> i64 {
+                    selected(String::new())
+                }
+                let selected = |_: String| 7i64;
+                run()
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                let selected = |_: String| 7i64;
+                (|| selected(String::new()))()
+            }),
+            false,
+        ),
+    ]);
+}
+
+#[test]
+fn matches_visits_the_scrutinee_and_scopes_the_guard() {
+    assert_pattern_coverage([
+        (
+            syn::parse_quote!(
+                if matches!(Some(selected(String::new())), Some(0) | None,) {
+                    3i64
+                } else {
+                    0i64
+                }
+            ),
+            true,
+        ),
+        (
+            syn::parse_quote!(if ::core::matches!(Some(|_: String| 7i64), Some(selected)
+                if selected(String::new()) == 7)
+            {
+                3i64
+            } else {
+                0i64
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                use ::std::matches as check;
+                if check!(Some(0), Some(0) if selected(String::new()) == 0) {
+                    3i64
+                } else {
+                    0i64
+                }
+            }),
+            true,
+        ),
+        (
+            syn::parse_quote!({
+                macro_rules! matches {
+                    ($($tokens:tt)*) => {
+                        false
+                    };
+                }
+                {
+                    use ::core::matches;
+                    if matches!(selected(String::new()), 0) {
+                        3i64
+                    } else {
+                        0i64
+                    }
+                }
+            }),
+            false,
+        ),
+        (
+            syn::parse_quote!({
+                macro_rules! discard {
+                    ($($tokens:tt)*) => {
+                        0i64
+                    };
+                }
+                discard!(selected(String::new()))
+            }),
+            false,
+        ),
+    ]);
+}
+
+#[test]
+fn report_attributes_resolved_calls_and_exposes_opaque_sites() {
+    let known = assert_constant_coverage(syn::parse_quote!(crate::make(String::new())), None, true);
+    assert!(known.unknown_callable_sites().is_empty());
+    assert!(known.coverage_is_complete());
+    assert!(
+        known.markdown().lines().any(|line| {
+            line.starts_with("- `crate::make` · constant initializer · ")
+                && line.contains("public val `value`:")
+        }),
+        "{}",
+        known.markdown()
+    );
+
+    let unknown = assert_constant_coverage(
+        syn::parse_quote!({
+            macro_rules! discard {
+                ($($tokens:tt)*) => {
+                    0i64
+                };
+            }
+            discard!(crate::make(String::new()))
+        }),
+        None,
+        false,
+    );
+    let [site] = unknown.unknown_callable_sites() else {
+        panic!("{}", unknown.markdown());
+    };
+    assert!(site.contains("public val `value`"));
+    assert!(site.contains("constant initializer"));
+    assert!(site.contains("discard"));
+    assert!(site.contains("macro expansion unavailable"));
+    assert!(unknown.markdown().contains("## Unknown callable sites"));
+
+    let indirect = constant_report(
+        syn::parse_quote!({
+            let helper = crate::make;
+            helper(String::new())
+        }),
+        None,
+    );
+    assert!(indirect.unknown_callable_sites()[0].contains("no resolved invocation"));
+    assert!(indirect.unbound_functions().contains(&"make".to_owned()));
+    assert!(indirect.markdown().contains("| `make` | Unknown |"));
+}
+
+#[test]
+fn opaque_sites_prevent_complete_coverage_with_no_unbound_functions() {
+    let builder = || {
+        JniGen::builder()
+            .items(items("pub fn ping() -> i64 { 1 }"))
+            .set_package_prefix("test")
+            .package(package!().fun(fun!(ping)).constant(constant!(value).expr(
+                syn::parse_quote!(i64),
+                syn::parse_quote!(configured_macro!()),
+            )))
+    };
+    let ordinary = builder().build().unwrap();
+    let (reported, report) = builder().build_with_report(|_| false).unwrap();
+    assert_eq!(ordinary.rust, reported.rust);
+    assert_eq!(ordinary.kotlin, reported.kotlin);
+    assert!(report.unbound_functions().is_empty());
+    assert_eq!(report.unknown_callable_sites().len(), 1);
+    assert!(!report.coverage_is_complete());
 }

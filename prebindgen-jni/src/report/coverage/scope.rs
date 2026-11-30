@@ -8,18 +8,15 @@ pub(super) struct Path {
 }
 
 impl Path {
-    pub(super) fn from_syn(path: &syn::Path) -> Option<Self> {
-        path.segments
-            .iter()
-            .map(|segment| match segment.arguments {
-                syn::PathArguments::None => Some(segment.ident.to_string()),
-                _ => None,
-            })
-            .collect::<Option<Vec<_>>>()
-            .map(|parts| Self {
-                absolute: path.leading_colon.is_some(),
-                parts,
-            })
+    pub(super) fn from_syn(path: &syn::Path) -> Self {
+        Self {
+            absolute: path.leading_colon.is_some(),
+            parts: path
+                .segments
+                .iter()
+                .map(|segment| segment.ident.to_string())
+                .collect(),
+        }
     }
 
     fn rooted(&self) -> bool {
@@ -32,6 +29,8 @@ pub(super) struct Scope {
     imports: BTreeMap<String, Path>,
     modules: BTreeSet<String>,
     values: BTreeSet<String>,
+    bindings: BTreeSet<String>,
+    has_glob: bool,
     macros: BTreeSet<String>,
 }
 
@@ -61,7 +60,9 @@ impl Scope {
                 }
                 syn::Item::Struct(item) => {
                     scope.modules.insert(item.ident.to_string());
-                    scope.values.insert(item.ident.to_string());
+                    if !matches!(item.fields, syn::Fields::Named(_)) {
+                        scope.values.insert(item.ident.to_string());
+                    }
                 }
                 syn::Item::Union(item) => {
                     scope.modules.insert(item.ident.to_string());
@@ -117,6 +118,7 @@ impl Scope {
                     prefix,
                 );
             }
+            syn::UseTree::Glob(_) => self.has_glob = true,
             _ => {}
         }
     }
@@ -132,7 +134,17 @@ impl Scope {
     }
 
     pub(super) fn bind_pattern(&mut self, pattern: &mut syn::Pat) {
-        Bindings(&mut self.values).visit_pat_mut(pattern);
+        Bindings(&mut self.bindings).visit_pat_mut(pattern);
+    }
+
+    pub(super) fn function(signature: &mut syn::Signature) -> Self {
+        let mut scope = Self::default();
+        for argument in &mut signature.inputs {
+            if let syn::FnArg::Typed(argument) = argument {
+                scope.bind_pattern(&mut argument.pat);
+            }
+        }
+        scope
     }
 
     pub(super) fn bind_macro(&mut self, name: &syn::Ident) {
@@ -142,6 +154,8 @@ impl Scope {
 
 struct Bindings<'a>(&'a mut BTreeSet<String>);
 impl VisitMut for Bindings<'_> {
+    fn visit_expr_mut(&mut self, _expr: &mut syn::Expr) {}
+
     fn visit_pat_ident_mut(&mut self, binding: &mut syn::PatIdent) {
         self.0.insert(binding.ident.to_string());
         syn::visit_mut::visit_pat_ident_mut(self, binding);
@@ -149,25 +163,34 @@ impl VisitMut for Bindings<'_> {
 }
 
 pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> Option<Path> {
+    // For bare macro calls Rust resolves textual scope before path imports.
+    if is_macro
+        && !path.rooted()
+        && path.parts.len() == 1
+        && scopes
+            .iter()
+            .any(|scope| scope.macros.contains(&path.parts[0]))
+    {
+        return None;
+    }
     let mut seen = BTreeSet::new();
     let mut importing = false;
     while !path.rooted() {
         let root = path.parts.first()?;
         let single = path.parts.len() == 1;
         let mut imported = None;
+        let mut glob_in_scope = false;
         for (index, scope) in scopes.iter().enumerate().rev() {
             if single
-                && if is_macro {
-                    scope.macros.contains(root)
-                } else {
-                    !importing && scope.values.contains(root)
-                }
+                && !is_macro
+                && (scope.values.contains(root) || !importing && scope.bindings.contains(root))
             {
                 return None;
             }
             if !single && scope.modules.contains(root) {
                 return None;
             }
+            glob_in_scope |= scope.has_glob;
             if let Some(target) = scope.imports.get(root) {
                 // An import binding its own crate name can resolve in the enclosing scope.
                 if !seen.insert((index, root.clone())) {
@@ -178,6 +201,10 @@ pub(super) fn resolve(mut path: Path, mut scopes: &[Scope], is_macro: bool) -> O
             }
         }
         let Some((index, mut target)) = imported else {
+            // A glob can supply a bare macro instead of the prelude macro.
+            if is_macro && single && glob_in_scope {
+                return None;
+            }
             return Some(path);
         };
         target.parts.extend(path.parts.into_iter().skip(1));

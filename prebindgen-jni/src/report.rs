@@ -10,6 +10,7 @@ mod plans;
 /// Deterministic diagnostics produced by [`JniGenBuilder::build_with_report`].
 pub struct JniSurfaceReport {
     unbound: Vec<String>,
+    unknown: Vec<String>,
     markdown: String,
 }
 
@@ -19,9 +20,23 @@ impl JniSurfaceReport {
         &self.markdown
     }
 
-    /// Captured functions with no export, selected helper use or explicit exclusion.
+    /// Captured functions with no proven exported or selected helper use and
+    /// no explicit exclusion. For coverage checks, also check
+    /// [`Self::unknown_callable_sites`].
     pub fn unbound_functions(&self) -> &[String] {
         &self.unbound
+    }
+
+    /// Whether every capture has proven coverage or an explicit exclusion
+    /// and there are no unknown callable sites.
+    pub fn coverage_is_complete(&self) -> bool {
+        self.unbound.is_empty() && self.unknown.is_empty()
+    }
+
+    /// Emitted sites where callable identity could not be established.
+    /// Each entry gives the export, role, relevant syntax and reason.
+    pub fn unknown_callable_sites(&self) -> &[String] {
+        &self.unknown
     }
 }
 
@@ -31,6 +46,7 @@ pub(crate) struct ReportBuilder {
     pub(crate) constant_sources: BTreeSet<String>,
     exports: BTreeMap<String, Vec<String>>,
     plans: plans::Plans,
+    locations: BTreeMap<String, coverage::Location>,
 }
 
 impl ReportBuilder {
@@ -45,6 +61,7 @@ impl ReportBuilder {
     pub(crate) fn export<I: KotlinInputConversion, O: KotlinOutputConversion>(
         &mut self,
         binding: &BoundFunction<'_, I, O, JniFunction>,
+        symbol: &syn::Ident,
         signature: &str,
         delivery: JniReturnDelivery,
     ) {
@@ -56,10 +73,23 @@ impl ReportBuilder {
         }
         let path = binding.path;
         let source = quote!(#path);
-        let mut entry = format!(
-            "- {scope} `{destination}` · `` {} `` · Rust `{source}`\n",
-            signature.replace('\n', " ")
+        let signature = signature.replace('\n', " ");
+        let export = format!("{destination} · {signature}");
+        self.locations.insert(
+            symbol.to_string(),
+            coverage::Location {
+                export: export.clone(),
+                role: "native binding",
+            },
         );
+        if metadata.constant && path.segments.len() == 1 {
+            self.locations.insert(
+                path.segments[0].ident.to_string(),
+                coverage::Location::getter(export),
+            );
+        }
+        let mut entry =
+            format!("- {scope} `{destination}` · `` {signature} `` · Rust `{source}`\n");
         let plan = self.plans.get(path, binding.name);
         for (index, param) in binding.params.iter().enumerate() {
             let conversion = plan.map_or("supplied converter", |call| call.inputs[index].as_str());
@@ -180,7 +210,7 @@ impl ReportBuilder {
                 self.captures.record_path(name, &function.path);
             }
         }
-        let referenced = self.captures.emitted_references(rust)?;
+        let referenced = self.captures.emitted_references(rust, &self.locations)?;
         let mut unbound = Vec::new();
         for name in self.captures.names() {
             let function = flat.functions.get(name);
@@ -190,15 +220,43 @@ impl ReportBuilder {
                 "Bound"
             } else if excluded(name) {
                 "Intentionally excluded"
-            } else if referenced.contains(name) {
+            } else if referenced.found.contains_key(name) {
                 "Selected helper"
             } else {
                 unbound.push(name.clone());
-                "Unbound"
+                if referenced.uncertain.contains(name) {
+                    "Unknown"
+                } else {
+                    "Unbound"
+                }
             };
             writeln!(markdown, "| `{name}` | {status} |").unwrap();
         }
-        Ok(JniSurfaceReport { unbound, markdown })
+        if !referenced.found.is_empty() {
+            markdown.push_str("\n## Emitted callable references\n\n");
+            for entries in referenced.found.values() {
+                for (path, location) in entries {
+                    writeln!(
+                        markdown,
+                        "- `{path}` · {} · {}",
+                        location.role, location.export
+                    )
+                    .unwrap();
+                }
+            }
+        }
+        let unknown: Vec<_> = referenced.unknown.into_iter().collect();
+        if !unknown.is_empty() {
+            markdown.push_str("\n## Unknown callable sites\n\nThese sites do not establish source-function coverage.\n\n");
+            for site in &unknown {
+                writeln!(markdown, "- {site}").unwrap();
+            }
+        }
+        Ok(JniSurfaceReport {
+            unbound,
+            unknown,
+            markdown,
+        })
     }
 }
 
