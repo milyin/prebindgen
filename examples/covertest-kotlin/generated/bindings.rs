@@ -40898,16 +40898,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let p0_w0_f0: [u8; ARRAY_RECORD_WIDTH] = ::core::convert::Into::into(
-                <[u8; ARRAY_RECORD_WIDTH]>::try_from(
-                        ::prebindgen_jni_runtime::fixed_bytes(
-                            &mut jni_environment,
-                            &p0_w1_f0,
-                            const { ARRAY_RECORD_WIDTH },
-                        )?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p0_w0_f0 = ::core::convert::TryInto::<
+                [u8; ARRAY_RECORD_WIDTH],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p0_w1_f0,
+                        const { ARRAY_RECORD_WIDTH },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let p0_w0_field_0 = p0_w0_f0;
             let p0_w0: perftest_flat::ArrayRecord = perftest_flat::ArrayRecord {
                 bytes: p0_w0_field_0,
@@ -41021,12 +41021,10 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
             } else {
                 None
             };
-            let p0_w2_f0: [u8; ARRAY_RECORD_WIDTH] = ::core::convert::Into::into(
-                <[u8; ARRAY_RECORD_WIDTH]>::try_from(
-                        p0_w1_reader.buffer_range(p0_w3_f0)?.ok_or("null bulk bytes")?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p0_w2_f0 = ::core::convert::TryInto::<
+                [u8; ARRAY_RECORD_WIDTH],
+            >::try_into(p0_w1_reader.buffer_range(p0_w3_f0)?.ok_or("null bulk bytes")?)
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let p0_w2_field_0 = p0_w2_f0;
             let p0_w2: perftest_flat::ArrayRecord = perftest_flat::ArrayRecord {
                 bytes: p0_w2_field_0,
@@ -41137,12 +41135,14 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
                     const { ARRAY_RECORD_WIDTH },
                 )?,
             );
-            let __prebindgen_argument_0 = <&[u8; ARRAY_RECORD_WIDTH]>::try_from(
+            let __prebindgen_argument_0 = <&[u8; ARRAY_RECORD_WIDTH] as ::core::convert::TryFrom<
+                &[u8],
+            >>::try_from(
                     ::core::convert::AsRef::<
                         [u8],
                     >::as_ref(p0_w0.as_ref().expect("active value")),
                 )
-                .map_err(|_| "wrong fixed array length".to_owned())?;
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let source_value = perftest_flat::fixed_bytes_echo(__prebindgen_argument_0);
             let ret_w0: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
                 let ret_w0 = source_value;
@@ -41253,12 +41253,14 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
                 None
             };
             p0_w2 = Some(p0_w1_reader.buffer_range(p0_w3)?.ok_or("null bulk bytes")?);
-            let __prebindgen_argument_0 = <&[u8; ARRAY_RECORD_WIDTH]>::try_from(
+            let __prebindgen_argument_0 = <&[u8; ARRAY_RECORD_WIDTH] as ::core::convert::TryFrom<
+                &[u8],
+            >>::try_from(
                     ::core::convert::AsRef::<
                         [u8],
                     >::as_ref(p0_w2.as_ref().expect("active value")),
                 )
-                .map_err(|_| "wrong fixed array length".to_owned())?;
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let source_value = perftest_flat::fixed_bytes_echo(__prebindgen_argument_0);
             let ret_w0: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
                 let ret_w0 = source_value;

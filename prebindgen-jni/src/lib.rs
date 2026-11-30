@@ -1556,7 +1556,7 @@ impl JniCodec {
                     }
                     None => quote!(::prebindgen_jni_runtime::bytes(&mut #env, &#w)?),
                 };
-                return input_bytes(ty, w, v, bytes, JniWire::bytes());
+                (bytes, JniWire::bytes())
             }
             None => {
                 return prebindgen_conversions::boxed::input(&storage(), ty, w, v, |b| {
@@ -1566,36 +1566,6 @@ impl JniCodec {
         };
         prebindgen_conversions::value::input(ty, w, v, decode, kind)
     }
-}
-
-fn input_bytes(
-    ty: &syn::Type,
-    wire: syn::Ident,
-    var: syn::Ident,
-    bytes: TokenStream,
-    kind: JniWire,
-) -> Result<JniInputPlan<JniWire>> {
-    use prebindgen_conversions::value::input;
-
-    if prebindgen_flat::fixed_byte_array_length(ty).is_none() {
-        return input(ty, wire, var, bytes, kind);
-    }
-    let as_array = |bytes: &TokenStream| quote!(<#ty>::try_from(#bytes).map_err(|_| "wrong fixed array length".to_owned())?);
-    if matches!(ty, syn::Type::Reference(_)) {
-        // The ordinary decoder owns a Vec and the bulk decoder has a frame slice.
-        // Keep that backing storage in scope and borrow the fixed array from it.
-        let slice =
-            quote!(::core::convert::AsRef::<[u8]>::as_ref(#var.as_ref().expect("active value")));
-        let mut plan = JniInputPlan::new(
-            JniInputWireNode::Leaf(vec![prebindgen_conversions::Wire { name: wire, kind }]),
-            quote!(#var = Some(#bytes);),
-            as_array(&slice),
-        );
-        plan.storage = quote!(#[allow(unused_mut, unused_assignments)] let mut #var = None;);
-        plan.fallible = true;
-        return Ok(plan);
-    }
-    input(ty, wire, var, as_array(&bytes), kind)
 }
 
 // Cow bytes can be observed directly during output encoding. Keep this separate

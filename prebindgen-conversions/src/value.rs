@@ -53,8 +53,10 @@ impl Value {
 /// Decode one wire into the value type `ty` inside its conversion scope.
 ///
 /// The enclosing optional/selector invokes this operation only when active.
-/// The generated code converts the decoded value with `Into` for owned targets and
-/// `AsRef` for views, so a view target borrows without copying.
+/// Owned targets use `Into`, except fixed byte arrays, which use `TryInto`.
+/// For a shared fixed byte array, the generated code uses `AsRef<[u8]>` on the
+/// decoded storage and borrows the array from that slice without copying.
+/// A slice of the wrong length returns a `String` binding error for either target.
 ///
 /// # Arguments
 ///
@@ -66,8 +68,8 @@ impl Value {
 ///   may return a `String` error with `?`.
 /// * `kind` — the adapter's [`Wire::kind`] for the wire.
 ///
-/// The returned plan conservatively has `fallible = true` because `decode`
-/// is supplied by the adapter. Clear it only when decoding cannot return an error.
+/// The returned plan has `fallible = true`. Clear it only when both the adapter's
+/// decoder and the generated conversion cannot return an error.
 ///
 /// ```
 /// use prebindgen_conversions::{value};
@@ -89,12 +91,19 @@ pub fn input<W: crate::WireKind, C, N, B, A, T>(
     if Value::of(ty).is_none() {
         return Err(format!("`{}` is not a value type", type_key(ty)));
     }
+    let fixed_bytes = prebindgen_flat::fixed_byte_array_length(ty).is_some();
+    let width_error =
+        quote!(.map_err(|_| ::std::string::String::from("wrong fixed array length"))?);
     let (storage, code, value) = match ty {
         Type::Reference(r) => {
             let owned = &r.elem;
-            let (decode, value) = if type_key(owned) == "str"
-                || matches!(owned.as_ref(), Type::Slice(_))
-            {
+            let (decode, value) = if fixed_bytes {
+                let slice = quote!(::core::convert::AsRef::<[u8]>::as_ref(#var.as_ref().expect("active value")));
+                (
+                    decode,
+                    quote!(<& #owned as ::core::convert::TryFrom<&[u8]>>::try_from(#slice) #width_error),
+                )
+            } else if type_key(owned) == "str" || matches!(owned.as_ref(), Type::Slice(_)) {
                 (
                     decode,
                     quote!(::core::convert::AsRef::<#owned>::as_ref(#var.as_ref().expect("active value"))),
@@ -111,6 +120,11 @@ pub fn input<W: crate::WireKind, C, N, B, A, T>(
                 value,
             )
         }
+        _ if fixed_bytes => (
+            quote!(),
+            quote!(let #var = ::core::convert::TryInto::<#ty>::try_into(#decode) #width_error;),
+            quote!(#var),
+        ),
         _ => (
             quote!(),
             quote!(let #var:#ty=::core::convert::Into::into(#decode);),
