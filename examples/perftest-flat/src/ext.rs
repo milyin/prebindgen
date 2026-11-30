@@ -4162,6 +4162,14 @@ pub fn scoped_input_pair(first: &OwnedResource, second: OwnedResource) -> i64 {
     first.id + second.id
 }
 #[prebindgen]
+pub fn scoped_input_from_text(text: &str) -> OwnedResource {
+    scoped_input_new(text.parse().expect("resource ID"))
+}
+#[prebindgen]
+pub fn scoped_input_select(first: &OwnedResource, other: &OwnedResource, bytes: &[u8; 2]) -> i64 {
+    first.id + other.id + i64::from(bytes[0])
+}
+#[prebindgen]
 pub fn scoped_input_mode(mode: i64) -> i64 {
     assert_ne!(mode, 1, "failure before second ownership take");
     mode

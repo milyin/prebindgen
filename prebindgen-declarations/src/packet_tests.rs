@@ -553,6 +553,73 @@ fn malformed_nested_sequence_bindings_are_rejected_before_installation() {
 }
 
 #[test]
+fn optional_borrowed_selector_keeps_the_selected_value_alive() {
+    let source = syn::parse_file(
+        "pub fn make_text(number: i32) -> String {}
+         pub fn read(value: Option<&str>) -> usize {}",
+    )
+    .unwrap();
+    let flat = Flat::<<CodecImpl as Codec>::Schema>::parse(
+        source.items.into_iter().map(|i| (i, Default::default())),
+    )
+    .unwrap();
+    let recipe = TestInput::Unary {
+        operation: TestInputUnary::Optional,
+        child: Box::new(TestInput::selector([
+            TestInput::Unary {
+                operation: TestInputUnary::Temporary,
+                child: Box::new(TestInput::constructor(
+                    "make_text",
+                    [TestInput::Leaf(TestInputLeafOp::Value)],
+                )),
+            },
+            TestInput::Leaf(TestInputLeafOp::Value),
+        ])),
+    };
+    let plan = compile_input(&flat, &CodecImpl::default(), "read", "value", &recipe, &()).unwrap();
+    assert!(plan.fallible);
+    let target = syn::parse_quote!(value);
+    let conversion = plan.bind(&target, quote!(Ok(value.map(str::len)))).unwrap();
+    let parameters = PointerLenAbi::parameters(&plan.node).map(|wire| {
+        let name = &wire.name;
+        let ty = wire.rust_type();
+        quote!(#name: #ty)
+    });
+    let program = quote! {
+        fn make_text(number: i32) -> String {
+            assert!(number > 0, "inactive constructor ran");
+            number.to_string()
+        }
+        fn bridge(#(#parameters),*) -> Result<Option<usize>, String> {
+            #conversion
+        }
+        fn main() {
+            assert_eq!(bridge(0, 99, -1, "").unwrap(), None);
+            assert_eq!(bridge(1, 0, 1234, "").unwrap(), Some(4));
+            assert_eq!(bridge(1, 1, -1, "handle").unwrap(), Some(6));
+            assert_eq!(bridge(1, 99, -1, "").unwrap_err(), "invalid selector");
+        }
+    };
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("borrowed_selector.rs");
+    let exe = directory.path().join("borrowed_selector");
+    std::fs::write(&file, program.to_string()).unwrap();
+    let built = std::process::Command::new("rustc")
+        .arg("--edition=2021")
+        .arg(&file)
+        .arg("-o")
+        .arg(&exe)
+        .output()
+        .unwrap();
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
+    assert!(std::process::Command::new(exe).status().unwrap().success());
+}
+
+#[test]
 fn rows_lend_temporary_values_and_construct_once() {
     let source=syn::parse_file("pub struct Row{pub value:i32}pub fn row(value:&i32)->Row{}pub fn consume(values:Vec<Row>)->i32{}").unwrap();
     let flat = Flat::<<CodecImpl as Codec>::Schema>::parse(

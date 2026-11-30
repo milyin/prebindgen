@@ -120970,6 +120970,157 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1scope
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1scoped_1input_1select_1348a9bf6a202336d<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i64,
+    p1_w1: i32,
+    p1_w5: ::prebindgen_jni_runtime::jni::objects::JString<'local>,
+    p1_w8: i64,
+    p2_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1
+                as *mut ::prebindgen_jni_runtime::Allocation<
+                    perftest_flat::OwnedResource,
+                >;
+            ::prebindgen_runtime::validate_pointer(p0_w1_pointer)?;
+            let p0_w0: &perftest_flat::OwnedResource = unsafe {
+                &(*p0_w1_pointer).value
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            #[allow(unused_mut, unused_assignments)]
+            let mut p1_w4 = None;
+            #[allow(unused_mut, unused_assignments)]
+            let mut p1_w6: Option<perftest_flat::OwnedResource> = None;
+            if !(0..2i32).contains(&p1_w1) {
+                return Err("invalid selector".into());
+            }
+            let p1_w0: &perftest_flat::OwnedResource = match p1_w1 {
+                0i32 => {
+                    {
+                        p1_w4 = Some(
+                            ::prebindgen_jni_runtime::text(&mut jni_environment, &p1_w5)?,
+                        );
+                        let p1_w3_argument_0 = ::core::convert::AsRef::<
+                            str,
+                        >::as_ref(p1_w4.as_ref().expect("active value"));
+                        let p1_w3: perftest_flat::OwnedResource = perftest_flat::scoped_input_from_text(
+                            p1_w3_argument_0,
+                        );
+                        let p1_w6_owned = p1_w3;
+                        p1_w6 = Some(p1_w6_owned);
+                    };
+                    let p1_w0_alternative_0 = p1_w6.as_ref().expect("active temporary");
+                    p1_w0_alternative_0
+                }
+                1i32 => {
+                    let p1_w8_pointer = p1_w8
+                        as *mut ::prebindgen_jni_runtime::Allocation<
+                            perftest_flat::OwnedResource,
+                        >;
+                    ::prebindgen_runtime::validate_pointer(p1_w8_pointer)?;
+                    let p1_w7: &perftest_flat::OwnedResource = unsafe {
+                        &(*p1_w8_pointer).value
+                    };
+                    let p1_w0_alternative_1 = p1_w7;
+                    p1_w0_alternative_1
+                }
+                _ => unreachable!("validated selector"),
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            #[allow(unused_mut, unused_assignments)]
+            let mut p2_w0 = None;
+            p2_w0 = Some(
+                ::prebindgen_jni_runtime::fixed_bytes(
+                    &mut jni_environment,
+                    &p2_w1,
+                    const { 2 },
+                )?,
+            );
+            let __prebindgen_argument_2 = <&[u8; 2] as ::core::convert::TryFrom<
+                &[u8],
+            >>::try_from(
+                    ::core::convert::AsRef::<
+                        [u8],
+                    >::as_ref(p2_w0.as_ref().expect("active value")),
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
+            let source_value = perftest_flat::scoped_input_select(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+            );
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w0,
+                })
+                    .j
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1scoped_1input_1failure_1c9f0d4981e8bf21b<
     'local,
 >(
@@ -130711,16 +130862,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
             {
                 let p1_w1_f0: i64 = ::core::convert::Into::into(p1_w2_f0);
                 let p1_w1_field_0 = p1_w1_f0;
-                let p1_w1_f1: [u8; 2] = ::core::convert::Into::into(
-                    <[u8; 2]>::try_from(
-                            ::prebindgen_jni_runtime::fixed_bytes(
-                                &mut jni_environment,
-                                &p1_w2_f1,
-                                const { 2 },
-                            )?,
-                        )
-                        .map_err(|_| "wrong fixed array length".to_owned())?,
-                );
+                let p1_w1_f1 = ::core::convert::TryInto::<
+                    [u8; 2],
+                >::try_into(
+                        ::prebindgen_jni_runtime::fixed_bytes(
+                            &mut jni_environment,
+                            &p1_w2_f1,
+                            const { 2 },
+                        )?,
+                    )
+                    .map_err(|_| ::std::string::String::from(
+                        "wrong fixed array length",
+                    ))?;
                 let p1_w1_field_1 = p1_w1_f1;
                 let p1_w1: crate::MemberRow = crate::MemberRow {
                     io: p1_w1_field_0,
@@ -130816,16 +130969,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: i64 = crate::parse_member_value(p0_w0_argument_0);
             let __prebindgen_argument_0 = p0_w0;
-            let p1_w0: [u8; 2] = ::core::convert::Into::into(
-                <[u8; 2]>::try_from(
-                        ::prebindgen_jni_runtime::fixed_bytes(
-                            &mut jni_environment,
-                            &p1_w1,
-                            const { 2 },
-                        )?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p1_w0 = ::core::convert::TryInto::<
+                [u8; 2],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p1_w1,
+                        const { 2 },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let __prebindgen_argument_1 = p1_w0;
             let source_value = crate::row_new(
                 __prebindgen_argument_0,
@@ -131017,16 +131170,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
         {
             let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
             let __prebindgen_argument_0 = p0_w0;
-            let p1_w0: [u8; 2] = ::core::convert::Into::into(
-                <[u8; 2]>::try_from(
-                        ::prebindgen_jni_runtime::fixed_bytes(
-                            &mut jni_environment,
-                            &p1_w1,
-                            const { 2 },
-                        )?,
-                    )
-                    .map_err(|_| "wrong fixed array length".to_owned())?,
-            );
+            let p1_w0 = ::core::convert::TryInto::<
+                [u8; 2],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p1_w1,
+                        const { 2 },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
             let __prebindgen_argument_1 = p1_w0;
             let source_value = crate::row_new(
                 __prebindgen_argument_0,

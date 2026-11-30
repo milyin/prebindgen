@@ -773,6 +773,24 @@ int main(void) {
     f32 = perftest_primitive_f32(-0.0f); assert(signbit(f32));
 
     perftest_primitive_unit();
+    /* Borrow a selected temporary or a caller-owned handle. */
+    {
+        perftest_owned_resource *first = perftest_scoped_input_new(10);
+        perftest_owned_resource *other = perftest_scoped_input_new(30);
+        const uint8_t bytes[] = {1, 2};
+        perftest_u8_slice_view view = {bytes, sizeof(bytes)};
+        perftest_buffer text = {(const uint8_t *)"20", 2};
+        size_t drops = perftest_scoped_input_drops();
+        assert(perftest_scoped_input_select(first, 0, text, NULL, view) == 31);
+        assert(perftest_scoped_input_drops() == drops + 1);
+        assert(perftest_scoped_input_select(first, 1, (perftest_buffer){0}, other, view) == 41);
+        assert(perftest_scoped_input_drops() == drops + 1);
+        assert(perftest_scoped_input_id(first) == 10);
+        assert(perftest_scoped_input_id(other) == 30);
+        perftest_drop_owned_resource(first);
+        perftest_drop_owned_resource(other);
+        assert(perftest_scoped_input_drops() == drops + 3);
+    }
     /* Raw-leaf first input plus a declaration-compiled second input. */
     {
         perftest_owned_resource *read = perftest_scoped_input_new(10);

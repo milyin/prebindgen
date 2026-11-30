@@ -688,6 +688,7 @@ internal object JNINative {
     @JvmStatic external fun call_scoped_input_id_62981d7db5d21b17(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_pair_6d47da5d16732d9b(scoped_first: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_input_select_348a9bf6a202336d(p0_w1: Long, p1_w1: Int, p1_w5: String?, p1_w8: Long, p2_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_failure_c9f0d4981e8bf21b(scoped_first: Long, p1_w3: Long, p1_w5: Long, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     internal interface SequenceCapacity { fun reserve(capacity: Int) }
     @JvmStatic private external fun init_SequenceCapacity_e067e94ae7b50e2a(capacity: Class<*>)

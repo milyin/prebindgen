@@ -288,8 +288,10 @@ impl<C: Codec> Compiler<'_, C> {
             if arms.is_empty() {
                 return Err("an input selector needs at least one alternative".into());
             }
-            if matches!(ty, Type::Reference(_)) {
-                return Err("selector results must be owned in this subset".into());
+            if matches!(ty, Type::Reference(r) if r.mutability.is_some()
+                || r.lifetime.as_ref().is_some_and(|l| l.ident == "static"))
+            {
+                return Err("input selectors cannot supply a mutable or 'static reference".into());
             }
             let tag = self.name();
             let mut selector_layout = prebindgen_conversions::WireNode::Leaf(vec![Wire {
@@ -318,6 +320,8 @@ impl<C: Codec> Compiler<'_, C> {
                     .map_err(|e| format!("alternative {i}: {e}"))?;
                 self.prefix_input(&mut p.node, ComponentSegment::Alternative(i));
                 fallible |= p.fallible;
+                // The selected value can borrow its backing storage through the
+                // call. Hoist declarations only, leaving initialization in the arm.
                 storage.extend(std::mem::take(&mut p.storage));
                 let target = format_ident!("{var}_alternative_{i}");
                 let body = p.bind(&target, quote!(# target))?;

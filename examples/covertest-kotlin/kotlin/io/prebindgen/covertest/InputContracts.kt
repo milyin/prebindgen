@@ -6,6 +6,7 @@ import io.prebindgen.covertest.scopedinputs.*
 
 fun checkInputContracts() {
     checkScopedInputs()
+    checkBorrowedSelector()
     for (milliseconds in listOf(0L, 1L, -1L, 123456789L, Long.MIN_VALUE, Long.MAX_VALUE)) {
         check(durationMillis(Duration.ofMillis(milliseconds)) == milliseconds)
     }
@@ -16,6 +17,37 @@ fun checkInputContracts() {
     } catch (_: ArithmeticException) {
         // The custom Kotlin projection keeps java.time.Duration semantics.
     }
+}
+
+private fun checkBorrowedSelector() {
+    val first = scopedInputNew(10)
+    val retained = scopedInputNew(30)
+    val before = scopedInputDrops()
+    val bytes = byteArrayOf(1, 2)
+    check(scopedInputSelect(first, 0, "20", null, bytes) == 31L)
+    check(scopedInputDrops() == before + 1uL)
+    check(scopedInputSelect(first, 1, null, retained, bytes) == 41L)
+    check(scopedInputDrops() == before + 1uL)
+
+    val wrongLength = JniErrorHandler<Long> {
+        check(it == "wrong fixed array length")
+        -1L
+    }
+    check(scopedInputSelect(first, 0, "20", null, ByteArray(0), wrongLength) == -1L)
+    check(scopedInputDrops() == before + 2uL)
+    check(scopedInputSelect(first, 1, null, retained, ByteArray(0), wrongLength) == -1L)
+    check(scopedInputDrops() == before + 2uL)
+    check(scopedInputSelect(first, 99, null, null, bytes, JniErrorHandler {
+        check(it == "invalid selector")
+        -2L
+    }) == -2L)
+    check(scopedInputDrops() == before + 2uL)
+    check(scopedInputId(first) == 10L)
+    check(scopedInputId(retained) == 30L)
+    check(scopedInputSelect(first, 1, null, retained, bytes) == 41L)
+    first.close()
+    retained.close()
+    check(scopedInputDrops() == before + 4uL)
 }
 
 private fun checkScopedInputs() {
