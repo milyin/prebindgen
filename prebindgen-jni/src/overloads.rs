@@ -148,7 +148,7 @@ fn check_arm_signatures<'a>(
     for (index, arm) in arms {
         let signature = signature(&arm.parameters, "");
         if let Some(previous) = signatures.insert(signature.clone(), index) {
-            return Err(format!("{site}: alternatives {previous} and {index} have the same erased JVM signature ({signature}){hint}"));
+            return Err(format!("{site}: alternatives {previous} and {index} have the same erased JVM signature ({}){hint}", signature.erased));
         }
     }
     Ok(())
@@ -353,7 +353,7 @@ impl<'a> Inputs<'a> {
             let signature = public_signature(&params, public_receiver);
             let label = label.join(", ");
             if let Some(previous) = signatures.insert(signature.clone(), label.clone()) {
-                return Err(format!("{}: selector overloads [{previous}] and [{label}] have the same erased JVM signature ({signature})", self.site));
+                return Err(format!("{}: selector overloads [{previous}] and [{label}] have the same erased JVM signature ({})", self.site, signature.erased));
             }
             overloads.push(Overload {
                 params,
@@ -389,6 +389,9 @@ fn inactive(parameter: &str) -> Result<&'static str> {
         "Short" => "0.toShort()",
         "Int" => "0",
         "Long" => "0L",
+        "UByte" => "0u.toUByte()",
+        "UShort" => "0u.toUShort()",
+        "UInt" => "0u",
         "ULong" => "0uL",
         "Float" => "0f",
         "Double" => "0.0",
@@ -400,12 +403,48 @@ fn inactive(parameter: &str) -> Result<&'static str> {
     })
 }
 
-fn signature(params: &[String], generic: &str) -> String {
-    params
-        .iter()
-        .map(|param| erase(parameter_type(param), generic, false))
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct JvmSignature {
+    erased: String,
+    // Kotlin's JVM name mangling encodes top-level value classes and their
+    // nullability at each parameter position. Ordinary parameters contribute
+    // the same placeholder, including containers of unsigned elements.
+    unsigned_parameters: Vec<(usize, &'static str, bool)>,
+}
+
+fn signature(params: &[String], generic: &str) -> JvmSignature {
+    let types = params.iter().map(|param| parameter_type(param).trim());
+    let unsigned_parameters = types
+        .clone()
+        .enumerate()
+        .filter_map(|(index, ty)| {
+            let nullable = ty.ends_with('?');
+            let ty = ty.strip_suffix('?').unwrap_or(ty);
+            unsigned_value_class(ty).map(|(name, _)| (index, name, nullable))
+        })
+        .collect();
+    let erased = types
+        .map(|ty| erase(ty, generic, false))
         .collect::<Vec<_>>()
-        .join(", ")
+        .join(", ");
+    JvmSignature {
+        erased,
+        unsigned_parameters,
+    }
+}
+
+fn unsigned_value_class(ty: &str) -> Option<(&'static str, &'static str)> {
+    Some(match ty.strip_prefix("kotlin.").unwrap_or(ty) {
+        "UByte" => ("kotlin.UByte", "Byte"),
+        "UShort" => ("kotlin.UShort", "Short"),
+        "UInt" => ("kotlin.UInt", "Int"),
+        "ULong" => ("kotlin.ULong", "Long"),
+        "UByteArray" => ("kotlin.UByteArray", "ByteArray"),
+        "UShortArray" => ("kotlin.UShortArray", "ShortArray"),
+        "UIntArray" => ("kotlin.UIntArray", "IntArray"),
+        "ULongArray" => ("kotlin.ULongArray", "LongArray"),
+        _ => return None,
+    })
 }
 
 // Erase the rendered public types, using the wire type only for native entry
@@ -456,6 +495,11 @@ fn erase(ty: &str, generic: &str, boxed: bool) -> String {
         .strip_prefix("kotlin.collections.")
         .or_else(|| base.strip_prefix("kotlin."))
         .unwrap_or(base);
+    if let Some((class, carrier)) = unsigned_value_class(ty) {
+        // An unsigned array can use a null array reference for absence.
+        let boxed = boxed || (nullable && !carrier.ends_with("Array"));
+        return if boxed { class } else { carrier }.into();
+    }
     let boxed = boxed || nullable;
     match base {
         "Boolean" if boxed => "java.lang.Boolean".into(),
@@ -466,8 +510,6 @@ fn erase(ty: &str, generic: &str, boxed: bool) -> String {
         "Float" if boxed => "java.lang.Float".into(),
         "Double" if boxed => "java.lang.Double".into(),
         "Char" if boxed => "java.lang.Character".into(),
-        "ULong" if boxed => "kotlin.ULong".into(),
-        "ULong" => "Long".into(),
         "String" => "java.lang.String".into(),
         "Any" | "*" => "java.lang.Object".into(),
         "List" | "MutableList" => "java.util.List".into(),
@@ -480,5 +522,32 @@ fn erase(ty: &str, generic: &str, boxed: bool) -> String {
             erase(args.strip_prefix("out ").unwrap_or(args), generic, true)
         ),
         _ => base.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unsigned_jvm_signatures_keep_carriers_and_mangling_separate() {
+        let single = |ty| signature(&[format!("value: {ty}")], "");
+        for (signed, unsigned) in [
+            ("Byte", "UByte"),
+            ("Short", "UShort"),
+            ("Int", "UInt"),
+            ("Long", "ULong"),
+            ("LongArray", "ULongArray"),
+            ("LongArray?", "ULongArray?"),
+        ] {
+            let signed = single(signed);
+            let unsigned = single(unsigned);
+            assert_eq!(signed.erased, unsigned.erased);
+            assert!(signed != unsigned);
+        }
+        assert_eq!(single("ULong?").erased, "kotlin.ULong");
+        let wrapped = single("Array<ULong>");
+        assert_eq!(wrapped.erased, "kotlin.ULong[]");
+        assert!(wrapped.unsigned_parameters.is_empty());
     }
 }

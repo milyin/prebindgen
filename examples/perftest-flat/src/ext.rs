@@ -4188,6 +4188,31 @@ pub fn scoped_input_failure(
     Ok(first.id + second.id)
 }
 
+#[prebindgen]
+pub fn scoped_unsigned_from_signed(value: i64) -> u64 {
+    value as u64
+}
+
+#[prebindgen]
+pub fn scoped_unsigned_select(value: u64) -> u64 {
+    value
+}
+
+#[prebindgen]
+pub fn scoped_unsigned_select_explicit(value: u64) -> u64 {
+    value
+}
+
+#[prebindgen]
+pub fn scoped_unsigned_select_optional(value: Option<u64>) -> u64 {
+    value.unwrap_or(7)
+}
+
+#[prebindgen]
+pub fn scoped_unsigned_select_product(left: u64, right: u64) -> u64 {
+    left.wrapping_mul(10).wrapping_add(right)
+}
+
 // Payload-enum boundary coverage. Deliberately different source shapes share
 // converted primitives without exposing the source enum's Rust layout.
 #[prebindgen]

@@ -11,6 +11,7 @@ fun checkInputContracts() {
     checkScopedInputs()
     checkBorrowedSelector()
     checkSelectorProducts()
+    checkUnsignedSelectors()
     for (milliseconds in listOf(0L, 1L, -1L, 123456789L, Long.MIN_VALUE, Long.MAX_VALUE)) {
         check(durationMillis(Duration.ofMillis(milliseconds)) == milliseconds)
     }
@@ -21,6 +22,29 @@ fun checkInputContracts() {
     } catch (_: ArithmeticException) {
         // The custom Kotlin projection keeps java.time.Duration semantics.
     }
+}
+
+private fun checkUnsignedSelectors() {
+    val max = ULong.MAX_VALUE
+    check(scopedUnsignedSelect(-1L) == max)
+    check(scopedUnsignedSelect(max) == max)
+    check(scopedUnsignedSelect(0, -1L, 0uL) == max)
+    check(scopedUnsignedSelect(1, 0L, max) == max)
+    check(scopedUnsignedSelectExplicit(0, -1L, 0uL) == max)
+    check(scopedUnsignedSelectExplicit(1, 0L, max) == max)
+
+    check(scopedUnsignedSelectOptional(-1L) == max)
+    check(scopedUnsignedSelectOptional(max) == max)
+    check(scopedUnsignedSelectOptional(null as Long?) == 7uL)
+    check(scopedUnsignedSelectOptional(null as ULong?) == 7uL)
+    check(scopedUnsignedSelectOptional(true, 1, 0L, max) == max)
+
+    check(scopedUnsignedSelectProduct(2L, 3L) == 23uL)
+    check(scopedUnsignedSelectProduct(2L, 3uL) == 23uL)
+    check(scopedUnsignedSelectProduct(2uL, 3L) == 23uL)
+    check(scopedUnsignedSelectProduct(2uL, 3uL) == 23uL)
+    check(scopedUnsignedSelectProduct(0, 2L, 0uL, 1, 0L, 3uL) == 23uL)
+    println("unsigned selectors PASS: signed, unsigned, explicit, nullable and mixed products")
 }
 
 private fun checkBorrowedSelector() {

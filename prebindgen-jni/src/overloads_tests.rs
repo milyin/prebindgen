@@ -10,6 +10,11 @@ fn builder() -> JniGenBuilder {
          pub fn text_pair(values: Vec<String>, count: i64) -> Item { 0 }
          pub fn number_pair(values: Vec<i64>, count: i64) -> Item { 0 }
          pub fn empty() -> Item { 0 }
+         pub fn unsigned(value: u64) -> Item { 0 }
+         pub fn unsigned_size(value: usize) -> Item { 0 }
+         pub fn unsigned_texts(bits: u64, values: Vec<String>) -> Item { 0 }
+         pub fn unsigned_numbers(bits: u64, values: Vec<i64>) -> Item { 0 }
+         pub fn nested_unsigned(values: Vec<u64>) -> Item { 0 }
          pub fn inspect(value: Item) {}
          pub fn inspect_optional(value: Option<Item>) {}
          pub fn inspect_pair(left: Item, right: Item) {}
@@ -270,6 +275,72 @@ fn bulk_and_fluent_alternatives_preserve_the_selector_shape() {
                 .matches("external fun call_inspect_")
                 .count(),
             1
+        );
+    }
+}
+
+#[test]
+fn unsigned_and_signed_arms_use_distinct_jvm_names() {
+    let expansion = expand_param!(Item)
+        .variant(fun!(number))
+        .variant(fun!(unsigned));
+    let generate = |split| {
+        let function = fun!(inspect);
+        builder()
+            .expand(expansion.clone())
+            .package(package!().fun(if split {
+                function.split_on_param("value")
+            } else {
+                function
+            }))
+            .build()
+    };
+    let selector = generate(false).unwrap();
+    let typed = generate(true).unwrap();
+    let wrappers = &typed.kotlin["test/Functions.kt"];
+    assert_eq!(wrappers.matches("public fun inspect(").count(), 3);
+    assert!(wrappers.contains("public fun inspect(`value`: Long,"));
+    assert!(wrappers.contains("public fun inspect(`value`: ULong,"));
+    assert_eq!(selector.rust, typed.rust);
+    assert_eq!(
+        selector.kotlin["test/JNINative.kt"],
+        typed.kotlin["test/JNINative.kt"]
+    );
+}
+
+#[test]
+fn unsigned_mangling_preserves_true_erasure_collisions() {
+    for (expansion, erased) in [
+        (
+            expand_param!(Item)
+                .variant(fun!(unsigned))
+                .variant(fun!(unsigned_size)),
+            "Long",
+        ),
+        (
+            expand_param!(Item)
+                .variant(fun!(unsigned_texts))
+                .variant(fun!(unsigned_numbers)),
+            "Long, java.util.List",
+        ),
+        (
+            expand_param!(Item)
+                .variant(fun!(numbers))
+                .variant(fun!(nested_unsigned)),
+            "java.util.List",
+        ),
+    ] {
+        let error = builder()
+            .expand(expansion)
+            .package(package!().fun(fun!(inspect)))
+            .build()
+            .err()
+            .unwrap();
+        assert!(
+            error.contains(&format!(
+                "alternatives 0 and 1 have the same erased JVM signature ({erased})"
+            )),
+            "{error}"
         );
     }
 }

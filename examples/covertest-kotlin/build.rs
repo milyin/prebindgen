@@ -2542,9 +2542,36 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 
     */
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    let signed_or_unsigned = expand_param!(u64)
+        .variant(fun!(scoped_unsigned_from_signed))
+        .variant_self();
     let configured = binding
         .package(
             package!("scopedinputs")
+                .fun(
+                    fun!(scoped_unsigned_select)
+                        .expand_param("value", signed_or_unsigned.clone())
+                        .split_on_param("value"),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_explicit)
+                        .expand_param("value", signed_or_unsigned.clone()),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_optional)
+                        .expand_param(
+                            "value",
+                            expand_param!(Option<u64>).optional(signed_or_unsigned.clone()),
+                        )
+                        .split_on_param("value"),
+                )
+                .fun(
+                    fun!(scoped_unsigned_select_product)
+                        .expand_param("left", signed_or_unsigned.clone())
+                        .expand_param("right", signed_or_unsigned)
+                        .split_on_param("left")
+                        .split_on_param("right"),
+                )
                 .fun(fun!(scoped_input_new))
                 .fun(fun!(scoped_input_id))
                 .fun(fun!(scoped_input_drops))
