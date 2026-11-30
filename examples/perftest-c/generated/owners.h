@@ -27,6 +27,8 @@ typedef int32_t owner_input_tag;
 /* Field paths below start at a source parameter or return and list their ABI values.
  * Optional groups below name their discriminator. Rules apply only in active
  * selector arms and present enclosing groups. Absent payload wires are ignored. */
+typedef struct owner_storage owner_storage;
+void owner_drop_storage(owner_storage *ptr);
 typedef struct owner_child owner_child;
 void owner_drop_child(owner_child *ptr);
 typedef struct owner_boxed_numbers owner_boxed_numbers;
@@ -46,6 +48,16 @@ typedef struct {
 } owner_packet;
 /* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */
 void owner_drop_packet(owner_packet *value);
+typedef struct {
+#ifdef __cplusplus
+    alignas(8)
+#else
+    _Alignas(8)
+#endif
+    unsigned char _storage[32];
+} owner_payload;
+/* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */
+void owner_drop_payload(owner_payload *value);
 typedef struct {
 #ifdef __cplusplus
     alignas(8)
@@ -357,9 +369,16 @@ uintptr_t owner_inline_text_take(owner_text * p0_w1);
 owner_bytes owner_mutable_bytes_vector_expanded(uintptr_t p0_w1, owner_buffer_view_mut *out1);
 uintptr_t owner_owned_resource_drops(void);
 int64_t owner_owned_resource_id(const owner_resource * p0_w1);
+int64_t owner_payload_take_id(owner_payload * p0_w1);
 uintptr_t owner_shared_input_bytes(const owner_bytes * p0_w1);
 uintptr_t owner_shared_input_string(const owner_text * p0_w1);
 uintptr_t owner_shared_input_vector(const owner_numbers * p0_w1);
+/* p1_w1 (payload): exclusive writable storage. Follow the source function's initialization and consumption contract. */
+uint8_t owner_storage_get_into_uninit(const owner_storage * p0_w1, owner_payload * p1_w1);
+owner_storage * owner_storage_new(void);
+void owner_storage_put_by_take(owner_storage * p0_w1, int64_t p1_w2, int32_t p1_w4, double p1_w6, uint8_t p1_w8);
+/* p0_w1 (slot): exclusive writable storage. Follow the source function's initialization and consumption contract. */
+void owner_uninit_write_address(uintptr_t * p0_w1);
 #ifdef __cplusplus
 }
 #endif

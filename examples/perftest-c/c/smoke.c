@@ -555,6 +555,7 @@ int main(void) {
     check_numeric_loans();
     check_shared_inputs();
     check_inline_owners();
+    check_uninit_storage();
     check_borrowed_getters();
     check_explicit_borrows();
     check_mutable_byte_views();

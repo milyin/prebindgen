@@ -920,6 +920,42 @@ impl CCodec {
         if representation == Representation::Bulk {
             return Err("bulk inputs are unsupported by this codec".into());
         }
+        if let Some(inner) = uninit_target(ty) {
+            if role != InputRole::Parameter
+                || matches!(ty, syn::Type::Reference(r) if r.lifetime.as_ref().is_some_and(|l| l.ident == "static"))
+            {
+                return Err(
+                    "C MaybeUninit storage requires a call-scoped mutable parameter".into(),
+                );
+            }
+            let owner = _flat
+                .type_info(inner)
+                .ok()
+                .and_then(|info| info.metadata.owned())
+                .filter(|owner| owner.explicit);
+            let kind = if let Some(owner) = owner {
+                CWire::Owned {
+                    owner: owner.clone(),
+                    access: Access::Exclusive,
+                    by_value: false,
+                }
+            } else if let Some(primitive) = borrowed::primitive(inner, &_flat.types) {
+                CWire::UninitScalar { primitive }
+            } else {
+                return Err(format!(
+                    "C MaybeUninit storage for `{}` requires a directly compatible scalar or an explicit opaque_owned_struct",
+                    prebindgen_flat::type_key(inner)
+                ));
+            };
+            // MaybeUninit<T> has T's size and alignment and permits uninitialized bytes.
+            // Cast the caller pointer before forming a reference, even for an inline owner.
+            let code = quote!(let #v: #ty = unsafe { &mut *#w.cast() };);
+            return Ok(CInputPlan::new(
+                prebindgen_conversions::WireNode::Leaf(vec![Wire { name: w, kind }]),
+                code,
+                quote!(#v),
+            ));
+        }
         if self.declared {
             if prebindgen_flat::callback_signature(ty)?.is_some() {
                 return Err("resolve Callback operations before leaf compilation".into());
@@ -1775,6 +1811,7 @@ fn c_ty<F, V, R, E, P>(
         CWire::Callback { callback } => callback.name.clone(),
         CWire::Enum { name, .. } => format!("{prefix}_{name}"),
         CWire::Scalar { primitive: p, .. } => c_scalar(*p, prefix),
+        CWire::UninitScalar { primitive } => format!("{} *", c_scalar(*primitive, prefix)),
         CWire::Pointer { pointer: p, .. } => {
             let name = pointers
                 .values()
@@ -1819,6 +1856,15 @@ fn c_ty<F, V, R, E, P>(
         ),
     }
 }
+fn uninit_target(ty: &syn::Type) -> Option<&syn::Type> {
+    match ty {
+        syn::Type::Reference(r) if r.mutability.is_some() => {
+            prebindgen_flat::maybe_uninit_inner(&r.elem)
+        }
+        _ => None,
+    }
+}
+
 fn validate_wire_declaration<F, V, R, E, P>(
     wire: &Wire,
     pointers: &std::collections::BTreeMap<String, prebindgen_flat::TypeInfo<CType, F, V, R, E, P>>,
@@ -2471,6 +2517,16 @@ The pointer must be null or a live allocation of the declared type returned by t
         for param in &f.params {
             {
                 let slot = param.ty.slot;
+                if let (Some(_), prebindgen_conversions::WireNode::Leaf(wires)) =
+                    (uninit_target(param.ty.ty), slot.input_node())
+                {
+                    if let [wire] = wires.as_slice() {
+                        header.push_str(&format!(
+                            "/* {} ({}): exclusive writable storage. Follow the source function's initialization and consumption contract. */\n",
+                            wire.name, param.name
+                        ));
+                    }
+                }
                 header.push_str(&describe_groups(
                     slot.input_node(),
                     &inputs,
@@ -3003,6 +3059,56 @@ mod generation_tests {
                 .map(|item| (item, Default::default())),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn uninit_c_storage_rejects_incompatible_representations_and_static_loans() {
+        for (ty, expected) in [
+            (
+                "&mut std::mem::MaybeUninit<bool>",
+                "directly compatible scalar",
+            ),
+            ("&mut MaybeUninit<Item>", "explicit opaque_owned_struct"),
+        ] {
+            let source =
+                format!("pub struct Item {{ pub value: i32 }} pub fn apply(slot: {ty}) {{}}");
+            let Err(error) = Cbindgen::new(error_model(&source))
+                .opaque_ptr("item", syn::parse_quote!(Item))
+                .function(crate::fun!(apply))
+                .panic()
+                .prepare()
+            else {
+                panic!("{ty}: incompatible storage should be rejected");
+            };
+            assert!(error.contains(expected), "{ty}: {error}");
+        }
+
+        let Err(error) = CCodec::raw().input_leaf(InputLeaf::new(
+            &error_model(""),
+            &syn::parse_quote!(&'static mut MaybeUninit<i32>),
+            &(),
+            syn::parse_quote!(wire),
+            syn::parse_quote!(value),
+            &Default::default(),
+        )) else {
+            panic!("foreign storage cannot supply a static reference");
+        };
+        assert!(error.contains("call-scoped mutable parameter"), "{error}");
+    }
+
+    #[test]
+    fn uninit_c_storage_does_not_use_the_layout_of_a_referent() {
+        let model =
+            error_model("pub type Item = i64; pub fn apply(slot: &mut MaybeUninit<&Item>) {}");
+        let Err(error) = Cbindgen::new(model)
+            .opaque_owned_struct("item", syn::parse_quote!(Item), OpaqueLayout::auto::<i64>())
+            .function(crate::fun!(apply))
+            .panic()
+            .prepare()
+        else {
+            panic!("inline storage for Item cannot hold a reference to Item");
+        };
+        assert!(error.contains("explicit opaque_owned_struct"), "{error}");
     }
 
     #[test]

@@ -11,6 +11,10 @@
       "size": 64,
       "alignment": 8
     },
+    "payload": {
+      "size": 32,
+      "alignment": 8
+    },
     "std.vec": {
       "size": 24,
       "alignment": 8

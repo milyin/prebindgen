@@ -76,7 +76,7 @@ def verify_header(target, header, artifact):
         lines = ['#include "' + str(header) + '"']
         if artifact:
             for owner, key in [("bytes", "std.vec"), ("numbers", "std.vec"),
-                               ("text", "std.string"), ("packet", "packet")]:
+                               ("text", "std.string"), ("packet", "packet"), ("payload", "payload")]:
                 layout = artifact["layouts"][key]
                 assertion = "static_assert" if language == "c++" else "_Static_assert"
                 alignment = "alignof" if language == "c++" else "_Alignof"

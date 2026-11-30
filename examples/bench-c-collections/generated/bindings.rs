@@ -270,11 +270,9 @@ The pointer must be null or point to one live owner of this exact type. The owne
 pub unsafe extern "C" fn bench_drop_native_packet(value: *mut __PbOwned_native_packet) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !value.is_null() {
-            drop(
-                ::core::ptr::replace(
-                    value as *mut c_collection_flat::NativePacket,
-                    <c_collection_flat::NativePacket as ::core::default::Default>::default(),
-                ),
+            let _previous = ::core::ptr::replace(
+                value as *mut c_collection_flat::NativePacket,
+                <c_collection_flat::NativePacket as ::core::default::Default>::default(),
             );
         }
         Ok(())
