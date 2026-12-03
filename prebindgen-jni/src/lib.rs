@@ -7,6 +7,23 @@
 //! both payloads. The `Ok` payload keeps its normal direct or callback delivery;
 //! the `Err` payload supplies a typed Kotlin handler invoked after JNI and locks.
 //! `.result_as_value()` instead transports the whole Result as ordinary enum data.
+//!
+//! # Kotlin naming precedence
+//!
+//! The builder attaches Kotlin names and placement to [`JniBindings`], the JNI
+//! Flat model. Output expansion labels enter the declaration tree and are carried
+//! by the prepared conversions. Use the rule for the identifier being emitted.
+//!
+//! | Concern | Current rule |
+//! | --- | --- |
+//! | Explicit declaration name | `.name(...)` sets the spelling for that declaration. A function override applies to that export alone and bypasses the member naming hook. For example, `.method(fun!(key_as_str).name("asStr"))` emits `Key.asStr`. A separate `.fun(...)` declaration chooses its own name. Classes with no override normally take the last segment of the declared Rust type. |
+//! | Member names in output expansions | Record projections use the source record's field names. A getter in `expand_return!(T).field(fun!(getter).name("label"))` uses the label on that getter occurrence for a generated callback parameter, such as a builder or domain error handler parameter. Unnamed getter outputs use positional labels such as `v0`. A Kotlin method name on another declaration of the same Rust function has no effect on the expansion. |
+//! | Contextual prefix stripping | The default function spelling camel-cases the full Rust function name (`storage_len` becomes `storageLen`). To expose `Storage.len`, return `len` from the member hook for the appropriate package and class, or use `.name("len")` on the method declaration. |
+//! | Placement-aware mangling | [`JniGenBuilder::set_method_name_mangle`] applies to instance methods and companion factories without `.name(...)`. It receives the qualified Kotlin package, the final short class name (including any class `.name(...)`), and the full camel-cased Rust function name. For example, a hook receiving `("test.model", "RenamedRow", "rowValue")` can emit `RenamedRow.readValue`. A package-level `.fun(...)` defaults directly to the camel-cased name. |
+//! | Package resolution | [`JniGenBuilder::set_package_prefix`] sets the root. [`package!`] with no argument uses that root, while `package!("model")` appends `.model`. Package and class declarations determine placement before the member hook runs. The resolved package qualifies the chosen short name. |
+//!
+//! Preparation and emission validate Kotlin names and reject conflicting
+//! declarations, including duplicate named output parameters.
 #![warn(missing_docs)]
 
 use prebindgen_conversions::{Conversion, OutputConversion, WireKind};
