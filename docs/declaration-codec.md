@@ -401,6 +401,46 @@ input activation or output values and delivery. Transport results retain their
 existing construction, cleanup and commit protocol. Callback delivery and bulk
 packing within each callback element remain separate choices.
 
+## Kotlin callback argument ownership
+
+A scoped handle is valid for one callback invocation. The generated bridge
+closes its wrapper when the callback returns or throws. For an owned scoped
+argument such as the `CallbackOwned` passed to `callbackOwnedFire`, this drops
+the Rust value unless the callback has moved ownership with `take()`. Saving the
+original wrapper leaves a closed handle. A scoped borrowed argument leaves the
+original Rust owner intact. Use `take()` only on an owned scoped argument when
+you need to keep it beyond the callback. It consumes the scoped wrapper and
+returns a new owner that you must close.
+
+```kotlin
+var retained: CallbackOwned? = null
+callbackOwnedFire({ handle -> retained = handle.take() })
+checkNotNull(retained).use { handle ->
+    check(callbackOwnedId(handle) == 42L)
+}
+```
+
+With `callbackTransferredFire`, Kotlin owns each non-null handle as soon as the
+callback receives it. The handles can outlive the invocation without a call to
+`take()`. The recipient must close each handle it owns, even if the callback
+throws. Use `use` or `try`/`finally` for handles used within the callback, or
+pass responsibility for closing them to the code that retains them.
+
+```kotlin
+callbackTransferredFire({ first, second ->
+    first.use { a ->
+        second.use { b ->
+            check(callbackTransferredId(a) == 7L)
+            if (b != null) check(callbackTransferredId(b) == 8L)
+        }
+    }
+}, true)
+```
+
+The [source callback fixture](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/SourceCallbacks.kt)
+checks `isClosed` and native drop counts for scoped, retained and transferred
+handles, including exceptions.
+
 ## Source errors
 
 The shared `source_error(SourceError)` operation receives the original error
