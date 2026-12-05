@@ -2837,6 +2837,29 @@ pub fn borrow_no_clone_emit(value: &BorrowNoClone, callback: impl Fn(&BorrowNoCl
     callback(value);
 }
 #[prebindgen]
+pub fn borrow_no_clone_add(value: &mut BorrowNoClone, delta: i64) {
+    value.0 += delta;
+}
+
+#[prebindgen]
+pub fn borrow_no_clone_emit_mut(
+    value: &mut BorrowNoClone,
+    callback: impl Fn(Option<&mut BorrowNoClone>),
+    mode: u8,
+) -> Result<i64, String> {
+    if mode == 1 {
+        return Err("before callback".into());
+    }
+    callback(None);
+    callback(Some(value));
+    callback(Some(value));
+    if mode == 2 {
+        return Err("after callback".into());
+    }
+    Ok(value.0)
+}
+
+#[prebindgen]
 pub enum BorrowMode {
     Ready,
     Idle,
@@ -4105,6 +4128,38 @@ pub fn numeric_loan_checked(owner: &NumericLoanOwner, fail: bool) -> Result<&[i6
         Ok(&owner.values)
     }
 }
+#[prebindgen]
+pub fn numeric_loan_slice_mut(values: &mut [i64]) -> &mut [i64] {
+    if let Some(first) = values.first_mut() {
+        *first += 1;
+    }
+    values
+}
+
+#[prebindgen]
+pub fn numeric_loan_fixed_mut(values: &mut [f64; 3]) -> &mut [f64; 3] {
+    values[1] = -2.0;
+    values
+}
+
+#[prebindgen]
+pub fn numeric_loan_bytes_mut(values: &mut [u8]) -> &mut [u8] {
+    values
+}
+
+#[prebindgen]
+pub fn numeric_loan_checked_mut(
+    owner: &mut NumericLoanOwner,
+    mode: u8,
+) -> Result<Option<&mut [i64]>, String> {
+    match mode {
+        0 => Ok(None),
+        1 => Ok(Some(&mut owner.values[..0])),
+        2 => Ok(Some(&mut owner.values)),
+        _ => Err("no mutable numeric loan".into()),
+    }
+}
+
 #[prebindgen]
 pub fn numeric_loan_address(owner: &NumericLoanOwner, fixed: bool) -> usize {
     if fixed {
