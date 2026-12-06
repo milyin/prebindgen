@@ -955,3 +955,53 @@ fn shared_input_native_owners_and_nested_slice_constructors_avoid_copies() {
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
     }
 }
+
+#[test]
+fn mutable_numeric_and_opaque_callback_loans_do_not_allocate() {
+    unsafe extern "C" fn add(_: *mut core::ffi::c_void, value: *mut perftest_flat::BorrowNoClone) {
+        if !value.is_null() {
+            super::perftest_borrow_no_clone_add(value, 1);
+        }
+    }
+
+    unsafe {
+        let mut values = [7, 8, 9];
+        let mut fixed = [1.25, 0.0, f64::INFINITY];
+        let opaque = super::perftest_borrow_no_clone_new();
+        let count = allocations(|| {
+            let view = super::perftest_numeric_loan_slice_mut(super::__PbSliceView_i64_mut {
+                len: values.len(),
+                data: values.as_mut_ptr(),
+            });
+            assert_eq!(view.len, 3);
+            *view.data.add(1) = 17;
+
+            let array = super::perftest_numeric_loan_fixed_mut(super::__PbSliceView_f64_mut {
+                len: fixed.len(),
+                data: fixed.as_mut_ptr(),
+            });
+            assert_eq!(array.len, 3);
+            *array.data.add(2) = 3.5;
+
+            let mut returned = 0;
+            let mut consumed = 0;
+            assert!(super::perftest_borrow_no_clone_emit_mut(
+                opaque,
+                super::perftest_callback_fd120b3559161d56 {
+                    run: Some(add),
+                    context: core::ptr::null_mut(),
+                    drop: None,
+                },
+                0,
+                &mut returned,
+                &mut consumed,
+                core::ptr::null_mut(),
+            ));
+            assert_eq!((returned, consumed), (93, 1));
+        });
+        assert_eq!(count, 0);
+        assert_eq!(values, [8, 17, 9]);
+        assert_eq!(fixed, [1.25, -2.0, 3.5]);
+        super::perftest_drop_borrow_no_clone(opaque);
+    }
+}

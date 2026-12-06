@@ -255,6 +255,13 @@ pub struct __PbSliceView_f64 {
 #[allow(non_camel_case_types)]
 #[repr(C)]
 #[derive(Clone, Copy)]
+pub struct __PbSliceView_f64_mut {
+    pub data: *mut ::core::primitive::f64,
+    pub len: usize,
+}
+#[allow(non_camel_case_types)]
+#[repr(C)]
+#[derive(Clone, Copy)]
 pub struct __PbSliceView_i16 {
     pub data: *const ::core::primitive::i16,
     pub len: usize,
@@ -271,6 +278,13 @@ pub struct __PbSliceView_i32 {
 #[derive(Clone, Copy)]
 pub struct __PbSliceView_i64 {
     pub data: *const ::core::primitive::i64,
+    pub len: usize,
+}
+#[allow(non_camel_case_types)]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct __PbSliceView_i64_mut {
+    pub data: *mut ::core::primitive::i64,
     pub len: usize,
 }
 #[allow(non_camel_case_types)]
@@ -2315,6 +2329,18 @@ pub struct perftest_callback_fac4c5ae31f5b10e {
     pub drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
 }
 #[repr(C)]
+#[derive(Clone, Copy)]
+pub struct perftest_callback_fd120b3559161d56 {
+    pub run: Option<
+        unsafe extern "C" fn(
+            *mut ::core::ffi::c_void,
+            *mut perftest_flat::BorrowNoClone,
+        ) -> (),
+    >,
+    pub context: *mut ::core::ffi::c_void,
+    pub drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
+}
+#[repr(C)]
 pub struct __PbError_canonical_error {
     pub v0: i32,
 }
@@ -3734,6 +3760,53 @@ pub unsafe extern "C" fn perftest_blob_value_new(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_borrow_no_clone_add_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_borrow_no_clone_add(
+    p0_w1: *mut perftest_flat::BorrowNoClone,
+    p1_w1: i64,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_borrow_no_clone_add_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::BorrowNoClone;
+            let p0_w0: &mut perftest_flat::BorrowNoClone = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: i64 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::borrow_no_clone_add(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = perftest_borrow_no_clone_add_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
+#[repr(C)]
 pub struct perftest_borrow_no_clone_emit_result {
     pub unused: u8,
 }
@@ -3813,6 +3886,150 @@ pub unsafe extern "C" fn perftest_borrow_no_clone_emit(
         }
     }) {
         panic!("C binding failed: {}", error);
+    }
+}
+#[repr(C)]
+pub struct perftest_borrow_no_clone_emit_mut_result {
+    pub v0: i64,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_borrow_no_clone_emit_mut(
+    p0_w1: *mut perftest_flat::BorrowNoClone,
+    p1_callback: perftest_callback_fd120b3559161d56,
+    p2_w1: u8,
+    out0: *mut i64,
+    ownership: *mut usize,
+    error: *mut *mut std::ffi::c_char,
+) -> bool {
+    let ownership_accepted = ::core::cell::Cell::new(0usize);
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_borrow_no_clone_emit_mut_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::BorrowNoClone;
+            let p0_w0: &mut perftest_flat::BorrowNoClone = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_callback_run = if true {
+                Some(unsafe { p1_callback.run.unwrap_unchecked() })
+            } else {
+                None
+            };
+            let p1_callback_owner = if true {
+                let owner = __PbCallbackOwner::new(
+                    p1_callback.context,
+                    p1_callback.drop,
+                );
+                {
+                    ownership_accepted.set(ownership_accepted.get() + (1usize));
+                }
+                Some(owner)
+            } else {
+                None
+            };
+            let p1_callback_run = p1_callback_run.expect("active callback");
+            let p1_callback_owner = p1_callback_owner.expect("active callback");
+            let p1_callback_value = move |
+                callback_source_0: Option<&mut perftest_flat::BorrowNoClone>|
+            {
+                let result = ::prebindgen_runtime::boundary(|| {
+                    let (_, (callback_arg_0_w0_value0,), callback_arg_0_w0_commit) = if let Some(
+                        callback_arg_0_w1,
+                    ) = callback_source_0 {
+                        let callback_arg_0_w2: *mut perftest_flat::BorrowNoClone = callback_arg_0_w1
+                            as *mut perftest_flat::BorrowNoClone;
+                        let callback_arg_0_w0_values = (callback_arg_0_w2,);
+                        (1i32, callback_arg_0_w0_values, Some(move || {}))
+                    } else {
+                        (0i32, (std::ptr::null_mut(),), None)
+                    };
+                    let callback_argument_0 = callback_arg_0_w0_value0;
+                    {
+                        if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
+                            callback_arg_0_w0_action();
+                        }
+                    }
+                    let raw_result = unsafe {
+                        p1_callback_run(p1_callback_owner.context(), callback_argument_0)
+                    };
+                    Ok(())
+                });
+                if let Err(error) = result {
+                    ::prebindgen_runtime::report_callback_error(
+                        "perftest_callback_fd120b3559161d56",
+                        "(Option < & mut perftest_flat :: BorrowNoClone >)->()",
+                        &error,
+                    );
+                }
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let p2_w0: u8 = ::core::convert::Into::into(p2_w1);
+            let __prebindgen_argument_2 = p2_w0;
+            let source_value = perftest_flat::borrow_no_clone_emit_mut(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    perftest_flat::callback_return_error_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2 = ret_w0;
+            let result = perftest_borrow_no_clone_emit_mut_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    std::ptr::write(ownership, ownership_accepted.get());
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            std::ptr::write(out0, value.v0);
+            true
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            false
+        }
     }
 }
 #[repr(C)]
@@ -23892,6 +24109,64 @@ pub unsafe extern "C" fn perftest_numeric_loan_address(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_numeric_loan_bytes_mut_result {
+    pub v0: __PbBufferMut,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_numeric_loan_bytes_mut(
+    p0_w1: __PbBufferMut,
+) -> __PbBufferMut {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_numeric_loan_bytes_mut_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0 = if true {
+                let p0_w0_pointer = if p0_w1.len == 0 && p0_w1.data.is_null() {
+                    ::core::ptr::NonNull::<::core::primitive::u8>::dangling().as_ptr()
+                } else {
+                    p0_w1.data
+                };
+                Some(unsafe {
+                    ::core::slice::from_raw_parts_mut(p0_w0_pointer, p0_w1.len)
+                })
+            } else {
+                None
+            };
+            let __prebindgen_argument_0 = p0_w0.expect("active slice view");
+            let source_value = perftest_flat::numeric_loan_bytes_mut(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let ret_w0 = __PbBufferMut {
+                data: ret_w0.as_mut_ptr().cast::<u8>(),
+                len: ret_w0.len(),
+            };
+            let result = perftest_numeric_loan_bytes_mut_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_numeric_loan_capacity_result {
     pub v0: usize,
 }
@@ -24013,6 +24288,118 @@ pub unsafe extern "C" fn perftest_numeric_loan_checked(
         Ok(()) => {
             let value = storage.assume_init();
             std::ptr::write(out0, value.v0);
+            true
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            false
+        }
+    }
+}
+#[repr(C)]
+pub struct perftest_numeric_loan_checked_mut_result {
+    pub v0: i32,
+    pub v1: __PbSliceView_i64_mut,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_numeric_loan_checked_mut(
+    p0_w1: *mut perftest_flat::NumericLoanOwner,
+    p1_w1: u8,
+    out0: *mut i32,
+    out1: *mut __PbSliceView_i64_mut,
+    error: *mut *mut std::ffi::c_char,
+) -> bool {
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_numeric_loan_checked_mut_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::NumericLoanOwner;
+            let p0_w0: &mut perftest_flat::NumericLoanOwner = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: u8 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::numeric_loan_checked_mut(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    perftest_flat::callback_return_error_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let (ret_w2, (ret_w2_value0,), ret_w2_commit) = if let Some(ret_w3) = ret_w0 {
+                let ret_w4: &mut [::core::primitive::i64] = ret_w3;
+                let ret_w4 = __PbSliceView_i64_mut {
+                    len: <[::core::primitive::i64]>::len(ret_w4),
+                    data: <[::core::primitive::i64]>::as_mut_ptr(ret_w4),
+                };
+                let ret_w2_values = (ret_w4,);
+                (1i32, ret_w2_values, Some(move || {}))
+            } else {
+                (
+                    0i32,
+                    (
+                        __PbSliceView_i64_mut {
+                            data: ::core::ptr::null_mut(),
+                            len: 0,
+                        },
+                    ),
+                    None,
+                )
+            };
+            let result = perftest_numeric_loan_checked_mut_result {
+                v0: ret_w2,
+                v1: ret_w2_value0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                if let Some(ret_w2_action) = ret_w2_commit {
+                    ret_w2_action();
+                }
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            std::ptr::write(out0, value.v0);
+            std::ptr::write(out1, value.v1);
             true
         }
         Err(message) => {
@@ -24269,6 +24656,64 @@ pub unsafe extern "C" fn perftest_numeric_loan_fixed(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_numeric_loan_fixed_mut_result {
+    pub v0: __PbSliceView_f64_mut,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_numeric_loan_fixed_mut(
+    p0_w1: __PbSliceView_f64_mut,
+) -> __PbSliceView_f64_mut {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_numeric_loan_fixed_mut_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0 = if true {
+                let p0_w0_pointer = if p0_w1.len == 0 && p0_w1.data.is_null() {
+                    ::core::ptr::NonNull::<::core::primitive::f64>::dangling().as_ptr()
+                } else {
+                    p0_w1.data
+                };
+                Some(unsafe {
+                    &mut *p0_w0_pointer.cast::<[::core::primitive::f64; 3]>()
+                })
+            } else {
+                None
+            };
+            let __prebindgen_argument_0 = p0_w0.expect("active slice view");
+            let source_value = perftest_flat::numeric_loan_fixed_mut(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: &mut [::core::primitive::f64] = source_value;
+            let ret_w0 = __PbSliceView_f64_mut {
+                len: <[::core::primitive::f64]>::len(ret_w0),
+                data: <[::core::primitive::f64]>::as_mut_ptr(ret_w0),
+            };
+            let result = perftest_numeric_loan_fixed_mut_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_numeric_loan_new_result {
     pub v0: *mut perftest_flat::NumericLoanOwner,
 }
@@ -24451,6 +24896,64 @@ pub unsafe extern "C" fn perftest_numeric_loan_owned(
     }
     let value = storage.assume_init();
     std::ptr::write(out1, value.v1);
+    value.v0
+}
+#[repr(C)]
+pub struct perftest_numeric_loan_slice_mut_result {
+    pub v0: __PbSliceView_i64_mut,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_numeric_loan_slice_mut(
+    p0_w1: __PbSliceView_i64_mut,
+) -> __PbSliceView_i64_mut {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_numeric_loan_slice_mut_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0 = if true {
+                let p0_w0_pointer = if p0_w1.len == 0 && p0_w1.data.is_null() {
+                    ::core::ptr::NonNull::<::core::primitive::i64>::dangling().as_ptr()
+                } else {
+                    p0_w1.data
+                };
+                Some(unsafe {
+                    ::core::slice::from_raw_parts_mut(p0_w0_pointer, p0_w1.len)
+                })
+            } else {
+                None
+            };
+            let __prebindgen_argument_0 = p0_w0.expect("active slice view");
+            let source_value = perftest_flat::numeric_loan_slice_mut(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: &mut [::core::primitive::i64] = source_value;
+            let ret_w0 = __PbSliceView_i64_mut {
+                len: <[::core::primitive::i64]>::len(ret_w0),
+                data: <[::core::primitive::i64]>::as_mut_ptr(ret_w0),
+            };
+            let result = perftest_numeric_loan_slice_mut_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
     value.v0
 }
 #[repr(C)]

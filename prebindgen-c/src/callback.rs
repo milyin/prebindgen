@@ -63,8 +63,13 @@ fn schema<
                 CWire::Scalar { .. } | CWire::UninitScalar { .. } => type_key(&wire.rust_type()),
                 CWire::Rows => "rows".into(),
                 CWire::View => "view".into(),
-                CWire::SliceView { element } => {
-                    format!("slice_view:{}", type_key(&element.rust_type()))
+                CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+                    let view = if matches!(&wire.kind, CWire::SliceViewMut { .. }) {
+                        "slice_view_mut"
+                    } else {
+                        "slice_view"
+                    };
+                    format!("{view}:{}", type_key(&element.rust_type()))
                 }
                 CWire::MutableView => "view_mut".into(),
                 CWire::Buffer => "buffer".into(),
@@ -158,19 +163,28 @@ pub(crate) fn input(
     let codec = CCodec::declared();
     let mut arguments = Vec::new();
     for (index, source) in signature.arguments.into_iter().enumerate() {
-        if has_mutable_reference(&source) {
-            return Err("mutable callback arguments are unsupported".into());
+        let recipe = argument_recipes[index].callback_argument_parts()?.1;
+        let mutable = has_mutable_reference(&source);
+        if mutable && !direct_mutable_reference(&source, recipe) {
+            return Err(
+                "mutable callback arguments are unsupported except for direct opaque loans".into(),
+            );
         }
         let ty = source.clone();
         let output = prebindgen_declarations::compile_callback_argument(
             flat,
             &codec,
             &ty,
-            argument_recipes[index].callback_argument_parts()?.1,
+            recipe,
             index,
             false,
             &(),
         )?;
+        if mutable && !exclusive_opaque_loan(&output.outcomes.success) {
+            return Err(
+                "mutable callback arguments are unsupported except for direct opaque loans".into(),
+            );
+        }
         sequence::validate_buffered(&output.outcomes.success)?;
         if output.outcomes.source_error.is_some() {
             return Err(
@@ -267,6 +281,35 @@ pub(crate) fn input(
     ))
 }
 
+// A mutable callback argument may only pass the source reference through an
+// optional wrapper and the ordinary value conversion. Projections may create
+// temporary storage, and collections of references have no loan transport.
+fn direct_mutable_reference(ty: &syn::Type, recipe: &COutput) -> bool {
+    if let (
+        Some(inner),
+        COutput::Unary {
+            operation: COutputUnary::Optional,
+            child,
+        },
+    ) = (prebindgen_flat::option_inner(ty), recipe)
+    {
+        return direct_mutable_reference(inner, child);
+    }
+    matches!(ty, syn::Type::Reference(r) if r.mutability.is_some()
+        && matches!(r.elem.as_ref(), syn::Type::Path(_)))
+        && matches!(recipe, COutput::Leaf(COutputLeafOp::Value))
+}
+
+fn exclusive_opaque_loan(node: &COutputWireNode) -> bool {
+    match node {
+        WireNode::Leaf(wires) => matches!(wires.as_slice(), [wire] if
+            matches!(&wire.kind, CWire::Pointer { pointer, .. } if pointer.access == Access::Exclusive)
+                || matches!(&wire.kind, CWire::Owned { access: Access::Exclusive, by_value: false, .. })),
+        WireNode::Chain { child, .. } => exclusive_opaque_loan(child),
+        _ => false,
+    }
+}
+
 fn has_mutable_reference(ty: &syn::Type) -> bool {
     match ty {
         syn::Type::Reference(reference) => {
@@ -291,7 +334,7 @@ impl CCallback {
             .apply(CNameKind::Callback, &self.signature, self.name.clone())
     }
 
-    pub(crate) fn slice_views(&self, out: &mut BTreeMap<String, Primitive>) {
+    pub(crate) fn slice_views(&self, out: &mut BTreeMap<String, (Primitive, bool)>) {
         for argument in &self.arguments {
             crate::borrowed::collect(&argument.output.outcomes.success, out);
         }
@@ -754,6 +797,13 @@ pub(crate) fn emit<R, E, P>(
             );
         }
         let args = args.render();
+        if callback
+            .arguments
+            .iter()
+            .any(|arg| exclusive_opaque_loan(&arg.output.outcomes.success))
+        {
+            header.push_str("/* Mutable opaque argument loans require exclusive access for the duration of run. Use them only within that invocation and never free or consume them. */\n");
+        }
         header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n    {c_result} (*run)({args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n",callback.signature));
     }
     Ok(())

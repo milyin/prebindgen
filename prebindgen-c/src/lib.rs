@@ -1041,6 +1041,19 @@ impl CCodec {
         if prebindgen_flat::is_cow_bytes(ty) {
             return Err("C Cow byte inputs require an explicit native owner or source constructor; implicit owned Cow construction is unsupported".into());
         }
+        if matches!(ty, syn::Type::Reference(r) if r.mutability.is_some()
+            && matches!(r.elem.as_ref(), syn::Type::Slice(slice)
+                if Primitive::from_type(&slice.elem) == Some(Primitive::U8)))
+        {
+            return borrowed::input_sequence(
+                _flat,
+                ty,
+                w,
+                v,
+                &operations::CInput::Leaf(CInputLeafOp::Value),
+                active,
+            );
+        }
         if prebindgen_flat::sequence_parts(ty).is_some() {
             return Err("collections require a Sequence recipe, not an opaque leaf; use an alias for opaque storage".into());
         }
@@ -1864,7 +1877,11 @@ fn c_ty<F, V, R, E, P>(
             format!("{qualifier}{} *", module.type_name(name))
         }
         CWire::View => format!("{prefix}_buffer_view"),
-        CWire::SliceView { element } => borrowed::c_name(*element, prefix),
+        CWire::SliceView { element } | CWire::SliceViewMut { element } => borrowed::c_name(
+            *element,
+            prefix,
+            matches!(&wire.kind, CWire::SliceViewMut { .. }),
+        ),
         CWire::MutableView => format!("{prefix}_buffer_view_mut"),
         CWire::Owned {
             owner,
@@ -2314,12 +2331,22 @@ where
     {
         if let Some((ty, _)) = prebindgen_flat::sequence_parts(&owner.ty) {
             if let Some(element) = borrowed::primitive(ty, pointers) {
-                slice_views.insert(prebindgen_flat::type_key(&element.rust_type()), element);
+                slice_views.insert(
+                    borrowed::ident(element, false).to_string(),
+                    (element, false),
+                );
             }
         }
     }
-    for element in slice_views.values() {
-        borrowed::emit(*element, prefix, &mut symbols, &mut tokens, &mut header)?;
+    for &(element, mutable) in slice_views.values() {
+        borrowed::emit(
+            element,
+            mutable,
+            prefix,
+            &mut symbols,
+            &mut tokens,
+            &mut header,
+        )?;
     }
     if let Some((target, width, cfg)) = &flat.metadata.target {
         tokens.extend(quote!(
@@ -2583,6 +2610,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                     w.kind,
                     CWire::View
                         | CWire::SliceView { .. }
+                        | CWire::SliceViewMut { .. }
                         | CWire::MutableView
                         | CWire::Owned {
                             access: Access::Shared | Access::Exclusive,
@@ -2605,6 +2633,11 @@ The pointer must be null or a live allocation of the declared type returned by t
                             wire.name, param.name
                         ));
                     }
+                }
+                if let Some(comment) =
+                    borrowed::describe_fixed_array_input(param.ty.ty, slot.input_node(), param.name)
+                {
+                    header.push_str(&comment);
                 }
                 header.push_str(&describe_groups(
                     slot.input_node(),
@@ -2854,7 +2887,9 @@ where
                 matches!(&wires[0].kind,CWire::Pointer {pointer,..} if prebindgen_flat::same_type(&pointer.ty,&r.elem))
                     || (matches!(prebindgen_flat::type_key(&r.elem).as_str(), "str" | "[u8]")
                         && matches!(wires[0].kind, CWire::Buffer))
-                    || matches!(&wires[0].kind,CWire::SliceView {element} if
+                    || (prebindgen_flat::type_key(&r.elem) == "[u8]"
+                        && matches!(wires[0].kind, CWire::MutableView))
+                    || matches!(&wires[0].kind,CWire::SliceView {element} | CWire::SliceViewMut {element} if
                     match r.elem.as_ref() {
                         syn::Type::Slice(slice) => Primitive::from_type(&slice.elem)==Some(*element),
                         syn::Type::Array(array) => Primitive::from_type(&array.elem)==Some(*element),
@@ -3449,7 +3484,7 @@ mod generation_tests {
     #[test]
     fn mutable_value_and_collection_outputs_have_no_copying_fallback() {
         use crate::fun;
-        for returned in ["&mut i64", "&mut str", "&mut [i64]"] {
+        for returned in ["&mut i64", "&mut str", "&mut [bool]"] {
             let source =
                 format!("pub type Owner=String;pub fn value(owner:&mut Owner)->{returned}{{}}");
             let error = Cbindgen::new(error_model(&source))

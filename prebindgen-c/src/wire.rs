@@ -39,6 +39,11 @@ pub enum CWire {
         /// Element with identical Rust and C scalar representation.
         element: Primitive,
     },
+    /// Exclusive numeric slice in its original source storage. No owner is transferred.
+    SliceViewMut {
+        /// Element with identical Rust and C scalar representation.
+        element: Primitive,
+    },
     /// Exclusive non-owning byte view. The caller preserves the source lifetime
     /// and exclusive access; no allocation is transferred.
     MutableView,
@@ -171,6 +176,7 @@ impl CWire {
             | Self::Owned { .. }
             | Self::UninitScalar { .. }
             | Self::SliceView { .. }
+            | Self::SliceViewMut { .. }
             | Self::Rows
             | Self::Callback { .. } => {}
         }
@@ -201,7 +207,7 @@ impl CWire {
                 );
             }
         }
-        if let Self::SliceView { element } = self {
+        if let Self::SliceView { element } | Self::SliceViewMut { element } = self {
             if !crate::borrowed::compatible(*element) {
                 return Err("C slice views require an identical numeric representation".into());
             }
@@ -244,8 +250,9 @@ impl WireKind for CWire {
                     syn::parse_quote!(*mut #n)
                 }
             }
-            CWire::SliceView { element } => {
-                let ident = crate::borrowed::ident(*element);
+            CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+                let ident =
+                    crate::borrowed::ident(*element, matches!(self, Self::SliceViewMut { .. }));
                 syn::parse_quote!(#ident)
             }
             CWire::Callback { callback } => {
@@ -316,9 +323,15 @@ pub(crate) fn absent_output_value(wire: &CWire, niche: Option<&CNiche>) -> Resul
         CWire::View | CWire::Buffer => {
             quote!(#buffer_type {data:std::ptr::null(),len:0})
         }
-        CWire::SliceView { element } => {
-            let ty = borrowed::ident(*element);
-            quote!(#ty {data: ::core::ptr::null(), len: 0})
+        CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+            let mutable = matches!(wire, CWire::SliceViewMut { .. });
+            let ty = borrowed::ident(*element, mutable);
+            let null = if mutable {
+                quote!(::core::ptr::null_mut())
+            } else {
+                quote!(::core::ptr::null())
+            };
+            quote!(#ty {data: #null, len: 0})
         }
         CWire::MutableView => quote!(__PbBufferMut {
             data: std::ptr::null_mut(),
