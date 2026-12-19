@@ -55,12 +55,12 @@ how to extend it.
 | [perftest-c](examples/perftest-c/build.rs) | Storage, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and a reusable Payload callback through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
-| [covertest-helpers](examples/covertest-helpers) | Feature-stamped helper crate for a multi-source example whose bindings remain commented |
+| [covertest-helpers](examples/covertest-helpers) | Renamed conversion helpers for the C and Kotlin seconds-to-microseconds examples |
 | [emitcheck](examples/emitcheck/build.rs) | Plain string/byte-vector fields compile; callback entry points remain commented, so it currently emits no API wrappers |
 
 Source selection happens before subset validation. Automatic dependency discovery
-follows unqualified declared type names. Types referenced only through qualified
-paths need explicit selection by their unqualified declaration name, for example
+follows unqualified declared type names and `dependency::Type` paths matching a
+captured crate. Other qualified paths need explicit selection by name, for example
 with `ptr_class!(Foo)` or `.opaque_ptr("foo", syn::parse_quote!(Foo))`; an already
 parsed `Flat` model can also include them. Unbound data-carrying enums, callbacks,
 collections and functions can stay in the source crate. Both annotated flat
@@ -83,6 +83,27 @@ supported. The active `Archive` fixture stores an optional summary and exercises
 a borrowed result in C and an explicit owned copy in Kotlin.
 
 ## Supported generator API
+
+Both `Cbindgen::builder()` and `JniGen::builder()` accept the 0.5.1 source
+chain. Add each crate to both `[dependencies]` and `[build-dependencies]` with
+the same features and dependency name. For example, with
+`cov_helpers = { package = "covertest-helpers", path = "../covertest-helpers" }`
+in both sections, use the following chain on either builder.
+
+```rust,ignore
+.source(perftest_flat::PREBINDGEN_OUT_DIR)
+.source_named(cov_helpers::PREBINDGEN_OUT_DIR, "cov_helpers")
+```
+
+Repeated calls now append directories. If you relied on a later `.source()`
+replacing an earlier one on develop, keep only the intended call. Each crate
+needs a distinct Rust name. Selected names must be unique across captures,
+regardless of order. The [C](examples/perftest-c/build.rs) and
+[Kotlin](examples/covertest-kotlin/build.rs) examples register the same crates
+in opposite orders. Both call `perftest_flat::canonical_millis_echo` between
+`cov_helpers::millis_from_seconds` and `cov_helpers::millis_to_micros`.
+For manual input, use JNI `.items(...)`, JNI `.flat(...)` or C
+`Cbindgen::new(flat)` without registering directories.
 
 JniGen supports `source(...)` or `items(...)`, `package!`, `ptr_class!`, `data_class!`, `enum_class!`, `fun!`,
 `.name()`, package prefix and native initialization. `build()` returns `JniGen`;
@@ -499,8 +520,9 @@ Kotlin's `package!().constant(constant!(LIMIT))` emits a typed top-level
 `val`. Use `.fun(fun!(read_limit))` for a captured nullary function,
 `.with(type, path)` for a binding-local nullary function, or
 `.expr(type, expression)` for a binding-local Rust expression. In the last
-two forms, pass the Rust type explicitly. When the builder uses `.source(...)`,
-the source crate's public names are in scope inside the expression. Kotlin
+two forms, pass the Rust type explicitly. With one directory the crate's public
+names are in scope inside the expression. With multiple directories, qualify
+names explicitly, for example `perftest_flat::COVER_TAG`. Kotlin
 evaluates the property on first access and caches the first successful result.
 The property must yield a single non-handle value. Use a function for
 `Result` or handle-owning outputs.

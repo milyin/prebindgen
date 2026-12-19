@@ -1173,7 +1173,7 @@ fn encode_scalar(p: Primitive, v: TokenStream) -> TokenStream {
 /// their existing ownership policy; mutable getter results remain unsupported.
 pub struct Cbindgen {
     flat: Option<CBindings>,
-    source: Option<std::path::PathBuf>,
+    sources: prebindgen::Sources,
     conversions: Vec<prebindgen_declarations::DeclConvert>,
     inputs: Vec<crate::CInputConfig>,
     outputs: Vec<crate::COutputConfig>,
@@ -1198,7 +1198,7 @@ impl Cbindgen {
     pub fn builder() -> Self {
         Self {
             flat: None,
-            source: None,
+            sources: Default::default(),
             conversions: Vec::new(),
             inputs: Vec::new(),
             outputs: Vec::new(),
@@ -1219,17 +1219,28 @@ impl Cbindgen {
             panics: Default::default(),
         }
     }
-    /// Read captures from a source crate's `PREBINDGEN_OUT_DIR`, passed as `path`.
+    /// Append a capture directory (the crate's `PREBINDGEN_OUT_DIR`).
     ///
-    /// Only declared functions, referenced constructors/getters and required types
-    /// are selected. Automatic type discovery follows unqualified source names
-    /// (see [`Flat::parse_selected`]). Types referenced only by qualified paths
-    /// can be selected through [`Self::opaque_ptr`] using their unqualified names.
-    /// Supply exactly one source directory or flat model.
+    /// Repeated calls accumulate instead of replacing the previous path.
+    /// Each dependency needs a unique Rust name. Selected declarations must
+    /// be unambiguous across captures (see [`Flat::parse_selected`]).
+    /// Capture directories cannot be combined with a flat model.
     pub fn source(mut self, path: impl AsRef<std::path::Path>) -> Self {
-        self.source = Some(path.as_ref().to_owned());
+        self.sources.push(path, None);
         self
     }
+
+    /// Like [`Self::source`], using the dependency name from the binding
+    /// crate's Cargo.toml for this directory's Rust paths and feature guard.
+    pub fn source_named(
+        mut self,
+        path: impl AsRef<std::path::Path>,
+        crate_name: impl Into<String>,
+    ) -> Self {
+        self.sources.push(path, Some(crate_name.into()));
+        self
+    }
+
     /// Select a type's canonical single-value input/output representations.
     pub fn convert(mut self, declaration: prebindgen_declarations::DeclConvert) -> Self {
         self.conversions.push(declaration);
@@ -1333,7 +1344,7 @@ impl Cbindgen {
     pub fn new(flat: CBindings) -> Self {
         Self {
             flat: Some(flat),
-            source: None,
+            sources: Default::default(),
             conversions: Vec::new(),
             inputs: Vec::new(),
             outputs: Vec::new(),
@@ -1504,14 +1515,12 @@ impl Cbindgen {
             (None, data) => data,
         };
         let mut layout_sources = self.layout_sources;
-        let mut flat = match (self.flat, self.source) {
-            (Some(flat), None) => flat,
-            (None, Some(path)) => {
-                let source = prebindgen::Source::builder(path)
-                    .enable_target_filtering(Some(&target))
-                    .build();
+        let mut flat = match (self.flat, self.sources.is_empty()) {
+            (Some(flat), true) => flat,
+            (None, false) => {
+                let sources = self.sources.load(Some(&target))?;
                 let flat = Flat::parse_selected_with_constants(
-                    source.items_all(),
+                    sources.iter().flat_map(prebindgen::Source::items_all),
                     &crate::declarations::source_items(
                         &self.inputs,
                         &self.outputs,
@@ -1541,10 +1550,10 @@ impl Cbindgen {
                         .collect::<Vec<_>>(),
                     &self.constants,
                 )?;
-                layout_sources.push(source);
+                layout_sources.extend(sources);
                 flat
             }
-            _ => return Err("supply exactly one source or flat model".into()),
+            _ => return Err("choose one input: capture directories or a flat model".into()),
         };
         flat.metadata.prefix = self.prefix;
         flat.metadata.naming = self.naming;

@@ -346,7 +346,7 @@ type MethodNameMangle = Box<dyn Fn(&str, &str, &str) -> String + Send + Sync>;
 type ConfigureHook = Box<dyn FnOnce(&mut JniBindings) -> Result<()>>;
 /// Collect declarations before resolving a JNI/Kotlin binding.
 ///
-/// Supply exactly one of [`Self::source`], [`Self::items`] or [`Self::flat`], plus
+/// Supply capture directories ([`Self::source`], [`Self::source_named`]), [`Self::items`] or [`Self::flat`], plus
 /// a nonempty package prefix. Type-wide expansions are order-independent. Custom
 /// configuration callbacks run in registration order before declarations fill slots.
 #[derive(Default)]
@@ -354,7 +354,7 @@ pub struct JniGenBuilder {
     configure_hooks: Vec<ConfigureHook>,
     method_name_mangle: Option<MethodNameMangle>,
     flat: Option<JniBindings>,
-    source: Option<std::path::PathBuf>,
+    sources: prebindgen::Sources,
     items: Option<Vec<(syn::Item, prebindgen::SourceLocation)>>,
     conversions: Vec<prebindgen_declarations::DeclConvert>,
     inputs: Vec<crate::JniInputConfig>,
@@ -442,11 +442,8 @@ impl JniGenBuilder {
     /// `items` usually comes from `prebindgen::Source::items_all`.
     ///
     /// Calls accumulate items. Only declared functions, expansion helpers and required
-    /// types are selected for validation. Automatic type discovery follows
-    /// unqualified source names (see [`Flat::parse_selected`]); types referenced
-    /// only by qualified paths can be selected with an unqualified `ptr_class!`
-    /// or `data_class!` declaration, or included through [`Self::flat`]. Mutually exclusive with
-    /// source and flat input.
+    /// types are selected for validation (see [`Flat::parse_selected`]).
+    /// Mutually exclusive with capture directories and flat input.
     pub fn items(
         mut self,
         items: impl IntoIterator<Item = (syn::Item, prebindgen::SourceLocation)>,
@@ -454,14 +451,28 @@ impl JniGenBuilder {
         self.items.get_or_insert_with(Vec::new).extend(items);
         self
     }
-    /// Read captures from a source crate's `PREBINDGEN_OUT_DIR`, passed as `path`.
+    /// Append a capture directory (the crate's `PREBINDGEN_OUT_DIR`).
     ///
-    /// Uses the same selection as [`Self::items`]. A repeated call replaces the path;
-    /// combining it with items or a flat model is rejected during build.
+    /// Repeated calls accumulate instead of replacing the previous path.
+    /// Each dependency needs a unique Rust name. Selected declarations must
+    /// be unambiguous across captures (see [`Flat::parse_selected`]).
+    /// Capture directories cannot be combined with [`Self::items`] or [`Self::flat`].
     pub fn source(mut self, path: impl AsRef<std::path::Path>) -> Self {
-        self.source = Some(path.as_ref().to_owned());
+        self.sources.push(path, None);
         self
     }
+
+    /// Like [`Self::source`], using the dependency name from the binding
+    /// crate's Cargo.toml for this directory's Rust paths and feature guard.
+    pub fn source_named(
+        mut self,
+        path: impl AsRef<std::path::Path>,
+        crate_name: impl Into<String>,
+    ) -> Self {
+        self.sources.push(path, Some(crate_name.into()));
+        self
+    }
+
     /// Select a type's canonical single-value input/output representations.
     pub fn convert(mut self, declaration: prebindgen_declarations::DeclConvert) -> Self {
         self.conversions.push(declaration);
@@ -603,38 +614,37 @@ impl JniGenBuilder {
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
             .collect();
+        let select = |items: Vec<_>, module| -> Result<_> {
+            let callbacks = callback::source_parameters(&items);
+            let flat =
+                Flat::parse_selected_with_constants(items, &references, &types, &source_constants)?;
+            Ok((flat, callbacks, module))
+        };
         let (mut flat, mut callback_sources, source_module) =
-            match (self.flat, self.source, self.items) {
-                (Some(flat), None, None) => (flat, Vec::new(), None),
-                (None, source, items) => {
-                    let (items, module) = match (source, items) {
-                        (Some(path), None) => {
-                            let source = prebindgen::Source::new(path);
-                            let module =
-                                syn::parse_str::<syn::Path>(&source.crate_name().replace('-', "_"))
-                                    .map_err(|e| e.to_string())?;
-                            (source.items_all().collect(), Some(module))
-                        }
-                        (None, Some(items)) => (items, None),
-                        _ => {
-                            return Err(
-                                "supply exactly one source, item stream or flat model".into()
-                            )
-                        }
+            match (self.flat, self.items, self.sources.is_empty()) {
+                (Some(flat), None, true) => (flat, Vec::new(), None),
+                (None, Some(items), true) => select(items, None)?,
+                (None, None, false) => {
+                    let sources = self.sources.load(None)?;
+                    // Only one directory gives binding-local expressions an implicit module.
+                    let module = match sources.as_slice() {
+                        [source] => Some(source.crate_ident()?.into()),
+                        _ => None,
                     };
-                    let callbacks = callback::source_parameters(&items);
-                    (
-                        Flat::parse_selected_with_constants(
-                            items,
-                            &references,
-                            &types,
-                            &source_constants,
-                        )?,
-                        callbacks,
+                    select(
+                        sources
+                            .iter()
+                            .flat_map(prebindgen::Source::items_all)
+                            .collect(),
                         module,
+                    )?
+                }
+                _ => {
+                    return Err(
+                        "choose one input: capture directories, an item stream or a flat model"
+                            .into(),
                     )
                 }
-                _ => return Err("supply exactly one source, item stream or flat model".into()),
             };
         validate_package(&self.prefix)?;
         flat.metadata = JniModule {

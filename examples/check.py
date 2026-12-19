@@ -22,6 +22,14 @@ for line in process.stdout:
         print(message["message"]["rendered"], file=sys.stderr)
 if process.wait():
     sys.exit(process.returncode)
+# Inspect the actual compiled wrappers. The default echo binding also exists,
+# so require all three calls in order within the same wrapper.
+for name in ["perftest-c", "covertest-kotlin"]:
+    rust = (outputs[name] / "bindings.rs").read_text()
+    wrapper = rust.partition("cov_helpers::millis_from_seconds(")[2].partition("\n}")[0]
+    _, echo, output = wrapper.partition("perftest_flat::canonical_millis_echo(")
+    if not echo or "cov_helpers::millis_to_micros(" not in output:
+        raise RuntimeError(f"{name} missing the renamed conversion helpers around the flat echo")
 build = Path(metadata["target_directory"]) / "boundary-tests"
 build.mkdir(exist_ok=True)
 
