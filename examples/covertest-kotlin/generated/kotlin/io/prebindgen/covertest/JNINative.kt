@@ -561,6 +561,7 @@ internal object JNINative {
     @JvmStatic external fun call_storage_try_with_label_1db3fb1ae12e2bed(p0_w1: String?, returns: Return_Empty_ErrorString1_6b62d91b16305083): Long
     @JvmStatic external fun call_result_error_drops_37b19328e81c2636(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_enum_boundary_probe_602c56993c15d467(p0_w1: ByteArray?, p1_w5: Int, p2_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_cache_config_weight_66cf49c758df7c19(p0_w1: Int, p0_w3_f0_f0: Int, p0_w3_f0_f1: Long, p0_w3_f1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_enum_payload_new_9a992a3f2e4e9d40(p0_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_payload_priority_05fa05ed04713bec(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_priority_weight_bcf2d93ac3538d33(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int

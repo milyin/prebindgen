@@ -61,7 +61,7 @@
 //! | two-caller split (#45): `onBindingError` + `onError` on one fallible wrapper | `storage_try_from_stamp` (wrong-length `tag` → binding; bad `secs` → domain) |
 //! | fixed-width unsigned scalars (#108) | `Unsigned` + direct/optional/callback/collection max-value round trips |
 //! | `Option<T>`                          | `Option<Payload>` (in + out) / `Option<Vec>` / `Option<i64>` / `Option<enum>` (param + return + field) |
-//! | non-null enum field under nullable-context (#144) | `Option<CacheConfig>` → nested `RepliesConfig.priority` (single Elvis default) |
+//! | non-null enum field under nullable-context (#144) | `Option<CacheConfig>` → nested `RepliesConfig.priority` (required even for zero-valued Low) |
 //! | `impl Fn` callbacks (single + slice) | `payload_handler_new` / `payload_vec_handler_new` |
 //! | owned-handle callback (`Fn(Storage)`)| `storage_handler_new` / `storage_emit` |
 //! | `Vec<handle>` / `Option<Vec<handle>>`| `storage_shards` / `storage_shards_opt` (Kotlin-side handle fold) |
@@ -1425,6 +1425,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(result_error_drops)))
         .package(package!("enums")
             .fun(fun!(enum_boundary_probe)).class(enum_class!(Priority))
+            .class(data_class!(RepliesConfig))
+            .class(data_class!(CacheConfig))
+            .fun(fun!(cache_config_weight))
             .class(ptr_class!(PayloadHandle).name("EnumPayload"))
             .fun(fun!(enum_payload_new).expand_return(expand_return!(PayloadHandle).field_self_into()))
             .fun(fun!(payload_priority)).class(enum_class!(SparseCode).name("Code"))
@@ -1675,17 +1678,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // Option<enum> FIELDS (each a decoupled `(present, value)` leaf pair).
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Annotated))
-*/
-                // #144: a NON-NULL enum field (`RepliesConfig.priority`) reached
-                // through an outer `Option<CacheConfig>` param. The outer
-                // optional propagates `nullable_context` into the non-optional
-                // nested struct, so its enum field must decode with exactly one
-                // Elvis default (regression guard for the dead `?: 0 ?: 0`).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(RepliesConfig))
-*/
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(CacheConfig))
 */
                 // Compose the bounded `Option<Duration>` niche through a
                 // data-class field. Explicit JObject input makes the runtime
@@ -2152,11 +2144,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(hold_policy_echo))
-*/
-                // #144: `Option<CacheConfig>` input reaching a non-null enum
-                // field through the nested `RepliesConfig`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(cache_config_weight))
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(object_boundary_value))

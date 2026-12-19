@@ -1210,42 +1210,30 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 // `Option<data_class>` (the nullable-context input path, issue #144).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// Inner, **non-optional** delivery config carrying a **non-null enum field**
-// /// (`priority`). Nested inside [`CacheConfig`], which crosses as
-// /// `Option<CacheConfig>`, so the outer optional's `nullable_context`
-// /// propagates down to this non-optional struct — the exact shape that made the
-// /// JNI input builder emit a dead double-Elvis default (`?.value ?: 0 ?: 0`)
-// /// for a non-null enum field (#144).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct RepliesConfig {
-//     pub priority: Priority,
-//     pub max_samples: i64,
-// }
+/// Required replies settings, including a priority whose Low value is zero.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RepliesConfig {
+    pub priority: Priority,
+    pub max_samples: i64,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Outer cache config crossed as `Option<CacheConfig>`. Its optional-ness
-// /// propagates into the non-optional nested [`RepliesConfig`], whose non-null
-// /// `priority` enum field must decode with exactly **one** Elvis default (#144).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct CacheConfig {
-//     pub replies: RepliesConfig,
-//     pub ttl: i64,
-// }
+/// Only the outer cache is optional on input (#144).
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CacheConfig {
+    pub replies: RepliesConfig,
+    pub ttl: i64,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The cache's replies-priority weight plus its `ttl`, or `-1` when the cache
-// /// is absent (`Option<CacheConfig>` **input** — the #144 reproduction: a
-// /// non-null enum field reached through the outer optional data class).
-// #[prebindgen]
-// pub fn cache_config_weight(cache: Option<CacheConfig>) -> i32 {
-//     match cache {
-//         Some(c) => priority_weight(c.replies.priority) + c.ttl as i32,
-//         None => -1,
-//     }
-// }
+/// The replies priority weight plus the TTL, or -1 for an absent cache.
+#[prebindgen]
+pub fn cache_config_weight(cache: Option<CacheConfig>) -> i32 {
+    match cache {
+        Some(c) => priority_weight(c.replies.priority) + c.ttl as i32,
+        None => -1,
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// One `i64` leaf in the deliberately wide [`ObjectBoundary`] tree.
