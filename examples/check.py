@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build both adapters, then execute actual C and Kotlin/JNI callers."""
+"""Run the standalone Rust adapter and the C and Kotlin/JNI smoke clients."""
 import json
 import os
 import re
@@ -24,6 +24,14 @@ if process.wait():
     sys.exit(process.returncode)
 build = Path(metadata["target_directory"]) / "boundary-tests"
 build.mkdir(exist_ok=True)
+
+# This independent workspace is outside the root build and has its own dependencies.
+adapter = ROOT / "examples/adapter-minimal"
+subprocess.run(["cargo", "fetch"], cwd=adapter, check=True)
+subprocess.run(["cargo", "tree", "--offline"], cwd=adapter, check=True)
+subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
+               cwd=adapter, check=True)
+
 lib = Path(metadata["target_directory"]) / "debug"
 cc = [os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror"]
 if os.environ.get("SANITIZE") == "1":

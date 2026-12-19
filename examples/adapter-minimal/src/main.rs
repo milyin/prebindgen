@@ -1,11 +1,12 @@
 //! A public-API conversion compiler with a deliberately small Rust boundary.
 use prebindgen_conversions::{
-    staged::emit_call, value, FunctionConversions, InputPlan, OutputPlan,
+    boundary_wires, staged::emit_call, value, FunctionConversions, InputPlan, OutputPlan, Wire,
 };
 use prebindgen_declarations::{
     compile_call, Codec, CodecInputPlan, CodecOutputPlan, Compiler, Condition, GroupKind,
-    InputLeaf, InputNode, InputOps, OutputLeaf, OutputNode, OutputOps, Representation,
-    ResolvedCall, ResolvedInput, ResolvedOutput, ResolvedSlot, ValueAccess,
+    InputLeaf, InputNode, InputOps, InputOptional, OptionalEncoding, OutputLeaf, OutputNode,
+    OutputOps, OutputOptional, Presence, Representation, ResolvedCall, ResolvedInput,
+    ResolvedOutput, ResolvedSlot, ValueAccess, WireValues,
 };
 use prebindgen_flat::{same_type, Flat, Result};
 use proc_macro2::TokenStream;
@@ -18,26 +19,51 @@ struct Incoming;
 #[derive(Clone, Debug)]
 struct Outgoing;
 #[derive(Clone, Debug)]
-enum InputUnary {
+enum Unary {
     Optional,
 }
 impl InputOps for Incoming {
     type Leaf = ();
-    type Unary = InputUnary;
+    type Unary = Unary;
     type Branch = Infallible;
     type Arrow = Infallible;
 }
 impl OutputOps for Outgoing {
     type Leaf = ();
-    type Unary = Infallible;
+    type Unary = Unary;
     type Branch = Infallible;
     type Arrow = Infallible;
 }
 type Input = InputNode<Incoming, Outgoing>;
 type Output = OutputNode<Incoming, Outgoing>;
 
-struct Scalars;
-impl Codec for Scalars {
+enum Adapter {
+    Scalars,
+    Flagged,
+}
+
+impl Adapter {
+    fn optional_encoding(
+        &self,
+        name: Ident,
+        absent_values: WireValues,
+    ) -> Result<OptionalEncoding<Type, ()>> {
+        match self {
+            Self::Scalars => Err("optional conversion is unsupported by this codec".into()),
+            // No i64 value is spare. Give presence its own 0/1 wire.
+            Self::Flagged => Ok(OptionalEncoding {
+                presence: Presence::Flag(Wire {
+                    name,
+                    kind: syn::parse_quote!(i32),
+                }),
+                metadata: (),
+                absent_values,
+            }),
+        }
+    }
+}
+
+impl Codec for Adapter {
     type InOps = Incoming;
     type OutOps = Outgoing;
     type CompileState = ();
@@ -68,11 +94,10 @@ impl Codec for Scalars {
                 active,
             )),
             Input::Unary {
-                operation: InputUnary::Optional,
+                operation: Unary::Optional,
                 child,
             } => {
-                // Composition is shared. Without input_optional(), the codec's
-                // default rejects the encoding instead of accepting a fallback.
+                // The compiler recurses into the child and guards its conversion.
                 cx.input_optional(ty, extra, active, names, cx.name(), child)
             }
             Input::Branch { operation, .. } | Input::Arrow { operation, .. } => match *operation {},
@@ -103,9 +128,13 @@ impl Codec for Scalars {
                     ValueAccess::Owned
                 },
             )),
-            Output::Unary { operation, .. }
-            | Output::Branch { operation, .. }
-            | Output::Arrow { operation, .. } => match *operation {},
+            Output::Unary {
+                operation: Unary::Optional,
+                child,
+            } => cx.output_optional(ty, extra, source, borrowed, wire, child),
+            Output::Branch { operation, .. } | Output::Arrow { operation, .. } => {
+                match *operation {}
+            }
         }
     }
 
@@ -125,6 +154,16 @@ impl Codec for Scalars {
             r.ty.clone(),
         )
     }
+    fn input_optional(&self, r: InputOptional<'_, Self>) -> Result<OptionalEncoding<Type, ()>> {
+        self.optional_encoding(r.presence, vec![])
+    }
+    fn output_optional(&self, r: OutputOptional<'_, Self>) -> Result<OptionalEncoding<Type, ()>> {
+        // On absence the compiler emits flag 0. Supply the inactive payload by name.
+        let absent = boundary_wires([&*r.payload])
+            .map(|wire| (wire.name.clone(), quote!(0)))
+            .collect();
+        self.optional_encoding(r.presence, absent)
+    }
     fn output_consumes(&self, _: &Flat, _: &Type, _: &()) -> bool {
         false // i64 is copied; no allocation is transferred.
     }
@@ -141,14 +180,18 @@ impl Codec for Scalars {
         Err("source record fields are unsupported by this adapter".into())
     }
     fn finish_output(&self, plan: &mut CodecOutputPlan<Self>, _: &()) -> Result<()> {
-        // The default compile_output_root finalizes once, including unit results.
-        // A scalar returns its one wire; unit returns no wire and evaluates ().
-        plan.delivery.result = match plan.values.as_slice() {
-            [] => quote!(()),
-            [(_, value)] => value.clone(),
-            _ => return Err("multiple result wires are unsupported by this adapter".into()),
-        };
+        let values: Vec<_> = plan.values.iter().map(|(_, value)| value).collect();
+        plan.delivery.result = delivery(&values);
         Ok(())
+    }
+}
+
+// Use the same layout for the result expression and wrapper return type.
+// Zero wires give (), one stays scalar, and a flag and payload form a pair.
+fn delivery(items: &[impl quote::ToTokens]) -> TokenStream {
+    match items {
+        [one] => quote!(#one),
+        _ => quote!((#(#items),*)),
     }
 }
 
@@ -159,12 +202,18 @@ fn require_scalar(ty: &Type, representation: Representation) -> Result<()> {
     Ok(())
 }
 
-fn bridge(flat: &Flat, name: &str, inputs: Vec<Input>, output: Output) -> Result<TokenStream> {
+fn bridge(
+    adapter: &Adapter,
+    flat: &Flat,
+    name: &str,
+    inputs: Vec<Input>,
+    output: Output,
+) -> Result<TokenStream> {
     let resolved = ResolvedCall {
         inputs: inputs.into_iter().map(ResolvedSlot::Tree).collect(),
         output: ResolvedSlot::Tree(output),
     };
-    let prepared = compile_call(flat, &Scalars, name, resolved, &())?;
+    let prepared = compile_call(flat, adapter, name, resolved, &())?;
     let source = flat.function(name)?;
     let export = format_ident!("bridge_{name}");
     // The prepared call borrows the authoritative signature, with no slot edits.
@@ -176,8 +225,17 @@ fn bridge(flat: &Flat, name: &str, inputs: Vec<Input>, output: Output) -> Result
         let ty = wire.rust_type();
         quote!(#name: #ty)
     });
-    let result = &source.ret.ty;
-    let body = emit_call(&view, &(), &format_ident!("_source_result"), result, &names)?;
+    let types: Vec<_> = boundary_wires([&view.ret.slot.outcomes.success])
+        .map(Wire::rust_type)
+        .collect();
+    let result = syn::parse2(delivery(&types)).map_err(|e| e.to_string())?;
+    let body = emit_call(
+        &view,
+        &(),
+        &format_ident!("_source_result"),
+        &result,
+        &names,
+    )?;
     Ok(quote! {
         fn #export(#(#params),*) -> Result<#result, String> { #body }
     })
@@ -193,7 +251,12 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         "pub fn add(a:i64,b:i64)->i64 { a+b }
          pub fn observe(value:i64) { assert_eq!(value,42); }
          pub fn unit(value:()) { assert_eq!(value,()); }
-         pub fn maybe(value:Option<i64>)->i64 { value.unwrap_or(0) }",
+         pub fn maybe(value:Option<i64>)->i64 { value.unwrap_or(0) }
+         pub fn checked(case:i64, value:Option<i64>)->Option<i64> {
+             let expected = [None, Some(0), Some(i64::MIN), Some(i64::MAX)][case as usize];
+             assert_eq!(value, expected);
+             expected
+         }",
     )?;
     let flat = Flat::parse(
         source
@@ -203,28 +266,54 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             .map(|item| (item, Default::default())),
     )?;
     let add = bridge(
+        &Adapter::Scalars,
         &flat,
         "add",
         vec![Input::Leaf(()), Input::Leaf(())],
         Output::Leaf(()),
     )?;
-    let observe = bridge(&flat, "observe", vec![Input::Leaf(())], Output::None)?;
-    let unit = bridge(&flat, "unit", vec![Input::None], Output::None)?;
+    let observe = bridge(
+        &Adapter::Scalars,
+        &flat,
+        "observe",
+        vec![Input::Leaf(())],
+        Output::None,
+    )?;
+    let unit = bridge(
+        &Adapter::Scalars,
+        &flat,
+        "unit",
+        vec![Input::None],
+        Output::None,
+    )?;
+    let optional = Input::Unary {
+        operation: Unary::Optional,
+        child: Box::new(Input::Leaf(())),
+    };
     let rejection = bridge(
+        &Adapter::Scalars,
         &flat,
         "maybe",
-        vec![Input::Unary {
-            operation: InputUnary::Optional,
-            child: Box::new(Input::Leaf(())),
-        }],
+        vec![optional.clone()],
         Output::Leaf(()),
     )
-    .expect_err("optional input encoding must remain unsupported");
-    assert!(
-        rejection.contains("optional conversion is unsupported by this codec"),
-        "{rejection}"
+    .expect_err("scalar mode must reject optional input");
+    assert_eq!(
+        rejection,
+        "function `maybe` parameter `value`: optional conversion is unsupported by this codec"
     );
     println!("expected rejection for maybe's optional input: {rejection}");
+
+    let checked = bridge(
+        &Adapter::Flagged,
+        &flat,
+        "checked",
+        vec![Input::Leaf(()), optional],
+        Output::Unary {
+            operation: Unary::Optional,
+            child: Box::new(Output::Leaf(())),
+        },
+    )?;
 
     let generated = output.join("generated.rs");
     std::fs::write(
@@ -234,11 +323,21 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             #add
             #observe
             #unit
+            #checked
             fn main() {
                 assert_eq!(bridge_add(20, 22).unwrap(), 42);
                 bridge_observe(42).unwrap();
                 bridge_unit().unwrap();
                 println!("generated scalar/unit assertions passed");
+
+                // checked verifies the decoded value against the independent case number.
+                // Compare the actual wires directly, including the inactive payload.
+                assert_eq!(bridge_checked(0, 0, 99).unwrap(), (0, 0));
+                assert_eq!(bridge_checked(1, 1, 0).unwrap(), (1, 0));
+                assert_eq!(bridge_checked(2, 1, i64::MIN).unwrap(), (1, i64::MIN));
+                assert_eq!(bridge_checked(3, 1, i64::MAX).unwrap(), (1, i64::MAX));
+                assert_eq!(bridge_checked(0, 2, 0).unwrap_err(), "invalid option presence");
+                println!("generated optional input/output and invalid flag assertions passed");
             }
         })?,
     )?;

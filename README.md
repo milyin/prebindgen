@@ -42,9 +42,10 @@ comments may predate support for the same shapes in other fixtures.
 
 Language-adapter authors can start with the separate
 [minimal public-API adapter](examples/adapter-minimal/README.md). It compiles and
-runs emitted Rust for `i64`/unit calls and checks an unsupported optional-input
-recipe. Its independent workspace is run explicitly rather than by root workspace
-checks; the [adapter guide](docs/declaration-codec.md) explains the next contracts.
+runs emitted Rust for `i64`, unit and `Option<i64>` calls. Scalar mode also checks
+the diagnostic for unsupported optional input. Pull request CI runs this separate
+workspace explicitly. The [adapter guide](docs/declaration-codec.md) explains
+how to extend it.
 
 | Example | Currently active |
 |---|---|
@@ -2483,8 +2484,9 @@ Clippy check also detects undocumented public additions.
 ## Build and verify
 
 Rust 1.85+, a C compiler, JDK 11+ and a Kotlin compiler are needed for all checks.
-Build once online to fetch dependencies; the boundary script then uses offline
-Cargo builds.
+Build the root workspace once online to fetch its dependencies. The boundary
+script fetches the separate adapter example’s dependencies before running it
+offline.
 
 ```sh
 cargo test --workspace
@@ -2494,7 +2496,7 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 python3 examples/check.py
 ```
 
-The script builds every example and runs both C and both JNI smoke clients,
+The script runs the standalone Rust adapter, then both C and both JNI smoke clients,
 including every primitive at boundary values, JNI invalid unsigned/Unicode/128-bit
 inputs, restored Payload fields, string round trips, byte-vector constructors, consumed handles,
 selector arms, field projections, builder rollback, output preservation and
