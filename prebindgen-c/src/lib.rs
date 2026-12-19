@@ -287,6 +287,31 @@ impl Codec for CCodec {
 
         sequence::input(wire, length, index, element)
     }
+    fn collected_sequence_output(
+        &self,
+        request: &SequenceOutputRequest<'_, Self>,
+    ) -> Result<Option<prebindgen_declarations::SequenceOutput<CWire, COutputWireContainer>>> {
+        if request.representation != Representation::Ordinary
+            || request.delivery == prebindgen_declarations::SequenceDelivery::Callback
+            || !matches!(
+                request.element,
+                prebindgen_conversions::WireNode::Branch {
+                    meta: COutputWireBranch::Fields | COutputWireBranch::Values,
+                    ..
+                }
+            )
+        {
+            return Ok(None);
+        }
+        sequence::output(
+            request.wire.clone(),
+            request.length.clone(),
+            request.element,
+            request.values,
+            true,
+        )
+        .map(Some)
+    }
     fn sequence_output(
         &self,
         request: SequenceOutputRequest<'_, Self>,
@@ -309,7 +334,7 @@ impl Codec for CCodec {
         match delivery {
             prebindgen_declarations::SequenceDelivery::Auto
             | prebindgen_declarations::SequenceDelivery::Value => {
-                sequence::output(wire, length, element, values)
+                sequence::output(wire, length, element, values, false)
             }
             prebindgen_declarations::SequenceDelivery::Callback => {
                 sequence::callback_output(wire, values, element, length)

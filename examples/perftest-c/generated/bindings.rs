@@ -6492,72 +6492,86 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                                 });
                             }
                         }
-                        let mut callback_arg_0_w4 = unsafe {
-                            ::prebindgen_runtime::OutputRows::<
-                                __PbRow_callback_b98c737eadfea95e_callback_arg_0_w4,
-                            >::new(callback_arg_0_w6, callback_arg_0_w4_release_row)
-                        };
-                        for (callback_arg_0_w7, callback_arg_0_w5) in ::core::iter::Iterator::enumerate(
-                            ::core::iter::IntoIterator::into_iter(
-                                callback_arg_0_w4_source,
-                            ),
-                        ) {
-                            let callback_arg_0_w8 = perftest_flat::c_output_first(
-                                &callback_arg_0_w5,
-                            );
-                            let callback_arg_0_w9: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                                Box::new(callback_arg_0_w8),
-                            );
-                            let callback_arg_0_w9_owner = __PbOutputOwner(
-                                callback_arg_0_w9,
-                            );
-                            let callback_arg_0_w10 = perftest_flat::c_output_label(
-                                &callback_arg_0_w5,
-                            );
-                            let callback_arg_0_w11 = __PbOwned_owned_string::guard(
-                                callback_arg_0_w10,
-                            );
-                            let callback_arg_0_w12 = perftest_flat::c_output_second(
-                                &callback_arg_0_w5,
-                            );
-                            let callback_arg_0_w13: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                                Box::new(callback_arg_0_w12),
-                            );
-                            let callback_arg_0_w13_owner = __PbOutputOwner(
-                                callback_arg_0_w13,
-                            );
-                            unsafe {
-                                callback_arg_0_w4
-                                    .write_next(__PbRow_callback_b98c737eadfea95e_callback_arg_0_w4 {
+                        #[repr(transparent)]
+                        #[allow(non_camel_case_types)]
+                        struct __PbGuard_callback_arg_0_w4(
+                            __PbRow_callback_b98c737eadfea95e_callback_arg_0_w4,
+                        );
+                        impl ::core::ops::Drop for __PbGuard_callback_arg_0_w4 {
+                            fn drop(&mut self) {
+                                unsafe {
+                                    callback_arg_0_w4_release_row(&self.0);
+                                }
+                            }
+                        }
+                        let callback_arg_0_w4 = ::core::iter::Iterator::collect::<
+                            ::std::vec::Vec<_>,
+                        >(
+                            ::core::iter::Iterator::map(
+                                ::core::iter::Iterator::enumerate(
+                                    ::core::iter::IntoIterator::into_iter(
+                                        callback_arg_0_w4_source,
+                                    ),
+                                ),
+                                |(callback_arg_0_w7, callback_arg_0_w5)| {
+                                    let callback_arg_0_w8 = perftest_flat::c_output_first(
+                                        &callback_arg_0_w5,
+                                    );
+                                    let callback_arg_0_w9: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                                        Box::new(callback_arg_0_w8),
+                                    );
+                                    let callback_arg_0_w9_owner = __PbOutputOwner(
+                                        callback_arg_0_w9,
+                                    );
+                                    let callback_arg_0_w10 = perftest_flat::c_output_label(
+                                        &callback_arg_0_w5,
+                                    );
+                                    let callback_arg_0_w11 = __PbOwned_owned_string::guard(
+                                        callback_arg_0_w10,
+                                    );
+                                    let callback_arg_0_w12 = perftest_flat::c_output_second(
+                                        &callback_arg_0_w5,
+                                    );
+                                    let callback_arg_0_w13: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                                        Box::new(callback_arg_0_w12),
+                                    );
+                                    let callback_arg_0_w13_owner = __PbOutputOwner(
+                                        callback_arg_0_w13,
+                                    );
+                                    let row = __PbRow_callback_b98c737eadfea95e_callback_arg_0_w4 {
                                         v0: callback_arg_0_w9,
                                         v1: callback_arg_0_w11.0,
                                         v2: callback_arg_0_w13,
-                                    });
-                            }
-                            #[allow(
-                                clippy::redundant_closure_call,
-                                clippy::let_unit_value,
-                                clippy::unused_unit
-                            )]
-                            let _: () = (|| -> () {
-                                ::core::mem::forget(callback_arg_0_w9_owner);
-                                ::core::mem::forget(callback_arg_0_w11);
-                                ::core::mem::forget(callback_arg_0_w13_owner);
-                            })();
-                            unsafe {
-                                callback_arg_0_w4.commit_row();
-                            }
-                        }
+                                    };
+                                    #[allow(
+                                        clippy::redundant_closure_call,
+                                        clippy::let_unit_value,
+                                        clippy::unused_unit
+                                    )]
+                                    let _: () = (|| -> () {
+                                        ::core::mem::forget(callback_arg_0_w9_owner);
+                                        ::core::mem::forget(callback_arg_0_w11);
+                                        ::core::mem::forget(callback_arg_0_w13_owner);
+                                    })();
+                                    __PbGuard_callback_arg_0_w4(row)
+                                },
+                            ),
+                        );
+                        let callback_arg_0_w4 = __PbOutputOwner(
+                            ::std::boxed::Box::into_raw(
+                                ::std::vec::Vec::into_boxed_slice(callback_arg_0_w4),
+                            ),
+                        );
                         unsafe {
                             callback_arg_0_w0
                                 .write_next(__PbRow_callback_b98c737eadfea95e_callback_arg_0_w0 {
                                     v0: __PbRows {
-                                        data: if callback_arg_0_w4.is_empty() {
+                                        data: if callback_arg_0_w4.0.len() == 0 {
                                             ::core::ptr::null()
                                         } else {
-                                            callback_arg_0_w4.as_ptr().cast()
+                                            callback_arg_0_w4.0.cast()
                                         },
-                                        len: callback_arg_0_w4.len(),
+                                        len: callback_arg_0_w4.0.len(),
                                     },
                                 });
                         }
@@ -6567,7 +6581,7 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                             clippy::unused_unit
                         )]
                         let _: () = (|| -> () {
-                            callback_arg_0_w4.commit();
+                            ::core::mem::forget(callback_arg_0_w4);
                         })();
                         unsafe {
                             callback_arg_0_w0.commit_row();
@@ -6776,58 +6790,70 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                         });
                     }
                 }
-                let mut ret_w6 = unsafe {
-                    ::prebindgen_runtime::OutputRows::<
-                        __PbRow_c_output_nested_ret_w6,
-                    >::new(ret_w8, ret_w6_release_row)
-                };
-                for (ret_w9, ret_w7) in ::core::iter::Iterator::enumerate(
-                    ::core::iter::IntoIterator::into_iter(ret_w6_source),
-                ) {
-                    let ret_w10 = perftest_flat::c_output_first(&ret_w7);
-                    let ret_w11: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                        Box::new(ret_w10),
-                    );
-                    let ret_w11_owner = __PbOutputOwner(ret_w11);
-                    let ret_w12 = perftest_flat::c_output_label(&ret_w7);
-                    let ret_w13 = __PbOwned_owned_string::guard(ret_w12);
-                    let ret_w14 = perftest_flat::c_output_second(&ret_w7);
-                    let ret_w15: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                        Box::new(ret_w14),
-                    );
-                    let ret_w15_owner = __PbOutputOwner(ret_w15);
-                    unsafe {
-                        ret_w6
-                            .write_next(__PbRow_c_output_nested_ret_w6 {
+                #[repr(transparent)]
+                #[allow(non_camel_case_types)]
+                struct __PbGuard_ret_w6(__PbRow_c_output_nested_ret_w6);
+                impl ::core::ops::Drop for __PbGuard_ret_w6 {
+                    fn drop(&mut self) {
+                        unsafe {
+                            ret_w6_release_row(&self.0);
+                        }
+                    }
+                }
+                let ret_w6 = ::core::iter::Iterator::collect::<
+                    ::std::vec::Vec<_>,
+                >(
+                    ::core::iter::Iterator::map(
+                        ::core::iter::Iterator::enumerate(
+                            ::core::iter::IntoIterator::into_iter(ret_w6_source),
+                        ),
+                        |(ret_w9, ret_w7)| {
+                            let ret_w10 = perftest_flat::c_output_first(&ret_w7);
+                            let ret_w11: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                                Box::new(ret_w10),
+                            );
+                            let ret_w11_owner = __PbOutputOwner(ret_w11);
+                            let ret_w12 = perftest_flat::c_output_label(&ret_w7);
+                            let ret_w13 = __PbOwned_owned_string::guard(ret_w12);
+                            let ret_w14 = perftest_flat::c_output_second(&ret_w7);
+                            let ret_w15: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                                Box::new(ret_w14),
+                            );
+                            let ret_w15_owner = __PbOutputOwner(ret_w15);
+                            let row = __PbRow_c_output_nested_ret_w6 {
                                 v0: ret_w11,
                                 v1: ret_w13.0,
                                 v2: ret_w15,
-                            });
-                    }
-                    #[allow(
-                        clippy::redundant_closure_call,
-                        clippy::let_unit_value,
-                        clippy::unused_unit
-                    )]
-                    let _: () = (|| -> () {
-                        ::core::mem::forget(ret_w11_owner);
-                        ::core::mem::forget(ret_w13);
-                        ::core::mem::forget(ret_w15_owner);
-                    })();
-                    unsafe {
-                        ret_w6.commit_row();
-                    }
-                }
+                            };
+                            #[allow(
+                                clippy::redundant_closure_call,
+                                clippy::let_unit_value,
+                                clippy::unused_unit
+                            )]
+                            let _: () = (|| -> () {
+                                ::core::mem::forget(ret_w11_owner);
+                                ::core::mem::forget(ret_w13);
+                                ::core::mem::forget(ret_w15_owner);
+                            })();
+                            __PbGuard_ret_w6(row)
+                        },
+                    ),
+                );
+                let ret_w6 = __PbOutputOwner(
+                    ::std::boxed::Box::into_raw(
+                        ::std::vec::Vec::into_boxed_slice(ret_w6),
+                    ),
+                );
                 unsafe {
                     ret_w2
                         .write_next(__PbRow_c_output_nested_ret_w2 {
                             v0: __PbRows {
-                                data: if ret_w6.is_empty() {
+                                data: if ret_w6.0.len() == 0 {
                                     ::core::ptr::null()
                                 } else {
-                                    ret_w6.as_ptr().cast()
+                                    ret_w6.0.cast()
                                 },
-                                len: ret_w6.len(),
+                                len: ret_w6.0.len(),
                             },
                         });
                 }
@@ -6837,7 +6863,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                     clippy::unused_unit
                 )]
                 let _: () = (|| -> () {
-                    ret_w6.commit();
+                    ::core::mem::forget(ret_w6);
                 })();
                 unsafe {
                     ret_w2.commit_row();
@@ -7045,48 +7071,58 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                     });
                 }
             }
-            let mut ret_w3 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_c_output_pair_ret_w3,
-                >::new(ret_w5, ret_w3_release_row)
-            };
-            for (ret_w6, ret_w4) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w3_source),
-            ) {
-                let ret_w7 = perftest_flat::c_output_first(&ret_w4);
-                let ret_w8: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w7),
-                );
-                let ret_w8_owner = __PbOutputOwner(ret_w8);
-                let ret_w9 = perftest_flat::c_output_label(&ret_w4);
-                let ret_w10 = __PbOwned_owned_string::guard(ret_w9);
-                let ret_w11 = perftest_flat::c_output_second(&ret_w4);
-                let ret_w12: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w11),
-                );
-                let ret_w12_owner = __PbOutputOwner(ret_w12);
-                unsafe {
-                    ret_w3
-                        .write_next(__PbRow_c_output_pair_ret_w3 {
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w3(__PbRow_c_output_pair_ret_w3);
+            impl ::core::ops::Drop for __PbGuard_ret_w3 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w3_release_row(&self.0);
+                    }
+                }
+            }
+            let ret_w3 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w3_source),
+                    ),
+                    |(ret_w6, ret_w4)| {
+                        let ret_w7 = perftest_flat::c_output_first(&ret_w4);
+                        let ret_w8: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w7),
+                        );
+                        let ret_w8_owner = __PbOutputOwner(ret_w8);
+                        let ret_w9 = perftest_flat::c_output_label(&ret_w4);
+                        let ret_w10 = __PbOwned_owned_string::guard(ret_w9);
+                        let ret_w11 = perftest_flat::c_output_second(&ret_w4);
+                        let ret_w12: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w11),
+                        );
+                        let ret_w12_owner = __PbOutputOwner(ret_w12);
+                        let row = __PbRow_c_output_pair_ret_w3 {
                             v0: ret_w8,
                             v1: ret_w10.0,
                             v2: ret_w12,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w8_owner);
-                    ::core::mem::forget(ret_w10);
-                    ::core::mem::forget(ret_w12_owner);
-                })();
-                unsafe {
-                    ret_w3.commit_row();
-                }
-            }
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w8_owner);
+                            ::core::mem::forget(ret_w10);
+                            ::core::mem::forget(ret_w12_owner);
+                        })();
+                        __PbGuard_ret_w3(row)
+                    },
+                ),
+            );
+            let ret_w3 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w3)),
+            );
             let ret_w13_source: ::std::vec::Vec<perftest_flat::CallbackRow> = ret_w2
                 .second;
             let ret_w15 = ::std::vec::Vec::len(&ret_w13_source);
@@ -7116,70 +7152,80 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                     });
                 }
             }
-            let mut ret_w13 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_c_output_pair_ret_w13,
-                >::new(ret_w15, ret_w13_release_row)
-            };
-            for (ret_w16, ret_w14) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w13_source),
-            ) {
-                let ret_w17 = perftest_flat::c_output_first(&ret_w14);
-                let ret_w18: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w17),
-                );
-                let ret_w18_owner = __PbOutputOwner(ret_w18);
-                let ret_w19 = perftest_flat::c_output_label(&ret_w14);
-                let ret_w20 = __PbOwned_owned_string::guard(ret_w19);
-                let ret_w21 = perftest_flat::c_output_second(&ret_w14);
-                let ret_w22: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w21),
-                );
-                let ret_w22_owner = __PbOutputOwner(ret_w22);
-                unsafe {
-                    ret_w13
-                        .write_next(__PbRow_c_output_pair_ret_w13 {
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w13(__PbRow_c_output_pair_ret_w13);
+            impl ::core::ops::Drop for __PbGuard_ret_w13 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w13_release_row(&self.0);
+                    }
+                }
+            }
+            let ret_w13 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w13_source),
+                    ),
+                    |(ret_w16, ret_w14)| {
+                        let ret_w17 = perftest_flat::c_output_first(&ret_w14);
+                        let ret_w18: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w17),
+                        );
+                        let ret_w18_owner = __PbOutputOwner(ret_w18);
+                        let ret_w19 = perftest_flat::c_output_label(&ret_w14);
+                        let ret_w20 = __PbOwned_owned_string::guard(ret_w19);
+                        let ret_w21 = perftest_flat::c_output_second(&ret_w14);
+                        let ret_w22: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w21),
+                        );
+                        let ret_w22_owner = __PbOutputOwner(ret_w22);
+                        let row = __PbRow_c_output_pair_ret_w13 {
                             v0: ret_w18,
                             v1: ret_w20.0,
                             v2: ret_w22,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w18_owner);
-                    ::core::mem::forget(ret_w20);
-                    ::core::mem::forget(ret_w22_owner);
-                })();
-                unsafe {
-                    ret_w13.commit_row();
-                }
-            }
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w18_owner);
+                            ::core::mem::forget(ret_w20);
+                            ::core::mem::forget(ret_w22_owner);
+                        })();
+                        __PbGuard_ret_w13(row)
+                    },
+                ),
+            );
+            let ret_w13 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w13)),
+            );
             let result = perftest_c_output_pair_result {
                 v0: __PbRows {
-                    data: if ret_w3.is_empty() {
+                    data: if ret_w3.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w3.as_ptr().cast()
+                        ret_w3.0.cast()
                     },
-                    len: ret_w3.len(),
+                    len: ret_w3.0.len(),
                 },
                 v1: __PbRows {
-                    data: if ret_w13.is_empty() {
+                    data: if ret_w13.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w13.as_ptr().cast()
+                        ret_w13.0.cast()
                     },
-                    len: ret_w13.len(),
+                    len: ret_w13.0.len(),
                 },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ret_w3.commit();
-                ret_w13.commit();
+                ::core::mem::forget(ret_w3);
+                ::core::mem::forget(ret_w13);
                 success_committed = true;
             };
             Ok(())
@@ -7368,61 +7414,71 @@ pub unsafe extern "C" fn perftest_c_output_rows(
                     });
                 }
             }
-            let mut ret_w2 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_c_output_rows_ret_w2,
-                >::new(ret_w4, ret_w2_release_row)
-            };
-            for (ret_w5, ret_w3) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w2_source),
-            ) {
-                let ret_w6 = perftest_flat::c_output_first(&ret_w3);
-                let ret_w7: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w6),
-                );
-                let ret_w7_owner = __PbOutputOwner(ret_w7);
-                let ret_w8 = perftest_flat::c_output_label(&ret_w3);
-                let ret_w9 = __PbOwned_owned_string::guard(ret_w8);
-                let ret_w10 = perftest_flat::c_output_second(&ret_w3);
-                let ret_w11: *mut perftest_flat::CallbackRowResource = Box::into_raw(
-                    Box::new(ret_w10),
-                );
-                let ret_w11_owner = __PbOutputOwner(ret_w11);
-                unsafe {
-                    ret_w2
-                        .write_next(__PbRow_c_output_rows_ret_w2 {
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w2(__PbRow_c_output_rows_ret_w2);
+            impl ::core::ops::Drop for __PbGuard_ret_w2 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w2_release_row(&self.0);
+                    }
+                }
+            }
+            let ret_w2 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w2_source),
+                    ),
+                    |(ret_w5, ret_w3)| {
+                        let ret_w6 = perftest_flat::c_output_first(&ret_w3);
+                        let ret_w7: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w6),
+                        );
+                        let ret_w7_owner = __PbOutputOwner(ret_w7);
+                        let ret_w8 = perftest_flat::c_output_label(&ret_w3);
+                        let ret_w9 = __PbOwned_owned_string::guard(ret_w8);
+                        let ret_w10 = perftest_flat::c_output_second(&ret_w3);
+                        let ret_w11: *mut perftest_flat::CallbackRowResource = Box::into_raw(
+                            Box::new(ret_w10),
+                        );
+                        let ret_w11_owner = __PbOutputOwner(ret_w11);
+                        let row = __PbRow_c_output_rows_ret_w2 {
                             v0: ret_w7,
                             v1: ret_w9.0,
                             v2: ret_w11,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w7_owner);
-                    ::core::mem::forget(ret_w9);
-                    ::core::mem::forget(ret_w11_owner);
-                })();
-                unsafe {
-                    ret_w2.commit_row();
-                }
-            }
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w7_owner);
+                            ::core::mem::forget(ret_w9);
+                            ::core::mem::forget(ret_w11_owner);
+                        })();
+                        __PbGuard_ret_w2(row)
+                    },
+                ),
+            );
+            let ret_w2 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w2)),
+            );
             let result = perftest_c_output_rows_result {
                 v0: __PbRows {
-                    data: if ret_w2.is_empty() {
+                    data: if ret_w2.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w2.as_ptr().cast()
+                        ret_w2.0.cast()
                     },
-                    len: ret_w2.len(),
+                    len: ret_w2.0.len(),
                 },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ret_w2.commit();
+                ::core::mem::forget(ret_w2);
                 success_committed = true;
             };
             Ok(())
@@ -16532,51 +16588,61 @@ pub unsafe extern "C" fn perftest_collection_make_items() -> __PbRows {
                     });
                 }
             }
-            let mut ret_w0 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_collection_make_items_ret_w0,
-                >::new(ret_w2, ret_w0_release_row)
-            };
-            for (ret_w3, ret_w1) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w0_source),
-            ) {
-                let ret_w4 = perftest_flat::collection_item_into(ret_w1);
-                let ret_w5 = ret_w4;
-                let ret_w6: *mut perftest_flat::OwnedResource = Box::into_raw(
-                    Box::new(ret_w5.resource),
-                );
-                let ret_w6_owner = __PbOutputOwner(ret_w6);
-                unsafe {
-                    ret_w0
-                        .write_next(__PbRow_collection_make_items_ret_w0 {
-                            v0: ret_w6,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w6_owner);
-                })();
-                unsafe {
-                    ret_w0.commit_row();
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w0(__PbRow_collection_make_items_ret_w0);
+            impl ::core::ops::Drop for __PbGuard_ret_w0 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w0_release_row(&self.0);
+                    }
                 }
             }
+            let ret_w0 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w0_source),
+                    ),
+                    |(ret_w3, ret_w1)| {
+                        let ret_w4 = perftest_flat::collection_item_into(ret_w1);
+                        let ret_w5 = ret_w4;
+                        let ret_w6: *mut perftest_flat::OwnedResource = Box::into_raw(
+                            Box::new(ret_w5.resource),
+                        );
+                        let ret_w6_owner = __PbOutputOwner(ret_w6);
+                        let row = __PbRow_collection_make_items_ret_w0 {
+                            v0: ret_w6,
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w6_owner);
+                        })();
+                        __PbGuard_ret_w0(row)
+                    },
+                ),
+            );
+            let ret_w0 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w0)),
+            );
             let result = perftest_collection_make_items_result {
                 v0: __PbRows {
-                    data: if ret_w0.is_empty() {
+                    data: if ret_w0.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w0.as_ptr().cast()
+                        ret_w0.0.cast()
                     },
-                    len: ret_w0.len(),
+                    len: ret_w0.0.len(),
                 },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ret_w0.commit();
+                ::core::mem::forget(ret_w0);
             };
             Ok(())
         }
@@ -20487,51 +20553,61 @@ pub unsafe extern "C" fn perftest_collection_try_make_items(
                     });
                 }
             }
-            let mut ret_w2 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_collection_try_make_items_ret_w2,
-                >::new(ret_w4, ret_w2_release_row)
-            };
-            for (ret_w5, ret_w3) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w2_source),
-            ) {
-                let ret_w6 = perftest_flat::collection_item_into(ret_w3);
-                let ret_w7 = ret_w6;
-                let ret_w8: *mut perftest_flat::OwnedResource = Box::into_raw(
-                    Box::new(ret_w7.resource),
-                );
-                let ret_w8_owner = __PbOutputOwner(ret_w8);
-                unsafe {
-                    ret_w2
-                        .write_next(__PbRow_collection_try_make_items_ret_w2 {
-                            v0: ret_w8,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w8_owner);
-                })();
-                unsafe {
-                    ret_w2.commit_row();
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w2(__PbRow_collection_try_make_items_ret_w2);
+            impl ::core::ops::Drop for __PbGuard_ret_w2 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w2_release_row(&self.0);
+                    }
                 }
             }
+            let ret_w2 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w2_source),
+                    ),
+                    |(ret_w5, ret_w3)| {
+                        let ret_w6 = perftest_flat::collection_item_into(ret_w3);
+                        let ret_w7 = ret_w6;
+                        let ret_w8: *mut perftest_flat::OwnedResource = Box::into_raw(
+                            Box::new(ret_w7.resource),
+                        );
+                        let ret_w8_owner = __PbOutputOwner(ret_w8);
+                        let row = __PbRow_collection_try_make_items_ret_w2 {
+                            v0: ret_w8,
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w8_owner);
+                        })();
+                        __PbGuard_ret_w2(row)
+                    },
+                ),
+            );
+            let ret_w2 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w2)),
+            );
             let result = perftest_collection_try_make_items_result {
                 v0: __PbRows {
-                    data: if ret_w2.is_empty() {
+                    data: if ret_w2.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w2.as_ptr().cast()
+                        ret_w2.0.cast()
                     },
-                    len: ret_w2.len(),
+                    len: ret_w2.0.len(),
                 },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ret_w2.commit();
+                ::core::mem::forget(ret_w2);
                 success_committed = true;
             };
             Ok(())
@@ -32049,58 +32125,70 @@ pub unsafe extern "C" fn perftest_storage_get_vec(
                 let ret_w2_source: ::std::vec::Vec<perftest_flat::Payload> = ret_w1;
                 let ret_w4 = ::std::vec::Vec::len(&ret_w2_source);
                 unsafe fn ret_w2_release_row(row: &__PbRow_storage_get_vec_ret_w2) {}
-                let mut ret_w2 = unsafe {
-                    ::prebindgen_runtime::OutputRows::<
-                        __PbRow_storage_get_vec_ret_w2,
-                    >::new(ret_w4, ret_w2_release_row)
-                };
-                for (ret_w5, ret_w3) in ::core::iter::Iterator::enumerate(
-                    ::core::iter::IntoIterator::into_iter(ret_w2_source),
-                ) {
-                    let ret_w6 = perftest_flat::payload_to_struct(&ret_w3);
-                    let ret_w7 = &(ret_w6);
-                    let ret_w8: &i64 = &ret_w7.id;
-                    let ret_w8 = *ret_w8;
-                    let ret_w9: &i32 = &ret_w7.seq;
-                    let ret_w9 = *ret_w9;
-                    let ret_w10: &f64 = &ret_w7.value;
-                    let ret_w10 = *ret_w10;
-                    let ret_w11: &bool = &ret_w7.flag;
-                    let ret_w11 = u8::from(*ret_w11);
-                    unsafe {
-                        ret_w2
-                            .write_next(__PbRow_storage_get_vec_ret_w2 {
+                #[repr(transparent)]
+                #[allow(non_camel_case_types)]
+                struct __PbGuard_ret_w2(__PbRow_storage_get_vec_ret_w2);
+                impl ::core::ops::Drop for __PbGuard_ret_w2 {
+                    fn drop(&mut self) {
+                        unsafe {
+                            ret_w2_release_row(&self.0);
+                        }
+                    }
+                }
+                let ret_w2 = ::core::iter::Iterator::collect::<
+                    ::std::vec::Vec<_>,
+                >(
+                    ::core::iter::Iterator::map(
+                        ::core::iter::Iterator::enumerate(
+                            ::core::iter::IntoIterator::into_iter(ret_w2_source),
+                        ),
+                        |(ret_w5, ret_w3)| {
+                            let ret_w6 = perftest_flat::payload_to_struct(&ret_w3);
+                            let ret_w7 = &(ret_w6);
+                            let ret_w8: &i64 = &ret_w7.id;
+                            let ret_w8 = *ret_w8;
+                            let ret_w9: &i32 = &ret_w7.seq;
+                            let ret_w9 = *ret_w9;
+                            let ret_w10: &f64 = &ret_w7.value;
+                            let ret_w10 = *ret_w10;
+                            let ret_w11: &bool = &ret_w7.flag;
+                            let ret_w11 = u8::from(*ret_w11);
+                            let row = __PbRow_storage_get_vec_ret_w2 {
                                 v0: ret_w8,
                                 v1: ret_w9,
                                 v2: ret_w10,
                                 v3: ret_w11,
-                            });
-                    }
-                    #[allow(
-                        clippy::redundant_closure_call,
-                        clippy::let_unit_value,
-                        clippy::unused_unit
-                    )]
-                    let _: () = (|| -> () {})();
-                    unsafe {
-                        ret_w2.commit_row();
-                    }
-                }
+                            };
+                            #[allow(
+                                clippy::redundant_closure_call,
+                                clippy::let_unit_value,
+                                clippy::unused_unit
+                            )]
+                            let _: () = (|| -> () {})();
+                            __PbGuard_ret_w2(row)
+                        },
+                    ),
+                );
+                let ret_w2 = __PbOutputOwner(
+                    ::std::boxed::Box::into_raw(
+                        ::std::vec::Vec::into_boxed_slice(ret_w2),
+                    ),
+                );
                 let ret_w0_values = (
                     __PbRows {
-                        data: if ret_w2.is_empty() {
+                        data: if ret_w2.0.len() == 0 {
                             ::core::ptr::null()
                         } else {
-                            ret_w2.as_ptr().cast()
+                            ret_w2.0.cast()
                         },
-                        len: ret_w2.len(),
+                        len: ret_w2.0.len(),
                     },
                 );
                 (
                     1i32,
                     ret_w0_values,
                     Some(move || {
-                        ret_w2.commit();
+                        ::core::mem::forget(ret_w2);
                     }),
                 )
             } else {

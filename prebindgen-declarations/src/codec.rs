@@ -225,6 +225,18 @@ pub trait Codec {
     ) -> Result<SequenceOutput<CodecOutputWire<Self>, CodecOutputContainer<Self>>> {
         Err("collections are unsupported by this codec".into())
     }
+    /// Optionally collect an owned vector with infallible element conversion.
+    /// The shared loop maps each element to the expression ending `store` and
+    /// binds the resulting Vec to `request.wire` before `finish`. This lets
+    /// Rust reuse the source allocation. Each mapped value must own its
+    /// resources on unwind until final delivery. Requires `commit_each` and
+    /// an infallible transport. Returning None keeps the ordinary loop.
+    fn collected_sequence_output(
+        &self,
+        _request: &SequenceOutputRequest<'_, Self>,
+    ) -> Result<Option<SequenceOutput<CodecOutputWire<Self>, CodecOutputContainer<Self>>>> {
+        Ok(None)
+    }
     /// Prepare matching source-error wires and propagation. The default preserves
     /// mapped String errors without requiring a complete typed-error implementation.
     fn source_error(&self, request: SourceError<'_, Self>) -> Result<SourceErrorPlan<Self>> {
