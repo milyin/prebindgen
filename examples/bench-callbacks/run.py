@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Release JNI callback microbenchmark with a selectable generator checkout."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -59,7 +60,9 @@ edition="2021"
 shutil.copyfile(FIXTURE / "flat.rs", project / "flat/src/lib.rs")
 (project / "flat/build.rs").write_text("fn main(){prebindgen::init_prebindgen_out_dir();}\n")
 (project / "src/lib.rs").write_text('include!(concat!(env!("OUT_DIR"),"/bindings.rs"));\n')
-(project / "build.rs").write_text((FIXTURE / "bindings.rs").read_text().replace("DECLARATIONS_CRATE", declarations.replace("-", "_")))
+# Develop needs the JNI-specific function options. 0.5.1 exposes fun! in the registry.
+fun_crate = "prebindgen_jni" if declarations == "prebindgen-declarations" else "prebindgen_registry"
+(project / "build.rs").write_text((FIXTURE / "bindings.rs").read_text().replace("FUN_CRATE", fun_crate))
 env = dict(os.environ, CARGO_TARGET_DIR=str(output / "target"))
 print(f"Building {checkout}; results in {output}", flush=True)
 with (output / "cargo.jsonl").open("w") as log:
@@ -68,6 +71,15 @@ messages = [json.loads(line) for line in (output / "cargo.jsonl").read_text().sp
 out = next(Path(m["out_dir"]) for m in messages if m.get("reason") == "build-script-executed" and m["package_id"].endswith("#callback-bench@0.1.0"))
 jar = output / "bench.jar"
 subprocess.run([os.environ.get("KOTLINC", "kotlinc"), *map(str, sorted((out / "kotlin").rglob("*.kt"))), str(FIXTURE / "CallbackBench.kt"), "-include-runtime", "-d", str(jar)], check=True)
+validation = subprocess.run([
+    "java", "-Xcheck:jni", "-Xms256m", "-Xmx256m", f"-Djava.library.path={output / 'target/release'}",
+    "-jar", str(jar), "check",
+], capture_output=True, text=True)
+log = validation.stdout + validation.stderr
+(output / "check.log").write_text(log)
+validation.check_returncode()
+if "CHECK OK" not in validation.stdout.splitlines() or "WARNING" in log:
+    raise RuntimeError("JNI validation failed, see check.log")
 samples = {case: [] for case in ("scalar", "record", "owned")}
 for trial in range(args.jvms):
     result = subprocess.run(["java", "-Xms256m", "-Xmx256m", f"-Djava.library.path={output / 'target/release'}", "-jar", str(jar), str(args.iterations), str(args.warmup), str(args.batches)], text=True, capture_output=True)
@@ -89,6 +101,10 @@ report = {
     "checkout": str(checkout),
     "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
     "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=checkout)),
+    "cargo_lock_sha256": hashlib.sha256((project / "Cargo.lock").read_bytes()).hexdigest(),
+    "fixture_sha256": hashlib.sha256(b"".join(
+        (FIXTURE / name).read_bytes() for name in ("flat.rs", "bindings.rs", "CallbackBench.kt")
+    )).hexdigest(),
     "profile": "release",
     "profile_environment": {key: value for key, value in os.environ.items() if key.startswith("CARGO_PROFILE_RELEASE_") or key in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS")},
     "rustc": subprocess.check_output(["rustc", "--version"], text=True).strip(),
