@@ -65,6 +65,46 @@ static void check_inline_owners(void) {
     puts("C inline owners PASS: retained allocation/capacity, views, typed drop, moves, callbacks and rollback");
 }
 
+static void check_payload(const owner_payload *payload, int64_t id, int32_t seq,
+                          double value, uint8_t flag) {
+    int32_t actual_seq;
+    double actual_value;
+    uint8_t actual_flag;
+    assert(owner_payload_to_struct(payload, &actual_seq, &actual_value, &actual_flag) == id);
+    assert(actual_seq == seq && actual_value == value && actual_flag == flag);
+}
+
+static void check_initialized_storage(void) {
+    owner_storage *storage = owner_storage_new();
+    owner_payload slot = owner_payload_new(99, 9, -1.5, 0);
+    assert(!owner_storage_get_into_init(storage, &slot));
+    check_payload(&slot, 99, 9, -1.5, 0);
+
+    owner_payload caller = owner_payload_new(8, 41, 2.5, 1);
+    owner_storage_put_by_read(storage, &caller);
+    check_payload(&caller, 8, 41, 2.5, 1);
+    assert(owner_storage_get_into_init(storage, &slot));
+    check_payload(&slot, 8, 41, 2.5, 1);
+
+    /* A stale copy from the shared read must not pass the update check. */
+    owner_storage_put_by_take(storage, 7, 3, 0.5, 0);
+    assert(owner_storage_get_into_init(storage, &slot));
+    check_payload(&slot, 7, 3, 0.5, 0);
+
+    owner_storage_put_by_read_and_update(storage, &caller);
+    check_payload(&caller, 8, 42, 2.5, 1);
+    assert(owner_storage_get_into_init(storage, &slot));
+    check_payload(&slot, 8, 41, 2.5, 1);
+    assert(owner_payload_take_id(&slot) == 8);
+
+    assert(owner_storage_get_into_uninit(storage, &slot));
+    check_payload(&slot, 8, 41, 2.5, 1);
+    owner_drop_payload(&slot);
+    owner_drop_payload(&caller);
+    owner_drop_storage(storage);
+    puts("C initialized storage PASS: shared read, in-place update, replacement and reuse");
+}
+
 static void check_uninit_storage(void) {
     owner_storage *storage = owner_storage_new();
     owner_payload untouched;
