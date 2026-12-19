@@ -12,14 +12,16 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--variant", action="append", required=True, metavar="NAME=DIRECTORY")
 parser.add_argument("--output", required=True, type=Path)
 parser.add_argument("--jvms", type=int, help="JVMs per variant; defaults to two complete rotations")
-parser.add_argument("--calls", action="store_true", help="time ordinary calls instead of callbacks")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--directions", action="store_true", help="time one-way list controls")
+mode.add_argument("--calls", action="store_true", help="time ordinary calls instead of callbacks")
 parser.add_argument("--iterations", type=int, default=200000)
 parser.add_argument("--warmup", type=int, default=10)
 parser.add_argument("--batches", type=int, default=9)
 args = parser.parse_args()
 if min(args.iterations, args.warmup, args.batches) < 1:
     parser.error("all measurement counts must be positive")
-if args.calls and args.iterations % 16:
+if (args.calls or args.directions) and args.iterations % 16:
     parser.error("ordinary calls require a multiple of 16 iterations")
 variants = {}
 for value in args.variant:
@@ -70,7 +72,10 @@ for name, source in sources.items():
         if source["build"][key] != reference[key]:
             parser.error(f"{name} differs in {key}; use matching tools and profile settings")
 output.mkdir(parents=True)
-if args.calls:
+if args.directions:
+    counts = dict.fromkeys(("batchInNull", "batchInString", "batchOutNull", "batchOutString"), args.iterations // 16)
+    total = sum(counts.values())
+elif args.calls:
     counts = {"echo": args.iterations, "payloadNull": args.iterations, "payloadString": args.iterations,
               "batchNull": args.iterations // 16, "batchString": args.iterations // 16}
     total = sum(counts.values())
@@ -92,7 +97,7 @@ for trial in range(args.jvms):
             "java", "-Xms256m", "-Xmx256m",
             f"-Djava.library.path={directory / 'target/release'}", "-jar", str(directory / "bench.jar"),
             str(args.iterations), str(args.warmup), str(args.batches),
-            *(["calls"] if args.calls else []),
+            *(["directions"] if args.directions else ["calls"] if args.calls else []),
         ], capture_output=True, text=True)
         (output / f"run-{trial}-{name}.log").write_text(result.stdout + result.stderr)
         result.check_returncode()
@@ -117,7 +122,7 @@ for trial in range(args.jvms):
 for name, directory in variants.items():
     if any(sources[name][key] != value for key, value in artifacts(directory).items()):
         raise RuntimeError(f"benchmark artifact changed while measuring {name}")
-unit = "ns_per_call" if args.calls else "ns_per_callback"
+unit = "ns_per_call" if args.calls or args.directions else "ns_per_callback"
 report = {
     "variants": sources,
     "java": java, "heap": ["-Xms256m", "-Xmx256m"], "operations_per_batch": counts,

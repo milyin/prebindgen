@@ -89,3 +89,32 @@ pub fn echo_payload(value: Payload) -> Payload {
 pub fn echo_batch(values: Vec<Payload>) -> Vec<Payload> {
     values
 }
+
+// One-way controls use the same owned rows as the ordinary call cases.
+#[prebindgen]
+pub fn take_batch(values: Vec<Payload>) -> i64 {
+    std::hint::black_box(&values);
+    values.len() as i64
+}
+
+#[prebindgen]
+pub fn make_batch(labeled: bool) -> Vec<Payload> {
+    static ROWS: std::sync::OnceLock<[Vec<Payload>; 2]> = std::sync::OnceLock::new();
+    let rows = ROWS.get_or_init(|| {
+        [false, true].map(|present| {
+            (0..16)
+                .map(|seq| {
+                    let id = 1000 + i64::from(seq);
+                    Payload {
+                        id,
+                        seq,
+                        value: f64::from(seq) + 0.5,
+                        flag: seq % 2 == 0,
+                        label: present.then(|| format!("payload-{id}")),
+                    }
+                })
+                .collect()
+        })
+    });
+    rows[labeled as usize].clone()
+}
