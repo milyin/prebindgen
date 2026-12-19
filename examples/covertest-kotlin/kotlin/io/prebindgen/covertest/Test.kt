@@ -84,13 +84,13 @@ fun main(args: Array<String>) {
     check(storage.isClosed)
     storage.close()
     for (bytes in listOf(byteArrayOf(), byteArrayOf(0, 127, -128, -1))) {
-        val blob = blobValueNew(Long.MIN_VALUE, bytes)
+        val blob = blobValueNew(Long.MIN_VALUE, bytes, emptyList())
         val echoed = blobValueEcho(blob)
         check(blob == echoed)
         check(blob.hashCode() == echoed.hashCode())
         check(blobValueEcho(blob) == blob) // value inputs remain reusable
     }
-    rejectNullPrecondition { blobValueNew(0, invalidJavaNull()) }
+    rejectNullPrecondition { blobValueNew(0, invalidJavaNull(), emptyList()) }
     for (label in listOf("", "héllo 世界", "embedded\u0000nul")) {
         val report = reportNew(42, 3.5, label) { count, total, stamp, projected, handle ->
             check(count == 42L && total == 3.5 && stamp.secs == 1L && stamp.nanos == 2L)

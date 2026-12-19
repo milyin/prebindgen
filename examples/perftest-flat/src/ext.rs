@@ -483,41 +483,40 @@ pub fn stamp_secs(s: &Stamp) -> i64 {
     s.secs
 }
 
-// A value whose equality is **array-backed** on the JVM side: a byte-array
-// field beside a nested data class.
-//
-// Kotlin arrays compare by identity, so the `Vec<u8>` field would make two
-// equal-content values compare unequal unless the binding emits content-based
-// operators. This mirrors the shape that broke downstream (a `Vec<u8>` struct
-// field), which nothing else here exercised. Two fields are enough: `id` is
-// array-backed and the nested [`Stamp`] — which itself crosses as its scalar
-// fields — is not, so both comparison branches are covered, and a third of
-// either kind would only repeat an emitted form.
-//
-// Field ORDER is deliberate: the array-backed fields come after `stamp`, so
-// the generated `hashCode` folds them as `31 * result + id.contentHashCode()`
-// rather than seeding the accumulator with them. That is the shape a real
-// value takes (`Timestamp(ntp64, id)`), and it is a different emitted form
-// from the array-first one.
+// Exercise ordinary, direct byte-array and nested byte-array properties together.
 #[prebindgen]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BlobValue {
     pub stamp: Stamp,
     pub id: Vec<u8>,
-    // A CONTAINER of arrays. `List<ByteArray>` inherits `ByteArray`'s
-    // identity equality just as a bare array does, so the generated operators
-    // have to dig through the container rather than stopping at the property.
-    // Unsupported field/value:     pub chunks: Vec<Vec<u8>>,
+    pub chunks: Vec<Vec<u8>>,
 }
 
-// Build a [`BlobValue`] (its equality is asserted from Kotlin).
+// Keep the two-argument constructor for C and the Kotlin selector arm.
 #[prebindgen]
-pub fn blob_value_new(secs: i64, id: Vec<u8> /* , chunks: Vec<Vec<u8>> */) -> BlobValue {
+pub fn blob_value_new(secs: i64, id: Vec<u8>) -> BlobValue {
+    blob_value_with_chunks(secs, id, Vec::new())
+}
+
+#[prebindgen]
+pub fn blob_value_with_chunks(secs: i64, id: Vec<u8>, chunks: Vec<Vec<u8>>) -> BlobValue {
     BlobValue {
         stamp: Stamp { secs, nanos: 0 },
         id,
-        // Unsupported field/value:         chunks,
+        chunks,
     }
+}
+
+// The list alone must trigger content-based operators.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChunkList {
+    pub chunks: Vec<Vec<u8>>,
+}
+
+#[prebindgen]
+pub fn chunk_list_echo(value: ChunkList) -> ChunkList {
+    value
 }
 
 // Disabled: unsupported by the current binding subset
@@ -550,13 +549,7 @@ pub fn blob_value_new(secs: i64, id: Vec<u8> /* , chunks: Vec<Vec<u8>> */) -> Bl
 //     a
 // }
 
-// Round-trip a [`BlobValue`] through the WHOLE-OBJECT input decoder.
-//
-// The binding marks this class `.jobject_input()`, so the decoder reads each
-// field off the Kotlin object by JVM descriptor — including the nested
-// [`Stamp`], whose slot is its own class rather than the scalar leaves it
-// flattens to everywhere else. Getting that descriptor wrong is a
-// `NoSuchFieldError` on the first decode.
+// Round-trip a BlobValue through the generated field conversions.
 #[prebindgen]
 pub fn blob_value_echo(value: BlobValue) -> BlobValue {
     value
