@@ -820,7 +820,7 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
     let (sizes, calls): (&[usize], usize) = if cfg!(miri) {
         (&[0, 1, 64], 3)
     } else {
-        (&[0, 1, 65536], 1000)
+        (&[0, 1, 16, 128, 129, 65536], 1000)
     };
     for &n in sizes {
         let values = (0..n).map(|i| i as i64 + 7).collect::<Vec<_>>();
@@ -862,7 +862,7 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
         });
         assert_eq!(count, 0, "{n} elements");
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
-        // An explicit temporary owns its allocation until the source call returns.
+        // Explicit copies have their own address even when they fit on the stack.
         let rows = (0..n)
             .map(|i| __PbRow_shared_input_copy_p0_w2 { v0: i as i64 + 7 })
             .collect::<Vec<_>>();
@@ -877,10 +877,11 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
                 }
             }
         });
-        assert_eq!(count, if n == 0 { 0 } else { calls });
+        let heap_calls = if n > 128 { calls } else { 0 };
+        assert_eq!(count, heap_calls);
         assert_eq!(
             ALLOCATED_BYTES.with(Cell::get),
-            n * std::mem::size_of::<i64>() * calls
+            n * std::mem::size_of::<i64>() * heap_calls
         );
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
     }

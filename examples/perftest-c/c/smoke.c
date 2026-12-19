@@ -262,10 +262,26 @@ static void check_collections(void) {
     perftest_storage *storage = perftest_storage_new();
     perftest_storage_get_vec_ret_w2_rows stored = {0};
     assert(perftest_storage_get_vec(storage, &stored) == 0);
-    perftest_storage_put_slice_p1_w2_row payloads[] = {{5, 2, 1.5, 1}, {9, -1, -2.0, 0}};
-    perftest_storage_put_slice(storage, (perftest_storage_put_slice_p1_w2_rows){payloads, 2});
-    assert(perftest_storage_get_vec(storage, &stored) == 1 && stored.len == 2 && stored.data[0].v0 == 5 && stored.data[1].v2 == -2.0);
-    perftest_storage_get_vec_ret_w2_rows_free(stored);
+    // Exercise both temporary storage paths. Reuse the same input, overwrite
+    // it after the call and check the independent clone before clearing.
+    for (size_t n = 2; n <= 128; n *= 8) {
+        perftest_storage_put_slice_p1_w2_row payloads[128];
+        for (size_t i = 0; i < n; ++i)
+            payloads[i] = (perftest_storage_put_slice_p1_w2_row){
+                5 + (int64_t)i, -(int32_t)i, 1.5 - i, i % 2};
+        for (int repeat = 0; repeat < 2; ++repeat)
+            perftest_storage_put_slice(storage, (perftest_storage_put_slice_p1_w2_rows){payloads, n});
+        memset(payloads, 0, sizeof payloads);
+        assert(perftest_storage_get_vec(storage, &stored) == 1 && stored.len == n);
+        for (size_t i = 0; i < n; ++i) {
+            perftest_storage_get_vec_ret_w2_row row = stored.data[i];
+            assert(row.v0 == 5 + (int64_t)i && row.v1 == -(int32_t)i);
+            assert(row.v2 == 1.5 - i && row.v3 == i % 2);
+        }
+        perftest_storage_get_vec_ret_w2_rows_free(stored);
+        perftest_storage_put_slice(storage, (perftest_storage_put_slice_p1_w2_rows){NULL, 0});
+        assert(perftest_storage_get_vec(storage, &stored) == 0);
+    }
     perftest_drop_storage(storage);
 
     perftest_collection_error typed;

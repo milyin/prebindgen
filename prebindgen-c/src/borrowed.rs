@@ -637,6 +637,7 @@ mod tests {
                 .build()
                 .unwrap();
             assert!(g.rust.contains("active temporary"), "{ty}");
+            assert_eq!(g.rust.contains("InputBuffer"), ty == "&[i64]", "{ty}");
         }
         let g=Cbindgen::new(model("pub struct Row{pub n:usize}pub fn new(values:Option<&String>)->Row{}pub fn inspect(values:Vec<Row>)->usize{}"))
             .expand(expand_param!(&String).reconstruct())

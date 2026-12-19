@@ -112,6 +112,9 @@ pub trait CInputConfigExt: Sized {
     /// Infer a source constructor's arguments from their defaults.
     fn call(name: impl Into<String>) -> Self;
     /// Explicitly construct owned backing storage for a borrowed input.
+    /// Reconstructing a slice row by row uses 1 KiB of scratch space per
+    /// temporary and falls back to a Vec when the rows do not fit. Each
+    /// element conversion keeps its declared ownership and allocation costs.
     fn reconstruct(self) -> Self;
     /// Append a constructor alternative.
     fn variant(self, name: impl Into<String>) -> Self;
@@ -164,9 +167,7 @@ impl CInputConfigExt for CInputConfig {
         CInputConfig::Leaf(CInputLeafOp::ConfigConstructor(name.into()))
     }
     /// Explicitly reconstruct an owned temporary for a shared-reference input.
-    /// Slices construct a Vec, str constructs a String, and sized references
-    /// construct their referent. Child recipes keep their ordinary ownership
-    /// semantics; this operation authorizes the temporary's allocation/copying.
+    /// Sized references construct their referent and str constructs a String.
     fn reconstruct(self) -> Self {
         match self {
             CInputConfig::Unary {
