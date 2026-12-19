@@ -1227,6 +1227,8 @@ fn main() {
             .class(data_class!(RowLeaf)).class(data_class!(Row2)).class(data_class!(Row4))
             .class(data_class!(Row8)).class(data_class!(Row16)).class(data_class!(Row32)).class(data_class!(Row64))
             .class(data_class!(Row127)).class(data_class!(WideRow))
+            .fun(fun!(row64_sum).expand_param("row", expand_param!(&Row64).reconstruct()))
+            .fun(fun!(row127_sum).expand_param("row", expand_param!(&Row127).reconstruct()))
             .fun(fun!(typed_rows_worker).expand_param("callback", callback!(impl Fn(Vec<CallbackRow>) + Send + Sync + 'static)
                 .name("OrdinaryCallbackRowVecCallback").expand_param(0, expand_return!(Vec<CallbackRow>).field_self())))
             .fun(fun!(typed_rows_limit).expand_return(expand_return!(Vec<Row127>).field_self_into()))

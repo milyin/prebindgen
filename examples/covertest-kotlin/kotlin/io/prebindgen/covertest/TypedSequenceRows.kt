@@ -5,6 +5,21 @@ import io.prebindgen.covertest.resources.*
 import io.prebindgen.covertest.typedrows.*
 import io.prebindgen.covertest.callbacks.*
 
+private fun checkBorrowedRowSums(values: LongArray) {
+    val leaves = values.iterator()
+    fun leaf() = RowLeaf(leaves.nextLong())
+    fun row2() = Row2(leaf(), leaf())
+    fun row4() = Row4(row2(), row2())
+    fun row8() = Row8(row4(), row4())
+    fun row16() = Row16(row8(), row8())
+    fun row32() = Row32(row16(), row16())
+    fun row64() = Row64(row32(), row32())
+
+    val row = Row127(row64(), row32(), row16(), row8(), row4(), row2(), leaf())
+    check(row64Sum(row.a) == values.take(64).sum())
+    check(row127Sum(row) == values.sum())
+}
+
 fun checkTypedSequenceRows() {
     // Zero/shared empty arrays, growth boundaries, reentry and concurrent calls.
     for (size in listOf(0, 1, 2, 3, 7, 8, 9, 10, 11, 63, 64, 65, 1025)) {
@@ -48,6 +63,14 @@ fun checkTypedSequenceRows() {
     check(ownedResourceDrops() == before + 33uL)
     retained.forEach { it.close() }
     check(ownedResourceDrops() == before + 65uL)
+
+    // The static native call takes 127 Longs (254 slots) plus one return capture.
+    checkBorrowedRowSums(LongArray(127) { 1L })
+    checkBorrowedRowSums(LongArray(127) { (1L shl 32) + it })
+    // Isolate each leaf so omissions and duplicates cannot cancel in the sum.
+    repeat(127) { index ->
+        checkBorrowedRowSums(LongArray(127).also { it[index] = 1L })
+    }
 
     // 127 Longs use all 254 constructor parameter slots. The wider row uses
     // legacy arrays; a typed enclosing row must still decode those children.

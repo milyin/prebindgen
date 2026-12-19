@@ -75743,6 +75743,2808 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1row64_1sum_1e940fba019d95f21<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f1_f0: i64,
+    p0_w2_f1_f0_f0_f0_f0_f0_f0: i64,
+    p0_w2_f1_f0_f0_f0_f0_f1_f0: i64,
+    p0_w2_f1_f0_f0_f0_f1_f0_f0: i64,
+    p0_w2_f1_f0_f0_f0_f1_f1_f0: i64,
+    p0_w2_f1_f0_f0_f1_f0_f0_f0: i64,
+    p0_w2_f1_f0_f0_f1_f0_f1_f0: i64,
+    p0_w2_f1_f0_f0_f1_f1_f0_f0: i64,
+    p0_w2_f1_f0_f0_f1_f1_f1_f0: i64,
+    p0_w2_f1_f0_f1_f0_f0_f0_f0: i64,
+    p0_w2_f1_f0_f1_f0_f0_f1_f0: i64,
+    p0_w2_f1_f0_f1_f0_f1_f0_f0: i64,
+    p0_w2_f1_f0_f1_f0_f1_f1_f0: i64,
+    p0_w2_f1_f0_f1_f1_f0_f0_f0: i64,
+    p0_w2_f1_f0_f1_f1_f0_f1_f0: i64,
+    p0_w2_f1_f0_f1_f1_f1_f0_f0: i64,
+    p0_w2_f1_f0_f1_f1_f1_f1_f0: i64,
+    p0_w2_f1_f1_f0_f0_f0_f0_f0: i64,
+    p0_w2_f1_f1_f0_f0_f0_f1_f0: i64,
+    p0_w2_f1_f1_f0_f0_f1_f0_f0: i64,
+    p0_w2_f1_f1_f0_f0_f1_f1_f0: i64,
+    p0_w2_f1_f1_f0_f1_f0_f0_f0: i64,
+    p0_w2_f1_f1_f0_f1_f0_f1_f0: i64,
+    p0_w2_f1_f1_f0_f1_f1_f0_f0: i64,
+    p0_w2_f1_f1_f0_f1_f1_f1_f0: i64,
+    p0_w2_f1_f1_f1_f0_f0_f0_f0: i64,
+    p0_w2_f1_f1_f1_f0_f0_f1_f0: i64,
+    p0_w2_f1_f1_f1_f0_f1_f0_f0: i64,
+    p0_w2_f1_f1_f1_f0_f1_f1_f0: i64,
+    p0_w2_f1_f1_f1_f1_f0_f0_f0: i64,
+    p0_w2_f1_f1_f1_f1_f0_f1_f0: i64,
+    p0_w2_f1_f1_f1_f1_f1_f0_f0: i64,
+    p0_w2_f1_f1_f1_f1_f1_f1_f0: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Row64> = None;
+            {
+                let p0_w1_f0_f0_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_field_1 = p0_w1_f0_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_field_1 = p0_w1_f0_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_field_1 = p0_w1_f0_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_field_1 = p0_w1_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_field_0 = p0_w1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_field_1 = p0_w1_f0_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f0_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_field_1 = p0_w1_f0_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f0_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_field_1 = p0_w1_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_field_1 = p0_w1_f0_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_field_1 = p0_w1_f0_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_field_1 = p0_w1_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_field_1 = p0_w1_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_field_1 = p0_w1_f0_f0_f1;
+                let p0_w1_f0_f0: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_field_1,
+                };
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_field_1 = p0_w1_f0_f1_f0_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_field_1 = p0_w1_f0_f1_f0_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_field_1 = p0_w1_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_field_1 = p0_w1_f0_f1_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_field_1 = p0_w1_f0_f1_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_field_1 = p0_w1_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_field_1 = p0_w1_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_field_0 = p0_w1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_field_1 = p0_w1_f0_f1_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_field_1 = p0_w1_f0_f1_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_field_1 = p0_w1_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_field_1 = p0_w1_f0_f1_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_field_1 = p0_w1_f0_f1_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_field_1 = p0_w1_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_field_1 = p0_w1_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_field_1 = p0_w1_f0_f1_f1;
+                let p0_w1_f0_f1: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_field_1,
+                };
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0: perftest_flat::Row32 = perftest_flat::Row32 {
+                    left: p0_w1_f0_field_0,
+                    right: p0_w1_f0_field_1,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f0_field_1 = p0_w1_f1_f0_f0_f0_f0_f1;
+                let p0_w1_f1_f0_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f1_f0_field_0 = p0_w1_f1_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f1_f1_field_0 = p0_w1_f1_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f1_field_1 = p0_w1_f1_f0_f0_f0_f1_f1;
+                let p0_w1_f1_f0_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_f0_field_1 = p0_w1_f1_f0_f0_f0_f1;
+                let p0_w1_f1_f0_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_field_0 = p0_w1_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f0_f0_field_0 = p0_w1_f1_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f0_field_0 = p0_w1_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f0_f1_field_0 = p0_w1_f1_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f0_field_1 = p0_w1_f1_f0_f0_f1_f0_f1;
+                let p0_w1_f1_f0_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f1_f0_field_0 = p0_w1_f1_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f1_field_0 = p0_w1_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f1_f1_field_0 = p0_w1_f1_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f1_field_1 = p0_w1_f1_f0_f0_f1_f1_f1;
+                let p0_w1_f1_f0_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_f1_field_1 = p0_w1_f1_f0_f0_f1_f1;
+                let p0_w1_f1_f0_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_field_1 = p0_w1_f1_f0_f0_f1;
+                let p0_w1_f1_f0_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_field_0 = p0_w1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f0_f0_field_0 = p0_w1_f1_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f0_field_0 = p0_w1_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f0_f1_field_0 = p0_w1_f1_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f0_field_1 = p0_w1_f1_f0_f1_f0_f0_f1;
+                let p0_w1_f1_f0_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_f0_field_0 = p0_w1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f1_f0_field_0 = p0_w1_f1_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f1_f1_field_0 = p0_w1_f1_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f1_field_1 = p0_w1_f1_f0_f1_f0_f1_f1;
+                let p0_w1_f1_f0_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_f0_field_1 = p0_w1_f1_f0_f1_f0_f1;
+                let p0_w1_f1_f0_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f0_f0_field_0 = p0_w1_f1_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f0_field_0 = p0_w1_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f0_field_1 = p0_w1_f1_f0_f1_f1_f0_f1;
+                let p0_w1_f1_f0_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f1_f0_field_0 = p0_w1_f1_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f1_field_1 = p0_w1_f1_f0_f1_f1_f1_f1;
+                let p0_w1_f1_f0_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_f1_field_1 = p0_w1_f1_f0_f1_f1_f1;
+                let p0_w1_f1_f0_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_field_1 = p0_w1_f1_f0_f1_f1;
+                let p0_w1_f1_f0_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_field_1 = p0_w1_f1_f0_f1;
+                let p0_w1_f1_f0: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f1_f0_field_0,
+                    right: p0_w1_f1_f0_field_1,
+                };
+                let p0_w1_f1_field_0 = p0_w1_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f0_f1_field_0 = p0_w1_f1_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f0_field_1 = p0_w1_f1_f1_f0_f0_f0_f1;
+                let p0_w1_f1_f1_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f1_f0_field_0 = p0_w1_f1_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f1_field_0 = p0_w1_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f1_f1_field_0 = p0_w1_f1_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f1_field_1 = p0_w1_f1_f1_f0_f0_f1_f1;
+                let p0_w1_f1_f1_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_f0_field_1 = p0_w1_f1_f1_f0_f0_f1;
+                let p0_w1_f1_f1_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_field_0 = p0_w1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f0_f0_field_0 = p0_w1_f1_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f0_field_0 = p0_w1_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f0_f1_field_0 = p0_w1_f1_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f0_field_1 = p0_w1_f1_f1_f0_f1_f0_f1;
+                let p0_w1_f1_f1_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f1_f0_field_0 = p0_w1_f1_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f1_field_0 = p0_w1_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f1_f1_field_0 = p0_w1_f1_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f1_field_1 = p0_w1_f1_f1_f0_f1_f1_f1;
+                let p0_w1_f1_f1_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_f1_field_1 = p0_w1_f1_f1_f0_f1_f1;
+                let p0_w1_f1_f1_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_field_1 = p0_w1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_field_0 = p0_w1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f0_f0_field_0 = p0_w1_f1_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f0_f1_field_0 = p0_w1_f1_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f0_field_1 = p0_w1_f1_f1_f1_f0_f0_f1;
+                let p0_w1_f1_f1_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f1_f0_field_0 = p0_w1_f1_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f1_f1_field_0 = p0_w1_f1_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f1_field_1 = p0_w1_f1_f1_f1_f0_f1_f1;
+                let p0_w1_f1_f1_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_f0_field_1 = p0_w1_f1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f0_field_1 = p0_w1_f1_f1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_field_1 = p0_w1_f1_f1_f1;
+                let p0_w1_f1_f1: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_field_1,
+                };
+                let p0_w1_f1_field_1 = p0_w1_f1_f1;
+                let p0_w1_f1: perftest_flat::Row32 = perftest_flat::Row32 {
+                    left: p0_w1_f1_field_0,
+                    right: p0_w1_f1_field_1,
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                let p0_w1: perftest_flat::Row64 = perftest_flat::Row64 {
+                    left: p0_w1_field_0,
+                    right: p0_w1_field_1,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::row64_sum(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w0,
+                })
+                    .j
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1row127_1sum_18720ce31e852dd1a<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0_f0_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f0_f1_f1_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f0_f1_f1_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f0_f1_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f0_f1_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f0_f1_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f0_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f0_f1_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f1_f0_f0: i64,
+    p0_w2_f0_f1_f1_f1_f1_f1_f1_f0: i64,
+    p0_w2_f1_f0_f0_f0_f0_f0_f0: i64,
+    p0_w2_f1_f0_f0_f0_f0_f1_f0: i64,
+    p0_w2_f1_f0_f0_f0_f1_f0_f0: i64,
+    p0_w2_f1_f0_f0_f0_f1_f1_f0: i64,
+    p0_w2_f1_f0_f0_f1_f0_f0_f0: i64,
+    p0_w2_f1_f0_f0_f1_f0_f1_f0: i64,
+    p0_w2_f1_f0_f0_f1_f1_f0_f0: i64,
+    p0_w2_f1_f0_f0_f1_f1_f1_f0: i64,
+    p0_w2_f1_f0_f1_f0_f0_f0_f0: i64,
+    p0_w2_f1_f0_f1_f0_f0_f1_f0: i64,
+    p0_w2_f1_f0_f1_f0_f1_f0_f0: i64,
+    p0_w2_f1_f0_f1_f0_f1_f1_f0: i64,
+    p0_w2_f1_f0_f1_f1_f0_f0_f0: i64,
+    p0_w2_f1_f0_f1_f1_f0_f1_f0: i64,
+    p0_w2_f1_f0_f1_f1_f1_f0_f0: i64,
+    p0_w2_f1_f0_f1_f1_f1_f1_f0: i64,
+    p0_w2_f1_f1_f0_f0_f0_f0_f0: i64,
+    p0_w2_f1_f1_f0_f0_f0_f1_f0: i64,
+    p0_w2_f1_f1_f0_f0_f1_f0_f0: i64,
+    p0_w2_f1_f1_f0_f0_f1_f1_f0: i64,
+    p0_w2_f1_f1_f0_f1_f0_f0_f0: i64,
+    p0_w2_f1_f1_f0_f1_f0_f1_f0: i64,
+    p0_w2_f1_f1_f0_f1_f1_f0_f0: i64,
+    p0_w2_f1_f1_f0_f1_f1_f1_f0: i64,
+    p0_w2_f1_f1_f1_f0_f0_f0_f0: i64,
+    p0_w2_f1_f1_f1_f0_f0_f1_f0: i64,
+    p0_w2_f1_f1_f1_f0_f1_f0_f0: i64,
+    p0_w2_f1_f1_f1_f0_f1_f1_f0: i64,
+    p0_w2_f1_f1_f1_f1_f0_f0_f0: i64,
+    p0_w2_f1_f1_f1_f1_f0_f1_f0: i64,
+    p0_w2_f1_f1_f1_f1_f1_f0_f0: i64,
+    p0_w2_f1_f1_f1_f1_f1_f1_f0: i64,
+    p0_w2_f2_f0_f0_f0_f0_f0: i64,
+    p0_w2_f2_f0_f0_f0_f1_f0: i64,
+    p0_w2_f2_f0_f0_f1_f0_f0: i64,
+    p0_w2_f2_f0_f0_f1_f1_f0: i64,
+    p0_w2_f2_f0_f1_f0_f0_f0: i64,
+    p0_w2_f2_f0_f1_f0_f1_f0: i64,
+    p0_w2_f2_f0_f1_f1_f0_f0: i64,
+    p0_w2_f2_f0_f1_f1_f1_f0: i64,
+    p0_w2_f2_f1_f0_f0_f0_f0: i64,
+    p0_w2_f2_f1_f0_f0_f1_f0: i64,
+    p0_w2_f2_f1_f0_f1_f0_f0: i64,
+    p0_w2_f2_f1_f0_f1_f1_f0: i64,
+    p0_w2_f2_f1_f1_f0_f0_f0: i64,
+    p0_w2_f2_f1_f1_f0_f1_f0: i64,
+    p0_w2_f2_f1_f1_f1_f0_f0: i64,
+    p0_w2_f2_f1_f1_f1_f1_f0: i64,
+    p0_w2_f3_f0_f0_f0_f0: i64,
+    p0_w2_f3_f0_f0_f1_f0: i64,
+    p0_w2_f3_f0_f1_f0_f0: i64,
+    p0_w2_f3_f0_f1_f1_f0: i64,
+    p0_w2_f3_f1_f0_f0_f0: i64,
+    p0_w2_f3_f1_f0_f1_f0: i64,
+    p0_w2_f3_f1_f1_f0_f0: i64,
+    p0_w2_f3_f1_f1_f1_f0: i64,
+    p0_w2_f4_f0_f0_f0: i64,
+    p0_w2_f4_f0_f1_f0: i64,
+    p0_w2_f4_f1_f0_f0: i64,
+    p0_w2_f4_f1_f1_f0: i64,
+    p0_w2_f5_f0_f0: i64,
+    p0_w2_f5_f1_f0: i64,
+    p0_w2_f6_f0: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Row127> = None;
+            {
+                let p0_w1_f0_f0_f0_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_f1_field_1 = p0_w1_f0_f0_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_f0_field_1 = p0_w1_f0_f0_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f0_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_f1_field_1 = p0_w1_f0_f0_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f0_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_f1_field_1 = p0_w1_f0_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_f0_field_1 = p0_w1_f0_f0_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f0_f0_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_f1_field_1 = p0_w1_f0_f0_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_f0_field_1 = p0_w1_f0_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f0_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f0_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_f0_field_1 = p0_w1_f0_f0_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f0_f0_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f0_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f0_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f0_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f0_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f0_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_f1_field_1 = p0_w1_f0_f0_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f0_f0_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_f1_field_1 = p0_w1_f0_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f0_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_f1_field_1 = p0_w1_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f0_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f0_field_1 = p0_w1_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f0: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_field_0 = p0_w1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_f0_field_1 = p0_w1_f0_f0_f1_f0_f0_f0_f1;
+                let p0_w1_f0_f0_f1_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_f1_field_1 = p0_w1_f0_f0_f1_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f1_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_f0_field_1 = p0_w1_f0_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f0_f1_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_f0_field_1 = p0_w1_f0_f0_f1_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_f1_field_1 = p0_w1_f0_f0_f1_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_f1_field_1 = p0_w1_f0_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f0_f1_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f0_field_1 = p0_w1_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f0_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f0_f1_field_0 = p0_w1_f0_f0_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_f0_field_1 = p0_w1_f0_f0_f1_f1_f0_f0_f1;
+                let p0_w1_f0_f0_f1_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_f1_field_1 = p0_w1_f0_f0_f1_f1_f0_f1_f1;
+                let p0_w1_f0_f0_f1_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_f0_field_1 = p0_w1_f0_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f0_f0_field_0 = p0_w1_f0_f0_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f0_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_f0_field_1 = p0_w1_f0_f0_f1_f1_f1_f0_f1;
+                let p0_w1_f0_f0_f1_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f1_f0_field_0 = p0_w1_f0_f0_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f0_f1_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f0_f1_f1_f1_f1_f1_field_0 = p0_w1_f0_f0_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f0_f1_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f0_f1_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_f1_field_1 = p0_w1_f0_f0_f1_f1_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f0_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_f1_field_1 = p0_w1_f0_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_f1_field_1 = p0_w1_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f0_f1_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f0_f1_field_1 = p0_w1_f0_f0_f1_f1;
+                let p0_w1_f0_f0_f1: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f0_field_1 = p0_w1_f0_f0_f1;
+                let p0_w1_f0_f0: perftest_flat::Row32 = perftest_flat::Row32 {
+                    left: p0_w1_f0_f0_field_0,
+                    right: p0_w1_f0_f0_field_1,
+                };
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_f0_field_1 = p0_w1_f0_f1_f0_f0_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_f1_field_1 = p0_w1_f0_f1_f0_f0_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_f0_field_1 = p0_w1_f0_f1_f0_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_f0_field_1 = p0_w1_f0_f1_f0_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f0_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_f1_field_1 = p0_w1_f0_f1_f0_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f0_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_f1_field_1 = p0_w1_f0_f1_f0_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f0_field_1 = p0_w1_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_f0_field_1 = p0_w1_f0_f1_f0_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f0_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_f1_field_1 = p0_w1_f0_f1_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_f0_field_1 = p0_w1_f0_f1_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f0_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_f0_field_1 = p0_w1_f0_f1_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f0_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f0_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f0_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f0_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_f1_field_1 = p0_w1_f0_f1_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f0_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_f1_field_1 = p0_w1_f0_f1_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f0_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_f1_field_1 = p0_w1_f0_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f0_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f0_field_1 = p0_w1_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f0: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_field_0 = p0_w1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_f0_field_1 = p0_w1_f0_f1_f1_f0_f0_f0_f1;
+                let p0_w1_f0_f1_f1_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_f1_field_1 = p0_w1_f0_f1_f1_f0_f0_f1_f1;
+                let p0_w1_f0_f1_f1_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_f0_field_1 = p0_w1_f0_f1_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f1_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_f0_field_1 = p0_w1_f0_f1_f1_f0_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_f1_field_1 = p0_w1_f0_f1_f1_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_f1_field_1 = p0_w1_f0_f1_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f1_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f0_field_1 = p0_w1_f0_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f0_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f0_f1_field_0 = p0_w1_f0_f1_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_f0_field_1 = p0_w1_f0_f1_f1_f1_f0_f0_f1;
+                let p0_w1_f0_f1_f1_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f0_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_f1_field_1 = p0_w1_f0_f1_f1_f1_f0_f1_f1;
+                let p0_w1_f0_f1_f1_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_f0_field_1 = p0_w1_f0_f1_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f0_f0_field_0 = p0_w1_f0_f1_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f0_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_f0_field_1 = p0_w1_f0_f1_f1_f1_f1_f0_f1;
+                let p0_w1_f0_f1_f1_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f1_f0_field_0 = p0_w1_f0_f1_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f0_f1_f1_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f0_f1_f1_f1_f1_f1_f1_field_0 = p0_w1_f0_f1_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f0_f1_f1_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f0_f1_f1_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_f1_field_1 = p0_w1_f0_f1_f1_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f0_f1_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_f1_field_1 = p0_w1_f0_f1_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f0_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_f1_field_1 = p0_w1_f0_f1_f1_f1_f1;
+                let p0_w1_f0_f1_f1_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_f1_field_1 = p0_w1_f0_f1_f1_f1;
+                let p0_w1_f0_f1_f1: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f0_f1_f1_field_0,
+                    right: p0_w1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f0_f1_field_1 = p0_w1_f0_f1_f1;
+                let p0_w1_f0_f1: perftest_flat::Row32 = perftest_flat::Row32 {
+                    left: p0_w1_f0_f1_field_0,
+                    right: p0_w1_f0_f1_field_1,
+                };
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0: perftest_flat::Row64 = perftest_flat::Row64 {
+                    left: p0_w1_f0_field_0,
+                    right: p0_w1_f0_field_1,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f0_field_1 = p0_w1_f1_f0_f0_f0_f0_f1;
+                let p0_w1_f1_f0_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_f0_field_0 = p0_w1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f1_f0_field_0 = p0_w1_f1_f0_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f0_f1_f1_field_0 = p0_w1_f1_f0_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f0_f1_field_1 = p0_w1_f1_f0_f0_f0_f1_f1;
+                let p0_w1_f1_f0_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_f0_field_1 = p0_w1_f1_f0_f0_f0_f1;
+                let p0_w1_f1_f0_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_field_0 = p0_w1_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f0_f0_field_0 = p0_w1_f1_f0_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f0_field_0 = p0_w1_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f0_f1_field_0 = p0_w1_f1_f0_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f0_field_1 = p0_w1_f1_f0_f0_f1_f0_f1;
+                let p0_w1_f1_f0_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f0_f1_field_0 = p0_w1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f1_f0_field_0 = p0_w1_f1_f0_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f1_field_0 = p0_w1_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f0_f1_f1_f1_field_0 = p0_w1_f1_f0_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f0_f1_f1_field_1 = p0_w1_f1_f0_f0_f1_f1_f1;
+                let p0_w1_f1_f0_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_f1_field_1 = p0_w1_f1_f0_f0_f1_f1;
+                let p0_w1_f1_f0_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f0_field_1 = p0_w1_f1_f0_f0_f1;
+                let p0_w1_f1_f0_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_field_0 = p0_w1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f0_f0_field_0 = p0_w1_f1_f0_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f0_field_0 = p0_w1_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f0_f1_field_0 = p0_w1_f1_f0_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f0_field_1 = p0_w1_f1_f0_f1_f0_f0_f1;
+                let p0_w1_f1_f0_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_f0_field_0 = p0_w1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f1_f0_field_0 = p0_w1_f1_f0_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f0_f1_f1_field_0 = p0_w1_f1_f0_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f0_f1_field_1 = p0_w1_f1_f0_f1_f0_f1_f1;
+                let p0_w1_f1_f0_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_f0_field_1 = p0_w1_f1_f0_f1_f0_f1;
+                let p0_w1_f1_f0_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f0_f0_field_0 = p0_w1_f1_f0_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f0_field_0 = p0_w1_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f0_f1_field_0 = p0_w1_f1_f0_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f0_field_1 = p0_w1_f1_f0_f1_f1_f0_f1;
+                let p0_w1_f1_f0_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f0_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f0_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f1_f0_field_0 = p0_w1_f1_f0_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f0_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f0_f1_f1_f1_f1_field_0 = p0_w1_f1_f0_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f0_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f0_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f0_f1_f1_f1_field_1 = p0_w1_f1_f0_f1_f1_f1_f1;
+                let p0_w1_f1_f0_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f0_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_f1_field_1 = p0_w1_f1_f0_f1_f1_f1;
+                let p0_w1_f1_f0_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f0_f1_field_1 = p0_w1_f1_f0_f1_f1;
+                let p0_w1_f1_f0_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f0_field_1 = p0_w1_f1_f0_f1;
+                let p0_w1_f1_f0: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f1_f0_field_0,
+                    right: p0_w1_f1_f0_field_1,
+                };
+                let p0_w1_f1_field_0 = p0_w1_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f0_f1_field_0 = p0_w1_f1_f1_f0_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f0_field_1 = p0_w1_f1_f1_f0_f0_f0_f1;
+                let p0_w1_f1_f1_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f1_f0_field_0 = p0_w1_f1_f1_f0_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f1_field_0 = p0_w1_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f0_f1_f1_field_0 = p0_w1_f1_f1_f0_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f0_f1_field_1 = p0_w1_f1_f1_f0_f0_f1_f1;
+                let p0_w1_f1_f1_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_f0_field_1 = p0_w1_f1_f1_f0_f0_f1;
+                let p0_w1_f1_f1_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_field_0 = p0_w1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f0_f0_field_0 = p0_w1_f1_f1_f0_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f0_field_0 = p0_w1_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f0_f1_field_0 = p0_w1_f1_f1_f0_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f0_field_1 = p0_w1_f1_f1_f0_f1_f0_f1;
+                let p0_w1_f1_f1_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f0_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f1_f0_field_0 = p0_w1_f1_f1_f0_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f1_field_0 = p0_w1_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f0_f1_f1_f1_field_0 = p0_w1_f1_f1_f0_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f0_f1_f1_field_1 = p0_w1_f1_f1_f0_f1_f1_f1;
+                let p0_w1_f1_f1_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f0_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_f1_field_1 = p0_w1_f1_f1_f0_f1_f1;
+                let p0_w1_f1_f1_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f0_field_1 = p0_w1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_field_0 = p0_w1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f0_f0_field_0 = p0_w1_f1_f1_f1_f0_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f0_f1_field_0 = p0_w1_f1_f1_f1_f0_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f0_field_1 = p0_w1_f1_f1_f1_f0_f0_f1;
+                let p0_w1_f1_f1_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f0_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f0_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f1_f0_field_0 = p0_w1_f1_f1_f1_f0_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f0_f1_f1_field_0 = p0_w1_f1_f1_f1_f0_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f0_f1_field_1 = p0_w1_f1_f1_f1_f0_f1_f1;
+                let p0_w1_f1_f1_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f0_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f0_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_f0_field_1 = p0_w1_f1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f0_f0_field_0 = p0_w1_f1_f1_f1_f1_f0_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f0_f1_field_0 = p0_w1_f1_f1_f1_f1_f0_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f0_field_1 = p0_w1_f1_f1_f1_f1_f0_f1;
+                let p0_w1_f1_f1_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f1_f0_field_0,
+                    right: p0_w1_f1_f1_f1_f1_f0_field_1,
+                };
+                let p0_w1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f1_f0_field_0 = p0_w1_f1_f1_f1_f1_f1_f0_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f1_f1_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f1_f1_f1_f1_f1_f1_field_0 = p0_w1_f1_f1_f1_f1_f1_f1_f0;
+                let p0_w1_f1_f1_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f1_f1_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f1_f1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f1_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_f1_field_1 = p0_w1_f1_f1_f1_f1;
+                let p0_w1_f1_f1_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_f1_field_1,
+                };
+                let p0_w1_f1_f1_field_1 = p0_w1_f1_f1_f1;
+                let p0_w1_f1_f1: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f1_f1_field_0,
+                    right: p0_w1_f1_f1_field_1,
+                };
+                let p0_w1_f1_field_1 = p0_w1_f1_f1;
+                let p0_w1_f1: perftest_flat::Row32 = perftest_flat::Row32 {
+                    left: p0_w1_f1_field_0,
+                    right: p0_w1_f1_field_1,
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                let p0_w1_f2_f0_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f0_f0_f0_f0,
+                );
+                let p0_w1_f2_f0_f0_f0_f0_field_0 = p0_w1_f2_f0_f0_f0_f0_f0;
+                let p0_w1_f2_f0_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f0_f0_f0_field_0,
+                };
+                let p0_w1_f2_f0_f0_f0_field_0 = p0_w1_f2_f0_f0_f0_f0;
+                let p0_w1_f2_f0_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f0_f0_f1_f0,
+                );
+                let p0_w1_f2_f0_f0_f0_f1_field_0 = p0_w1_f2_f0_f0_f0_f1_f0;
+                let p0_w1_f2_f0_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f0_f0_f1_field_0,
+                };
+                let p0_w1_f2_f0_f0_f0_field_1 = p0_w1_f2_f0_f0_f0_f1;
+                let p0_w1_f2_f0_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f0_f0_f0_field_0,
+                    right: p0_w1_f2_f0_f0_f0_field_1,
+                };
+                let p0_w1_f2_f0_f0_field_0 = p0_w1_f2_f0_f0_f0;
+                let p0_w1_f2_f0_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f0_f1_f0_f0,
+                );
+                let p0_w1_f2_f0_f0_f1_f0_field_0 = p0_w1_f2_f0_f0_f1_f0_f0;
+                let p0_w1_f2_f0_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f0_f1_f0_field_0,
+                };
+                let p0_w1_f2_f0_f0_f1_field_0 = p0_w1_f2_f0_f0_f1_f0;
+                let p0_w1_f2_f0_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f0_f1_f1_f0,
+                );
+                let p0_w1_f2_f0_f0_f1_f1_field_0 = p0_w1_f2_f0_f0_f1_f1_f0;
+                let p0_w1_f2_f0_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f0_f1_f1_field_0,
+                };
+                let p0_w1_f2_f0_f0_f1_field_1 = p0_w1_f2_f0_f0_f1_f1;
+                let p0_w1_f2_f0_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f0_f0_f1_field_0,
+                    right: p0_w1_f2_f0_f0_f1_field_1,
+                };
+                let p0_w1_f2_f0_f0_field_1 = p0_w1_f2_f0_f0_f1;
+                let p0_w1_f2_f0_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f2_f0_f0_field_0,
+                    right: p0_w1_f2_f0_f0_field_1,
+                };
+                let p0_w1_f2_f0_field_0 = p0_w1_f2_f0_f0;
+                let p0_w1_f2_f0_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f1_f0_f0_f0,
+                );
+                let p0_w1_f2_f0_f1_f0_f0_field_0 = p0_w1_f2_f0_f1_f0_f0_f0;
+                let p0_w1_f2_f0_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f1_f0_f0_field_0,
+                };
+                let p0_w1_f2_f0_f1_f0_field_0 = p0_w1_f2_f0_f1_f0_f0;
+                let p0_w1_f2_f0_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f1_f0_f1_f0,
+                );
+                let p0_w1_f2_f0_f1_f0_f1_field_0 = p0_w1_f2_f0_f1_f0_f1_f0;
+                let p0_w1_f2_f0_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f1_f0_f1_field_0,
+                };
+                let p0_w1_f2_f0_f1_f0_field_1 = p0_w1_f2_f0_f1_f0_f1;
+                let p0_w1_f2_f0_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f0_f1_f0_field_0,
+                    right: p0_w1_f2_f0_f1_f0_field_1,
+                };
+                let p0_w1_f2_f0_f1_field_0 = p0_w1_f2_f0_f1_f0;
+                let p0_w1_f2_f0_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f1_f1_f0_f0,
+                );
+                let p0_w1_f2_f0_f1_f1_f0_field_0 = p0_w1_f2_f0_f1_f1_f0_f0;
+                let p0_w1_f2_f0_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f1_f1_f0_field_0,
+                };
+                let p0_w1_f2_f0_f1_f1_field_0 = p0_w1_f2_f0_f1_f1_f0;
+                let p0_w1_f2_f0_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f0_f1_f1_f1_f0,
+                );
+                let p0_w1_f2_f0_f1_f1_f1_field_0 = p0_w1_f2_f0_f1_f1_f1_f0;
+                let p0_w1_f2_f0_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f0_f1_f1_f1_field_0,
+                };
+                let p0_w1_f2_f0_f1_f1_field_1 = p0_w1_f2_f0_f1_f1_f1;
+                let p0_w1_f2_f0_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f0_f1_f1_field_0,
+                    right: p0_w1_f2_f0_f1_f1_field_1,
+                };
+                let p0_w1_f2_f0_f1_field_1 = p0_w1_f2_f0_f1_f1;
+                let p0_w1_f2_f0_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f2_f0_f1_field_0,
+                    right: p0_w1_f2_f0_f1_field_1,
+                };
+                let p0_w1_f2_f0_field_1 = p0_w1_f2_f0_f1;
+                let p0_w1_f2_f0: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f2_f0_field_0,
+                    right: p0_w1_f2_f0_field_1,
+                };
+                let p0_w1_f2_field_0 = p0_w1_f2_f0;
+                let p0_w1_f2_f1_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f0_f0_f0_f0,
+                );
+                let p0_w1_f2_f1_f0_f0_f0_field_0 = p0_w1_f2_f1_f0_f0_f0_f0;
+                let p0_w1_f2_f1_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f0_f0_f0_field_0,
+                };
+                let p0_w1_f2_f1_f0_f0_field_0 = p0_w1_f2_f1_f0_f0_f0;
+                let p0_w1_f2_f1_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f0_f0_f1_f0,
+                );
+                let p0_w1_f2_f1_f0_f0_f1_field_0 = p0_w1_f2_f1_f0_f0_f1_f0;
+                let p0_w1_f2_f1_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f0_f0_f1_field_0,
+                };
+                let p0_w1_f2_f1_f0_f0_field_1 = p0_w1_f2_f1_f0_f0_f1;
+                let p0_w1_f2_f1_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f1_f0_f0_field_0,
+                    right: p0_w1_f2_f1_f0_f0_field_1,
+                };
+                let p0_w1_f2_f1_f0_field_0 = p0_w1_f2_f1_f0_f0;
+                let p0_w1_f2_f1_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f0_f1_f0_f0,
+                );
+                let p0_w1_f2_f1_f0_f1_f0_field_0 = p0_w1_f2_f1_f0_f1_f0_f0;
+                let p0_w1_f2_f1_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f0_f1_f0_field_0,
+                };
+                let p0_w1_f2_f1_f0_f1_field_0 = p0_w1_f2_f1_f0_f1_f0;
+                let p0_w1_f2_f1_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f0_f1_f1_f0,
+                );
+                let p0_w1_f2_f1_f0_f1_f1_field_0 = p0_w1_f2_f1_f0_f1_f1_f0;
+                let p0_w1_f2_f1_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f0_f1_f1_field_0,
+                };
+                let p0_w1_f2_f1_f0_f1_field_1 = p0_w1_f2_f1_f0_f1_f1;
+                let p0_w1_f2_f1_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f1_f0_f1_field_0,
+                    right: p0_w1_f2_f1_f0_f1_field_1,
+                };
+                let p0_w1_f2_f1_f0_field_1 = p0_w1_f2_f1_f0_f1;
+                let p0_w1_f2_f1_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f2_f1_f0_field_0,
+                    right: p0_w1_f2_f1_f0_field_1,
+                };
+                let p0_w1_f2_f1_field_0 = p0_w1_f2_f1_f0;
+                let p0_w1_f2_f1_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f1_f0_f0_f0,
+                );
+                let p0_w1_f2_f1_f1_f0_f0_field_0 = p0_w1_f2_f1_f1_f0_f0_f0;
+                let p0_w1_f2_f1_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f1_f0_f0_field_0,
+                };
+                let p0_w1_f2_f1_f1_f0_field_0 = p0_w1_f2_f1_f1_f0_f0;
+                let p0_w1_f2_f1_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f1_f0_f1_f0,
+                );
+                let p0_w1_f2_f1_f1_f0_f1_field_0 = p0_w1_f2_f1_f1_f0_f1_f0;
+                let p0_w1_f2_f1_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f1_f0_f1_field_0,
+                };
+                let p0_w1_f2_f1_f1_f0_field_1 = p0_w1_f2_f1_f1_f0_f1;
+                let p0_w1_f2_f1_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f1_f1_f0_field_0,
+                    right: p0_w1_f2_f1_f1_f0_field_1,
+                };
+                let p0_w1_f2_f1_f1_field_0 = p0_w1_f2_f1_f1_f0;
+                let p0_w1_f2_f1_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f1_f1_f0_f0,
+                );
+                let p0_w1_f2_f1_f1_f1_f0_field_0 = p0_w1_f2_f1_f1_f1_f0_f0;
+                let p0_w1_f2_f1_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f1_f1_f0_field_0,
+                };
+                let p0_w1_f2_f1_f1_f1_field_0 = p0_w1_f2_f1_f1_f1_f0;
+                let p0_w1_f2_f1_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f2_f1_f1_f1_f1_f0,
+                );
+                let p0_w1_f2_f1_f1_f1_f1_field_0 = p0_w1_f2_f1_f1_f1_f1_f0;
+                let p0_w1_f2_f1_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f2_f1_f1_f1_f1_field_0,
+                };
+                let p0_w1_f2_f1_f1_f1_field_1 = p0_w1_f2_f1_f1_f1_f1;
+                let p0_w1_f2_f1_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f2_f1_f1_f1_field_0,
+                    right: p0_w1_f2_f1_f1_f1_field_1,
+                };
+                let p0_w1_f2_f1_f1_field_1 = p0_w1_f2_f1_f1_f1;
+                let p0_w1_f2_f1_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f2_f1_f1_field_0,
+                    right: p0_w1_f2_f1_f1_field_1,
+                };
+                let p0_w1_f2_f1_field_1 = p0_w1_f2_f1_f1;
+                let p0_w1_f2_f1: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f2_f1_field_0,
+                    right: p0_w1_f2_f1_field_1,
+                };
+                let p0_w1_f2_field_1 = p0_w1_f2_f1;
+                let p0_w1_f2: perftest_flat::Row16 = perftest_flat::Row16 {
+                    left: p0_w1_f2_field_0,
+                    right: p0_w1_f2_field_1,
+                };
+                let p0_w1_field_2 = p0_w1_f2;
+                let p0_w1_f3_f0_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f0_f0_f0_f0,
+                );
+                let p0_w1_f3_f0_f0_f0_field_0 = p0_w1_f3_f0_f0_f0_f0;
+                let p0_w1_f3_f0_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f0_f0_f0_field_0,
+                };
+                let p0_w1_f3_f0_f0_field_0 = p0_w1_f3_f0_f0_f0;
+                let p0_w1_f3_f0_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f0_f0_f1_f0,
+                );
+                let p0_w1_f3_f0_f0_f1_field_0 = p0_w1_f3_f0_f0_f1_f0;
+                let p0_w1_f3_f0_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f0_f0_f1_field_0,
+                };
+                let p0_w1_f3_f0_f0_field_1 = p0_w1_f3_f0_f0_f1;
+                let p0_w1_f3_f0_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f3_f0_f0_field_0,
+                    right: p0_w1_f3_f0_f0_field_1,
+                };
+                let p0_w1_f3_f0_field_0 = p0_w1_f3_f0_f0;
+                let p0_w1_f3_f0_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f0_f1_f0_f0,
+                );
+                let p0_w1_f3_f0_f1_f0_field_0 = p0_w1_f3_f0_f1_f0_f0;
+                let p0_w1_f3_f0_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f0_f1_f0_field_0,
+                };
+                let p0_w1_f3_f0_f1_field_0 = p0_w1_f3_f0_f1_f0;
+                let p0_w1_f3_f0_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f0_f1_f1_f0,
+                );
+                let p0_w1_f3_f0_f1_f1_field_0 = p0_w1_f3_f0_f1_f1_f0;
+                let p0_w1_f3_f0_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f0_f1_f1_field_0,
+                };
+                let p0_w1_f3_f0_f1_field_1 = p0_w1_f3_f0_f1_f1;
+                let p0_w1_f3_f0_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f3_f0_f1_field_0,
+                    right: p0_w1_f3_f0_f1_field_1,
+                };
+                let p0_w1_f3_f0_field_1 = p0_w1_f3_f0_f1;
+                let p0_w1_f3_f0: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f3_f0_field_0,
+                    right: p0_w1_f3_f0_field_1,
+                };
+                let p0_w1_f3_field_0 = p0_w1_f3_f0;
+                let p0_w1_f3_f1_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f1_f0_f0_f0,
+                );
+                let p0_w1_f3_f1_f0_f0_field_0 = p0_w1_f3_f1_f0_f0_f0;
+                let p0_w1_f3_f1_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f1_f0_f0_field_0,
+                };
+                let p0_w1_f3_f1_f0_field_0 = p0_w1_f3_f1_f0_f0;
+                let p0_w1_f3_f1_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f1_f0_f1_f0,
+                );
+                let p0_w1_f3_f1_f0_f1_field_0 = p0_w1_f3_f1_f0_f1_f0;
+                let p0_w1_f3_f1_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f1_f0_f1_field_0,
+                };
+                let p0_w1_f3_f1_f0_field_1 = p0_w1_f3_f1_f0_f1;
+                let p0_w1_f3_f1_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f3_f1_f0_field_0,
+                    right: p0_w1_f3_f1_f0_field_1,
+                };
+                let p0_w1_f3_f1_field_0 = p0_w1_f3_f1_f0;
+                let p0_w1_f3_f1_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f1_f1_f0_f0,
+                );
+                let p0_w1_f3_f1_f1_f0_field_0 = p0_w1_f3_f1_f1_f0_f0;
+                let p0_w1_f3_f1_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f1_f1_f0_field_0,
+                };
+                let p0_w1_f3_f1_f1_field_0 = p0_w1_f3_f1_f1_f0;
+                let p0_w1_f3_f1_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f3_f1_f1_f1_f0,
+                );
+                let p0_w1_f3_f1_f1_f1_field_0 = p0_w1_f3_f1_f1_f1_f0;
+                let p0_w1_f3_f1_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f3_f1_f1_f1_field_0,
+                };
+                let p0_w1_f3_f1_f1_field_1 = p0_w1_f3_f1_f1_f1;
+                let p0_w1_f3_f1_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f3_f1_f1_field_0,
+                    right: p0_w1_f3_f1_f1_field_1,
+                };
+                let p0_w1_f3_f1_field_1 = p0_w1_f3_f1_f1;
+                let p0_w1_f3_f1: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f3_f1_field_0,
+                    right: p0_w1_f3_f1_field_1,
+                };
+                let p0_w1_f3_field_1 = p0_w1_f3_f1;
+                let p0_w1_f3: perftest_flat::Row8 = perftest_flat::Row8 {
+                    left: p0_w1_f3_field_0,
+                    right: p0_w1_f3_field_1,
+                };
+                let p0_w1_field_3 = p0_w1_f3;
+                let p0_w1_f4_f0_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f4_f0_f0_f0,
+                );
+                let p0_w1_f4_f0_f0_field_0 = p0_w1_f4_f0_f0_f0;
+                let p0_w1_f4_f0_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f4_f0_f0_field_0,
+                };
+                let p0_w1_f4_f0_field_0 = p0_w1_f4_f0_f0;
+                let p0_w1_f4_f0_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f4_f0_f1_f0,
+                );
+                let p0_w1_f4_f0_f1_field_0 = p0_w1_f4_f0_f1_f0;
+                let p0_w1_f4_f0_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f4_f0_f1_field_0,
+                };
+                let p0_w1_f4_f0_field_1 = p0_w1_f4_f0_f1;
+                let p0_w1_f4_f0: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f4_f0_field_0,
+                    right: p0_w1_f4_f0_field_1,
+                };
+                let p0_w1_f4_field_0 = p0_w1_f4_f0;
+                let p0_w1_f4_f1_f0_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f4_f1_f0_f0,
+                );
+                let p0_w1_f4_f1_f0_field_0 = p0_w1_f4_f1_f0_f0;
+                let p0_w1_f4_f1_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f4_f1_f0_field_0,
+                };
+                let p0_w1_f4_f1_field_0 = p0_w1_f4_f1_f0;
+                let p0_w1_f4_f1_f1_f0: i64 = ::core::convert::Into::into(
+                    p0_w2_f4_f1_f1_f0,
+                );
+                let p0_w1_f4_f1_f1_field_0 = p0_w1_f4_f1_f1_f0;
+                let p0_w1_f4_f1_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f4_f1_f1_field_0,
+                };
+                let p0_w1_f4_f1_field_1 = p0_w1_f4_f1_f1;
+                let p0_w1_f4_f1: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f4_f1_field_0,
+                    right: p0_w1_f4_f1_field_1,
+                };
+                let p0_w1_f4_field_1 = p0_w1_f4_f1;
+                let p0_w1_f4: perftest_flat::Row4 = perftest_flat::Row4 {
+                    left: p0_w1_f4_field_0,
+                    right: p0_w1_f4_field_1,
+                };
+                let p0_w1_field_4 = p0_w1_f4;
+                let p0_w1_f5_f0_f0: i64 = ::core::convert::Into::into(p0_w2_f5_f0_f0);
+                let p0_w1_f5_f0_field_0 = p0_w1_f5_f0_f0;
+                let p0_w1_f5_f0: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f5_f0_field_0,
+                };
+                let p0_w1_f5_field_0 = p0_w1_f5_f0;
+                let p0_w1_f5_f1_f0: i64 = ::core::convert::Into::into(p0_w2_f5_f1_f0);
+                let p0_w1_f5_f1_field_0 = p0_w1_f5_f1_f0;
+                let p0_w1_f5_f1: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f5_f1_field_0,
+                };
+                let p0_w1_f5_field_1 = p0_w1_f5_f1;
+                let p0_w1_f5: perftest_flat::Row2 = perftest_flat::Row2 {
+                    left: p0_w1_f5_field_0,
+                    right: p0_w1_f5_field_1,
+                };
+                let p0_w1_field_5 = p0_w1_f5;
+                let p0_w1_f6_f0: i64 = ::core::convert::Into::into(p0_w2_f6_f0);
+                let p0_w1_f6_field_0 = p0_w1_f6_f0;
+                let p0_w1_f6: perftest_flat::RowLeaf = perftest_flat::RowLeaf {
+                    value: p0_w1_f6_field_0,
+                };
+                let p0_w1_field_6 = p0_w1_f6;
+                let p0_w1: perftest_flat::Row127 = perftest_flat::Row127 {
+                    a: p0_w1_field_0,
+                    b: p0_w1_field_1,
+                    c: p0_w1_field_2,
+                    d: p0_w1_field_3,
+                    e: p0_w1_field_4,
+                    f: p0_w1_field_5,
+                    g: p0_w1_field_6,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::row127_sum(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w0,
+                })
+                    .j
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1typed_1rows_1worker_16b9e6aab9bf9dcf9<
     'local,
 >(
