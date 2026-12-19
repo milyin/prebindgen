@@ -15,6 +15,7 @@ prebindgen-runtime.workspace = true
 konst.workspace = true
 example-flat = {path = "../example-flat"}
 [build-dependencies]
+prebindgen.workspace = true
 prebindgen-c.workspace = true
 syn.workspace = true
 example-flat = {path = "../example-flat"}

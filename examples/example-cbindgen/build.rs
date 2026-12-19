@@ -91,7 +91,9 @@ fn main() {
     println!("cargo:rerun-if-env-changed=PREBINDGEN_BINDING_TARGET");
     let target = std::env::var("PREBINDGEN_BINDING_TARGET")
         .unwrap_or_else(|_| std::env::var("TARGET").unwrap());
-    if target.starts_with("x86_64-") || target.starts_with("aarch64-") {
+    // Match the source's target_arch cfg even for triples such as aarch64_be.
+    let triple = prebindgen::TargetTriple::parse(&target).expect("parse binding target");
+    if matches!(triple.arch(), Some("x86_64" | "aarch64")) {
         cbindgen = cbindgen
             .enum_type("inside_foo", pq!(InsideFoo))
             .function(fun!(inside_foo_default))
@@ -189,7 +191,7 @@ fn main() {
     generation.write_header(out.join("bindings.h")).unwrap();
 }
 
-// Check declaration macros with only the language adapter as a generator dependency.
+// Check that declaration macros work without a direct prebindgen-declarations dependency.
 const _: fn() = || {
     let _ = prebindgen_c::expand_param!(i64).variant_self();
     let _ = prebindgen_c::expand_return!(i64).field_self();
