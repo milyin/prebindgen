@@ -9,7 +9,7 @@ public data class BlobValue(
         this === other || (other is BlobValue &&
             this.stamp == other.stamp &&
             this.id.contentEquals(other.id) &&
-            this.chunks.size == other.chunks.size && kotlin.run { val iter0 = other.chunks.iterator(); this.chunks.all { x0 -> val y0 = iter0.next(); x0.contentEquals(y0) } })
+            this.chunks.size == other.chunks.size && other.chunks.iterator().let { iter0 -> this.chunks.all { x0 -> val y0 = iter0.next(); x0.contentEquals(y0) } })
     override fun hashCode(): kotlin.Int = 31 * (31 * (this.stamp.hashCode()) + this.id.contentHashCode()) + this.chunks.fold(1) { acc0, x0 -> 31 * acc0 + x0.contentHashCode() }
     override fun toString(): kotlin.String = "BlobValue(stamp=${this.stamp}, id=${this.id.contentToString()}, chunks=${this.chunks.joinToString(", ", "[", "]") { x0 -> x0.contentToString() }})"
 }

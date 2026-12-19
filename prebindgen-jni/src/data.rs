@@ -503,7 +503,6 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
             if optional {
                 kotlin_type.push('?');
                 slots = 1;
-                floating = false;
             }
             fields.push(JniField {
                 kotlin_type,
@@ -699,7 +698,7 @@ fn byte_operators(layers: &[ListLayer], left: &str, right: &str) -> FieldOperato
     let depth = rest.len();
     let item = byte_operators(rest, &format!("x{depth}"), &format!("y{depth}"));
     let equal = format!(
-        "{left}.size == {right}.size && kotlin.run {{ val iter{depth} = {right}.iterator(); {left}.all {{ x{depth} -> val y{depth} = iter{depth}.next(); {} }} }}",
+        "{left}.size == {right}.size && {right}.iterator().let {{ iter{depth} -> {left}.all {{ x{depth} -> val y{depth} = iter{depth}.next(); {} }} }}",
         item.equal
     );
     let hash = format!(
@@ -765,7 +764,11 @@ pub(crate) fn render_record_fields<'a>(
                 byte_operators(&metadata.byte_lists, &left, &right)
             } else {
                 FieldOperators {
-                    equal: if metadata.floating {
+                    // Kotlin's == on statically typed nullable floats uses IEEE
+                    // equality. Boxed equals matches data-class NaN and signed zero.
+                    equal: if metadata.floating && metadata.kotlin_type.ends_with('?') {
+                        format!("({left}?.equals({right}) ?: ({right} == null))")
+                    } else if metadata.floating {
                         format!("{left}.compareTo({right}) == 0")
                     } else {
                         format!("{left} == {right}")
@@ -968,17 +971,21 @@ pub(crate) fn input_kotlin(
         return Err("incomplete data-class input occurrence".into());
     }
     let snapshot_fields = nodes.iter().any(|node| kotlin::has_handles(node, false));
+    let receiver = if active == "true" {
+        k_name.to_owned()
+    } else {
+        format!("requireNotNull({k_name})")
+    };
+    // Setup runs before argument validation. Convert only the receiver check
+    // to a binding failure, leaving user list reads outside the catch.
+    let setup_receiver = if active == "true" {
+        receiver.clone()
+    } else {
+        format!("{}.InputValidation.value {{ {receiver} }}", context.package)
+    };
     for (index, (p, field)) in c.parameters.iter().zip(&record.fields).enumerate() {
         let name = p.split_once(": ").unwrap().0;
-        let receiver = if active == "true" {
-            k_name.to_owned()
-        } else {
-            format!("requireNotNull({})", k_name)
-        };
-        let expr = format!(
-            "{receiver}.{}",
-            kotlin_identifier(field.name.to_string().trim_start_matches("r#"))
-        );
+        let property = kotlin_identifier(field.name.to_string().trim_start_matches("r#"));
         // Retain each field of a handle-bearing record once. Controls and
         // handle values then describe the same input, even for handwritten
         // property getters. Primitive locals stay unboxed in inactive arms.
@@ -999,9 +1006,9 @@ pub(crate) fn input_kotlin(
             };
             let absent = primitive.unwrap_or("null").to_owned();
             let expression = if active == "true" {
-                expr
+                format!("{setup_receiver}.{property}")
             } else {
-                format!("if ({active}) {expr} else {absent}")
+                format!("if ({active}) {setup_receiver}.{property} else {absent}")
             };
             out.setup.push(crate::KotlinBinding {
                 name: local.clone(),
@@ -1014,7 +1021,7 @@ pub(crate) fn input_kotlin(
                 local
             }
         } else {
-            expr
+            format!("{receiver}.{property}")
         };
         for a in c
             .arguments
@@ -1029,9 +1036,16 @@ pub(crate) fn input_kotlin(
                     .flatten()
                     .flat_map(|h| std::iter::once(&mut h.value).chain(h.consumed.iter_mut())),
             )
-            .chain(c.setup.iter_mut().map(|b| &mut b.expression))
         {
             *a = optional::replace(a, name, &expr);
+        }
+        let setup_expr = if snapshot_fields {
+            expr
+        } else {
+            format!("{setup_receiver}.{property}")
+        };
+        for binding in &mut c.setup {
+            binding.expression = optional::replace(&binding.expression, name, &setup_expr);
         }
     }
     for (j, a) in c.arguments.into_iter().enumerate() {

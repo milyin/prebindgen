@@ -132493,6 +132493,10 @@ const _: () = assert!(
     "flat object `ChunkList` must have nonzero size"
 );
 const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ChunkScores > () != 0,
+    "flat object `ChunkScores` must have nonzero size"
+);
+const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::CollectionBundle > () != 0,
     "flat object `CollectionBundle` must have nonzero size"
 );

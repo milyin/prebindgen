@@ -3,6 +3,7 @@ package io.prebindgen.covertest
 import io.prebindgen.covertest.model.BlobValue
 import io.prebindgen.covertest.model.ChunkGroups
 import io.prebindgen.covertest.model.ChunkList
+import io.prebindgen.covertest.model.ChunkScores
 import io.prebindgen.covertest.model.Stamp
 import io.prebindgen.covertest.model.Unsigned
 import io.prebindgen.covertest.model.blobValueEcho
@@ -57,8 +58,31 @@ private fun checkByteLists() {
     println("Kotlin byte-list value semantics PASS: $returned")
 }
 
+private fun checkChunkScores() {
+    val missing = ChunkScores(listOf(byteArrayOf(9)), null, null, kotlin = 7)
+    fun checkEqual(value: ChunkScores) {
+        val copy = value.copy(chunks = value.chunks.map { it.copyOf() })
+        check(value == copy && value.hashCode() == copy.hashCode())
+        check(copy in hashSetOf(value))
+    }
+    checkEqual(missing)
+    check(missing != missing.copy(kotlin = 8))
+    for (nan in listOf(missing.copy(f = Float.NaN), missing.copy(d = Double.NaN))) {
+        checkEqual(nan)
+        check(nan != missing && missing != nan)
+    }
+    val zero = missing.copy(f = 0.0f, d = 0.0)
+    checkEqual(zero)
+    for (negative in listOf(zero.copy(f = -0.0f), zero.copy(d = -0.0))) {
+        checkEqual(negative)
+        check(zero != negative && negative !in hashSetOf(zero))
+    }
+    println("Kotlin nullable float and double byte-list equality PASS")
+}
+
 fun checkDataClasses() {
     checkByteLists()
+    checkChunkScores()
     val bytes = byteArrayOf(0, -1, 127, -128)
     val blob = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes, emptyList())
     val same = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes.copyOf(), emptyList())
@@ -95,6 +119,20 @@ fun checkDataClasses() {
     check(blobValueSelected(1, null, 19, bytes) == BlobValue(Stamp(19, 0), bytes, emptyList()))
     invalidData { blobValueSelected(2, null, 0, null) }
     invalidData { blobValueSelected(0, null, 0, null) }
+    var errors = 0
+    val fallback = blobValueSelected(0, null, 0, null) { errors++; blob }
+    check(errors == 1 && fallback === blob)
+    val failureOnRead = IllegalArgumentException("unexpected list access")
+    val unreadable = blob.copy(chunks = object : AbstractList<ByteArray>() {
+        override val size: Int get() = throw failureOnRead
+        override fun get(index: Int): ByteArray = throw failureOnRead
+    })
+    val selected = blobValueSelected(1, unreadable, 19, bytes) { error("unexpected binding error: $it") }
+    check(selected == BlobValue(Stamp(19, 0), bytes, emptyList()))
+    // User list failures must propagate without going through binding validation.
+    val readResult = runCatching { blobValueSelected(0, unreadable, 0, null) { errors++; blob } }
+    check(readResult.exceptionOrNull() === failureOnRead && errors == 1)
+    println("Kotlin selector fallback and inactive list PASS")
     // Even invalid, unselected class fields must not be decoded.
     val primitives = dataPrimitivesZero().copy(i8v = Byte.MIN_VALUE, i16v = Short.MIN_VALUE,
         i32v = Int.MIN_VALUE, i64v = Long.MIN_VALUE, i128v = min128, isizev = -123L, usizev = 456UL,

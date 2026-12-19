@@ -672,7 +672,10 @@ fn data_classes_resolve_forward_declarations_and_keep_overrides() {
 fn data_class_byte_lists_enable_content_operators_without_direct_bytes() {
     let generated = JniGen::builder()
         .flat(flat(
-            "pub struct Batch { pub chunks: Vec<Vec<u8>>, pub score: f64, pub names: Vec<String> }
+            "pub struct Batch {
+                 pub chunks: Vec<Vec<u8>>, pub score: f64, pub f: Option<f32>,
+                 pub d: Option<f64>, pub kotlin: i32, pub names: Vec<String>
+             }
              pub struct Names { pub names: Vec<String> }",
         ))
         .set_package_prefix("test")
@@ -692,6 +695,9 @@ fn data_class_byte_lists_enable_content_operators_without_direct_bytes() {
         "this.chunks.joinToString(",
         ".contentToString()",
         "this.score.compareTo(other.score) == 0",
+        "this.f?.equals(other.f)",
+        "this.d?.equals(other.d)",
+        "other.chunks.iterator().let",
         "this.names == other.names",
         "this.names.hashCode()",
     ] {
@@ -701,6 +707,31 @@ fn data_class_byte_lists_enable_content_operators_without_direct_bytes() {
         );
     }
     assert!(!generated.kotlin["test/Names.kt"].contains("override fun"));
+}
+
+#[test]
+fn data_class_selector_validates_receiver_before_list_snapshot() {
+    let generated = JniGen::builder()
+        .flat(flat(
+            "pub struct Batch { pub chunks: Vec<Vec<u8>> }
+             pub fn empty() -> Batch {}
+             pub fn choose(value: Batch) -> Batch {}",
+        ))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Batch))
+                .fun(fun!(choose).expand_param(
+                    "value",
+                    expand_param!(Batch).variant_self().variant(fun!(empty)),
+                )),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    let snapshot = "if (valueVariant == 0) test.InputValidation.value { \
+                    requireNotNull(valueVariant0) }.chunks?.toList()";
+    assert!(functions.contains(snapshot), "{functions}");
 }
 
 #[test]

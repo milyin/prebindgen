@@ -106,7 +106,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { `value`.bytes }
 }
 
 public fun blobValueSelected(valueVariant: Int, valueVariant0: io.prebindgen.covertest.model.BlobValue?, valueVariant1Secs: Long, valueVariant1Id: ByteArray?, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.model.BlobValue> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.model.BlobValue = run {
-    val p0_w4_elements = try { if (valueVariant == 0) requireNotNull(valueVariant0).chunks?.toList()?.let { p0_w4_snapshot -> kotlin.Array<kotlin.Any?>(p0_w4_snapshot.size) { p0_w4_index -> val p0_w8 = p0_w4_snapshot[p0_w4_index]
+    val p0_w4_elements = try { if (valueVariant == 0) io.prebindgen.covertest.InputValidation.value { requireNotNull(valueVariant0) }.chunks?.toList()?.let { p0_w4_snapshot -> kotlin.Array<kotlin.Any?>(p0_w4_snapshot.size) { p0_w4_index -> val p0_w8 = p0_w4_snapshot[p0_w4_index]
 kotlin.arrayOf<kotlin.Any?>(io.prebindgen.covertest.InputValidation.value { p0_w8 }) } } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = io.prebindgen.covertest.Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096.acquire()
     try {

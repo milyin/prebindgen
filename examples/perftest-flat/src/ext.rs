@@ -519,6 +519,15 @@ pub fn chunk_list_echo(value: ChunkList) -> ChunkList {
     value
 }
 
+// Exercise nullable floats and a property that shadows the Kotlin package.
+#[prebindgen]
+pub struct ChunkScores {
+    pub chunks: Vec<Vec<u8>>,
+    pub f: Option<f32>,
+    pub d: Option<f64>,
+    pub kotlin: i32,
+}
+
 // Exercise nullable list layers and nullable arrays in class-only generation.
 #[prebindgen]
 pub struct ChunkGroups {
