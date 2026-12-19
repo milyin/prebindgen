@@ -6,7 +6,7 @@
 use prebindgen::SourceLocation;
 use quote::ToTokens;
 use std::collections::{BTreeMap, BTreeSet};
-use syn::{visit_mut::VisitMut, Type};
+use syn::{ext::IdentExt, visit_mut::VisitMut, Type};
 
 mod map;
 pub use map::MapAttachments;
@@ -190,8 +190,10 @@ pub struct EnumVariant<M = ()> {
 /// the source model does not interpret that data. Source-only inspection uses `Flat<()>` with unit attachments.
 ///
 /// Use [`Flat::parse`] or [`Flat::parse_selected`] to validate source syntax and
-/// qualify declared names. Aliases stay opaque. Named types must have nonzero
-/// Rust size; generated code must emit [`Self::guards`] to enforce that rule.
+/// qualify declared names. Declared names are indexed without any `r#`
+/// prefix. Rust paths retain the original identifiers. Aliases stay opaque.
+/// Named types must have nonzero Rust size. Generated code must emit
+/// [`Self::guards`] to enforce that rule.
 ///
 /// ```
 /// use prebindgen_flat::Flat;
@@ -271,6 +273,12 @@ where
     }
 }
 
+// Both `echo` and `r#echo` denote the same Rust name. Keep the original
+// identifier in the model for emission and use this key for matching.
+fn source_key(ident: &syn::Ident) -> String {
+    ident.unraw().to_string()
+}
+
 impl<M: Schema> Flat<M> {
     /// Select the source declarations needed by this binding before validating
     /// the supported flat subset. Items outside the selection are skipped without validation.
@@ -306,13 +314,16 @@ impl<M: Schema> Flat<M> {
         constants: &[String],
     ) -> Result<Self> {
         let items: Vec<_> = items.into_iter().collect();
-        let constants: BTreeSet<_> = constants.iter().map(String::as_str).collect();
+        let constants: BTreeSet<_> = constants
+            .iter()
+            .map(|name| name.trim_start_matches("r#"))
+            .collect();
         fn name(item: &syn::Item) -> Option<String> {
             match item {
-                syn::Item::Fn(i) => Some(i.sig.ident.to_string()),
-                syn::Item::Struct(i) => Some(i.ident.to_string()),
-                syn::Item::Enum(i) => Some(i.ident.to_string()),
-                syn::Item::Type(i) => Some(i.ident.to_string()),
+                syn::Item::Fn(i) => Some(source_key(&i.sig.ident)),
+                syn::Item::Struct(i) => Some(source_key(&i.ident)),
+                syn::Item::Enum(i) => Some(source_key(&i.ident)),
+                syn::Item::Type(i) => Some(source_key(&i.ident)),
                 _ => None,
             }
         }
@@ -326,6 +337,7 @@ impl<M: Schema> Flat<M> {
                         .crate_name
                         .as_deref()
                         .unwrap_or("crate")
+                        .trim_start_matches("r#")
                         .replace('-', "_"),
                     name(item).unwrap(),
                 )),
@@ -338,26 +350,29 @@ impl<M: Schema> Flat<M> {
                 if path.qself.is_none() {
                     let segments = &path.path.segments;
                     if segments.len() == 1 {
-                        self.0.insert(segments[0].ident.to_string());
+                        self.0.insert(source_key(&segments[0].ident));
                     } else if segments.len() == 2
                         && self.1.contains(&(
-                            segments[0].ident.to_string(),
-                            segments[1].ident.to_string(),
+                            source_key(&segments[0].ident),
+                            source_key(&segments[1].ident),
                         ))
                     {
-                        self.0.insert(segments[1].ident.to_string());
+                        self.0.insert(source_key(&segments[1].ident));
                     }
                 }
                 syn::visit_mut::visit_type_path_mut(self, path);
             }
         }
-        let mut needed: BTreeSet<_> = functions.iter().cloned().collect();
+        let mut needed: BTreeSet<_> = functions
+            .iter()
+            .map(|name| name.trim_start_matches("r#").to_owned())
+            .collect();
         for ty in types {
             References(&mut needed, &qualified).visit_type_mut(&mut ty.clone());
         }
         for (item, _) in &items {
             if let syn::Item::Const(c) = item {
-                if constants.contains(c.ident.to_string().as_str()) {
+                if constants.contains(source_key(&c.ident).as_str()) {
                     References(&mut needed, &qualified).visit_type_mut(&mut c.ty.as_ref().clone());
                 }
             }
@@ -386,7 +401,7 @@ impl<M: Schema> Flat<M> {
             }
         }
         Self::parse(items.into_iter().filter(|(item, _)| {
-            matches!(item, syn::Item::Const(c) if c.ident == "_" || constants.contains(c.ident.to_string().as_str()))
+            matches!(item, syn::Item::Const(c) if c.ident == "_" || constants.contains(source_key(&c.ident).as_str()))
                 || name(item).is_some_and(|n| needed.contains(&n))
         }))
     }
@@ -428,8 +443,9 @@ impl<M: Schema> Flat<M> {
                 syn::Item::Const(_) => continue,
                 _ => return Err(format!("unsupported flat item: {}", item.to_token_stream())),
             };
-            if !names.insert(id.to_string()) {
-                return Err(format!("duplicate flat name `{id}`"));
+            let key = source_key(id);
+            if !names.insert(key.clone()) {
+                return Err(format!("duplicate flat name `{key}`"));
             }
             if !matches!(item, syn::Item::Fn(_)) {
                 let module: syn::Path = syn::parse_str(
@@ -440,7 +456,7 @@ impl<M: Schema> Flat<M> {
                 )
                 .map_err(|e| e.to_string())?;
                 types.insert(
-                    id.to_string(),
+                    key,
                     TypeInfo {
                         definition: TypeDefinition::External,
                         ty: syn::parse_quote!(#module::#id),
@@ -509,7 +525,7 @@ impl<M: Schema> Flat<M> {
                         slot: Default::default(),
                     };
                     flat.functions.insert(
-                        name.to_string(),
+                        source_key(&name),
                         Function {
                             metadata: Default::default(),
                             path: syn::parse_quote!(#module::#name),
@@ -530,7 +546,7 @@ impl<M: Schema> Flat<M> {
                                 .into(),
                         );
                     };
-                    let ty = flat.types[&s.ident.to_string()].ty.clone();
+                    let ty = flat.types[&source_key(&s.ident)].ty.clone();
                     let mut out = Vec::new();
                     for field in fields.named {
                         if !matches!(field.vis, syn::Visibility::Public(_)) {
@@ -563,7 +579,7 @@ impl<M: Schema> Flat<M> {
                     if e.variants.is_empty() {
                         return Err("fieldless enums require at least one variant".into());
                     }
-                    let ty = flat.types[&e.ident.to_string()].ty.clone();
+                    let ty = flat.types[&source_key(&e.ident)].ty.clone();
                     if e.variants
                         .iter()
                         .any(|v| !matches!(v.fields, syn::Fields::Unit))
@@ -613,8 +629,10 @@ impl<M: Schema> Flat<M> {
                     if !t.generics.params.is_empty() || t.generics.where_clause.is_some() {
                         return Err("generic aliases are unsupported".into());
                     }
-                    flat.types.get_mut(&t.ident.to_string()).unwrap().definition =
-                        TypeDefinition::Opaque;
+                    flat.types
+                        .get_mut(&source_key(&t.ident))
+                        .unwrap()
+                        .definition = TypeDefinition::Opaque;
                     // The alias's contents remain opaque, as in the flat source contract.
                 }
                 syn::Item::Const(c) if c.ident == "_" => flat.guards.push(c),
@@ -637,8 +655,9 @@ impl<M: Schema> Flat<M> {
                         ty,
                         location,
                     };
-                    if flat.constants.insert(name.to_string(), constant).is_some() {
-                        return Err(format!("duplicate flat constant `{name}`"));
+                    let key = source_key(&name);
+                    if flat.constants.insert(key.clone(), constant).is_some() {
+                        return Err(format!("duplicate flat constant `{key}`"));
                     }
                 }
                 _ => unreachable!(),
@@ -662,7 +681,7 @@ impl<M: Schema> Flat<M> {
     /// Look up a named source constant.
     pub fn constant(&self, name: &str) -> Result<&Constant> {
         self.constants
-            .get(name)
+            .get(name.trim_start_matches("r#"))
             .ok_or_else(|| format!("unknown constant `{name}`"))
     }
 
@@ -671,7 +690,7 @@ impl<M: Schema> Flat<M> {
     /// Returns an error if it was not included in this model.
     pub fn function(&self, name: &str) -> Result<&Function<M::Parameter, M::Return, M::Function>> {
         self.functions
-            .get(name)
+            .get(name.trim_start_matches("r#"))
             .ok_or_else(|| format!("unknown function `{name}`"))
     }
     /// Look up the canonical type entry by its qualified Rust type.
@@ -812,7 +831,7 @@ impl<M: Schema> Flat<M> {
         name: &str,
     ) -> Result<&mut Function<M::Parameter, M::Return, M::Function>> {
         self.functions
-            .get_mut(name)
+            .get_mut(name.trim_start_matches("r#"))
             .ok_or_else(|| format!("unknown function `{name}`"))
     }
     /// Look up a named record by its qualified type syntax, `ty`.
@@ -846,7 +865,7 @@ impl<M: Schema> Flat<M> {
                     if p.qself.is_none() && p.path.segments.len() == 1 {
                         let seg = &p.path.segments[0];
                         if matches!(seg.arguments, syn::PathArguments::None) {
-                            if let Some(named) = self.0.get(&seg.ident.to_string()) {
+                            if let Some(named) = self.0.get(&source_key(&seg.ident)) {
                                 *ty = named.ty.clone();
                                 return;
                             }

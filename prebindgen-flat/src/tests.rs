@@ -195,6 +195,35 @@ fn selected_sources_ignore_unbound_shapes_but_validate_reachable_ones() {
 }
 
 #[test]
+fn raw_selectors_match_plain_names_and_reachable_types_must_be_unique() {
+    let source = "pub struct r#Value { pub n: i64 }
+                  pub fn read(value: Value) -> i64 {}
+                  pub const LIMIT: i64 = 7;";
+    let select = |text: &str| {
+        let items = syn::parse_file(text).unwrap().items;
+        Flat::<TestSchema>::parse_selected_with_constants(
+            items.into_iter().map(|item| (item, Default::default())),
+            &["r#read".into()],
+            &[],
+            &["r#LIMIT".into()],
+        )
+    };
+    let mut flat = select(source).unwrap();
+    assert_eq!(
+        flat.constant("r#LIMIT").unwrap().path,
+        syn::parse_quote!(crate::LIMIT)
+    );
+    let read = flat.function_mut("r#read").unwrap();
+    assert_eq!(read.path, syn::parse_quote!(crate::read));
+    assert_eq!(read.params[0].ty.ty, syn::parse_quote!(crate::r#Value));
+    let duplicate = format!("{source} pub struct Value {{ pub n: i64 }}");
+    assert_eq!(
+        select(&duplicate).unwrap_err(),
+        "duplicate flat name `Value`"
+    );
+}
+
+#[test]
 fn selected_record_fields_retain_transitive_source_types() {
     let items = syn::parse_file("pub type Key = hidden::Key; pub struct Record { pub key: Key } pub fn read(r: &Record) -> String {} pub fn unrelated(x: Option<u64>) {}").unwrap().items;
     let flat = Flat::<TestSchema>::parse_selected(

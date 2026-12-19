@@ -2,6 +2,9 @@
   "format_version": 1,
   "target": "i686-unknown-linux-gnu",
   "sources": {
+    "cov_helpers": {
+      "features": []
+    },
     "perftest-flat": {
       "features": []
     }

@@ -115,7 +115,8 @@ fn qualified_return_selects_the_record_from_a_hyphenated_package() {
 fn selected_names_and_normalized_crate_names_must_be_unique() {
     let a = capture("my-api", "pub fn echo() {} pub const LIMIT: i64 = 1;");
     let b = capture("other", "pub fn echo() {} pub const LIMIT: i64 = 2;");
-    for (first, second) in [(&a, &b), (&b, &a)] {
+    let raw = capture("raw", "pub fn r#echo() {} pub const r#LIMIT: i64 = 3;");
+    for (first, second) in [(&a, &b), (&b, &a), (&a, &raw), (&raw, &a)] {
         let c = || {
             Cbindgen::builder()
                 .source(first.path())
@@ -156,6 +157,38 @@ fn selected_names_and_normalized_crate_names_must_be_unique() {
             .err()
             .unwrap();
         assert!(error.contains("source crate name"), "{error}");
+    }
+}
+
+#[test]
+fn raw_identifiers_keep_their_paths_and_unused_duplicates_are_skipped() {
+    let a = capture("api", "pub fn unused() {} pub const UNUSED: i64 = 1;");
+    let b = capture(
+        "helpers",
+        "pub fn r#unused() {} pub const r#UNUSED: i64 = 2;
+         pub fn r#echo() -> i64 { 7 } pub const r#LIMIT: i64 = 3;",
+    );
+    let c = Cbindgen::builder()
+        .source(a.path())
+        .source_named(b.path(), "renamed")
+        .function(c::fun!(echo))
+        .constant("LIMIT")
+        .build()
+        .unwrap();
+    let jni = JniGen::builder()
+        .source_named(b.path(), "renamed")
+        .source(a.path())
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .fun(jni::fun!(echo))
+                .constant(jni::constant!(LIMIT)),
+        )
+        .build()
+        .unwrap();
+    for rust in [c.rust, jni.rust] {
+        assert!(rust.contains("renamed::r#echo()"), "{rust}");
+        assert!(rust.contains("renamed::r#LIMIT"), "{rust}");
     }
 }
 
