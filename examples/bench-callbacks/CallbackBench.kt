@@ -46,7 +46,7 @@ private fun callbacks(count: Long, warmup: Int, batches: Int) {
 
 private const val WIDTH = 16
 
-private fun calls(count: Int, warmup: Int, batches: Int, directions: Boolean = false) {
+private fun calls(count: Int, warmup: Int, batches: Int, directions: Boolean = false, only: String? = null) {
     require(count >= WIDTH && count % WIDTH == 0)
     val rows = List(WIDTH) { i -> Payload(1000L + i, i, i + 0.5, i % 2 == 0, null) }
     val labeled = rows.map { it.copy(label = "payload-${it.id}") }
@@ -81,8 +81,9 @@ private fun calls(count: Int, warmup: Int, batches: Int, directions: Boolean = f
             repeat(count / WIDTH) { check(echoBatch(labeled, ::fail) == labeled) }
         } },
     )
+    val selected = if (only == null) cases else listOf(cases.single { it.first == only })
     for (pass in -warmup until batches) {
-        for ((name, run) in if (pass % 2 == 0) cases else cases.reversed()) {
+        for ((name, run) in if (pass % 2 == 0) selected else selected.reversed()) {
             val n = if (name.startsWith("batch")) count / WIDTH else count
             val nanos = run()
             sink += n
@@ -102,7 +103,7 @@ fun main(args: Array<String>) {
     }
     val warmup = args[1].toInt()
     val batches = args[2].toInt()
-    if (args.getOrNull(3) == "directions") calls(args[0].toInt(), warmup, batches, directions = true)
+    if (args.getOrNull(3) == "directions") calls(args[0].toInt(), warmup, batches, directions = true, only = args.getOrNull(4))
     else if (args.getOrNull(3) == "calls") calls(args[0].toInt(), warmup, batches)
     else callbacks(args[0].toLong(), warmup, batches)
     println("SINK,$sink")

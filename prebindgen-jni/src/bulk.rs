@@ -266,14 +266,17 @@ pub(crate) fn sequence_input(
     let reader = parameter("bulk_reader");
     let start = format_ident!("{wire}_start");
     let base = quote!(#start+#index*::core::mem::size_of::<#row>());
-    let mut bind = TokenStream::new();
+    // A constant-sized view lets the compiler prove all fixed field offsets
+    // in bounds together. Keep the frame reader for strings and nested rows.
+    let fields = format_ident!("{wire}_fields");
+    let mut bind = quote!(let #fields = #reader.row(#base, ::core::mem::size_of::<#row>())?;);
     let mut values = vec![];
     let wires = crate::group::row_fields(element).collect::<Vec<_>>();
     let selection = crate::selected::Selection::new(element)?;
     for i in selection.order()? {
         let w = wires[i];
         let name = &w.name;
-        let read = native_read(w, &layout, i, base.clone(), parameter("bulk_reader"))?;
+        let read = native_read(w, &layout, i, quote!(0usize), quote!(#fields))?;
         let condition = selection.rust(i, |j| {
             let n = &wires[j].name;
             quote!(#n)
@@ -720,6 +723,28 @@ fn input_writers_boundary(
         }
     }
 }
+// Defer only direct optional text fields of immutable data classes. Required
+// text and nontrivial conversions keep the original row-major validation order.
+fn fixed_or_optional_text(node: &JniInputWireNode) -> bool {
+    let WireNode::Branch {
+        meta: JniInputWireBranch::KDataClass { .. },
+        children,
+        ..
+    } = node
+    else {
+        return false;
+    };
+    children.iter().all(|field| {
+        let WireNode::Annotation { child, .. } = field else { return false };
+        let (value, optional) = match child.as_ref() {
+            WireNode::Chain { meta: JniInputWireChain::ROption { .. }, child, .. } => (child.as_ref(), true),
+            value => (value, false),
+        };
+        matches!(value, WireNode::Leaf(wires) if wires.iter().all(|w|
+            matches!(w.kind, JniWire::RScalar { .. }) || optional && matches!(w.kind, JniWire::FrameUtf8)))
+    })
+}
+
 fn pack(
     node: &JniInputWireNode,
     args: &[String],
@@ -727,6 +752,7 @@ fn pack(
     base: &str,
     context: &KotlinContext<'_>,
     kinds: &[BoxedWire],
+    mut deferred_text: Option<(&str, &mut String)>,
 ) -> Result<String> {
     let layout = record(node, context.source_types)?;
     let layout = kt_layout(&layout, context);
@@ -739,6 +765,13 @@ fn pack(
     for (i, (w, arg)) in wires.iter().zip(args).enumerate() {
         let condition = selection.kotlin(i, |j| args[j].clone());
         let conditional = condition != "true";
+        let code = match (&w.kind, deferred_text.as_mut()) {
+            (JniWire::FrameUtf8, Some((present, text))) if conditional => {
+                writeln!(code, "if ({condition}) {present} = true").unwrap();
+                &mut **text
+            }
+            _ => &mut code,
+        };
         if conditional {
             code.push_str(&format!("if ({condition}) {{\n"));
         }
@@ -771,22 +804,32 @@ fn pack(
                 let start = format!("{}_bulkStart", w.name);
                 let index = format!("{}_bulkIndex", w.name);
                 code.push_str(&format!("val {list} = {arg}\nif ({list} == null) {{ {writer}.absent({at}) }} else {{\nval {start} = {writer}.rows({list}.size, {child_layout})\n{writer}.range({at}, {start}, {list}.size)\n"));
-                {
-                    code.push_str(&format!(
-                        "{list}.forEachIndexed {{ {index}, {variable} ->\n"
-                    ));
-                    for setup in &input.setup {
-                        code.push_str(&format!("val {} = {}\n", setup.name, setup.expression));
-                    }
-                    code.push_str(&pack(
-                        child,
-                        &input.prepared_arguments,
-                        writer,
-                        &format!("{start} + {index} * {child_layout}.size"),
-                        context,
-                        kinds,
-                    )?);
-                    code.push_str("}\n");
+                // Keep frame growth out of the fixed-width loop for simple
+                // records. Only revisit the snapshot when optional text is
+                // present. Do not repeat setup, conversions or handle work.
+                let simple = input.setup.is_empty() && fixed_or_optional_text(child);
+                let present = format!("{}_hasText", w.name);
+                let mut text = String::new();
+                let fields = pack(
+                    child,
+                    &input.prepared_arguments,
+                    writer,
+                    &format!("{start} + {index} * {child_layout}.size"),
+                    context,
+                    kinds,
+                    simple.then_some((&present, &mut text)),
+                )?;
+                if !text.is_empty() {
+                    writeln!(code, "var {present} = false").unwrap();
+                }
+                let loop_start = format!("{list}.forEachIndexed {{ {index}, {variable} ->");
+                writeln!(code, "{loop_start}").unwrap();
+                for setup in &input.setup {
+                    writeln!(code, "val {} = {}", setup.name, setup.expression).unwrap();
+                }
+                writeln!(code, "{fields}}}").unwrap();
+                if !text.is_empty() {
+                    writeln!(code, "if ({present}) {loop_start}\n{text}}}").unwrap();
                 }
                 code.push_str("}\n");
             }
@@ -882,6 +925,7 @@ pub(crate) fn input_kotlin(
         "0",
         context,
         &crate::handles::kinds(child),
+        None,
     )?;
     let handles = crate::kotlin::has_handles(child, false);
     let owned = crate::kotlin::has_handles(child, true);
@@ -911,10 +955,24 @@ pub(crate) fn input_kotlin(
         };
         return Ok(input);
     }
+    // A standalone list already has a stable snapshot. Reserve its fixed rows
+    // with the root descriptor so the first rows() does not copy the frame.
+    let constructor = match child {
+        WireNode::Container {
+            meta: JniInputWireContainer::KList,
+            child: element,
+            ..
+        } => {
+            let rows = kt_layout(&record(element, context.source_types)?, context);
+            let list = &input.prepared_arguments[0];
+            format!("BulkWriter.forRows({schema}.size, ({list})?.size ?: 0, {rows})")
+        }
+        _ => format!("BulkWriter({schema}.size)"),
+    };
     let state = format!("{writer}_state");
     input.setup.push(KotlinBinding {
         name:state.clone(),
-        expression:format!("if ({condition}) run {{ val {writer} = {}.BulkWriter({schema}.size)\n{body}\n{writer} }} else null",context.package),
+        expression:format!("if ({condition}) run {{ val {writer} = {}.{constructor}\n{body}\n{writer} }} else null",context.package),
         absent:"null".into(),
     });
     input.arguments = vec![format!("{state}?.array"), format!("{state}?.length ?: 0")];

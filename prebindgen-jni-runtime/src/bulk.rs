@@ -37,6 +37,17 @@ impl<'a> Reader<'a> {
     pub fn new(bytes: &'a [u8]) -> Self {
         Self { bytes }
     }
+    /// Limit fixed-field reads to one row. Variable-length descriptors
+    /// still refer to the full frame and must be resolved on its reader.
+    #[inline]
+    pub fn row(&self, start: usize, stride: usize) -> Result<Self> {
+        let end = start
+            .checked_add(stride)
+            .ok_or("bulk row extent overflow")?;
+        Ok(Self::new(
+            self.bytes.get(start..end).ok_or("bulk row outside frame")?,
+        ))
+    }
     /// Read a padding-free scalar with checked bounds and unaligned access.
     pub fn read<T: Field>(&self, offset: usize) -> Result<T> {
         let end = offset
@@ -54,6 +65,7 @@ impl<'a> Reader<'a> {
         self.buffer_range(self.range(offset)?)
     }
     /// Validate a previously read nullable byte descriptor when its field is active.
+    #[inline]
     pub fn buffer_range(&self, range: Option<Range>) -> Result<Option<&'a [u8]>> {
         let Some(range) = range else {
             return Ok(None);
@@ -70,11 +82,13 @@ impl<'a> Reader<'a> {
         ))
     }
     /// Read a nullable row descriptor.
+    #[inline]
     pub fn range(&self, offset: usize) -> Result<Option<Range>> {
         let r = self.read::<Range>(offset)?;
         Ok((r.offset != u64::MAX).then_some(r))
     }
     /// Validate a whole row array before constructing elements or acquiring handles.
+    #[inline]
     pub fn rows(&self, range: Option<Range>, stride: usize) -> Result<(usize, usize)> {
         let r = range.ok_or("null bulk collection")?;
         if stride == 0 {
@@ -315,18 +329,30 @@ pub fn input(
     if length > actual {
         return Err("bulk length exceeds byte array".into());
     }
-    let mut bytes = vec![0i8; length as usize];
-    env.get_byte_array_region(array, 0, &mut bytes)
-        .map_err(|e| e.to_string())?;
-    // i8/u8 share layout and every bit pattern; preserve the allocation.
-    let mut bytes = std::mem::ManuallyDrop::new(bytes);
-    Ok(unsafe {
-        Vec::from_raw_parts(
-            bytes.as_mut_ptr().cast::<u8>(),
-            bytes.len(),
-            bytes.capacity(),
-        )
-    })
+    if length == 0 {
+        return Ok(Vec::new());
+    }
+    let mut bytes = Vec::<u8>::with_capacity(length as usize);
+    // GetByteArrayRegion initializes the entire checked range on success.
+    // Pass spare capacity directly, without creating an initialized slice or
+    // zero-filling a frame that JNI immediately overwrites.
+    unsafe {
+        let table = env.get_native_interface();
+        ((**table)
+            .GetByteArrayRegion
+            .ok_or("missing JNI byte array access")?)(
+            table,
+            array.as_raw(),
+            0,
+            length,
+            bytes.as_mut_ptr().cast(),
+        );
+        if env.exception_check().map_err(|e| e.to_string())? {
+            return Err("cannot read bulk byte array".into());
+        }
+        bytes.set_len(length as usize);
+    }
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -622,6 +648,20 @@ mod tests {
         assert!(writer.write(20, 1i64).is_err());
         assert!(Reader::new(writer.bytes()).read::<i64>(usize::MAX).is_err());
     }
+    #[test]
+    fn row_limits_fixed_reads_but_buffer_offsets_are_frame_relative() {
+        let mut writer = Writer::new(17);
+        writer.buffer(1, Some(b"text")).unwrap();
+        let frame = Reader::new(writer.bytes());
+        let row = frame.row(1, 16).unwrap();
+        let range = row.range(0).unwrap();
+        assert_eq!(frame.buffer_range(range).unwrap(), Some(&b"text"[..]));
+        assert!(row.buffer_range(range).is_err());
+        assert!(row.read::<u8>(16).is_err());
+        assert!(frame.row(6, 16).is_err());
+        assert!(frame.row(usize::MAX, 16).is_err());
+    }
+
     #[test]
     fn buffers_distinguish_empty_from_absent_and_rows_check_the_whole_extent() {
         let mut writer = Writer::new(48);

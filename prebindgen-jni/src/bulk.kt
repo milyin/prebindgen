@@ -3,8 +3,17 @@ package __PACKAGE__
 internal class BulkLayout(val size: Int, val alignment: Int, val offsets: IntArray)
 internal class BulkRange(val offset: Int, val length: Int)
 
-internal open class BulkWriter(initial: Int) {
-    var array = ByteArray(initial.coerceAtLeast(16)); private set
+internal open class BulkWriter(initial: Int, capacity: Int = initial) {
+    companion object {
+        private fun rowStart(length: Int, layout: BulkLayout): Long =
+            (length.toLong() + layout.alignment - 1) and (layout.alignment.toLong() - 1).inv()
+        fun forRows(initial: Int, count: Int, layout: BulkLayout): BulkWriter {
+            val end = rowStart(initial, layout) + count.toLong() * layout.size
+            InputValidation.require(end in 0..Int.MAX_VALUE.toLong()) { "bulk frame exceeds JVM array limit" }
+            return BulkWriter(initial, end.toInt())
+        }
+    }
+    var array = ByteArray(capacity.coerceAtLeast(16)); private set
     var length = initial; private set
     private var view = java.nio.ByteBuffer.wrap(array).order(BulkLayouts.byteOrder)
     private fun grow(end: Long) {
@@ -16,7 +25,7 @@ internal open class BulkWriter(initial: Int) {
         }
     }
     fun rows(count: Int, layout: BulkLayout): Int {
-        val start = (length.toLong() + layout.alignment - 1) and (layout.alignment.toLong() - 1).inv()
+        val start = rowStart(length, layout)
         val end = start + count.toLong() * layout.size
         grow(end); length = end.toInt(); return start.toInt()
     }

@@ -15,6 +15,7 @@ parser.add_argument("--jvms", type=int, help="JVMs per variant; defaults to two 
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--directions", action="store_true", help="time one-way list controls")
 mode.add_argument("--calls", action="store_true", help="time ordinary calls instead of callbacks")
+parser.add_argument("--only", help="run one named directional control in isolation")
 parser.add_argument("--iterations", type=int, default=200000)
 parser.add_argument("--warmup", type=int, default=10)
 parser.add_argument("--batches", type=int, default=9)
@@ -71,7 +72,6 @@ for name, source in sources.items():
     for key in ("rustc", "kotlin", "profile", "profile_environment", "fixture_sha256"):
         if source["build"][key] != reference[key]:
             parser.error(f"{name} differs in {key}; use matching tools and profile settings")
-output.mkdir(parents=True)
 if args.directions:
     counts = dict.fromkeys(("batchInNull", "batchInString", "batchOutNull", "batchOutString"), args.iterations // 16)
     total = sum(counts.values())
@@ -82,6 +82,12 @@ elif args.calls:
 else:
     counts = dict.fromkeys(("scalar", "record", "owned"), args.iterations)
     total = args.iterations * (args.iterations - 1) // 2 + args.iterations ** 2 + args.iterations
+if args.only is not None:
+    if not args.directions or args.only not in counts:
+        parser.error("--only requires --directions and a valid one-way case")
+    counts = {args.only: counts[args.only]}
+    total = sum(counts.values())
+output.mkdir(parents=True)
 cases = tuple(counts)
 samples = {name: {case: [] for case in cases} for name in variants}
 jvm_medians = {name: {case: [] for case in cases} for name in variants}
@@ -98,6 +104,7 @@ for trial in range(args.jvms):
             f"-Djava.library.path={directory / 'target/release'}", "-jar", str(directory / "bench.jar"),
             str(args.iterations), str(args.warmup), str(args.batches),
             *(["directions"] if args.directions else ["calls"] if args.calls else []),
+            *([args.only] if args.only else []),
         ], capture_output=True, text=True)
         (output / f"run-{trial}-{name}.log").write_text(result.stdout + result.stderr)
         result.check_returncode()

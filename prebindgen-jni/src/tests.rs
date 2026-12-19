@@ -3089,6 +3089,43 @@ fn automatic_bulk_collections_pack_record_inputs_and_keep_direct_buffers_ordinar
 }
 
 #[test]
+fn bulk_record_inputs_reuse_one_snapshot_for_optional_text() {
+    let source = "pub struct Row { pub x: i32, pub a: Option<String>, pub b: Option<String> }
+                  pub struct Required { pub a: String, pub b: Option<String> }
+                  pub fn take(values: Vec<Row>) {}
+                  pub fn required(values: Vec<Required>) {}";
+    let generated = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Row))
+                .class(data_class!(Required))
+                .fun(fun!(take))
+                .fun(fun!(required)),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    let body = |name: &str| {
+        functions
+            .split(&format!("fun {name}("))
+            .nth(1)
+            .unwrap()
+            .split("public fun")
+            .next()
+            .unwrap()
+    };
+    let take = body("take");
+    assert_eq!(take.matches("values?.toList()").count(), 1);
+    assert!(take.contains("BulkWriter.forRows("));
+    assert_eq!(take.matches(".forEachIndexed").count(), 2);
+    let (_, text) = take.split_once("_hasText) ").unwrap();
+    assert_eq!(text.matches(".text(").count(), 2);
+    assert_eq!(body("required").matches(".forEachIndexed").count(), 1);
+}
+
+#[test]
 fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
     use std::fmt::Write;
 
