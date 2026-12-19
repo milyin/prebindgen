@@ -1,5 +1,6 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.analytics.SummaryValue
 import io.prebindgen.covertest.analytics.archiveLatest
 import io.prebindgen.covertest.analytics.archiveNew
 import io.prebindgen.covertest.analytics.archiveStore
@@ -11,6 +12,7 @@ fun checkInputContracts() {
     checkScopedInputs()
     checkBorrowedSelector()
     checkFallibleSelector()
+    checkSummaryHelpers()
     checkSelectorProducts()
     checkUnsignedSelectors()
     for (milliseconds in listOf(0L, 1L, -1L, 123456789L, Long.MIN_VALUE, Long.MAX_VALUE)) {
@@ -190,6 +192,49 @@ internal fun checkSelectorAllocations() {
     } finally {
         retained.close()
         first.close()
+    }
+}
+
+private fun checkSummaryHelpers() {
+    // Presence gates the selector. A present zero is distinct from absence.
+    check(summaryTotalOpt(false, 2, 0, 0.0, null) == -1.0)
+    check(summaryTotalOpt(true, 0, 2, 40.0, null) == 40.0)
+    check(summaryTotalOpt(true, 0, 0, 0.0, null) == 0.0)
+    check(summaryPrefer(2, 40.0, 1, 1.0) == 1L)
+
+    archiveNew().use { archive ->
+        fun summary(count: Long, total: Double): SummaryValue {
+            archiveStore(archive, 0, count, total, null)
+            return requireNotNull(archiveLatest(archive))
+        }
+
+        summary(3, 99.0).use { fallback ->
+            repeat(2) { check(summaryTotalOpt(true, 1, 0, 0.0, fallback) == 99.0) }
+            val rejected = summaryTotalOpt(true, 2, 0, 0.0, fallback) { message ->
+                check(message == "invalid selector")
+                -2.0
+            }
+            check(rejected == -2.0 && !fallback.isClosed)
+            check(summaryTotalOpt(true, 1, 0, 0.0, fallback) == 99.0)
+            check(summaryPrefer(1, 1.0, fallback) == 0L)
+            check(fallback.isClosed)
+        }
+        summary(3, 99.0).use { primary ->
+            check(summaryPrefer(primary, 1, 1.0) == 1L)
+            check(primary.isClosed)
+        }
+        summary(1, 1.0).use { primary ->
+            val rejected = summaryPrefer(primary, primary) { message ->
+                check(message == "conflicting input aliases")
+                -1L
+            }
+            check(rejected == -1L && !primary.isClosed)
+            check(summaryTotalOpt(true, 1, 0, 0.0, primary) == 1.0)
+            summary(3, 99.0).use { fallback ->
+                check(summaryPrefer(primary, fallback) == 0L)
+                check(primary.isClosed && fallback.isClosed)
+            }
+        }
     }
 }
 

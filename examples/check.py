@@ -73,6 +73,12 @@ for name in ["perftest-c", "covertest-kotlin"]:
     _, echo, output = wrapper.partition("perftest_flat::canonical_millis_echo(")
     if not echo or "cov_helpers::millis_to_micros(" not in output:
         raise RuntimeError(f"{name} missing the renamed conversion helpers around the flat echo")
+
+kotlin_rust = (outputs["covertest-kotlin"] / "bindings.rs").read_text()
+for helper in ["summary_total_opt", "summary_prefer"]:
+    if f"cov_helpers::{helper}(" not in kotlin_rust:
+        raise RuntimeError(f"covertest-kotlin missing call to cov_helpers::{helper}")
+
 # This independent workspace is outside the root build and has its own dependencies.
 adapter = ROOT / "examples/adapter-minimal"
 subprocess.run(["cargo", "fetch"], cwd=adapter, check=True)

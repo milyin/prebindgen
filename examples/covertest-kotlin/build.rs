@@ -32,7 +32,7 @@
 //! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a data-class field and whole-object decode |
 //! | `.method()` / `.constructor()`       | `Storage` + `Summary` + `Stamp` members |
 //! | `expand_param!` `.variant()` (+`_self`)| `Summary` default input (splittable, checked #52) |
-//! | Optional combined-selector expansion  | `summary_total_opt(Option<&Summary>)` — selector `-1` = absent, borrow-identity arm clones |
+//! | Optional borrow with explicit variants | `summary_total_opt(Option<&Summary>)` — presence flag, then constructed or live borrow |
 //! | `DeclJniFunction::split_on_param` (#52)  | single: `archiveStore`/`storageMatchesSummary` (class-default) + `storageExpectSummary` (per-fn); cartesian product: `summaryPrefer` (2 params); manual same-named overload in `ManualOverloads.kt` |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
@@ -2281,33 +2281,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .split_on_param("expected"),
                 )
 */
-                // Cartesian-product split (#52): TWO `Summary` params each split
-                // → the 2×2 product of typed overloads (all combinations
-                // distinct: build/build, build/handle, handle/build, handle/handle).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(summary_prefer)
-                        .split_on_param("primary")
-                        .split_on_param("fallback"),
-                )
-*/
-                // Split × builder-delivered return (#87): both params split AND
-                // the `Summary` return crosses via the decomposed builder, so
-                // the wrapper is generic — every overload must re-declare `<R>`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(summary_merge)
-                        .split_on_param("primary")
-                        .split_on_param("fallback"),
-                )
-*/
-                // Optional combined-selector expansion: `Option<&Summary>` under
-                // the dual-arm type default — the selector also encodes absence
-                // (`-1` = `None`); the borrow-identity arm clones, so the
-                // caller's handle survives the call.
-                /* Unsupported: helper source requires multiple source streams.
-.fun(fun!(summary_total_opt))
-*/
                 // Record-built generic folds (#105): `Vec<Summary>` and
                 // `Option<Vec<Summary>>` returns cross as the caller-supplied
                 // `<A>(acc, fold)` surface — decomposed `(count, total)`
@@ -2451,6 +2424,20 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(report_relabel).expand_param("report", expand_param!(Report).variant_self()))
             .fun(fun!(storage_len)).fun(fun!(storage_contains)).fun(fun!(storage_total_len)).fun(fun!(storage_accumulate_lengths))
             .fun(fun!(storage_put_by_take))
+            // The owned Summary variants do not apply to &Summary. A separate
+            // presence flag gates the selector: 0 borrows a temporary built by
+            // summary_new, 1 borrows the caller's live handle.
+            .fun(fun!(summary_total_opt).expand_param(
+                "s",
+                expand_param!(Option<&Summary>).optional(
+                    expand_param!(&Summary)
+                        .variant_with(
+                            prebindgen_jni::JniInputConfig::call("summary_new").reconstruct(),
+                        )
+                        .variant_self(),
+                ),
+            ))
+            .fun(fun!(summary_prefer).split_on_param("primary").split_on_param("fallback"))
             .fun(fun!(summary_merge).split_on_param("primary").split_on_param("fallback"))
             .fun(fun!(storage_summary_handle).expand_return(expand_return!(Summary).field_self())))
         .package(package!("resources")
