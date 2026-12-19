@@ -2980,7 +2980,7 @@ fn bulk_result(model: &JniBindings, name: &str) -> bool {
 }
 
 #[test]
-fn automatic_bulk_collection_outputs_keep_inputs_and_direct_buffers_ordinary() {
+fn automatic_bulk_collections_pack_record_inputs_and_keep_direct_buffers_ordinary() {
     let source = "pub struct Row { pub x:i64, pub y:f64 } pub struct TextRow { pub n:i64, pub text:String } pub struct BytesRow { pub n:i64, pub bytes:Vec<u8> } pub type Handle=String; pub fn numbers()->Vec<i64>{} pub fn rows()->Vec<Row>{} pub fn optional()->Option<Vec<Row>>{} pub fn array()->[Row;2]{} pub fn single()->Row{} pub fn bytes()->Vec<u8>{} pub fn texts()->Vec<TextRow>{} pub fn payloads()->Vec<BytesRow>{} pub fn handles()->Vec<Handle>{} pub fn echo(value:Vec<Row>)->Vec<Row>{}";
     let model = JniGen::builder()
         .flat(flat(source))
@@ -3016,10 +3016,53 @@ fn automatic_bulk_collection_outputs_keep_inputs_and_direct_buffers_ordinary() {
     assert!(matches!(
         input.input_node(),
         prebindgen_conversions::WireNode::Container {
-            meta: JniInputWireContainer::KList,
+            meta: JniInputWireContainer::BulkFrame,
             ..
         }
     ));
+}
+
+#[test]
+fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
+    let extra = (0..127).map(|i| format!(", n{i}: i64")).collect::<String>();
+    let source = format!(
+        "pub struct Row {{ pub n:i64, pub label:Option<String> }}
+        pub fn take(values:Vec<Row>){{}}
+        pub fn plain(values:Vec<Row>){{}}
+        pub fn wide(values:Vec<Row>{extra}){{}}"
+    );
+    let builder = || {
+        JniGen::builder()
+            .flat(flat(&source))
+            .set_package_prefix("test")
+            .package(
+                package!()
+                    .class(data_class!(Row))
+                    .fun(fun!(take))
+                    .fun(fun!(plain).expand_param("values", expand_param!(Row).variant_self()))
+                    .fun(fun!(wide)),
+            )
+    };
+    let packed = |model: &JniBindings, name: &str| {
+        let input = model.function(name).unwrap().input_conversions().unwrap()[0];
+        matches!(
+            input.input_node(),
+            prebindgen_conversions::WireNode::Container {
+                meta: JniInputWireContainer::BulkFrame,
+                ..
+            }
+        )
+    };
+    let model = builder().prepare().unwrap();
+    assert!(packed(&model, "take"));
+    assert!(!packed(&model, "plain"));
+    assert!(!packed(&model, "wide"));
+    generate(&model).unwrap();
+    let explicit = builder()
+        .expand(expand_param!(Row).variant_self())
+        .prepare()
+        .unwrap();
+    assert!(!packed(&explicit, "take"));
 }
 
 #[test]

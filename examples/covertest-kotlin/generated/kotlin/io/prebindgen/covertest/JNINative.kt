@@ -185,7 +185,7 @@ internal object JNINative {
     @JvmStatic external fun call_collection_input_optional_array_c11bc48fb5ea6c63(p0_w3: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_optional_array_bulk_c810a58a5f8b13ca(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_optional_9f143cf5440a4074(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_default_bulk_echo_19271b2932c312bb(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_default_bulk_echo_19271b2932c312bb(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_default_bulk_array_f969bde7cc1c432a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_default_bulk_optional_ea20da6fc813acee(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_default_bulk_nested_799f9a1fa2a2a9a1(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
@@ -299,7 +299,7 @@ internal object JNINative {
     @JvmStatic external fun call_parameter_collisions_0fcb430c5f288a73(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, p5_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_parameter_escaped_names_3a6c23522a1c4542(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_parameter_record_306b9dc9d6961224(p0_w1_f0: Long, p0_w1_f1: String?, returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
-    @JvmStatic external fun call_parameter_records_3f3e92735953a16b(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_parameter_records_3f3e92735953a16b(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_gc_resource_new_7ae6fd267af3001d(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_gc_resource_value_9ca9e696d72ab415(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_gc_resource_consume_9318049a3f0cf4e9(p0_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -512,7 +512,8 @@ internal object JNINative {
     @JvmStatic external fun call_output_cleanup_nested_bulk_16ea88d5215cb029(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_output_cleanup_callback_3661b832911fa506(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_output_cleanup_callback_bulk_4a1f8c925d7c71c7(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_collection_scalars_d9a5730159aaf1ce(p0_w1: Array<Any?>?, p1_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_binding_collection_scalars_22dbf8c1fb423524_d8c95f62c191db7e(p0_w1: ByteArray?, p0_w1_length: Int, p1_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_binding_collection_scalars_5d2192f7e47fb367_87400ec08125ff4a(p0_w1: Array<Any?>?, p1_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_collection_u128_04e9df44fc750d1f(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_collection_construct_all_301fa7e444a58a6b(p0_w1: Array<Any?>?, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_make_items_c6725210ed9bf318(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
@@ -787,13 +788,13 @@ internal object JNINative {
     }
     @JvmStatic external fun call_output_cleanup_nested_bulk_fold_2c8fd0b69d9609fe(callback: SequenceSink_output_cleanup_nested_bulk_fold_a1404af9d5f22fac, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     internal class SequenceRow_Boolean_Byte_Short_9_fa65775165ad52ea(@JvmField val c0: Boolean, @JvmField val c1: Byte, @JvmField val c2: Short, @JvmField val c3: Int, @JvmField val c4: Long, @JvmField val c5: Float, @JvmField val c6: Double, @JvmField val c7: ByteArray?, @JvmField val c8: String?)
-    internal interface SequenceSink_collection_scalars_fold_70028742f64f0191 : SequenceCapacity { fun run(v0: Boolean, v1: Byte, v2: Short, v3: Int, v4: Long, v5: Float, v6: Double, v7: ByteArray?, v8: String?) }
-    internal class SequenceCollector_collection_scalars_fold_b8b5464d6a39b802 : SequenceSink_collection_scalars_fold_70028742f64f0191 {
+    internal interface SequenceSink_binding_collection_scalars_22dbf8c1fb423524_fold_424bed9415b23dc5 : SequenceCapacity { fun run(v0: Boolean, v1: Byte, v2: Short, v3: Int, v4: Long, v5: Float, v6: Double, v7: ByteArray?, v8: String?) }
+    internal class SequenceCollector_binding_collection_scalars_22dbf8c1fb423524_fold_7daf4d20e60fa134 : SequenceSink_binding_collection_scalars_22dbf8c1fb423524_fold_424bed9415b23dc5 {
         @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Boolean_Byte_Short_9_fa65775165ad52ea>()
         override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
         override fun run(v0: Boolean, v1: Byte, v2: Short, v3: Int, v4: Long, v5: Float, v6: Double, v7: ByteArray?, v8: String?) { rows.add(SequenceRow_Boolean_Byte_Short_9_fa65775165ad52ea(v0, v1, v2, v3, v4, v5, v6, v7, v8)) }
     }
-    @JvmStatic external fun call_collection_scalars_fold_3627b263ec4e572b(p0_w1: Array<Any?>?, p1_w1: Double, callback: SequenceSink_collection_scalars_fold_70028742f64f0191, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_binding_collection_scalars_22dbf8c1fb423524_fold_e0f7cfe4431551bf(p0_w1: ByteArray?, p0_w1_length: Int, p1_w1: Double, callback: SequenceSink_binding_collection_scalars_22dbf8c1fb423524_fold_424bed9415b23dc5, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     internal interface SequenceSink_collection_u128_fold_6f48cddbc993447a : SequenceCapacity { fun run(v0: ByteArray?) }
     internal class SequenceCollector_collection_u128_fold_0c6bd38fdbd087c1 : SequenceSink_collection_u128_fold_6f48cddbc993447a {
         @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_ByteArray_1_92dc0f7ab995287c>()

@@ -26451,7 +26451,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1defau
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> ::prebindgen_jni_runtime::jni::sys::jobject {
     #[allow(unused_mut)]
@@ -26461,81 +26462,91 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1defau
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let mut p0_w0: Vec<perftest_flat::DefaultBulkRow> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_d59a56236bfd5111>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_d59a56236bfd5111, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::DefaultBulkRow> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            10i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        2usize,
+                        ::core::mem::size_of::<__PbBulk_i64_f64_1962afe2ac010549>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        0usize,
-                    );
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_f64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_1962afe2ac010549,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_f64_1962afe2ac010549, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_1962afe2ac010549,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_f64_1962afe2ac010549, v1
+                                ),
+                        )?;
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::DefaultBulkRow,
                         String,
                     > {
                         {
-                            let p0_w4_f0: i64 = ::core::convert::Into::into(
-                                *p0_w5_f0.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: f64 = ::core::convert::Into::into(
-                                *p0_w5_f1.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4: perftest_flat::DefaultBulkRow = perftest_flat::DefaultBulkRow {
-                                number: p0_w4_field_0,
-                                fraction: p0_w4_field_1,
+                            let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: f64 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6: perftest_flat::DefaultBulkRow = perftest_flat::DefaultBulkRow {
+                                number: p0_w6_field_0,
+                                fraction: p0_w6_field_1,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let source_value = perftest_flat::default_bulk_echo(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
                 ::core::mem::size_of::<__PbBulk_Range_d59a56236bfd5111>(),
@@ -49651,7 +49662,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1param
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> ::prebindgen_jni_runtime::jni::sys::jobject {
     #[allow(unused_mut)]
@@ -49661,84 +49673,96 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1param
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let mut p0_w0: Vec<perftest_flat::WireNamedFields> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_770a3fc76f5123be>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_770a3fc76f5123be, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::WireNamedFields> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            10i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        2usize,
+                        ::core::mem::size_of::<__PbBulk_i64_Range_1de7836fa633c010>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        0usize,
-                    );
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_text(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_1de7836fa633c010,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_Range_1de7836fa633c010, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .range(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_1de7836fa633c010,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_Range_1de7836fa633c010, v1
+                                ),
+                        )?;
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::WireNamedFields,
                         String,
                     > {
                         {
-                            let p0_w4_f0: i64 = ::core::convert::Into::into(
-                                *p0_w5_f0.as_ref().map_err(|e| e.clone())?,
+                            let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: String = ::core::convert::Into::into(
+                                ::core::str::from_utf8(
+                                        p0_w1_reader
+                                            .buffer_range(p0_w7_f1)?
+                                            .ok_or("null bulk text")?,
+                                    )
+                                    .map_err(|_| "invalid UTF-8 in bulk text")?,
                             );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: String = ::core::convert::Into::into(
-                                ::prebindgen_jni_runtime::text(
-                                    &mut jni_environment,
-                                    &(*p0_w5_f1.as_ref().map_err(|e| e.clone())?),
-                                )?,
-                            );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4: perftest_flat::WireNamedFields = perftest_flat::WireNamedFields {
-                                p0_w1: p0_w4_field_0,
-                                p1_w1: p0_w4_field_1,
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6: perftest_flat::WireNamedFields = perftest_flat::WireNamedFields {
+                                p0_w1: p0_w6_field_0,
+                                p1_w1: p0_w6_field_1,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let source_value = perftest_flat::parameter_records(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
                 ::core::mem::size_of::<__PbBulk_Range_770a3fc76f5123be>(),
@@ -97769,7 +97793,467 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1outpu
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1collection_1scalars_1d9a5730159aaf1ce<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_122dbf8c1fb423524_1d8c95f62c191db7e<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
+    p1_w1: f64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::SequenceScalars> = Vec::new();
+            if true {
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
+                        p0_w3,
+                        ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                    )?;
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            u8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            i8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v1
+                                ),
+                        )?;
+                    let p0_w7_f2 = p0_w1_reader
+                        .read::<
+                            i16,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v2
+                                ),
+                        )?;
+                    let p0_w7_f3 = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v3
+                                ),
+                        )?;
+                    let p0_w7_f4 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v4
+                                ),
+                        )?;
+                    let p0_w7_f5 = p0_w1_reader
+                        .read::<
+                            f32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v5
+                                ),
+                        )?;
+                    let p0_w7_f6 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v6
+                                ),
+                        )?;
+                    let p0_w7_f7 = p0_w1_reader
+                        .read::<
+                            [u8; 16],
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v7
+                                ),
+                        )?;
+                    let p0_w7_f8_present = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v8
+                                ),
+                        )?;
+                    let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
+                        p0_w1_reader
+                            .range(
+                                (p0_w3_start
+                                    + p0_w5
+                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                    + ::core::mem::offset_of!(
+                                        __PbBulk_u8_i8_16c9028899446031, v9
+                                    ),
+                            )?
+                    } else {
+                        None
+                    };
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
+                        perftest_flat::SequenceScalars,
+                        String,
+                    > {
+                        {
+                            let p0_w6_f0: bool = ::core::convert::Into::into(
+                                (p0_w7_f0) != 0,
+                            );
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: i8 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6_f2: i16 = ::core::convert::Into::into(p0_w7_f2);
+                            let p0_w6_field_2 = p0_w6_f2;
+                            let p0_w6_f3: i32 = ::core::convert::Into::into(p0_w7_f3);
+                            let p0_w6_field_3 = p0_w6_f3;
+                            let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
+                            let p0_w6_field_4 = p0_w6_f4;
+                            let p0_w6_f5: f32 = ::core::convert::Into::into(p0_w7_f5);
+                            let p0_w6_field_5 = p0_w6_f5;
+                            let p0_w6_f6: f64 = ::core::convert::Into::into(p0_w7_f6);
+                            let p0_w6_field_6 = p0_w6_f6;
+                            let p0_w6_f7: i128 = ::core::convert::Into::into(
+                                i128::from_be_bytes(p0_w7_f7),
+                            );
+                            let p0_w6_field_7 = p0_w6_f7;
+                            if (p0_w7_f8_present) != 0 && (p0_w7_f8_present) != 1 {
+                                return Err("invalid option presence".into());
+                            }
+                            let p0_w6_f8 = if (p0_w7_f8_present) == 1i32 {
+                                {
+                                    let p0_w6_f8_some: String = ::core::convert::Into::into(
+                                        ::core::str::from_utf8(
+                                                p0_w1_reader
+                                                    .buffer_range(p0_w7_f8_some)?
+                                                    .ok_or("null bulk text")?,
+                                            )
+                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
+                                    );
+                                    let p0_w6_f8_payload = p0_w6_f8_some;
+                                    Some(p0_w6_f8_payload)
+                                }
+                            } else {
+                                None
+                            };
+                            let p0_w6_field_8 = p0_w6_f8;
+                            let p0_w6: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
+                                flag: p0_w6_field_0,
+                                byte: p0_w6_field_1,
+                                short: p0_w6_field_2,
+                                number: p0_w6_field_3,
+                                long: p0_w6_field_4,
+                                float: p0_w6_field_5,
+                                double: p0_w6_field_6,
+                                wide: p0_w6_field_7,
+                                text: p0_w6_field_8,
+                            };
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
+                        }
+                    })();
+                    let element = p0_w3_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let __prebindgen_argument_0 = p0_w2;
+            let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::collection_scalars(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
+                ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>(),
+            );
+            let ret_w1_source: ::std::vec::Vec<perftest_flat::SequenceScalars> = source_value;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1 = ret_w0_writer
+                .rows(
+                    ret_w3,
+                    ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                    ::core::mem::align_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                )?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w5_record = ret_w2;
+                let ret_w5_f0 = u8::from(ret_w5_record.flag);
+                let ret_w5_f1 = ret_w5_record.byte;
+                let ret_w5_f2 = ret_w5_record.short;
+                let ret_w5_f3 = ret_w5_record.number;
+                let ret_w5_f4 = ret_w5_record.long;
+                let ret_w5_f5 = ret_w5_record.float;
+                let ret_w5_f6 = ret_w5_record.double;
+                let ret_w5_f7 = (ret_w5_record.wide).to_be_bytes();
+                let (
+                    ret_w5_f8_present,
+                    (ret_w5_f8_present_value0,),
+                    ret_w5_f8_present_commit,
+                ) = if let Some(ret_w5_f8_payload) = ret_w5_record.text {
+                    let ret_w5_f8_some_source = ret_w5_f8_payload;
+                    let ret_w5_f8_some = Some(
+                        ret_w0_writer.append_buffer(ret_w5_f8_some_source.as_bytes())?,
+                    );
+                    let ret_w5_f8_present_values = (ret_w5_f8_some,);
+                    (1i32, ret_w5_f8_present_values, Some(move || {}))
+                } else {
+                    (0i32, (None,), None)
+                };
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v0
+                            ),
+                        ret_w5_f0,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v1
+                            ),
+                        ret_w5_f1,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v2
+                            ),
+                        ret_w5_f2,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v3
+                            ),
+                        ret_w5_f3,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v4
+                            ),
+                        ret_w5_f4,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v5
+                            ),
+                        ret_w5_f5,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v6
+                            ),
+                        ret_w5_f6,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v7
+                            ),
+                        ret_w5_f7,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v8
+                            ),
+                        ret_w5_f8_present,
+                    )?;
+                if (ret_w5_f8_present) == 1 {
+                    ret_w0_writer
+                        .range(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v9
+                                ),
+                            ret_w5_f8_present_value0,
+                        )?;
+                }
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {
+                    if let Some(ret_w5_f8_present_action) = ret_w5_f8_present_commit {
+                        ret_w5_f8_present_action();
+                    }
+                })();
+            }
+            let ret_w1 = Some(ret_w1);
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0),
+                    ret_w1,
+                )?;
+            let ret_w0 = ::prebindgen_jni_runtime::jni::objects::JObject::from(
+                jni_environment
+                    .byte_array_from_slice(ret_w0_writer.bytes())
+                    .map_err(|e| e.to_string())?,
+            );
+            let __pb_direct_object = ret_w0;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                ret_w0_writer.commit();
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_15d2192f7e47fb367_187400ec08125ff4a<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
@@ -125445,12 +125929,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1outpu
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1collection_1scalars_1fold_13627b263ec4e572b<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_122dbf8c1fb423524_1fold_1e0f7cfe4431551bf<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     p1_w1: f64,
     __pb_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
     __pb_output_accepted: ::prebindgen_jni_runtime::jni::objects::JBooleanArray<'local>,
@@ -125472,204 +125957,220 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
             return Err("null sequence callback".into());
         }
         {
-            let mut p0_w0: Vec<perftest_flat::SequenceScalars> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::SequenceScalars> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            17i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        9usize,
+                        ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_bool(
-                            &mut jni_environment,
-                            &(p0_w1_row),
-                            0usize,
-                        )
-                        .map(u8::from);
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_i8(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f2 = ::prebindgen_jni_runtime::row_i16(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        2usize,
-                    );
-                    if p0_w5_f2.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f3 = ::prebindgen_jni_runtime::row_i32(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        3usize,
-                    );
-                    if p0_w5_f3.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f4 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        4usize,
-                    );
-                    if p0_w5_f4.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f5 = ::prebindgen_jni_runtime::row_f32(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        5usize,
-                    );
-                    if p0_w5_f5.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f6 = ::prebindgen_jni_runtime::row_f64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        6usize,
-                    );
-                    if p0_w5_f6.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f7 = ::prebindgen_jni_runtime::row_bytes(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        7usize,
-                    );
-                    if p0_w5_f7.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f8_some = ::prebindgen_jni_runtime::row_text(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        8usize,
-                    );
-                    if p0_w5_f8_some.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            u8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            i8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v1
+                                ),
+                        )?;
+                    let p0_w7_f2 = p0_w1_reader
+                        .read::<
+                            i16,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v2
+                                ),
+                        )?;
+                    let p0_w7_f3 = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v3
+                                ),
+                        )?;
+                    let p0_w7_f4 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v4
+                                ),
+                        )?;
+                    let p0_w7_f5 = p0_w1_reader
+                        .read::<
+                            f32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v5
+                                ),
+                        )?;
+                    let p0_w7_f6 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v6
+                                ),
+                        )?;
+                    let p0_w7_f7 = p0_w1_reader
+                        .read::<
+                            [u8; 16],
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v7
+                                ),
+                        )?;
+                    let p0_w7_f8_present = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v8
+                                ),
+                        )?;
+                    let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
+                        p0_w1_reader
+                            .range(
+                                (p0_w3_start
+                                    + p0_w5
+                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                    + ::core::mem::offset_of!(
+                                        __PbBulk_u8_i8_16c9028899446031, v9
+                                    ),
+                            )?
+                    } else {
+                        None
+                    };
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::SequenceScalars,
                         String,
                     > {
                         {
-                            let p0_w4_f0: bool = ::core::convert::Into::into(
-                                (*p0_w5_f0.as_ref().map_err(|e| e.clone())?) != 0,
+                            let p0_w6_f0: bool = ::core::convert::Into::into(
+                                (p0_w7_f0) != 0,
                             );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: i8 = ::core::convert::Into::into(
-                                *p0_w5_f1.as_ref().map_err(|e| e.clone())?,
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: i8 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6_f2: i16 = ::core::convert::Into::into(p0_w7_f2);
+                            let p0_w6_field_2 = p0_w6_f2;
+                            let p0_w6_f3: i32 = ::core::convert::Into::into(p0_w7_f3);
+                            let p0_w6_field_3 = p0_w6_f3;
+                            let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
+                            let p0_w6_field_4 = p0_w6_f4;
+                            let p0_w6_f5: f32 = ::core::convert::Into::into(p0_w7_f5);
+                            let p0_w6_field_5 = p0_w6_f5;
+                            let p0_w6_f6: f64 = ::core::convert::Into::into(p0_w7_f6);
+                            let p0_w6_field_6 = p0_w6_f6;
+                            let p0_w6_f7: i128 = ::core::convert::Into::into(
+                                i128::from_be_bytes(p0_w7_f7),
                             );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4_f2: i16 = ::core::convert::Into::into(
-                                *p0_w5_f2.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_2 = p0_w4_f2;
-                            let p0_w4_f3: i32 = ::core::convert::Into::into(
-                                *p0_w5_f3.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_3 = p0_w4_f3;
-                            let p0_w4_f4: i64 = ::core::convert::Into::into(
-                                *p0_w5_f4.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_4 = p0_w4_f4;
-                            let p0_w4_f5: f32 = ::core::convert::Into::into(
-                                *p0_w5_f5.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_5 = p0_w4_f5;
-                            let p0_w4_f6: f64 = ::core::convert::Into::into(
-                                *p0_w5_f6.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_6 = p0_w4_f6;
-                            let p0_w4_f7: i128 = ::core::convert::Into::into(
-                                ::prebindgen_jni_runtime::signed128(
-                                    &mut jni_environment,
-                                    &(*p0_w5_f7.as_ref().map_err(|e| e.clone())?),
-                                )?,
-                            );
-                            let p0_w4_field_7 = p0_w4_f7;
-                            let p0_w5_f8_present: i32 = i32::from(
-                                !(*p0_w5_f8_some.as_ref().map_err(|e| e.clone())?).is_null(),
-                            );
-                            let p0_w4_f8 = if p0_w5_f8_present == 1i32 {
+                            let p0_w6_field_7 = p0_w6_f7;
+                            if (p0_w7_f8_present) != 0 && (p0_w7_f8_present) != 1 {
+                                return Err("invalid option presence".into());
+                            }
+                            let p0_w6_f8 = if (p0_w7_f8_present) == 1i32 {
                                 {
-                                    let p0_w4_f8_some: String = ::core::convert::Into::into(
-                                        ::prebindgen_jni_runtime::text(
-                                            &mut jni_environment,
-                                            &(*p0_w5_f8_some.as_ref().map_err(|e| e.clone())?),
-                                        )?,
+                                    let p0_w6_f8_some: String = ::core::convert::Into::into(
+                                        ::core::str::from_utf8(
+                                                p0_w1_reader
+                                                    .buffer_range(p0_w7_f8_some)?
+                                                    .ok_or("null bulk text")?,
+                                            )
+                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
                                     );
-                                    let p0_w4_f8_payload = p0_w4_f8_some;
-                                    Some(p0_w4_f8_payload)
+                                    let p0_w6_f8_payload = p0_w6_f8_some;
+                                    Some(p0_w6_f8_payload)
                                 }
                             } else {
                                 None
                             };
-                            let p0_w4_field_8 = p0_w4_f8;
-                            let p0_w4: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
-                                flag: p0_w4_field_0,
-                                byte: p0_w4_field_1,
-                                short: p0_w4_field_2,
-                                number: p0_w4_field_3,
-                                long: p0_w4_field_4,
-                                float: p0_w4_field_5,
-                                double: p0_w4_field_6,
-                                wide: p0_w4_field_7,
-                                text: p0_w4_field_8,
+                            let p0_w6_field_8 = p0_w6_f8;
+                            let p0_w6: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
+                                flag: p0_w6_field_0,
+                                byte: p0_w6_field_1,
+                                short: p0_w6_field_2,
+                                number: p0_w6_field_3,
+                                long: p0_w6_field_4,
+                                float: p0_w6_field_5,
+                                double: p0_w6_field_6,
+                                wide: p0_w6_field_7,
+                                text: p0_w6_field_8,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
             let __prebindgen_argument_1 = p1_w0;
             let source_value = perftest_flat::collection_scalars(
