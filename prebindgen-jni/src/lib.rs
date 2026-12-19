@@ -389,7 +389,8 @@ impl JniGenBuilder {
     /// arguments. Direct byte buffers retain their existing representation.
     /// Explicit ordinary collection expansions and callback/fold delivery bypass
     /// this default; nested automatic collections inherit an ordinary choice.
-    /// Set `false` to retain ordinary defaults; explicit `.bulk()` still works.
+    /// Set `false` to keep collection outputs ordinary by default. This setting
+    /// leaves automatic record list input packing and explicit `.bulk()` intact.
     pub fn set_bulk_collection_outputs(mut self, enabled: bool) -> Self {
         self.bulk_collection_outputs = Some(enabled);
         self

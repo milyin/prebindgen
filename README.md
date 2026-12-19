@@ -1613,19 +1613,38 @@ shared validation, acquisition, construction and output-ownership phases.
 
 ### Bulk C-representation expansions
 
-JNI uses bulk by default for materialized collection outputs: vectors, slices
-and fixed arrays, including rows containing text, bytes and handles. Nested
-collections share one enclosing frame. This also applies to Rust-to-Kotlin
+JNI packs materialized collection **outputs** by default. This includes vectors,
+slices and fixed arrays with rows containing text, bytes or handles. Nested
+collections share one enclosing frame. The same default applies to Rust-to-Kotlin
 callback arguments and automatic collection components of expanded results.
-The choice is made when the existing conversion compiler lowers a collection;
-there is no source-wide inference or speculative conversion pass.
+Explicit ordinary collection expansions keep nested automatic rows ordinary.
+Callback/fold delivery retains its own behavior.
 
-Direct byte buffers keep their existing byte-array representation. Inputs and
-scalar returns keep ordinary transport unless an expansion selects bulk. A single
-record keeps ordinary fields while automatic collection components of an expanded
-result each use bulk. Explicit ordinary collection expansions keep nested automatic
-rows ordinary. Explicit bulk modifiers and callback/fold delivery retain their own behavior.
-Unsupported conversions report the normal generation diagnostic.
+JNI also packs top-level **input** lists automatically when they meet three
+conditions. This applies to vectors, shared slices, shared vectors and fixed
+arrays exposed as Kotlin lists.
+
+- The parameter uses the default list conversion, with no input override for
+  the parameter, collection type or element type.
+- Each element is a declared data class whose fields are direct scalar or text
+  values, optionally wrapped in one `Option`. Handles, nested collections and
+  custom field conversions do not qualify.
+- The function has at most 125 parameters and each resolves to a single leaf,
+  a sequence or a bulk frame. This leaves room for the frame length and hidden
+  arguments within the JVM parameter limit.
+
+The public Kotlin type stays `List<Row>`. Kotlin snapshots the list once.
+The packed rows and text must fit in one JVM byte array. Malformed UTF-16
+reaches the input error handler. To keep ordinary object rows for one input,
+declare its representation explicitly without `.bulk()`. For a `Vec<Row>`
+parameter named `values`, use this expansion.
+
+```rust,ignore
+.fun(fun!(rows_echo).expand_param("values", expand_param!(Vec<Row>).variant_self()))
+```
+
+Other inputs and scalar returns use ordinary transport unless an expansion
+selects bulk. Direct byte buffers keep their byte-array representation.
 
 To expose a byte sequence as a `List<Int>` at a function boundary, explicitly
 expand its elements. The same declarations work with `[u8; N]` in place of
@@ -1637,10 +1656,10 @@ fun!(echo)
     .expand_return(expand_return!(Vec<u8>).element_objects(expand_return!(u8).field_self()))
 ```
 
-Disable automatic selection project-wide with
-`JniGen::builder().set_bulk_collection_outputs(false)`. Explicit type-wide collection
-expansions and local overrides take precedence. For example, keep one result
-ordinary with:
+`JniGen::builder().set_bulk_collection_outputs(false)` disables automatic
+packing for **outputs only**. Input selection is independent. Explicit type-wide
+expansions and local overrides take precedence. To keep one result ordinary,
+use the following declaration.
 
 ```rust,ignore
 .fun(fun!(rows).expand_return(expand_return!(Vec<Row>).field_self()))
@@ -1725,7 +1744,6 @@ Bulk text uses UTF-8 and rejects malformed UTF-16 input rather than replacing it
 128-bit integers use an explicit 16-byte big-endian wire field, preserving the
 existing BigInteger conversion. Other scalar carriers use target byte order.
 
-Outside collection-output defaults, bulk transport is opt-in.
 Kotlin snapshots bulk input collections, allocates a frame,
 and encodes its payloads; the JNI boundary copies the initialized bytes once per
 frame. Rust still constructs the requested source values. Native results allocate

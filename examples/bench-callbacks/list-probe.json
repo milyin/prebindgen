@@ -1,0 +1,315 @@
+{
+  "variants": {
+    "main": {
+      "build": {
+        "commit": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+        "dirty": false,
+        "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+        "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+        "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+        "profile": "release",
+        "profile_environment": {},
+        "fixture_sha256": "f3d9d97727c7bb12f3a9f80053c6d99656876d33f13d93b872b4c582c8187652",
+        "cargo_lock_sha256": "2eb16beb168e2fa479181abc237644646e667e89aa4e503e61e676d8213d850d"
+      },
+      "jar_sha256": "a4b3e9c463b50ddb03fe558009f5f0456ec45fdab09354c09db9e486310c3c69",
+      "native_sha256": "ba93d02126de5eed6bcd2c3b8e1cf7b9e39df595ce981165acadddca512901f1"
+    },
+    "develop": {
+      "build": {
+        "commit": "af5fbe3ef23b89b59de469b3a6410d29d51dcdd1",
+        "dirty": false,
+        "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+        "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+        "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+        "profile": "release",
+        "profile_environment": {},
+        "fixture_sha256": "f3d9d97727c7bb12f3a9f80053c6d99656876d33f13d93b872b4c582c8187652",
+        "cargo_lock_sha256": "a36277256ff23aa0f7f164fd6c13f9f82d321efc13ca93a9569d723dfa15b08b"
+      },
+      "jar_sha256": "4df3e11828b8ee4af2a349051ca06c8238382cf59102e995dfb5f72ca3db665a",
+      "native_sha256": "d04831fe7e269ea3c4e97771598ef4cae24d0ea781b74353857a12f50208fc9a"
+    }
+  },
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+  "heap": [
+    "-Xms256m",
+    "-Xmx256m"
+  ],
+  "operations_per_batch": {
+    "batchInNull": 5000,
+    "batchInString": 5000,
+    "batchOutNull": 5000,
+    "batchOutString": 5000
+  },
+  "iterations": 80000,
+  "warmup": 10,
+  "batches": 9,
+  "jvms": 2,
+  "order": "rotate variant order each JVM round; no builds during comparison",
+  "summary": "median of per-JVM medians; batches within one JVM are not independent JVM samples",
+  "median_ns_per_call": {
+    "batchInNull": {
+      "main": 258.38710000000003,
+      "develop": 12270.134900000001
+    },
+    "batchInString": {
+      "main": 5512.3457,
+      "develop": 20754.0893
+    },
+    "batchOutNull": {
+      "main": 3005.993,
+      "develop": 573.0101
+    },
+    "batchOutString": {
+      "main": 6948.262000000001,
+      "develop": 1736.0825
+    }
+  },
+  "per_jvm_median_ns_per_call": {
+    "main": {
+      "batchInNull": [
+        274.565,
+        242.2092
+      ],
+      "batchInString": [
+        5605.957,
+        5418.7344
+      ],
+      "batchOutNull": [
+        3108.06,
+        2903.926
+      ],
+      "batchOutString": [
+        7006.149,
+        6890.375
+      ]
+    },
+    "develop": {
+      "batchInNull": [
+        12080.7512,
+        12459.5186
+      ],
+      "batchInString": [
+        20525.1368,
+        20983.0418
+      ],
+      "batchOutNull": [
+        571.821,
+        574.1992
+      ],
+      "batchOutString": [
+        1768.1988,
+        1703.9662
+      ]
+    }
+  },
+  "jvm_median_range_ns": {
+    "batchInNull": {
+      "main": [
+        242.2092,
+        274.565
+      ],
+      "develop": [
+        12080.7512,
+        12459.5186
+      ]
+    },
+    "batchInString": {
+      "main": [
+        5418.7344,
+        5605.957
+      ],
+      "develop": [
+        20525.1368,
+        20983.0418
+      ]
+    },
+    "batchOutNull": {
+      "main": [
+        2903.926,
+        3108.06
+      ],
+      "develop": [
+        571.821,
+        574.1992
+      ]
+    },
+    "batchOutString": {
+      "main": [
+        6890.375,
+        7006.149
+      ],
+      "develop": [
+        1703.9662,
+        1768.1988
+      ]
+    }
+  },
+  "samples_ns_per_call": {
+    "main": {
+      "batchInNull": [
+        302.379,
+        274.565,
+        277.4526,
+        238.187,
+        243.2158,
+        412.3118,
+        398.7676,
+        236.8764,
+        252.5926,
+        275.1066,
+        272.7992,
+        283.2684,
+        245.384,
+        238.741,
+        238.7118,
+        237.5758,
+        242.2092,
+        236.6978
+      ],
+      "batchInString": [
+        5884.5454,
+        5605.957,
+        6166.1206,
+        5460.4998,
+        5416.773,
+        7568.6262,
+        10325.4602,
+        5544.8522,
+        5450.536,
+        5564.1928,
+        5722.3714,
+        5498.5414,
+        5418.7344,
+        5411.413,
+        5375.4388,
+        5346.5712,
+        5534.5452,
+        5408.2506
+      ],
+      "batchOutNull": [
+        3500.989,
+        3128.7788,
+        3123.8024,
+        3108.06,
+        2981.1064,
+        2491.9796,
+        3229.2176,
+        2575.524,
+        2499.7538,
+        3027.7362,
+        3025.8202,
+        2967.3282,
+        2969.492,
+        2903.926,
+        2415.8146,
+        2392.5522,
+        2399.2078,
+        2417.7288
+      ],
+      "batchOutString": [
+        7658.5654,
+        7108.8944,
+        8450.7022,
+        7006.149,
+        7066.466,
+        6886.939,
+        6358.3308,
+        5933.6622,
+        5905.7778,
+        7054.5686,
+        6964.3942,
+        6989.4938,
+        6932.8074,
+        6890.375,
+        6788.3086,
+        5808.863,
+        5783.9884,
+        5944.6782
+      ]
+    },
+    "develop": {
+      "batchInNull": [
+        12414.5776,
+        12080.7512,
+        12263.0672,
+        11992.7212,
+        12129.2592,
+        12732.1344,
+        11939.7694,
+        11835.7786,
+        11687.6574,
+        12658.248,
+        12347.8162,
+        12572.1656,
+        12698.748,
+        12450.9706,
+        12459.5186,
+        12199.0842,
+        12452.8524,
+        13177.0964
+      ],
+      "batchInString": [
+        21137.2124,
+        20983.0814,
+        20660.1914,
+        20175.3184,
+        20648.5038,
+        20414.9784,
+        20322.523,
+        20525.1368,
+        20452.142,
+        21113.9476,
+        20824.9642,
+        21349.6984,
+        21013.5988,
+        20995.8872,
+        20842.2566,
+        20983.0418,
+        20753.4788,
+        20978.7644
+      ],
+      "batchOutNull": [
+        669.8792,
+        631.1518,
+        645.824,
+        571.2884,
+        571.821,
+        564.0108,
+        569.9942,
+        573.473,
+        566.1724,
+        645.3058,
+        635.802,
+        624.6336,
+        569.366,
+        571.2446,
+        568.8938,
+        587.1506,
+        568.0656,
+        574.1992
+      ],
+      "batchOutString": [
+        1789.254,
+        1768.1988,
+        1933.8892,
+        1831.0708,
+        1695.6024,
+        1660.9632,
+        1790.6322,
+        1679.1846,
+        1699.8466,
+        1776.9058,
+        1799.1968,
+        1975.6518,
+        1694.533,
+        1703.9662,
+        1682.8796,
+        1690.037,
+        1699.5596,
+        1706.5314
+      ]
+    }
+  }
+}

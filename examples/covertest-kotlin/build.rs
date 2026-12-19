@@ -1369,6 +1369,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .package(package!("collections").class(data_class!(Payload))
             .class(data_class!(SequenceScalars))
             .fun(fun!(collection_scalars).callback_return())
+            // Keep the raw object-row validation probes on an explicit ordinary binding.
+            .fun(fun!(collection_scalars).name("collectionScalarsBoxed")
+                .expand_param("values", expand_param!(SequenceScalars).variant_self()))
             .fun(fun!(collection_u128).callback_return())
             .fun(fun!(collection_construct_all).expand_param("values",expand_param!(CollectionItem).variant(fun!(collection_construct))))
 .fun(fun!(collection_make_items).expand_return(expand_return!(CollectionItem).fields_into(fields!(collection_item_into))))
