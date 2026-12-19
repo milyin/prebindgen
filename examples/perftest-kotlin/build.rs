@@ -100,26 +100,15 @@ fn main() {
                 )
                 .fun(fun!(storage_callback))
                 .fun(fun!(payload_vec_handler_new))
-                .fun(fun!(storage_callback_vec)),
-            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(storage_put_by_take))
-            */
-                            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(storage_put_by_read))
-            */
-                            // Array (slice / Vec) API. `storage_put_slice(&[Payload])` takes a
-                            // `List<Payload>` (decoded element-by-element into an owned `Vec`, then
-                            // borrowed as a slice); `storage_get_vec() -> Option<Vec<Payload>>` returns
-                            // a `List<Payload>?`. The element is a `data class`, so the return is a
-                            // **fixed fold**: each element's fields cross as decoupled raw leaves and a
-                            // hoisted Kotlin folder reassembles them via `fromParts` and appends to the
-                            // list — no `ArrayList` and no per-element Java object on the Rust side.
-                            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(storage_put_slice))
-            */
-                            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(storage_get_vec))
-            */
+                .fun(fun!(storage_callback_vec))
+                .fun(fun!(storage_put_by_take))
+                // Reconstruct a temporary Payload for the duration of the shared borrow.
+                .fun(
+                    fun!(storage_put_by_read)
+                        .expand_param("payload", expand_param!(&Payload).reconstruct()),
+                )
+                .fun(fun!(storage_put_slice))
+                .fun(fun!(storage_get_vec)),
         );
 
     /* Unsupported: source-tree artifact publishing and the old surface report.
@@ -145,14 +134,13 @@ fn main() {
         }
 
     */
-    let binding = binding
-        .expand(expand_param!(Payload).variant(fun!(payload_new)))
-        .package(
-            package!()
-                .fun(fun!(payload_new).expand_return(payload_fields()))
-                .fun(fun!(storage_with_payload))
-                .fun(fun!(storage_put_opt)),
-        );
+    let payload_input = || expand_param!(Payload).variant(fun!(payload_new));
+    let binding = binding.package(
+        package!()
+            .fun(fun!(payload_new).expand_return(payload_fields()))
+            .fun(fun!(storage_with_payload).expand_param("payload", payload_input()))
+            .fun(fun!(storage_put_opt).expand_param("p", payload_input())),
+    );
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let jni = binding.build().expect("build supported declarations");
     jni.write_rust("bindings.rs").unwrap();

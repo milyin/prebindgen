@@ -5,7 +5,42 @@ import io.prebindgen.perftest.storage.payloadVecHandlerNew
 import io.prebindgen.perftest.storage.storageCallback
 import io.prebindgen.perftest.storage.storageCallbackVec
 import io.prebindgen.perftest.storage.storageGet
+import io.prebindgen.perftest.storage.storageGetVec
 import io.prebindgen.perftest.storage.storageNew
+import io.prebindgen.perftest.storage.storagePutByRead
+import io.prebindgen.perftest.storage.storagePutByTake
+import io.prebindgen.perftest.storage.storagePutSlice
+
+private fun checkStorageReplacement() {
+    storageNew().use { storage ->
+        fun checkStored(expected: List<Payload>?) {
+            val first = expected?.first()
+            storageGet(storage) { id, seq, value, flag ->
+                check(id == first?.id && seq == first?.seq && value == first?.value && flag == first?.flag)
+            }
+            check(storageGetVec(storage) == expected)
+        }
+
+        checkStored(null)
+        val taken = Payload(42, -1, 3.5, false)
+        storagePutByTake(storage, taken)
+        checkStored(listOf(taken))
+
+        val source = Payload(-7, 8, -1.25, true)
+        val original = source.copy()
+        storagePutByRead(storage, source)
+        check(source == original)
+        checkStored(listOf(original))
+
+        // Reuse the borrowed source in a different position in the batch.
+        val batch = listOf(Payload(30, 2, 0.5, false), source, Payload(10, -3, 6.25, false))
+        storagePutSlice(storage, batch)
+        checkStored(batch)
+
+        storagePutSlice(storage, emptyList())
+        checkStored(null)
+    }
+}
 
 private fun checkRetainedPayloadHandler() {
     val received = mutableListOf<Payload>()
@@ -96,7 +131,8 @@ fun main() {
         }
     }
     storageWithPayload(42, -1, 3.5, false).close()
+    checkStorageReplacement()
     checkRetainedPayloadHandler()
     checkRetainedBatch()
-    println("perftest-kotlin PASS: Payload construction, projection, retained item and batch callbacks and handle release")
+    println("perftest-kotlin PASS: Payload construction, projection, storage replacement and clear, retained item and batch callbacks and handle release")
 }
