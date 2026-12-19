@@ -1,15 +1,94 @@
 import bench.*
+import kotlin.system.measureNanoTime
+
 private var sink = 0L
-fun main(args: Array<String>) {
-    val count=args[0].toLong()
-    val scalar=scalarHandlerNew({x -> sink += x}, {m -> error(m ?: "native error")})
-    val record=recordHandlerNew({r -> sink += r.x + r.y}, {m -> error(m ?: "native error")})
-    val owned=ownedHandlerNew({_ -> sink++}, {m -> error(m ?: "native error")})
-    val cases=listOf<Pair<String,()->Long>>("scalar" to {scalarFire(scalar,count) {m -> error(m ?: "native error")}}, "record" to {recordFire(record,count) {m -> error(m ?: "native error")}}, "owned" to {ownedFire(owned,count) {m -> error(m ?: "native error")}})
-    repeat(args[1].toInt()) { for ((_,run) in cases) run() }
-    repeat(args[2].toInt()) { pass ->
-        for ((name,run) in if(pass%2==0) cases else cases.reversed()) println("BENCH,$name,$count,${run()}")
+
+private fun fail(message: String?): Nothing = error(message ?: "native error")
+
+// Run only in the validation JVM. The bridge must close each value after delivery.
+private fun checkOwnership() {
+    val delivered = mutableListOf<Owned>()
+    val handler = ownedHandlerNew({ owner ->
+        check(ownedValue(owner, ::fail) == delivered.size.toLong())
+        delivered.add(owner)
+    }, ::fail)
+    ownedFire(handler, 32, ::fail)
+    handler.close()
+    check(delivered.size == 32)
+    for (owner in delivered) check(ownedValue(owner) { -1L } == -1L)
+    check(ownedFire(handler, 1) { -1L } == -1L)
+}
+
+private fun callbacks(count: Long, warmup: Int, batches: Int) {
+    val scalar = scalarHandlerNew({ x -> sink += x }, ::fail)
+    val record = recordHandlerNew({ r -> sink += r.x + r.y }, ::fail)
+    val owned = ownedHandlerNew({ _ -> sink++ }, ::fail)
+    val cases = listOf(
+        Triple("scalar", count * (count - 1) / 2, { scalarFire(scalar, count, ::fail) }),
+        Triple("record", count * count, { recordFire(record, count, ::fail) }),
+        Triple("owned", count, { ownedFire(owned, count, ::fail) }),
+    )
+    try {
+        for (pass in -warmup until batches) {
+            for ((name, expected, run) in if (pass < 0 || pass % 2 == 0) cases else cases.reversed()) {
+                val before = sink
+                val nanos = run()
+                check(sink - before == expected) { "wrong total for $name" }
+                if (pass >= 0) println("BENCH,$name,$count,$nanos")
+            }
+        }
+    } finally {
+        scalar.close()
+        record.close()
+        owned.close()
     }
-    scalar.close();record.close();owned.close()
+}
+
+private const val WIDTH = 16
+
+private fun calls(count: Int, warmup: Int, batches: Int) {
+    require(count >= WIDTH && count % WIDTH == 0)
+    val rows = List(WIDTH) { i -> Payload(1000L + i, i, i + 0.5, i % 2 == 0, null) }
+    val labeled = rows.map { it.copy(label = "payload-${it.id}") }
+    // Inputs live across iterations. Check and discard each returned value before the next call.
+    val cases = listOf(
+        "echo" to { measureNanoTime {
+            repeat(count) { check(echoScalar(it.toLong(), ::fail) == it.toLong()) }
+        } },
+        "payloadNull" to { measureNanoTime {
+            repeat(count) { check(echoPayload(rows[0], ::fail) == rows[0]) }
+        } },
+        "payloadString" to { measureNanoTime {
+            repeat(count) { check(echoPayload(labeled[0], ::fail) == labeled[0]) }
+        } },
+        "batchNull" to { measureNanoTime {
+            repeat(count / WIDTH) { check(echoBatch(rows, ::fail) == rows) }
+        } },
+        "batchString" to { measureNanoTime {
+            repeat(count / WIDTH) { check(echoBatch(labeled, ::fail) == labeled) }
+        } },
+    )
+    for (pass in -warmup until batches) {
+        for ((name, run) in if (pass % 2 == 0) cases else cases.reversed()) {
+            val n = if (name.startsWith("batch")) count / WIDTH else count
+            val nanos = run()
+            sink += n
+            if (pass >= 0) println("BENCH,$name,$n,$nanos")
+        }
+    }
+}
+
+fun main(args: Array<String>) {
+    if (args.first() == "check") {
+        checkOwnership()
+        callbacks(256, 1, 1)
+        calls(256, 1, 1)
+        println("CHECK OK")
+        return
+    }
+    val warmup = args[1].toInt()
+    val batches = args[2].toInt()
+    if (args.getOrNull(3) == "calls") calls(args[0].toInt(), warmup, batches)
+    else callbacks(args[0].toLong(), warmup, batches)
     println("SINK,$sink")
 }

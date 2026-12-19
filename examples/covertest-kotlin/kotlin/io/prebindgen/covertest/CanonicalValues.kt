@@ -24,6 +24,8 @@ fun checkCanonicalValues() {
         check(canonicalMillisOptional(number) == number)
         check(canonicalMillisBorrow(number) == number)
     }
+    check(secondsToMicros(-7) == -7_000_000L)
+    check(secondsToMicros(Int.MAX_VALUE) == 2_147_483_647_000_000L)
     check(canonicalMillisEchoInt(Int.MIN_VALUE) == Int.MIN_VALUE)
     check(canonicalMillisEchoInt(Int.MAX_VALUE) == Int.MAX_VALUE)
     check(canonicalMillisOptional(null) == null)

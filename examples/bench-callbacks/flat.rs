@@ -64,3 +64,28 @@ pub fn owned_fire(h: &OwnedHandler, n: i64) -> i64 {
     }
     start.elapsed().as_nanos() as i64
 }
+
+#[prebindgen]
+#[derive(Clone)]
+pub struct Payload {
+    pub id: i64,
+    pub seq: i32,
+    pub value: f64,
+    pub flag: bool,
+    pub label: Option<String>,
+}
+
+#[prebindgen]
+pub fn echo_scalar(value: i64) -> i64 {
+    value
+}
+
+#[prebindgen]
+pub fn echo_payload(value: Payload) -> Payload {
+    value
+}
+
+#[prebindgen]
+pub fn echo_batch(values: Vec<Payload>) -> Vec<Payload> {
+    values
+}

@@ -105,6 +105,16 @@ fn main() {
                 .expand_return(convert!(CanonMillis).output(into!(i32))),
         )
         .panic()
+        .function(
+            fun!(canonical_millis_echo)
+                .name("seconds_to_micros")
+                .expand_param(
+                    "value",
+                    convert!(CanonMillis).input(fun!(millis_from_seconds)),
+                )
+                .expand_return(convert!(CanonMillis).output(fun!(millis_to_micros))),
+        )
+        .panic()
         .function(fun!(canonical_millis_optional))
         .panic()
         .function(
@@ -534,6 +544,7 @@ fn main() {
         )
         .function(fun!(c_plain_panic))
         .expand(expand_param!(Vec<i64>).variant_self())
+        .source_named(cov_helpers::PREBINDGEN_OUT_DIR, "cov_helpers")
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
         .opaque_error(pq!(String), fun!(callback_return_error_message))
         .enum_type("callback_return_choice", pq!(CallbackReturnChoice))
@@ -1468,7 +1479,7 @@ fn main() {
             .metadata
             .bindings
             .len(),
-        2
+        3
     );
     for name in ["scoped_input_pair", "scoped_input_failure"] {
         let ty = prepared.function(name).unwrap().params[0].ty.ty.clone();

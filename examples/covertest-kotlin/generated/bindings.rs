@@ -14077,6 +14077,93 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1canonical_1millis_1echo_13e9ba567930aca1f_148e5850e8f4e1368<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w3: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: i32 = ::core::convert::Into::into(p0_w3);
+            let p0_w1_repr = p0_w2;
+            let p0_w1: perftest_flat::CanonMillis = cov_helpers::millis_from_seconds(
+                p0_w1_repr,
+            );
+            let __prebindgen_argument_0 = p0_w1;
+            let source_value = perftest_flat::canonical_millis_echo(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let ret_w1 = cov_helpers::millis_to_micros(&ret_w0);
+            let ret_w2 = ret_w1;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w2,
+                })
+                    .j
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canonical_1millis_1optional_1a1a3b5cc3bee6c0c<
     'local,
 >(
@@ -131049,11 +131136,7 @@ fn __pb_constant_foo_892074859df5e666() -> i64 {
     perftest_flat::COVER_MAGIC
 }
 fn __pb_constant_foo_9f2994863baef2c6() -> i64 {
-    {
-        #[allow(unused_imports)]
-        use perftest_flat::*;
-        42
-    }
+    42
 }
 fn __pb_constant_cover_tag_runtime_0f1669ab9b0022c3() -> String {
     perftest_flat::cover_tag_runtime()
@@ -131062,15 +131145,20 @@ fn __pb_constant_cover_version_ec944f744ce4bf08() -> String {
     crate::cover_version()
 }
 fn __pb_constant_cover_banner_49e311847e2cd473() -> String {
-    {
-        #[allow(unused_imports)]
-        use perftest_flat::*;
-        format!("{COVER_TAG}:{COVER_MAGIC:#x}")
-    }
+    format!("{}:{:#x}", perftest_flat::COVER_TAG, perftest_flat::COVER_MAGIC)
 }
 const _: () = {
     konst::assertc_eq!(
         perftest_flat::FEATURES, "",
+        "prebindgen: features mismatch between source crate and prebindgen generated file.\n\
+                        This usually happens if source crate is compiled with different feature set\n\
+                        for build dependencies and for library usage. You may need to explicitly set\n\
+                        the necessary features."
+    );
+};
+const _: () = {
+    konst::assertc_eq!(
+        cov_helpers::FEATURES, "",
         "prebindgen: features mismatch between source crate and prebindgen generated file.\n\
                         This usually happens if source crate is compiled with different feature set\n\
                         for build dependencies and for library usage. You may need to explicitly set\n\

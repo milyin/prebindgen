@@ -12619,6 +12619,53 @@ pub unsafe extern "C" fn perftest_canonical_millis_echo_i32(p0_w3: i32) -> i32 {
     value.v0
 }
 #[repr(C)]
+pub struct perftest_seconds_to_micros_result {
+    pub v0: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_seconds_to_micros(p0_w3: i32) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_seconds_to_micros_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: i32 = ::core::convert::Into::into(p0_w3);
+            let p0_w1_repr = p0_w2;
+            let p0_w1: perftest_flat::CanonMillis = cov_helpers::millis_from_seconds(
+                p0_w1_repr,
+            );
+            let __prebindgen_argument_0 = p0_w1;
+            let source_value = perftest_flat::canonical_millis_echo(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let ret_w1 = cov_helpers::millis_to_micros(&ret_w0);
+            let ret_w2 = ret_w1;
+            let result = perftest_seconds_to_micros_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_canonical_millis_from_token_result {
     pub v0: i64,
 }
@@ -37956,6 +38003,15 @@ pub unsafe extern "C" fn perftest_wire_result_echo(
 fn __pb_constant_duration_max_millis() -> u64 {
     perftest_flat::DURATION_MAX_MILLIS
 }
+const _: () = {
+    konst::assertc_eq!(
+        cov_helpers::FEATURES, "",
+        "prebindgen: features mismatch between source crate and prebindgen generated file.\n\
+                        This usually happens if source crate is compiled with different feature set\n\
+                        for build dependencies and for library usage. You may need to explicitly set\n\
+                        the necessary features."
+    );
+};
 const _: () = {
     konst::assertc_eq!(
         perftest_flat::FEATURES, "",
