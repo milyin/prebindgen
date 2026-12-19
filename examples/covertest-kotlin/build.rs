@@ -1737,6 +1737,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // Value records cross as fields and are reconstructed automatically.
                 .class(data_class!(BlobValue))
                 .class(data_class!(ChunkList))
+                .class(data_class!(ChunkGroups))
                 .class(data_class!(Stamp))
                 // Fixed-size arrays of every JNI-primitive element.
                 /* Unsupported: this class kind or its binding is not available yet.

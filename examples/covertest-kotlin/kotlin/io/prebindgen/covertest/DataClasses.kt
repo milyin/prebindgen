@@ -1,6 +1,7 @@
 package io.prebindgen.covertest
 
 import io.prebindgen.covertest.model.BlobValue
+import io.prebindgen.covertest.model.ChunkGroups
 import io.prebindgen.covertest.model.ChunkList
 import io.prebindgen.covertest.model.Stamp
 import io.prebindgen.covertest.model.Unsigned
@@ -36,6 +37,7 @@ private fun checkByteLists() {
     val returned = chunkListEcho(value)
     check(value == copy && copy == returned)
     check(value.hashCode() == copy.hashCode() && copy.hashCode() == returned.hashCode())
+    check(value.hashCode() == chunks.map { it.toList() }.hashCode())
     check(hashSetOf(value, copy, returned).size == 1)
     check(returned in hashSetOf(value))
     check(value.toString() == "ChunkList(chunks=[[9], [], [8, -7]])")
@@ -45,6 +47,13 @@ private fun checkByteLists() {
     check(value != value.copy(chunks = chunks.reversed()))
     val empty = ChunkList(emptyList())
     check(chunkListEcho(empty) == empty && empty.toString() == "ChunkList(chunks=[])")
+    val groups = ChunkGroups(listOf(null, listOf(null, byteArrayOf(1))))
+    val same = ChunkGroups(listOf(null, listOf(null, byteArrayOf(1))))
+    check(groups == same && groups.hashCode() == same.hashCode())
+    check(groups.toString() == "ChunkGroups(groups=[null, [null, [1]]])")
+    check(groups != ChunkGroups(listOf(emptyList(), listOf(null, byteArrayOf(1)))))
+    check(ChunkGroups(null) != ChunkGroups(emptyList()))
+    check(ChunkGroups(null) == ChunkGroups(null) && ChunkGroups(null).hashCode() == 0)
     println("Kotlin byte-list value semantics PASS: $returned")
 }
 

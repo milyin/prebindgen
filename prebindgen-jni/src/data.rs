@@ -22,9 +22,8 @@ use std::rc::Rc;
 /// Callers close each returned handle explicitly; data-class `copy` shares those
 /// handle objects and does not duplicate native ownership. References, empty
 /// records, and recursive records are rejected. Byte vectors and fixed-size
-/// byte arrays use `ByteArray`.
-/// Collection properties use standard Kotlin list equality and hash codes;
-/// byte arrays directly nested in lists therefore compare by reference.
+/// byte arrays use `ByteArray`. Equality, hashing and display use byte content,
+/// including inside ordered lists. Kotlin `copy` remains shallow.
 ///
 /// ```
 /// use prebindgen_jni::{JniGen, data_class, package, fun};
@@ -155,6 +154,7 @@ pub struct JniField {
     pub kotlin_type: String,
     /// Whether Kotlin content-based byte-array operators are required.
     pub bytes: bool,
+    byte_lists: Vec<ListLayer>,
     /// Whether Kotlin floating-point comparison semantics are required.
     pub floating: bool,
     pub(crate) slots: usize,
@@ -165,6 +165,36 @@ enum PropertyType {
     Value(Box<syn::Type>),
     Optional(Box<PropertyType>),
     List(Box<PropertyType>),
+}
+
+#[derive(Clone, Debug)]
+struct ListLayer {
+    nullable: bool,
+}
+
+impl PropertyType {
+    // Record the path to a ByteArray after canonical conversions. Kotlin's
+    // content operators accept nullable arrays, but lists need explicit guards.
+    fn byte_lists(&self) -> Option<Vec<ListLayer>> {
+        let mut ty = self;
+        let mut layers = Vec::new();
+        loop {
+            let nullable = matches!(ty, Self::Optional(_));
+            if let Self::Optional(inner) = ty {
+                ty = inner;
+            }
+            match ty {
+                Self::List(inner) => {
+                    layers.push(ListLayer { nullable });
+                    ty = inner;
+                }
+                Self::Value(value) if Value::of(value) == Some(Value::Bytes) => {
+                    return Some(layers)
+                }
+                _ => return None,
+            }
+        }
+    }
 }
 
 fn value_type(
@@ -408,7 +438,7 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
                 PropertyType::Optional(inner) => (inner.as_ref(), true),
                 _ => (property_type, false),
             };
-            let mut bytes = false;
+            let byte_lists = property_type.byte_lists();
             let mut floating = false;
             let mut slots = 1;
             let mut kotlin_type = match ty {
@@ -442,10 +472,7 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
                                 format!("kotlin.{}", scalar::kotlin(p))
                             }
                             Value::Text => "kotlin.String".into(),
-                            Value::Bytes => {
-                                bytes = true;
-                                "kotlin.ByteArray".into()
-                            }
+                            Value::Bytes => "kotlin.ByteArray".into(),
                         }
                     } else if let Some(class) = flat
                         .type_info(ty)
@@ -480,7 +507,8 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
             }
             fields.push(JniField {
                 kotlin_type,
-                bytes,
+                bytes: byte_lists.is_some(),
+                byte_lists: byte_lists.unwrap_or_default(),
                 floating,
                 slots,
             });
@@ -652,6 +680,53 @@ pub(crate) fn render_record<I: KotlinInputConversion, O: KotlinOutputConversion>
         body,
     )
 }
+
+struct FieldOperators {
+    equal: String,
+    hash: String,
+    display: String,
+}
+
+fn byte_operators(layers: &[ListLayer], left: &str, right: &str) -> FieldOperators {
+    let Some((layer, rest)) = layers.split_first() else {
+        return FieldOperators {
+            equal: format!("{left}.contentEquals({right})"),
+            hash: format!("{left}.contentHashCode()"),
+            display: format!("{left}.contentToString()"),
+        };
+    };
+    // Iterate in lockstep so non-random-access lists also compare in linear time.
+    let depth = rest.len();
+    let item = byte_operators(rest, &format!("x{depth}"), &format!("y{depth}"));
+    let equal = format!(
+        "{left}.size == {right}.size && kotlin.run {{ val iter{depth} = {right}.iterator(); {left}.all {{ x{depth} -> val y{depth} = iter{depth}.next(); {} }} }}",
+        item.equal
+    );
+    let hash = format!(
+        "{left}.fold(1) {{ acc{depth}, x{depth} -> 31 * acc{depth} + {} }}",
+        item.hash
+    );
+    let display = format!(
+        r#"{left}.joinToString(", ", "[", "]") {{ x{depth} -> {} }}"#,
+        item.display
+    );
+    if layer.nullable {
+        FieldOperators {
+            equal: format!(
+                "(if ({left} == null || {right} == null) {left} === {right} else {equal})"
+            ),
+            hash: format!("(if ({left} == null) 0 else {hash})"),
+            display: format!(r#"if ({left} == null) "null" else {display}"#),
+        }
+    } else {
+        FieldOperators {
+            equal,
+            hash,
+            display,
+        }
+    }
+}
+
 pub(crate) fn render_record_fields<'a>(
     class: &Class,
     fields: impl Iterator<Item = (String, &'a JniField)> + Clone,
@@ -679,51 +754,36 @@ pub(crate) fn render_record_fields<'a>(
     );
     let mut overrides = String::new();
     if fields.clone().any(|(_, metadata)| metadata.bytes) {
-        let equal = fields
-            .clone()
-            .map(|(name, metadata)| {
-                let n = kotlin_identifier(&name);
-                match metadata {
-                    _ if metadata.bytes => {
-                        format!("this.{n}.contentEquals(other.{n})")
-                    }
-                    _ if metadata.floating => {
-                        format!("this.{n}.compareTo(other.{n}) == 0")
-                    }
-                    _ => format!("this.{n} == other.{n}"),
+        let mut comparisons = Vec::new();
+        let mut hashes = Vec::new();
+        let mut displays = Vec::new();
+        for (name, metadata) in fields {
+            let n = kotlin_identifier(&name);
+            let left = format!("this.{n}");
+            let right = format!("other.{n}");
+            let ops = if metadata.bytes {
+                byte_operators(&metadata.byte_lists, &left, &right)
+            } else {
+                FieldOperators {
+                    equal: if metadata.floating {
+                        format!("{left}.compareTo({right}) == 0")
+                    } else {
+                        format!("{left} == {right}")
+                    },
+                    hash: format!("{left}.hashCode()"),
+                    display: left,
                 }
-            })
-            .collect::<Vec<_>>()
-            .join(" &&\n            ");
-        let hashes = fields
-            .clone()
-            .map(|(name, metadata)| {
-                let n = kotlin_identifier(&name);
-                if metadata.bytes {
-                    format!("this.{n}.contentHashCode()")
-                } else {
-                    format!("this.{n}.hashCode()")
-                }
-            })
-            .collect::<Vec<_>>();
+            };
+            comparisons.push(ops.equal);
+            hashes.push(ops.hash);
+            displays.push(format!("{name}=${{{}}}", ops.display));
+        }
+        let equal = comparisons.join(" &&\n            ");
         let mut hash = hashes[0].clone();
         for h in &hashes[1..] {
             hash = format!("31 * ({hash}) + {h}");
         }
-        let display = fields
-            .clone()
-            .map(|(name, metadata)| {
-                let label = name;
-                let n = kotlin_identifier(&label);
-                let suffix = if metadata.bytes {
-                    ".contentToString()"
-                } else {
-                    ""
-                };
-                format!("{label}=${{this.{n}{suffix}}}")
-            })
-            .collect::<Vec<_>>()
-            .join(", ");
+        let display = displays.join(", ");
         overrides = format!("    override fun equals(other: kotlin.Any?): kotlin.Boolean =\n        this === other || (other is {} &&\n            {equal})\n    override fun hashCode(): kotlin.Int = {hash}\n    override fun toString(): kotlin.String = \"{}({display})\"\n", class.name, class.name);
     }
     if !body.is_empty() || !overrides.is_empty() {

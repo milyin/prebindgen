@@ -519,6 +519,12 @@ pub fn chunk_list_echo(value: ChunkList) -> ChunkList {
     value
 }
 
+// Exercise nullable list layers and nullable arrays in class-only generation.
+#[prebindgen]
+pub struct ChunkGroups {
+    pub groups: Option<Vec<Option<Vec<Option<Vec<u8>>>>>>,
+}
+
 // Disabled: unsupported by the current binding subset
 // /// Fixed-size arrays of every JNI-primitive element type.
 // ///
