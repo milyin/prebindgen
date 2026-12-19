@@ -1993,10 +1993,12 @@ callback-specific names or conversion overrides.
 
 Registration retains a JVM global reference and caches the bridge method. Rust
 closures can retain that reference beyond registration and invoke it concurrently
-from native worker threads. Each invocation attaches its thread as needed and uses
-an explicit local-reference frame. Dropping the last Rust closure releases its JVM
-capture. User callbacks run synchronously on the invoking thread, including during
-an outer native call. Generated handles use reentrant JVM
+from native worker threads. Each invocation attaches its thread as needed. Void
+callbacks using built-in conversions with only primitive JNI arguments, including
+handle addresses, create no local references. All other callbacks use an explicit
+local-reference frame. Dropping the last Rust closure releases its JVM capture.
+User callbacks run synchronously on the invoking thread, including during an
+outer native call. Generated handles use reentrant JVM
 monitors: native calls, `close()` and `take()` serialize between threads, and the
 same thread can reenter a monitor. There is no callback-depth tracking, active-borrow
 reservation or callback-specific lock timeout. Callers must respect Rust borrows:

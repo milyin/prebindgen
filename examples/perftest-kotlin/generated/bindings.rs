@@ -335,46 +335,43 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1payloa
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: &perftest_flat::Payload| {
                 p0_callback_retained
-                    .with_env(
-                        20i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = perftest_flat::payload_to_struct(
-                                    callback_value_0,
-                                );
-                                let callback_arg_0_w1 = &(callback_arg_0_w0);
-                                let callback_arg_0_w2: &i64 = &callback_arg_0_w1.id;
-                                let callback_arg_0_w2 = *callback_arg_0_w2;
-                                let callback_arg_0_w3: &i32 = &callback_arg_0_w1.seq;
-                                let callback_arg_0_w3 = *callback_arg_0_w3;
-                                let callback_arg_0_w4: &f64 = &callback_arg_0_w1.value;
-                                let callback_arg_0_w4 = *callback_arg_0_w4;
-                                let callback_arg_0_w5: &bool = &callback_arg_0_w1.flag;
-                                let callback_arg_0_w5 = u8::from(*callback_arg_0_w5);
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w2,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        i: callback_arg_0_w3,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        d: callback_arg_0_w4,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        z: callback_arg_0_w5,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = perftest_flat::payload_to_struct(
+                                callback_value_0,
+                            );
+                            let callback_arg_0_w1 = &(callback_arg_0_w0);
+                            let callback_arg_0_w2: &i64 = &callback_arg_0_w1.id;
+                            let callback_arg_0_w2 = *callback_arg_0_w2;
+                            let callback_arg_0_w3: &i32 = &callback_arg_0_w1.seq;
+                            let callback_arg_0_w3 = *callback_arg_0_w3;
+                            let callback_arg_0_w4: &f64 = &callback_arg_0_w1.value;
+                            let callback_arg_0_w4 = *callback_arg_0_w4;
+                            let callback_arg_0_w5: &bool = &callback_arg_0_w1.flag;
+                            let callback_arg_0_w5 = u8::from(*callback_arg_0_w5);
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w2,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    i: callback_arg_0_w3,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    d: callback_arg_0_w4,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: callback_arg_0_w5,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::payload_handler_new(
