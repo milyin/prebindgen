@@ -12,12 +12,14 @@ import tempfile
 
 import run  # Pinned storage runner on PYTHONPATH
 
-ORIGINAL = json.loads((Path(__file__).parent / "results/provenance.json").read_text())
+RESULTS = Path(__file__).resolve().parent / "results"
+ORIGINAL = json.loads((RESULTS / "provenance.json").read_text())
 # First letter selects wrapper and boundary, second selects native getter.
-# A is the original develop location, B the original candidate location.
+# Fixed targets from the archived binaries. Fresh originals may land elsewhere.
 LOCATIONS = {"A": (0x14a10, 0x13290, 0x15070), "B": (0x13490, 0x13a90, 0x14f20)}
 SIDES = ("develop", "candidate")
 LAYOUTS = ("AA", "AB", "BA", "BB")
+TARGETS = {a + b: [*LOCATIONS[a][:2], LOCATIONS[b][2]] for a, b in LAYOUTS}
 BUILDS = [side + suffix for side in SIDES for suffix in ("", *LAYOUTS)]
 CASES = [(4, 0, 0), (4, 0, 1)]
 ROUNDS, MS = 20, 36
@@ -32,15 +34,13 @@ def symbols(lib):
     return [getter, boundary, native]
 
 
-def check_locations(lib, names, expected):
+def locations(lib, names):
     nm = run.output("nm", "-n", lib)
     addresses = {s: int(a, 16) for a, s in re.findall(r"^([0-9a-f]+) [tT] (\S+)$", nm, re.M)}
-    actual = tuple(addresses[n] for n in names)
-    assert actual == expected, (actual, expected)
+    return [addresses[n] for n in names]
 
 
-def relink(src, dst, names, layout):
-    positions = (*LOCATIONS[layout[0]][:2], LOCATIONS[layout[1]][2])
+def relink(src, dst, names, positions):
     script = dst / "layout.ld"
     sections = []
     for pos, section, name in sorted(zip(positions, ("getter", "boundary", "native"), names)):
@@ -53,7 +53,6 @@ def relink(src, dst, names, layout):
                     "--", "-Clink-arg=-Wl,-T," + str(script)], cwd=src, check=True)
     lib = dst / run.LIB
     shutil.copyfile(src / "target/release" / run.LIB, lib)
-    check_locations(lib, names, positions)
     # Compare complete executable sections across the native-only intervention.
     for section in ("getter", "boundary", "text", "native"):
         subprocess.run(["objcopy", "-O", "binary", "--only-section=." + section,
@@ -64,22 +63,46 @@ def relink(src, dst, names, layout):
     return native[:18] + native[22:]
 
 
-def prepare(work, inputs):
-    signatures = set()
-    hashes = {}
-    for side, root, location in zip(SIDES, inputs, LOCATIONS):
-        provenance = json.loads((root / "provenance.json").read_text())
-        frozen = provenance["develop"]
+def check_inputs(inputs):
+    for side in SIDES:
+        frozen = inputs[side]
         assert frozen["revision"] == ORIGINAL[side]["revision"]
+        for f in ("bindings.rs", "bindings.h"):
+            assert frozen["sha256"][f] == ORIGINAL[side]["sha256"][f]
+    # Absolute fixture paths in C assertions can change both caller hashes.
+    for f in ("time", "count"):
+        assert inputs["develop"]["sha256"][f] == inputs["candidate"]["sha256"][f]
+
+
+def check_builds(hashes, inputs):
+    assert set(hashes) == set(BUILDS)
+    for side in SIDES:
+        expected = inputs[side]["sha256"]
+        assert hashes[side][run.LIB] == expected[run.LIB]
+        for key in ("time", "count"):
+            for suffix in ("", *LAYOUTS):
+                assert hashes[side + suffix][key] == expected[key], (side + suffix, key)
+        for letter in LOCATIONS:
+            for section in ("getter", "boundary", "text"):
+                assert hashes[side + letter + "A"][section] == hashes[side + letter + "B"][section]
+
+
+def prepare(work, roots):
+    inputs, observed = {}, {}
+    for side, root in zip(SIDES, roots):
+        provenance = json.loads((root / "provenance.json").read_text())
         assert provenance["fixture"] == ORIGINAL["fixture"]
         assert run.output("rustc", "-vV") == provenance["rustc"] == ORIGINAL["rustc"]
+        inputs[side] = provenance["develop"]
+        expected = inputs[side]["sha256"]
+        files = ORIGINAL[side]["sha256"]
+        assert run.hashes(root / "develop" / f for f in files) == expected
+    check_inputs(inputs)
+    signatures = set()
+    hashes = {}
+    for side, root in zip(SIDES, roots):
         original = root / "develop"
-        expected = frozen["sha256"]
-        assert run.hashes(original / f for f in expected) == expected
-        for f in ("bindings.rs", "bindings.h", "time", "count"):
-            assert expected[f] == ORIGINAL[side]["sha256"][f]
         names = symbols(original / run.LIB)
-        check_locations(original / run.LIB, names, LOCATIONS[location])
         src = work / (side + "-src")
         shutil.copytree(original / "source", src)
         for suffix in ("", *LAYOUTS):
@@ -89,16 +112,20 @@ def prepare(work, inputs):
             for f in ("count", "time"):
                 shutil.copy(original / f, dst / f)
             if suffix:
-                signatures.add(relink(src, dst, names, suffix))
+                signatures.add(relink(src, dst, names, TARGETS[suffix]))
                 files = ("getter", "boundary", "native", "text", "layout.ld")
             else:
                 shutil.copyfile(original / run.LIB, dst / run.LIB)
                 files = ()
+            observed[key] = locations(dst / run.LIB, names)
+            if suffix:
+                assert observed[key] == TARGETS[suffix], (key, observed[key], TARGETS[suffix])
             hashes[key] = run.hashes(dst / f for f in (run.LIB, "count", "time", *files))
         bindings, = (src / "target/release/build").glob("perftest-c-*/out/bindings.rs")
         assert bindings.read_bytes() == (original / "bindings.rs").read_bytes()
     assert len(signatures) == 1
-    return hashes
+    check_builds(hashes, inputs)
+    return hashes, {"inputs": inputs, "observed": observed, "requested": TARGETS}
 
 
 def schedule():
@@ -116,7 +143,7 @@ def measure(out, base, candidate):
     out.mkdir()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        hashes = prepare(work, (base, candidate))
+        hashes, provenance = prepare(work, (base, candidate))
         os.sched_setaffinity(0, {ORIGINAL["cpu"]})
         with (out / "counts.csv").open("w") as f:
             writer = csv.writer(f, lineterminator="\n")
@@ -136,6 +163,7 @@ def measure(out, base, candidate):
                     f.flush()
         for key, frozen in hashes.items():
             assert run.hashes(work / key / f for f in frozen) == frozen
+        (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
         (out / "hashes.json").write_text(json.dumps(hashes, indent=2) + "\n")
 
 
@@ -152,13 +180,22 @@ def comparisons():
 
 def audit(out, summary):
     hashes = json.loads((out / "hashes.json").read_text())
-    assert set(hashes) == set(BUILDS)
-    for side in SIDES:
-        for key in ("time", "count"):
-            assert all(hashes[b][key] == ORIGINAL[side]["sha256"][key] for b in BUILDS)
-        for letter in LOCATIONS:
-            for section in ("getter", "boundary", "text"):
-                assert hashes[side + letter + "A"][section] == hashes[side + letter + "B"][section]
+    record = out / "provenance.json"
+    # The archived run predates per-run metadata and used the published inputs.
+    if out == RESULTS / "placement" or not record.exists():
+        inputs = ORIGINAL
+    else:
+        provenance = json.loads(record.read_text())
+        inputs = provenance["inputs"]
+        assert provenance["requested"] == TARGETS
+        observed = provenance["observed"]
+        assert set(observed) == set(BUILDS)
+        for side in SIDES:
+            assert len(observed[side]) == 3 and all(x > 0 for x in observed[side])
+            for layout in LAYOUTS:
+                assert observed[side + layout] == TARGETS[layout]
+    check_inputs(inputs)
+    check_builds(hashes, inputs)
     counts, times = {}, {}
     with (out / "counts.csv").open() as f:
         rows = csv.reader(f)

@@ -63,8 +63,8 @@ only the native getter at the candidate offset.
 
 | Location | Wrapper | Boundary | Native getter |
 |---|---:|---:|---:|
-| A (develop) | 0x14a10 | 0x13290 | 0x15070 |
-| B (candidate) | 0x13490 | 0x13a90 | 0x14f20 |
+| A (archived develop) | 0x14a10 | 0x13290 | 0x15070 |
+| B (archived candidate) | 0x13490 | 0x13a90 | 0x14f20 |
 
 The table shows paired median change in percent for the two identical
 empty cases (label flag 0 / 1). Asterisks mark changes that cleared the
@@ -113,6 +113,33 @@ on CPU 6 with a 36 ms target. The order rotates once per round and is
 reshuffled after ten rounds. Each comparison uses the original fixture's
 paired means and requires at least 18 agreeing rounds and a change larger
 than p90 of the 40 same-build shifts.
+
+### Fresh fixture repeat
+
+I repeated the diagnostic from a new checkout of the pinned fixture after
+[review](https://github.com/milyin/prebindgen/pull/1010#issuecomment-7870293490).
+Both C executable hashes changed from the archive and matched across all ten
+builds in the repeat. The original offsets also changed. The eight controlled
+relinks still hit the same requested locations.
+
+| Original in repeat | Wrapper | Boundary | Native getter |
+|---|---:|---:|---:|
+| Develop | 0x14a30 | 0x132b0 | 0x15090 |
+| Candidate | 0x134c0 | 0x13ac0 | 0x14f50 |
+
+The [run provenance](results/placement-repeat/provenance.json) separates
+observed locations from requested layouts. The [hashes](results/placement-repeat/hashes.json),
+[timings](results/placement-repeat/samples.csv), [counts](results/placement-repeat/counts.csv)
+and [paired comparisons](results/placement-repeat/summary.csv) can be audited
+independently of the original run.
+
+With the fresh original layouts the candidate was **4.342% and 4.509%
+faster** on empty reads, reversing the archived difference. Moving only
+the native getter from A to B still slowed reads by 4.198–4.788%. Three
+of the eight comparisons cleared both repeatability checks. At matched
+layouts all eight differences stayed within noise (at most 0.792% in
+magnitude). This repeat tests placement sensitivity on the same host.
+It does not establish a general speedup or slice-put parity.
 
 ## Where the allocations go
 
@@ -193,9 +220,22 @@ these 40-byte rows already take the vector path.
 From the repository root on x86-64 glibc Linux with the tools and cached
 dependencies in the provenance file, use an available CPU (6 here).
 The placement test uses GNU nm, objdump and objcopy (binutils 2.38)
-and Rust 1.93.0's default linker. It checks the original symbol offsets
-and stops on an incompatible build. Use a clean build environment with
+and Rust 1.93.0's default linker. Use a clean build environment with
 no compiler, linker or dynamic loader overrides.
+
+The pinned runner passes absolute C source paths to the compiler. Assertions
+can embed those paths in both callers, so a new fixture directory can change
+their hashes. The placement test verifies each frozen build against its own
+runner provenance and requires identical `time` and `count` binaries across
+all ten builds in that run. Revisions and generated bindings must still
+match the archive.
+
+Keep the new `placement/provenance.json` with the hashes and CSVs for the
+standalone audit. It records both runner inputs and the observed offsets
+(wrapper, boundary, native getter) for each build. The two original libraries
+may move. The eight relinks must hit the separately recorded targets for
+AA, AB, BA and BB in the table above. The archived placement audit uses
+the [original comparison provenance](results/provenance.json).
 
 The pinned fixture predates the renamed example helper dependency. That
 helper requires CanonMillis, absent from the benchmark flat source. The
@@ -215,6 +255,7 @@ slice=examples/bench-c-collections/slice
 # Audit the committed results without building
 python3 -B "$slice/compare.py" "$slice/results"
 python3 -B "$slice/placement.py" "$slice/results/placement"
+python3 -B "$slice/placement.py" "$slice/results/placement-repeat"
 
 mkdir "$out/shim"
 cat > "$out/shim/cargo" <<'SH'
