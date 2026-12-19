@@ -1,5 +1,8 @@
 # Buffered C collection outputs
 
+See [C storage across releases](storage/README.md) for the separate 0.5.1 versus
+develop comparison of storage operations with optional labels.
+
 This fixture measures native allocation and complete C produce/read/free cycles
 for converted collection outputs. It exercises opaque handles, two-handle
 records, nested lists, primitive arrays and an unchanged scalar control.
