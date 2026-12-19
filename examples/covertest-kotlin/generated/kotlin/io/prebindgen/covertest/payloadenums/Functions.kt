@@ -289,7 +289,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { tag } catch (fa
 
 public fun wireBenchBulk(values: kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireBench>, onError: io.prebindgen.covertest.JniErrorHandler<ULong> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): ULong = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r1a03ae7b416459bc.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r1a03ae7b416459bc.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.ra76ccbbc825e1396)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r1a03ae7b416459bc.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.ra76ccbbc825e1396)
@@ -1001,7 +1001,7 @@ io.prebindgen.covertest.payloadenums.WireRecoveryConfig(if (returnCapture.s0 != 
 
 public fun wireTimestamps(values: kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireTimestampStackRecord>, onError: io.prebindgen.covertest.JniErrorHandler<kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireTimestampStackRecord>> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireTimestampStackRecord> = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.rb9c3ec472814fefd.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.rb9c3ec472814fefd.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r8d54fa6b8204159f)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.rb9c3ec472814fefd.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.r8d54fa6b8204159f)
@@ -1053,7 +1053,7 @@ requireNotNull(outputbulkList)
 
 public fun wireEventRows(values: kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireEvent>, onError: io.prebindgen.covertest.JniErrorHandler<kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireEvent>> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<io.prebindgen.covertest.payloadenums.WireEvent> = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r6535e286a16daa73.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r6535e286a16daa73.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r97c4ef67c98cf0bf)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r6535e286a16daa73.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.r97c4ef67c98cf0bf)

@@ -80,7 +80,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { object {
 return kotlin.run { val callback_return_w1 = callbackReturned
  val callback_return_w1_elements = if (true) callback_return_w1?.toList()?.let { callback_return_w1_snapshot -> kotlin.Array<kotlin.Any?>(callback_return_w1_snapshot.size) { callback_return_w1_index -> val callback_return_w5 = callback_return_w1_snapshot[callback_return_w1_index]
 val callback_return_w7_elements = if (true) callback_return_w5.rows?.toList() else null
-val callback_return_w6_writer_state = if (true) run { val callback_return_w6_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r5803381f2d3ce1a6.size)
+val callback_return_w6_writer_state = if (true) run { val callback_return_w6_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r5803381f2d3ce1a6.size, (callback_return_w7_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r0d4a0111cad6e1de)
 val callback_return_w7_bulkList = io.prebindgen.covertest.InputValidation.value { callback_return_w7_elements }
 if (callback_return_w7_bulkList == null) { callback_return_w6_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r5803381f2d3ce1a6.offsets[0]) } else {
 val callback_return_w7_bulkStart = callback_return_w6_writer.rows(callback_return_w7_bulkList.size, io.prebindgen.covertest.BulkLayouts.r0d4a0111cad6e1de)
