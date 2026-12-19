@@ -307,7 +307,7 @@ pub fn output<C: Codec>(
     if bulk {
         require_bulk(codec, Direction::Output)?;
     }
-    let transport = codec.sequence_output(SequenceOutputRequest {
+    let request = SequenceOutputRequest {
         flat,
         extra,
         wire: wire.clone(),
@@ -321,7 +321,19 @@ pub fn output<C: Codec>(
         } else {
             Representation::Ordinary
         },
-    })?;
+    };
+    let collected =
+        if mode == ProjectionMode::Owned && view == SequenceView::Owned && !child.fallible {
+            codec.collected_sequence_output(&request)?
+        } else {
+            None
+        };
+    let collect = collected.is_some();
+    let transport = match collected {
+        Some(plan) if plan.commit_each && !plan.fallible => plan,
+        Some(_) => return Err("collected rows require infallible per-element transfer".into()),
+        None => codec.sequence_output(request)?,
+    };
     let owner = format_ident!("{wire}_source");
     let commits = format_ident!("{wire}_commits");
     let vector = matches!(view, SequenceView::Owned | SequenceView::Vector);
@@ -407,6 +419,18 @@ pub fn output<C: Codec>(
     } else {
         quote!(for commit in #commits {commit();})
     };
+    let rows = if collect {
+        quote! {
+            let #wire = ::core::iter::Iterator::collect::<::std::vec::Vec<_>>(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(#iterator),
+                    |(#index, #element)| { #enter #prepare #store }
+                )
+            );
+        }
+    } else {
+        quote!(for (#index,#element) in ::core::iter::Iterator::enumerate(#iterator){ #enter #prepare #store })
+    };
     let out: CodecOutputPlan<C> = OutputPlan {
         fallible: child.fallible || fallible,
         context: Default::default(),
@@ -423,7 +447,7 @@ pub fn output<C: Codec>(
         statements: quote! {
             #binding let #length=#extent; #declarations
             #begin
-            for (#index,#element) in ::core::iter::Iterator::enumerate(#iterator){ #enter #prepare #store }
+            #rows
             #finish
         },
         values,

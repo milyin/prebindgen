@@ -57,6 +57,7 @@ pub(crate) fn output(
     length: syn::Ident,
     element: &COutputWireNode,
     values: &[(syn::Ident, TokenStream)],
+    collect: bool,
 ) -> Result<SequenceOutput<CWire, crate::COutputWireContainer>> {
     let row = prebindgen_conversions::template_parameter(&format!("row_{wire}"));
     let release_name = format_ident!("{wire}_release_row");
@@ -81,6 +82,57 @@ pub(crate) fn output(
             let field = format_ident!("v{i}");
             quote!(#field:#value)
         });
+    let commit_element = prebindgen_conversions::template_parameter("commit_element");
+    let release = quote!(unsafe fn #release_name(row: &#row) { #cleanup });
+    let (begin, store, finish, empty, data, len, commit) = if collect {
+        // Only the transparent guard, never a source record, is cast to a row.
+        // On unwind Vec drops completed guards and the iterator drops the tail.
+        // Box the slice before publishing its pointer so excess capacity cannot
+        // change the layout expected by the typed row freer.
+        let guard = format_ident!("__PbGuard_{}", wire);
+        (
+            quote! {
+                #release
+                #[repr(transparent)]
+                #[allow(non_camel_case_types)]
+                struct #guard(#row);
+                impl ::core::ops::Drop for #guard {
+                    fn drop(&mut self) { unsafe { #release_name(&self.0); } }
+                }
+            },
+            quote! {
+                let row = #row {#(#fields),*};
+                #commit_element
+                #guard(row)
+            },
+            quote! {
+                let #wire = __PbOutputOwner(::std::boxed::Box::into_raw(
+                    ::std::vec::Vec::into_boxed_slice(#wire)
+                ));
+            },
+            quote!(#wire.0.len() == 0),
+            quote!(#wire.0.cast()),
+            quote!(#wire.0.len()),
+            quote!(::core::mem::forget(#wire);),
+        )
+    } else {
+        (
+            quote! {
+                #release
+                let mut #wire = unsafe { ::prebindgen_runtime::OutputRows::<#row>::new(#length, #release_name) };
+            },
+            quote! {
+                unsafe { #wire.write_next(#row {#(#fields),*}); }
+                #commit_element
+                unsafe { #wire.commit_row(); }
+            },
+            quote!(),
+            quote!(#wire.is_empty()),
+            quote!(#wire.as_ptr().cast()),
+            quote!(#wire.len()),
+            quote!(#wire.commit();),
+        )
+    };
     Ok(SequenceOutput {
         wires: vec![prebindgen_conversions::Wire {
             name: wire.clone(),
@@ -89,25 +141,15 @@ pub(crate) fn output(
         commit_each: true,
         fallible: false,
         metadata: COutputWireContainer::Sequence(CSequence::Buffered),
-        begin: quote! {
-            unsafe fn #release_name(row: &#row) { #cleanup }
-            let mut #wire = unsafe { ::prebindgen_runtime::OutputRows::<#row>::new(#length, #release_name) };
-        },
+        begin,
         enter: quote!(),
-        store: {
-            let commit = prebindgen_conversions::template_parameter("commit_element");
-            quote! {
-                unsafe { #wire.write_next(#row {#(#fields),*}); }
-                #commit
-                unsafe { #wire.commit_row(); }
-            }
-        },
-        finish: quote!(),
+        store,
+        finish,
         values: vec![(
             wire.clone(),
-            quote!(__PbRows {data:if #wire.is_empty(){::core::ptr::null()}else{#wire.as_ptr().cast()},len:#wire.len()}),
+            quote!(__PbRows {data:if #empty {::core::ptr::null()}else{#data},len:#len}),
         )],
-        commit: quote!(#wire.commit();),
+        commit,
     })
 }
 #[allow(clippy::type_complexity)] // Pair each sequence carrier with its element tree.
