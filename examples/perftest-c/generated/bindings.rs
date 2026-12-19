@@ -19000,51 +19000,38 @@ pub unsafe extern "C" fn perftest_collection_resource_ids(p0_w2: __PbRows) -> __
     let output = storage.as_mut_ptr();
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         {
-            #[allow(unused_mut, unused_assignments)]
-            let mut p0_w8: Option<Vec<perftest_flat::OwnedResource>> = None;
-            {
-                let mut p0_w1: Vec<perftest_flat::OwnedResource> = Vec::new();
-                if true {
-                    let p0_w3 = p0_w2.len;
-                    let p0_w2_data = p0_w2.data
-                        as *const __PbRow_collection_resource_ids_p0_w2;
-                    p0_w1.reserve_exact(p0_w3);
-                    for p0_w4 in 0..p0_w3 {
-                        let p0_w7 = unsafe { (*p0_w2_data.add(p0_w4)).v0 };
-                        #[allow(clippy::redundant_closure_call)]
-                        let p0_w2_element_built = (|| -> ::core::result::Result<
-                            perftest_flat::OwnedResource,
-                            String,
-                        > {
-                            {
-                                let p0_w7_pointer = (p0_w7)
-                                    as *mut perftest_flat::OwnedResource;
-                                let p0_w6: &perftest_flat::OwnedResource = unsafe {
-                                    &(*p0_w7_pointer)
-                                };
-                                let p0_w5_argument_0 = p0_w6;
-                                let p0_w5: perftest_flat::OwnedResource = perftest_flat::collection_resource_clone(
-                                    p0_w5_argument_0,
-                                );
-                                let p0_w2_row_value = p0_w5;
-                                Ok(p0_w2_row_value)
-                            }
-                        })();
-                        let element = p0_w2_element_built?;
-                        #[allow(clippy::zst_offset)]
-                        unsafe {
-                            let initialized = p0_w1.len();
-                            p0_w1.as_mut_ptr().add(initialized).write(element);
-                            p0_w1.set_len(initialized + 1);
-                        }
-                    }
+            let mut p0_w1 = ::prebindgen_runtime::InputBuffer::default();
+            let mut p0_w8_spill = Vec::new();
+            #[allow(unused_assignments)]
+            let mut p0_w8 = None;
+            if true {
+                let p0_w3 = p0_w2.len;
+                let p0_w2_data = p0_w2.data
+                    as *const __PbRow_collection_resource_ids_p0_w2;
+                let mut p0_w8_rows = p0_w1.rows(&mut p0_w8_spill, p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w7 = unsafe { (*p0_w2_data.add(p0_w4)).v0 };
+                    p0_w8_rows
+                        .push({
+                            let p0_w7_pointer = (p0_w7)
+                                as *mut perftest_flat::OwnedResource;
+                            let p0_w6: &perftest_flat::OwnedResource = unsafe {
+                                &(*p0_w7_pointer)
+                            };
+                            let p0_w5_argument_0 = p0_w6;
+                            let p0_w5: perftest_flat::OwnedResource = perftest_flat::collection_resource_clone(
+                                p0_w5_argument_0,
+                            );
+                            let p0_w2_row_value = p0_w5;
+                            p0_w2_row_value
+                        });
                 }
-                let p0_w8_owned = p0_w1;
-                p0_w8 = Some(p0_w8_owned);
-            };
-            let __prebindgen_argument_0 = ::core::convert::AsRef::<
-                [perftest_flat::OwnedResource],
-            >::as_ref(p0_w8.as_ref().expect("active temporary"));
+                p0_w8 = Some(p0_w8_rows);
+            }
+            let __prebindgen_argument_0 = p0_w8
+                .as_ref()
+                .expect("active temporary")
+                .as_slice();
             let source_value = perftest_flat::collection_resource_ids(
                 __prebindgen_argument_0,
             );
@@ -30061,43 +30048,29 @@ pub unsafe extern "C" fn perftest_shared_input_copy(p0_w2: __PbRows) -> usize {
     let output = storage.as_mut_ptr();
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         {
-            #[allow(unused_mut, unused_assignments)]
-            let mut p0_w7: Option<Vec<i64>> = None;
-            {
-                let mut p0_w1: Vec<i64> = Vec::new();
-                if true {
-                    let p0_w3 = p0_w2.len;
-                    let p0_w2_data = p0_w2.data
-                        as *const __PbRow_shared_input_copy_p0_w2;
-                    p0_w1.reserve_exact(p0_w3);
-                    for p0_w4 in 0..p0_w3 {
-                        let p0_w6 = unsafe { (*p0_w2_data.add(p0_w4)).v0 };
-                        #[allow(clippy::redundant_closure_call)]
-                        let p0_w2_element_built = (|| -> ::core::result::Result<
-                            i64,
-                            String,
-                        > {
-                            {
-                                let p0_w5: i64 = ::core::convert::Into::into(p0_w6);
-                                let p0_w2_row_value = p0_w5;
-                                Ok(p0_w2_row_value)
-                            }
-                        })();
-                        let element = p0_w2_element_built?;
-                        #[allow(clippy::zst_offset)]
-                        unsafe {
-                            let initialized = p0_w1.len();
-                            p0_w1.as_mut_ptr().add(initialized).write(element);
-                            p0_w1.set_len(initialized + 1);
-                        }
-                    }
+            let mut p0_w1 = ::prebindgen_runtime::InputBuffer::default();
+            let mut p0_w7_spill = Vec::new();
+            #[allow(unused_assignments)]
+            let mut p0_w7 = None;
+            if true {
+                let p0_w3 = p0_w2.len;
+                let p0_w2_data = p0_w2.data as *const __PbRow_shared_input_copy_p0_w2;
+                let mut p0_w7_rows = p0_w1.rows(&mut p0_w7_spill, p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w6 = unsafe { (*p0_w2_data.add(p0_w4)).v0 };
+                    p0_w7_rows
+                        .push({
+                            let p0_w5: i64 = ::core::convert::Into::into(p0_w6);
+                            let p0_w2_row_value = p0_w5;
+                            p0_w2_row_value
+                        });
                 }
-                let p0_w7_owned = p0_w1;
-                p0_w7 = Some(p0_w7_owned);
-            };
-            let __prebindgen_argument_0 = ::core::convert::AsRef::<
-                [i64],
-            >::as_ref(p0_w7.as_ref().expect("active temporary"));
+                p0_w7 = Some(p0_w7_rows);
+            }
+            let __prebindgen_argument_0 = p0_w7
+                .as_ref()
+                .expect("active temporary")
+                .as_slice();
             let source_value = perftest_flat::shared_input_copy(__prebindgen_argument_0);
             let ret_w0 = source_value;
             let result = perftest_shared_input_copy_result {
@@ -32504,61 +32477,47 @@ pub unsafe extern "C" fn perftest_storage_put_slice(
             let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
             let p0_w0: &mut perftest_flat::Storage = unsafe { &mut (*p0_w1_pointer) };
             let __prebindgen_argument_0 = p0_w0;
-            #[allow(unused_mut, unused_assignments)]
-            let mut p1_w14: Option<Vec<perftest_flat::Payload>> = None;
-            {
-                let mut p1_w1: Vec<perftest_flat::Payload> = Vec::new();
-                if true {
-                    let p1_w3 = p1_w2.len;
-                    let p1_w2_data = p1_w2.data
-                        as *const __PbRow_storage_put_slice_p1_w2;
-                    p1_w1.reserve_exact(p1_w3);
-                    for p1_w4 in 0..p1_w3 {
-                        let p1_w7 = unsafe { (*p1_w2_data.add(p1_w4)).v0 };
-                        let p1_w9 = unsafe { (*p1_w2_data.add(p1_w4)).v1 };
-                        let p1_w11 = unsafe { (*p1_w2_data.add(p1_w4)).v2 };
-                        let p1_w13 = unsafe { (*p1_w2_data.add(p1_w4)).v3 };
-                        #[allow(clippy::redundant_closure_call)]
-                        let p1_w2_element_built = (|| -> ::core::result::Result<
-                            perftest_flat::Payload,
-                            String,
-                        > {
-                            {
-                                let p1_w6: i64 = ::core::convert::Into::into(p1_w7);
-                                let p1_w5_argument_0 = p1_w6;
-                                let p1_w8: i32 = ::core::convert::Into::into(p1_w9);
-                                let p1_w5_argument_1 = p1_w8;
-                                let p1_w10: f64 = ::core::convert::Into::into(p1_w11);
-                                let p1_w5_argument_2 = p1_w10;
-                                let p1_w12: bool = ::core::convert::Into::into(
-                                    (p1_w13) != 0,
-                                );
-                                let p1_w5_argument_3 = p1_w12;
-                                let p1_w5: perftest_flat::Payload = perftest_flat::payload_new(
-                                    p1_w5_argument_0,
-                                    p1_w5_argument_1,
-                                    p1_w5_argument_2,
-                                    p1_w5_argument_3,
-                                );
-                                let p1_w2_row_value = p1_w5;
-                                Ok(p1_w2_row_value)
-                            }
-                        })();
-                        let element = p1_w2_element_built?;
-                        #[allow(clippy::zst_offset)]
-                        unsafe {
-                            let initialized = p1_w1.len();
-                            p1_w1.as_mut_ptr().add(initialized).write(element);
-                            p1_w1.set_len(initialized + 1);
-                        }
-                    }
+            let mut p1_w1 = ::prebindgen_runtime::InputBuffer::default();
+            let mut p1_w14_spill = Vec::new();
+            #[allow(unused_assignments)]
+            let mut p1_w14 = None;
+            if true {
+                let p1_w3 = p1_w2.len;
+                let p1_w2_data = p1_w2.data as *const __PbRow_storage_put_slice_p1_w2;
+                let mut p1_w14_rows = p1_w1.rows(&mut p1_w14_spill, p1_w3);
+                for p1_w4 in 0..p1_w3 {
+                    let p1_w7 = unsafe { (*p1_w2_data.add(p1_w4)).v0 };
+                    let p1_w9 = unsafe { (*p1_w2_data.add(p1_w4)).v1 };
+                    let p1_w11 = unsafe { (*p1_w2_data.add(p1_w4)).v2 };
+                    let p1_w13 = unsafe { (*p1_w2_data.add(p1_w4)).v3 };
+                    p1_w14_rows
+                        .push({
+                            let p1_w6: i64 = ::core::convert::Into::into(p1_w7);
+                            let p1_w5_argument_0 = p1_w6;
+                            let p1_w8: i32 = ::core::convert::Into::into(p1_w9);
+                            let p1_w5_argument_1 = p1_w8;
+                            let p1_w10: f64 = ::core::convert::Into::into(p1_w11);
+                            let p1_w5_argument_2 = p1_w10;
+                            let p1_w12: bool = ::core::convert::Into::into(
+                                (p1_w13) != 0,
+                            );
+                            let p1_w5_argument_3 = p1_w12;
+                            let p1_w5: perftest_flat::Payload = perftest_flat::payload_new(
+                                p1_w5_argument_0,
+                                p1_w5_argument_1,
+                                p1_w5_argument_2,
+                                p1_w5_argument_3,
+                            );
+                            let p1_w2_row_value = p1_w5;
+                            p1_w2_row_value
+                        });
                 }
-                let p1_w14_owned = p1_w1;
-                p1_w14 = Some(p1_w14_owned);
-            };
-            let __prebindgen_argument_1 = ::core::convert::AsRef::<
-                [perftest_flat::Payload],
-            >::as_ref(p1_w14.as_ref().expect("active temporary"));
+                p1_w14 = Some(p1_w14_rows);
+            }
+            let __prebindgen_argument_1 = p1_w14
+                .as_ref()
+                .expect("active temporary")
+                .as_slice();
             let source_value = perftest_flat::storage_put_slice(
                 __prebindgen_argument_0,
                 __prebindgen_argument_1,

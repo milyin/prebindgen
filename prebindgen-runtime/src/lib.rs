@@ -1,5 +1,7 @@
 //! Panic containment and pointer validation for foreign adapters.
 #![warn(missing_docs)]
+mod input;
+pub use input::{InputBuffer, InputRows};
 mod output;
 pub use output::OutputRows;
 mod callback;

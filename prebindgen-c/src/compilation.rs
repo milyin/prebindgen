@@ -159,7 +159,20 @@ impl<C: Codec<InOps = CInputOps, OutOps = COutputOps, CompileState = CCompileSta
             CInput::Unary {
                 operation: CInputUnary::Temporary,
                 child: inner,
-            } => self.cx.input_temporary(ty, extra, active, names, inner),
+            } => {
+                if matches!(ty, Type::Reference(r) if matches!(&*r.elem, Type::Slice(_))) {
+                    if let CInput::Unary {
+                        operation: CInputUnary::Sequence,
+                        child,
+                    } = &**inner
+                    {
+                        return self
+                            .cx
+                            .input_temporary_slice(ty, child, extra, active, names);
+                    }
+                }
+                self.cx.input_temporary(ty, extra, active, names, inner)
+            }
             CInput::Arrow {
                 operation: operation @ CInputArrow::BoundCallback(callback),
                 domain,

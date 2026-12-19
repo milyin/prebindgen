@@ -116,21 +116,28 @@ fn replace(code: &TokenStream, values: &[(syn::Ident, TokenStream)]) -> Result<T
         .collect())
 }
 
+struct PreparedRows<C: Codec> {
+    node: CodecInputNode<C>,
+    open: TokenStream,
+    build: TokenStream,
+    element_value: TokenStream,
+    fallible: bool,
+}
+
 #[allow(clippy::too_many_arguments)]
-/// Assemble one sequence input from a prepared row conversion.
-pub fn input<C: Codec>(
+fn prepare_rows<C: Codec>(
     flat: &Flat<C::Schema>,
     codec: &C,
     ty: &Type,
     extra: &C::Extra,
     wire: syn::Ident,
-    var: syn::Ident,
     length: syn::Ident,
     index: syn::Ident,
     active: &Condition,
     child: CodecInputPlan<C>,
     bulk: bool,
-) -> Result<CodecInputPlan<C>> {
+    temporary_slice: bool,
+) -> Result<PreparedRows<C>> {
     let (element, view) =
         prebindgen_flat::collection_parts(ty).ok_or("sequence recipe requires a collection")?;
     if view == SequenceView::Mutable {
@@ -172,13 +179,167 @@ pub fn input<C: Codec>(
     let target = format_ident!("{wire}_row_value");
     let mut child = child;
     let child_storage = std::mem::take(&mut child.storage);
-    let conversion = child.bind(&target, quote!(Ok(#target)))?;
+    // A temporary with no row cleanup can write directly into the scratch
+    // slice. Preserve the Result boundary when release must precede propagation.
+    let direct = temporary_slice
+        && transport.release.is_empty()
+        && !child.fallible
+        && !codec.validates_inputs();
+    let value = if direct {
+        quote!(#target)
+    } else {
+        quote!(Ok(#target))
+    };
+    let conversion = child.bind(&target, value)?;
     let conversion = replace(&conversion, &transport.validation_values)?;
     let child_storage = replace(&child_storage, &transport.validation_values)?;
     let fallible = codec.validates_inputs() || child.fallible;
     let open = transport.open;
     let bind = transport.bind;
     let release = transport.release;
+    let element_value = format_ident!("{wire}_element_built");
+    let (build, element_value) = if direct {
+        (quote!(#bind #child_storage), quote!(#conversion))
+    } else {
+        (
+            quote! {
+                #bind
+                #[allow(clippy::redundant_closure_call)]
+                let #element_value=(|| -> ::core::result::Result<#element,String> {
+                    #child_storage #conversion
+                })();
+                #release
+            },
+            quote!(#element_value?),
+        )
+    };
+    Ok(PreparedRows {
+        node: WireNode::Container {
+            wires: transport.wires,
+            child: Box::new(child.node),
+            meta: transport.metadata,
+        },
+        open,
+        build,
+        element_value,
+        fallible,
+    })
+}
+
+impl<C: Codec> Compiler<'_, C> {
+    /// Explicitly reconstruct a shared slice using bounded temporary storage.
+    /// Uses the owned sequence transport and the same row conversions as a Vec,
+    /// but lends the completed rows only for the duration of the call.
+    pub fn input_temporary_slice(
+        &self,
+        ty: &Type,
+        element_recipe: &ResolvedInput<C>,
+        extra: &C::Extra,
+        active: &Condition,
+        names: Option<(&syn::Ident, &syn::Ident)>,
+    ) -> Result<CodecInputPlan<C>> {
+        let owned = temporary_input_type(ty)?;
+        let Some((element, SequenceView::Slice)) = prebindgen_flat::collection_parts(ty) else {
+            return Err("temporary slice requires a shared slice".into());
+        };
+        let buffer = names
+            .map(|(_, var)| var.clone())
+            .unwrap_or_else(|| self.name());
+        let wire = self.name();
+        let length = self.name();
+        let index = self.name();
+        let child = self
+            .input(element, element_recipe, extra, &Condition::default())
+            .map_err(|e| format!("element: {e}"))?;
+        let PreparedRows {
+            node,
+            open,
+            build,
+            element_value,
+            fallible,
+        } = prepare_rows(
+            self.flat,
+            self.codec,
+            &owned,
+            extra,
+            wire,
+            length.clone(),
+            index.clone(),
+            active,
+            child,
+            false,
+            true,
+        )?;
+        let storage = self.name();
+        let spill = format_ident!("{storage}_spill");
+        let rows = format_ident!("{storage}_rows");
+        let condition = active.rust();
+        let mut plan = InputPlan::new(
+            WireNode::Branch {
+                controls: vec![],
+                children: vec![node],
+                meta: self.codec.input_group(GroupKind::Values)?,
+            },
+            quote! {
+                if #condition {
+                    #open
+                    let mut #rows = #buffer.rows(&mut #spill, #length);
+                    for #index in 0..#length {
+                        #build
+                        #rows.push(#element_value);
+                    }
+                    #storage = Some(#rows);
+                }
+            },
+            quote!(#storage.as_ref().expect("active temporary").as_slice()),
+        );
+        plan.storage = quote! {
+            let mut #buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut #spill = Vec::new();
+            #[allow(unused_assignments)]
+            let mut #storage = None;
+        };
+        plan.fallible = fallible;
+        Ok(plan)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+/// Assemble one sequence input from a prepared row conversion.
+pub fn input<C: Codec>(
+    flat: &Flat<C::Schema>,
+    codec: &C,
+    ty: &Type,
+    extra: &C::Extra,
+    wire: syn::Ident,
+    var: syn::Ident,
+    length: syn::Ident,
+    index: syn::Ident,
+    active: &Condition,
+    child: CodecInputPlan<C>,
+    bulk: bool,
+) -> Result<CodecInputPlan<C>> {
+    let (element, view) =
+        prebindgen_flat::collection_parts(ty).ok_or("sequence recipe requires a collection")?;
+    let PreparedRows {
+        node,
+        open,
+        build,
+        element_value,
+        fallible,
+    } = prepare_rows(
+        flat,
+        codec,
+        ty,
+        extra,
+        wire,
+        length.clone(),
+        index.clone(),
+        active,
+        child,
+        bulk,
+        false,
+    )?;
     let condition = active.rust();
     let array = match ty {
         syn::Type::Reference(r) => r.elem.as_ref(),
@@ -216,7 +377,6 @@ pub fn input<C: Codec>(
         SequenceView::Slice => quote!(#var.as_slice()),
         SequenceView::Mutable => unreachable!(),
     };
-    let element_value = format_ident!("{wire}_element_built");
     let borrowed = matches!(
         view,
         SequenceView::ArrayReference | SequenceView::Vector | SequenceView::Slice
@@ -232,13 +392,8 @@ pub fn input<C: Codec>(
             if #condition { #open #length_check
                 #var.reserve_exact(#length);
                 for #index in 0..#length {
-                    #bind
-                    #[allow(clippy::redundant_closure_call)]
-                    let #element_value=(|| -> ::core::result::Result<#element,String> {
-                        #child_storage #conversion
-                    })();
-                    #release
-                    let element = #element_value?;
+                    #build
+                    let element = #element_value;
                     // reserve_exact(length) covers the whole loop; update len after
                     // each initialized element so ordinary Rust cleanup is sufficient.
                     // Pointer addition is also valid (and a no-op) for ZSTs.
@@ -251,15 +406,7 @@ pub fn input<C: Codec>(
                 }
             }
     };
-    let mut plan = InputPlan::new(
-        WireNode::Container {
-            wires: transport.wires,
-            child: Box::new(child.node),
-            meta: transport.metadata,
-        },
-        quote!(#direct #to_array),
-        value,
-    );
+    let mut plan = InputPlan::new(node, quote!(#direct #to_array), value);
     plan.fallible = fallible;
     if borrowed {
         plan.storage = declaration;
