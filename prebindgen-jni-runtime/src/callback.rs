@@ -71,26 +71,17 @@ impl Callback {
     /// and clear JVM exceptions so subsequent invocations remain usable.
     #[inline]
     pub fn with_env(&self, capacity: i32, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
-        let result = boundary(|| {
-            let mut env = self
-                .vm
-                .attach_current_thread_as_daemon()
-                .map_err(|e| e.to_string())?;
-            let result = boundary(|| {
-                let frame = unsafe { LocalFrame::new(&env, capacity) }?;
-                let result = call(&mut env);
-                drop(frame);
-                result
-            });
-            if result.is_err() {
-                let _ = env.exception_describe();
-                let _ = env.exception_clear();
-            }
-            result
-        });
-        if let Err(error) = result {
-            self.report(&error);
-        }
+        let _ = self.with_env_result(capacity, call);
+    }
+
+    /// Run a void upcall that creates no JNI local references.
+    ///
+    /// Generated primitive arguments (including handle addresses) and a void
+    /// return need no local frame. Use [`Self::with_env`] if any conversion
+    /// creates locals, since an attached worker may never return to Java.
+    #[inline]
+    pub fn with_primitive_args(&self, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
+        let _ = self.run(None, call);
     }
 
     /// Run a callback returning an owned Rust value inside its JNI local frame.
@@ -103,16 +94,25 @@ impl Callback {
         capacity: i32,
         call: impl FnOnce(&mut JNIEnv<'_>) -> Result<R>,
     ) -> Result<R> {
+        self.run(Some(capacity), call)
+    }
+
+    #[inline]
+    fn run<R>(
+        &self,
+        capacity: Option<i32>,
+        call: impl FnOnce(&mut JNIEnv<'_>) -> Result<R>,
+    ) -> Result<R> {
         let result = boundary(|| {
             let mut env = self
                 .vm
                 .attach_current_thread_as_daemon()
                 .map_err(|e| e.to_string())?;
             let result = boundary(|| {
-                let frame = unsafe { LocalFrame::new(&env, capacity) }?;
-                let result = call(&mut env);
-                drop(frame);
-                result
+                let _frame = capacity
+                    .map(|slots| unsafe { LocalFrame::new(&env, slots) })
+                    .transpose()?;
+                call(&mut env)
             });
             if result.is_err() {
                 let _ = env.exception_describe();

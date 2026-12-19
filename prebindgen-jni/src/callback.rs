@@ -31,6 +31,7 @@ struct Argument {
     value: TokenStream,
     output: JniOutputConverter,
     scoped: bool,
+    custom_converter: bool,
 }
 /// Retain source callback occurrences before filtering to exported functions/helpers.
 pub(crate) fn source_parameters(
@@ -228,6 +229,7 @@ pub(crate) fn input(
             value,
             output,
             scoped,
+            custom_converter: false,
         });
     }
     let callback = Rc::new(JniCallback {
@@ -261,6 +263,7 @@ impl JniCallback {
             .ok_or("callback argument index out of range")?;
         sequence::validate_buffered(&output.output_outcomes().success)?;
         argument.output = JniOutputConverter::new(output);
+        argument.custom_converter = true;
         Ok(())
     }
     /// Replace Kotlin-to-Rust conversion of the callback's owned return value.
@@ -358,7 +361,11 @@ impl JniCallback {
         let mut prepares = vec![];
         let mut params = vec![];
         let mut slots = 0;
+        let mut needs_frame = false;
         for (index, argument) in self.arguments.iter().enumerate() {
+            // An external converter can create temporary locals even when
+            // every argument passed to the actual JNI method is primitive.
+            needs_frame |= argument.custom_converter;
             let source = format_ident!("callback_value_{index}");
             let param = format_ident!("callback_source_{index}");
             let ty = &argument.source_type;
@@ -371,6 +378,9 @@ impl JniCallback {
             for (position, (field, value)) in assignments.into_iter().enumerate() {
                 descriptor.push_str(field.kind.jvm_descriptor());
                 slots += field.kind.parameter_slots();
+                // Use the actual JNI encoding. A borrowed record can be all
+                // primitive while a single i128 needs a local byte array.
+                needs_frame |= field.kind.is_reference();
                 let local = format_ident!("callback_java_{index}_{position}");
                 let code = field.kind.output_argument(value, &local);
                 encode.extend(render(&context, &code.statements, &source)?);
@@ -441,10 +451,13 @@ impl JniCallback {
                 quote!(let #retained = #retained.expect("validated active callback");),
             )
         };
+        let upcall = quote!(|#environment| { let mut #environment = #environment; #source_bindings #invoke });
         let invocation = if self.return_value.is_some() {
-            quote!(#retained.with_env_result(#capacity, |#environment| { let mut #environment = #environment; #source_bindings #invoke }).unwrap_or_else(|error| panic!("callback failed: {}", error)))
+            quote!(#retained.with_env_result(#capacity, #upcall).unwrap_or_else(|error| panic!("callback failed: {}", error)))
+        } else if needs_frame {
+            quote!(#retained.with_env(#capacity, #upcall);)
         } else {
-            quote!(#retained.with_env(#capacity, |#environment| { let mut #environment = #environment; #source_bindings #invoke });)
+            quote!(#retained.with_primitive_args(#upcall);)
         };
         let mut plan = JniInputPlan::new(
             WireNode::Leaf(vec![Wire {

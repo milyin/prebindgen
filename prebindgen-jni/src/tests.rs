@@ -2165,6 +2165,41 @@ fn callback_instance_signature_counts_receiver_slots() {
 }
 
 #[test]
+fn retained_void_callbacks_skip_frames_only_for_primitive_jni_arguments() {
+    for (signature, method) in [
+        ("()", "with_primitive_args"),
+        ("(i64)", "with_primitive_args"),
+        ("(&Record)", "with_primitive_args"),
+        ("(Owner)", "with_primitive_args"),
+        ("(i64, String)", "with_env"),
+        ("(Vec<u8>)", "with_env"),
+        ("(i128)", "with_env"),
+        ("(Vec<Record>)", "with_env"),
+        ("(i64) -> i64", "with_env_result"),
+        ("() -> String", "with_env_result"),
+    ] {
+        let generated = JniGen::builder()
+            .flat(flat(&format!(
+                "pub type Owner=String; pub struct Record {{pub x:i64,pub y:i64}}
+                 pub fn register(cb:impl Fn{signature}) {{}}"
+            )))
+            .set_package_prefix("test")
+            .package(
+                package!()
+                    .class(ptr_class!(Owner))
+                    .class(data_class!(Record))
+                    .fun(fun!(register)),
+            )
+            .build()
+            .unwrap();
+        assert!(
+            generated.rust.contains(&format!(".{method}(")),
+            "{signature}"
+        );
+    }
+}
+
+#[test]
 fn callback_signature_markers_distinguish_options_and_sequence_elements() {
     let source = "pub fn a(cb:impl Fn(i64)){} pub fn b(cb:impl Fn(Option<i64>)){} pub fn c(cb:impl Fn(Vec<i64>)){} pub fn d(cb:impl Fn(Vec<String>)){}";
     let output = JniGen::builder()

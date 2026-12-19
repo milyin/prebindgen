@@ -306,6 +306,38 @@ fn callback(flat: &JniBindings, name: &str) -> JniCallback {
         .unwrap()
 }
 #[test]
+fn custom_callback_converters_keep_a_frame_even_with_primitive_wires() {
+    let source =
+        syn::parse_file("pub fn scalar()->i64{} pub fn register(callback:impl Fn(i64)){}").unwrap();
+    let mut flat = JniGen::builder()
+        .items(
+            source
+                .items
+                .into_iter()
+                .map(|item| (item, Default::default())),
+        )
+        .set_package_prefix("test")
+        .package(package!().fun(fun!(scalar)).fun(fun!(register)))
+        .prepare()
+        .unwrap();
+    let mut custom = callback(&flat, "register");
+    let native = flat
+        .function("scalar")
+        .unwrap()
+        .output_conversion()
+        .unwrap()
+        .clone();
+    custom
+        .set_argument_converter(0, TextOutput(native))
+        .unwrap();
+    let input = custom
+        .into_input(&flat, syn::parse_quote!(wire), syn::parse_quote!(value))
+        .unwrap();
+    bindings::set_input(&mut flat, "register", "callback", input).unwrap();
+    assert!(generate(&flat).unwrap().rust.contains(".with_env("));
+}
+
+#[test]
 fn a_local_callback_projection_needs_a_distinct_shared_interface_name() {
     let mut flat = prepared();
     let mut custom = callback(&flat, "invoke");

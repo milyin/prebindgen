@@ -14933,30 +14933,27 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: perftest_flat::CanonMillis| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let callback_arg_0_w1 = perftest_flat::canonical_millis_value(
-                                    &callback_arg_0_w0,
-                                );
-                                let callback_arg_0_w2 = callback_arg_0_w1;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w2,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let callback_arg_0_w1 = perftest_flat::canonical_millis_value(
+                                &callback_arg_0_w0,
+                            );
+                            let callback_arg_0_w2 = callback_arg_0_w1;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w2,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::canonical_millis_notify(
@@ -15623,33 +15620,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                 callback_source_0: perftest_flat::CanonPercent|
             {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let callback_arg_0_w1 = (<perftest_flat::CanonPercent as ::core::convert::TryInto<
-                                    i32,
-                                >>::try_into(callback_arg_0_w0))
-                                    .map_err(|error| ::std::string::ToString::to_string(
-                                        &error,
-                                    ))?;
-                                let callback_arg_0_w2 = callback_arg_0_w1;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        i: callback_arg_0_w2,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let callback_arg_0_w1 = (<perftest_flat::CanonPercent as ::core::convert::TryInto<
+                                i32,
+                            >>::try_into(callback_arg_0_w0))
+                                .map_err(|error| ::std::string::ToString::to_string(
+                                    &error,
+                                ))?;
+                            let callback_arg_0_w2 = callback_arg_0_w1;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    i: callback_arg_0_w2,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::canonical_percent_notify(
@@ -23812,34 +23806,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: &perftest_flat::BorrowPacket|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: ::core::clone::Clone::clone(callback_value_0),
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::BorrowPacket,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: ::core::clone::Clone::clone(callback_value_0),
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::BorrowPacket,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let p2_w0: usize = ::core::convert::Into::into(
@@ -23937,34 +23928,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: &perftest_flat::BorrowPacket|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: ::core::clone::Clone::clone(callback_value_0),
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::BorrowPacket,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: ::core::clone::Clone::clone(callback_value_0),
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::BorrowPacket,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let p2_w0: usize = ::core::convert::Into::into(
@@ -24062,54 +24050,51 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: Option<&perftest_flat::BorrowPacket>|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let (
+                                _,
+                                (callback_arg_0_w0_value0,),
+                                callback_arg_0_w0_commit,
+                            ) = if let Some(callback_arg_0_w1) = callback_value_0 {
+                                let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                    value: ::core::clone::Clone::clone(callback_arg_0_w1),
+                                });
+                                let callback_arg_0_w0_values = (
+                                    (&mut *callback_arg_0_w2)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::BorrowPacket,
+                                        >,
+                                );
+                                (
+                                    1i32,
+                                    callback_arg_0_w0_values,
+                                    Some(move || {
+                                        let _ = Box::into_raw(callback_arg_0_w2)
+                                            .expose_provenance();
+                                    }),
+                                )
+                            } else {
+                                (0i32, (std::ptr::null_mut(),), None)
+                            };
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: (callback_arg_0_w0_value0) as i64,
+                                },
+                            ];
                             {
-                                let (
-                                    _,
-                                    (callback_arg_0_w0_value0,),
-                                    callback_arg_0_w0_commit,
-                                ) = if let Some(callback_arg_0_w1) = callback_value_0 {
-                                    let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                        value: ::core::clone::Clone::clone(callback_arg_0_w1),
-                                    });
-                                    let callback_arg_0_w0_values = (
-                                        (&mut *callback_arg_0_w2)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::BorrowPacket,
-                                            >,
-                                    );
-                                    (
-                                        1i32,
-                                        callback_arg_0_w0_values,
-                                        Some(move || {
-                                            let _ = Box::into_raw(callback_arg_0_w2)
-                                                .expose_provenance();
-                                        }),
-                                    )
-                                } else {
-                                    (0i32, (std::ptr::null_mut(),), None)
-                                };
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: (callback_arg_0_w0_value0) as i64,
-                                    },
-                                ];
-                                {
-                                    if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
-                                        callback_arg_0_w0_action();
-                                    }
-                                }
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
+                                    callback_arg_0_w0_action();
                                 }
                             }
-                        },
-                    );
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let p2_w0: bool = ::core::convert::Into::into(p2_w1 != 0);
@@ -24205,29 +24190,26 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: &perftest_flat::BorrowPacket|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = perftest_flat::borrow_packet_len(
-                                    callback_value_0,
-                                );
-                                let callback_arg_0_w1 = (callback_arg_0_w0) as i64;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w1,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = perftest_flat::borrow_packet_len(
+                                callback_value_0,
+                            );
+                            let callback_arg_0_w1 = (callback_arg_0_w0) as i64;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w1,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let p2_w0: usize = ::core::convert::Into::into(
@@ -24324,34 +24306,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: &perftest_flat::BorrowPacket|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: ::core::clone::Clone::clone(callback_value_0),
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::BorrowPacket,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: ::core::clone::Clone::clone(callback_value_0),
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::BorrowPacket,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::borrow_packet_emit_worker(
@@ -24698,29 +24677,26 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1borro
                 callback_source_0: &perftest_flat::BorrowNoClone|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = perftest_flat::borrow_no_clone_value(
-                                    callback_value_0,
-                                );
-                                let callback_arg_0_w1 = callback_arg_0_w0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w1,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = perftest_flat::borrow_no_clone_value(
+                                callback_value_0,
+                            );
+                            let callback_arg_0_w1 = callback_arg_0_w0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w1,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::borrow_no_clone_emit(
@@ -45137,19 +45113,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1retur
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move || {
                 p2_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::return_ownership(
@@ -45267,19 +45240,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1retur
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move || {
                 p2_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::return_single_ownership(
@@ -45385,19 +45355,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1retur
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move || {
                 p2_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::return_domain(
@@ -50911,34 +50878,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gc_1r
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move |callback_source_0: perftest_flat::GcResource| {
                 p2_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::GcResource,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::GcResource,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::gc_resource_emit(
@@ -51028,19 +50992,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gc_1r
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::gc_resource_hold(
@@ -51284,34 +51245,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gc_1r
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move |callback_source_0: perftest_flat::GcResource| {
                 p2_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::GcResource,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::GcResource,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::gc_resource_emit_owned(
@@ -58042,26 +58000,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w0: bool = ::core::convert::Into::into(p1_w1 != 0);
@@ -58289,26 +58244,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w0: i64 = ::core::convert::Into::into(p1_w1);
@@ -58625,57 +58577,54 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_2: perftest_flat::CallbackOwned|
             {
                 p0_callback_retained
-                    .with_env(
-                        19i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            let callback_value_1 = callback_source_1;
-                            let callback_value_2 = callback_source_2;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        let callback_value_1 = callback_source_1;
+                        let callback_value_2 = callback_source_2;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let callback_arg_1_w0 = perftest_flat::callback_boundary_view(
+                                &callback_value_1,
+                            );
+                            let callback_arg_1_w1 = callback_arg_1_w0;
+                            let mut callback_arg_2_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_2,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >) as i64,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_1_w1,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_2_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let callback_arg_1_w0 = perftest_flat::callback_boundary_view(
-                                    &callback_value_1,
-                                );
-                                let callback_arg_1_w1 = callback_arg_1_w0;
-                                let mut callback_arg_2_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_2,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >) as i64,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_1_w1,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_2_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                {}
-                                {
-                                    let _ = Box::into_raw(callback_arg_2_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            {}
+                            {
+                                let _ = Box::into_raw(callback_arg_2_w0)
+                                    .expose_provenance();
+                            }
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_boundary_conversion(
@@ -58759,61 +58708,58 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: &i64|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            let callback_value_1 = callback_source_1;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        let callback_value_1 = callback_source_1;
+                        {
+                            let (
+                                _,
+                                (callback_arg_0_w0_value0,),
+                                callback_arg_0_w0_commit,
+                            ) = if let Some(callback_arg_0_w1) = callback_value_0 {
+                                let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                    value: ::core::clone::Clone::clone(callback_arg_0_w1),
+                                });
+                                let callback_arg_0_w0_values = (
+                                    (&mut *callback_arg_0_w2)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >,
+                                );
+                                (
+                                    1i32,
+                                    callback_arg_0_w0_values,
+                                    Some(move || {
+                                        let _ = Box::into_raw(callback_arg_0_w2)
+                                            .expose_provenance();
+                                    }),
+                                )
+                            } else {
+                                (0i32, (std::ptr::null_mut(),), None)
+                            };
+                            let callback_arg_1_w0: &i64 = callback_value_1;
+                            let callback_arg_1_w0 = *callback_arg_1_w0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: (callback_arg_0_w0_value0) as i64,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_1_w0,
+                                },
+                            ];
                             {
-                                let (
-                                    _,
-                                    (callback_arg_0_w0_value0,),
-                                    callback_arg_0_w0_commit,
-                                ) = if let Some(callback_arg_0_w1) = callback_value_0 {
-                                    let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                        value: ::core::clone::Clone::clone(callback_arg_0_w1),
-                                    });
-                                    let callback_arg_0_w0_values = (
-                                        (&mut *callback_arg_0_w2)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >,
-                                    );
-                                    (
-                                        1i32,
-                                        callback_arg_0_w0_values,
-                                        Some(move || {
-                                            let _ = Box::into_raw(callback_arg_0_w2)
-                                                .expose_provenance();
-                                        }),
-                                    )
-                                } else {
-                                    (0i32, (std::ptr::null_mut(),), None)
-                                };
-                                let callback_arg_1_w0: &i64 = callback_value_1;
-                                let callback_arg_1_w0 = *callback_arg_1_w0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: (callback_arg_0_w0_value0) as i64,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_1_w0,
-                                    },
-                                ];
-                                {
-                                    if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
-                                        callback_arg_0_w0_action();
-                                    }
-                                }
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
+                                    callback_arg_0_w0_action();
                                 }
                             }
-                        },
-                    );
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_boundary_borrowed(
@@ -75727,26 +75673,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_return_unit(
@@ -84408,19 +84351,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_row_resource_hold(
@@ -89490,19 +89430,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_shared(
@@ -89604,19 +89541,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_exclusive(
@@ -89731,19 +89665,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_consuming(
@@ -89865,19 +89796,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move || {
                 p2_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::callback_reentry_pair(
@@ -89990,19 +89918,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move || {
                 p2_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::callback_reentry_mixed(
@@ -90105,19 +90030,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_worker(
@@ -90316,19 +90238,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_optional(
@@ -90434,19 +90353,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_reentry_constructed(
@@ -90538,26 +90454,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_constructor_new(
@@ -90654,25 +90567,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w1 = move |callback_source_0: i64| {
                 p0_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -90761,33 +90671,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w1 = move |callback_source_0: perftest_flat::CallbackOwned| {
                 p0_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p0_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_w2_retained.invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_owned(
@@ -90876,25 +90783,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w1 = move |callback_source_0: i64| {
                 p0_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -90910,25 +90814,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_w1 = move |callback_source_0: i64| {
                 p1_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p1_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p1_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p1_w0_argument_0 = p1_w1;
             let p1_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -91015,26 +90916,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w2_retained = ::prebindgen_jni_runtime::Callback::new_named(
@@ -91046,25 +90944,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_w1 = move |callback_source_0: i64| {
                 p1_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p1_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p1_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p1_w0_argument_0 = p1_w1;
             let p1_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -91206,18 +91101,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w3 = move || {
                 p0_w4_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p0_w4_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p0_w4_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w0_argument_1 = p0_w3;
             let p0_w0: perftest_flat::CallbackSet = perftest_flat::callback_set_new(
@@ -91303,25 +91195,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w2 = move |callback_source_0: i64| {
                 p0_w3_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_w3_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_w3_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w1_argument_0 = p0_w2;
             let p0_w1: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -91412,25 +91301,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w1 = move |callback_source_0: i64| {
                 p0_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -91659,25 +91545,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                     #[allow(unused_mut, clippy::collapsible_if)]
                     let p0_w3 = move |callback_source_0: i64| {
                         p0_w4_retained
-                            .with_env(
-                                17i32,
-                                |callback_environment| {
-                                    let mut callback_environment = callback_environment;
-                                    let callback_value_0 = callback_source_0;
-                                    {
-                                        let callback_arg_0_w0 = callback_value_0;
-                                        let arguments = [
-                                            ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                                j: callback_arg_0_w0,
-                                            },
-                                        ];
-                                        {}
-                                        unsafe {
-                                            p0_w4_retained.invoke(callback_environment, &arguments)
-                                        }
+                            .with_primitive_args(|callback_environment| {
+                                let mut callback_environment = callback_environment;
+                                let callback_value_0 = callback_source_0;
+                                {
+                                    let callback_arg_0_w0 = callback_value_0;
+                                    let arguments = [
+                                        ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                            j: callback_arg_0_w0,
+                                        },
+                                    ];
+                                    {}
+                                    unsafe {
+                                        p0_w4_retained.invoke(callback_environment, &arguments)
                                     }
-                                },
-                            );
+                                }
+                            });
                     };
                     let p0_w2_argument_0 = p0_w3;
                     let p0_w2: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_new(
@@ -91812,25 +91695,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                     #[allow(unused_mut, clippy::collapsible_if)]
                     let p0_w3 = move |callback_source_0: i64| {
                         p0_w4_retained
-                            .with_env(
-                                17i32,
-                                |callback_environment| {
-                                    let mut callback_environment = callback_environment;
-                                    let callback_value_0 = callback_source_0;
-                                    {
-                                        let callback_arg_0_w0 = callback_value_0;
-                                        let arguments = [
-                                            ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                                j: callback_arg_0_w0,
-                                            },
-                                        ];
-                                        {}
-                                        unsafe {
-                                            p0_w4_retained.invoke(callback_environment, &arguments)
-                                        }
+                            .with_primitive_args(|callback_environment| {
+                                let mut callback_environment = callback_environment;
+                                let callback_value_0 = callback_source_0;
+                                {
+                                    let callback_arg_0_w0 = callback_value_0;
+                                    let arguments = [
+                                        ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                            j: callback_arg_0_w0,
+                                        },
+                                    ];
+                                    {}
+                                    unsafe {
+                                        p0_w4_retained.invoke(callback_environment, &arguments)
                                     }
-                                },
-                            );
+                                }
+                            });
                     };
                     let p0_w2_argument_0 = p0_w3;
                     let p0_w2: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -91963,25 +91843,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                             #[allow(unused_mut, clippy::collapsible_if)]
                             let p0_w5 = move |callback_source_0: i64| {
                                 p0_w6_retained
-                                    .with_env(
-                                        17i32,
-                                        |callback_environment| {
-                                            let mut callback_environment = callback_environment;
-                                            let callback_value_0 = callback_source_0;
-                                            {
-                                                let callback_arg_0_w0 = callback_value_0;
-                                                let arguments = [
-                                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                                        j: callback_arg_0_w0,
-                                                    },
-                                                ];
-                                                {}
-                                                unsafe {
-                                                    p0_w6_retained.invoke(callback_environment, &arguments)
-                                                }
+                                    .with_primitive_args(|callback_environment| {
+                                        let mut callback_environment = callback_environment;
+                                        let callback_value_0 = callback_source_0;
+                                        {
+                                            let callback_arg_0_w0 = callback_value_0;
+                                            let arguments = [
+                                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                                    j: callback_arg_0_w0,
+                                                },
+                                            ];
+                                            {}
+                                            unsafe {
+                                                p0_w6_retained.invoke(callback_environment, &arguments)
                                             }
-                                        },
-                                    );
+                                        }
+                                    });
                             };
                             let p0_w4_argument_0 = p0_w5;
                             let p0_w4: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -92081,25 +91958,22 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_w1 = move |callback_source_0: i64| {
                 p0_w2_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_w2_retained.invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_w2_retained.invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::CallbackConstructor = perftest_flat::callback_constructor_from(
@@ -92250,19 +92124,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_set_new(
@@ -92879,34 +92750,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_0: perftest_flat::CallbackOwned|
             {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_owned_fire(
@@ -92999,34 +92867,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_0: &perftest_flat::CallbackOwned|
             {
                 p1_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: ::core::clone::Clone::clone(callback_value_0),
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: ::core::clone::Clone::clone(callback_value_0),
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_owned_borrow(
@@ -93276,68 +93141,65 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: Option<perftest_flat::CallbackTransferred>|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            let callback_value_1 = callback_source_1;
-                            {
-                                let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        let callback_value_1 = callback_source_1;
+                        {
+                            let mut callback_arg_0_w0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let (
+                                _,
+                                (callback_arg_1_w0_value0,),
+                                callback_arg_1_w0_commit,
+                            ) = if let Some(callback_arg_1_w1) = callback_value_1 {
+                                let mut callback_arg_1_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                    value: callback_arg_1_w1,
                                 });
-                                let (
-                                    _,
-                                    (callback_arg_1_w0_value0,),
-                                    callback_arg_1_w0_commit,
-                                ) = if let Some(callback_arg_1_w1) = callback_value_1 {
-                                    let mut callback_arg_1_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                        value: callback_arg_1_w1,
-                                    });
-                                    let callback_arg_1_w0_values = (
-                                        (&mut *callback_arg_1_w2)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackTransferred,
-                                            >,
-                                    );
-                                    (
-                                        1i32,
-                                        callback_arg_1_w0_values,
-                                        Some(move || {
-                                            let _ = Box::into_raw(callback_arg_1_w2)
-                                                .expose_provenance();
-                                        }),
-                                    )
-                                } else {
-                                    (0i32, (std::ptr::null_mut(),), None)
-                                };
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackTransferred,
-                                            >) as i64,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: (callback_arg_1_w0_value0) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0)
-                                        .expose_provenance();
-                                }
-                                {
-                                    if let Some(callback_arg_1_w0_action) = callback_arg_1_w0_commit {
-                                        callback_arg_1_w0_action();
-                                    }
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                let callback_arg_1_w0_values = (
+                                    (&mut *callback_arg_1_w2)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackTransferred,
+                                        >,
+                                );
+                                (
+                                    1i32,
+                                    callback_arg_1_w0_values,
+                                    Some(move || {
+                                        let _ = Box::into_raw(callback_arg_1_w2)
+                                            .expose_provenance();
+                                    }),
+                                )
+                            } else {
+                                (0i32, (std::ptr::null_mut(),), None)
+                            };
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackTransferred,
+                                        >) as i64,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: (callback_arg_1_w0_value0) as i64,
+                                },
+                            ];
+                            {
+                                let _ = Box::into_raw(callback_arg_0_w0)
+                                    .expose_provenance();
+                            }
+                            {
+                                if let Some(callback_arg_1_w0_action) = callback_arg_1_w0_commit {
+                                    callback_arg_1_w0_action();
                                 }
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w0: bool = ::core::convert::Into::into(p1_w1 != 0);
@@ -93423,41 +93285,38 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_0: perftest_flat::CallbackProjected|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = perftest_flat::callback_projected_id(
+                                &callback_value_0,
+                            );
+                            let callback_arg_0_w1 = callback_arg_0_w0;
+                            let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_value_0,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w1,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w2)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackProjected,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let callback_arg_0_w0 = perftest_flat::callback_projected_id(
-                                    &callback_value_0,
-                                );
-                                let callback_arg_0_w1 = callback_arg_0_w0;
-                                let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_value_0,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w1,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w2)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackProjected,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w2)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w2)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_projection_fire(
@@ -93649,19 +93508,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move || {
                 p1_callback_retained
-                    .with_env(
-                        16i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            {
-                                let arguments = [];
-                                unsafe {
-                                    p1_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        {
+                            let arguments = [];
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_1 = p1_callback_value;
             let source_value = perftest_flat::callback_preflight(
@@ -93756,32 +93612,29 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: i64|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            let callback_value_1 = callback_source_1;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let callback_arg_1_w0 = callback_value_1;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_1_w0,
-                                    },
-                                ];
-                                {}
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        let callback_value_1 = callback_source_1;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let callback_arg_1_w0 = callback_value_1;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_1_w0,
+                                },
+                            ];
+                            {}
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_scalars(__prebindgen_argument_0);
@@ -94046,54 +93899,51 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_0: Option<perftest_flat::CallbackOwned>|
             {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let (
+                                _,
+                                (callback_arg_0_w0_value0,),
+                                callback_arg_0_w0_commit,
+                            ) = if let Some(callback_arg_0_w1) = callback_value_0 {
+                                let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                    value: callback_arg_0_w1,
+                                });
+                                let callback_arg_0_w0_values = (
+                                    (&mut *callback_arg_0_w2)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::CallbackOwned,
+                                        >,
+                                );
+                                (
+                                    1i32,
+                                    callback_arg_0_w0_values,
+                                    Some(move || {
+                                        let _ = Box::into_raw(callback_arg_0_w2)
+                                            .expose_provenance();
+                                    }),
+                                )
+                            } else {
+                                (0i32, (std::ptr::null_mut(),), None)
+                            };
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: (callback_arg_0_w0_value0) as i64,
+                                },
+                            ];
                             {
-                                let (
-                                    _,
-                                    (callback_arg_0_w0_value0,),
-                                    callback_arg_0_w0_commit,
-                                ) = if let Some(callback_arg_0_w1) = callback_value_0 {
-                                    let mut callback_arg_0_w2 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                        value: callback_arg_0_w1,
-                                    });
-                                    let callback_arg_0_w0_values = (
-                                        (&mut *callback_arg_0_w2)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::CallbackOwned,
-                                            >,
-                                    );
-                                    (
-                                        1i32,
-                                        callback_arg_0_w0_values,
-                                        Some(move || {
-                                            let _ = Box::into_raw(callback_arg_0_w2)
-                                                .expose_provenance();
-                                        }),
-                                    )
-                                } else {
-                                    (0i32, (std::ptr::null_mut(),), None)
-                                };
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: (callback_arg_0_w0_value0) as i64,
-                                    },
-                                ];
-                                {
-                                    if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
-                                        callback_arg_0_w0_action();
-                                    }
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                if let Some(callback_arg_0_w0_action) = callback_arg_0_w0_commit {
+                                    callback_arg_0_w0_action();
                                 }
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w0: bool = ::core::convert::Into::into(p1_w1 != 0);
@@ -94475,54 +94325,51 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: Option<perftest_flat::Priority>|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            let callback_value_1 = callback_source_1;
-                            {
-                                let callback_arg_0_w0: i32 = match &(callback_value_0) {
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        let callback_value_1 = callback_source_1;
+                        {
+                            let callback_arg_0_w0: i32 = match &(callback_value_0) {
+                                perftest_flat::Priority::Low => 0i32,
+                                perftest_flat::Priority::Normal => 1i32,
+                                perftest_flat::Priority::High => 2i32,
+                            };
+                            let (
+                                _,
+                                (callback_arg_1_w0_value0,),
+                                callback_arg_1_w0_commit,
+                            ) = if let Some(callback_arg_1_w1) = callback_value_1 {
+                                let callback_arg_1_w2: i32 = match &(callback_arg_1_w1) {
                                     perftest_flat::Priority::Low => 0i32,
                                     perftest_flat::Priority::Normal => 1i32,
                                     perftest_flat::Priority::High => 2i32,
                                 };
-                                let (
-                                    _,
-                                    (callback_arg_1_w0_value0,),
-                                    callback_arg_1_w0_commit,
-                                ) = if let Some(callback_arg_1_w1) = callback_value_1 {
-                                    let callback_arg_1_w2: i32 = match &(callback_arg_1_w1) {
-                                        perftest_flat::Priority::Low => 0i32,
-                                        perftest_flat::Priority::Normal => 1i32,
-                                        perftest_flat::Priority::High => 2i32,
-                                    };
-                                    let callback_arg_1_w0_values = (callback_arg_1_w2,);
-                                    (1i32, callback_arg_1_w0_values, Some(move || {}))
-                                } else {
-                                    (0i32, (-1,), None)
-                                };
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        i: callback_arg_0_w0,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        i: callback_arg_1_w0_value0,
-                                    },
-                                ];
-                                {}
-                                {
-                                    if let Some(callback_arg_1_w0_action) = callback_arg_1_w0_commit {
-                                        callback_arg_1_w0_action();
-                                    }
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                let callback_arg_1_w0_values = (callback_arg_1_w2,);
+                                (1i32, callback_arg_1_w0_values, Some(move || {}))
+                            } else {
+                                (0i32, (-1,), None)
+                            };
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    i: callback_arg_0_w0,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    i: callback_arg_1_w0_value0,
+                                },
+                            ];
+                            {}
+                            {
+                                if let Some(callback_arg_1_w0_action) = callback_arg_1_w0_commit {
+                                    callback_arg_1_w0_action();
                                 }
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::callback_enums(__prebindgen_argument_0);
@@ -118488,46 +118335,43 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1proje
                 callback_source_0: perftest_flat::ProjectionPair|
             {
                 p0_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0_record = callback_value_0;
+                            let mut callback_arg_0_w0_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_arg_0_w0_record.first,
+                            });
+                            let mut callback_arg_0_w0_f1 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                value: callback_arg_0_w0_record.second,
+                            });
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0_f0)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::ProjectionHandle,
+                                        >) as i64,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: ((&mut *callback_arg_0_w0_f1)
+                                        as *mut ::prebindgen_jni_runtime::Allocation<
+                                            perftest_flat::ProjectionHandle,
+                                        >) as i64,
+                                },
+                            ];
                             {
-                                let callback_arg_0_w0_record = callback_value_0;
-                                let mut callback_arg_0_w0_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_arg_0_w0_record.first,
-                                });
-                                let mut callback_arg_0_w0_f1 = Box::new(::prebindgen_jni_runtime::Allocation {
-                                    value: callback_arg_0_w0_record.second,
-                                });
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0_f0)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::ProjectionHandle,
-                                            >) as i64,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: ((&mut *callback_arg_0_w0_f1)
-                                            as *mut ::prebindgen_jni_runtime::Allocation<
-                                                perftest_flat::ProjectionHandle,
-                                            >) as i64,
-                                    },
-                                ];
-                                {
-                                    let _ = Box::into_raw(callback_arg_0_w0_f0)
-                                        .expose_provenance();
-                                    let _ = Box::into_raw(callback_arg_0_w0_f1)
-                                        .expose_provenance();
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                                let _ = Box::into_raw(callback_arg_0_w0_f0)
+                                    .expose_provenance();
+                                let _ = Box::into_raw(callback_arg_0_w0_f1)
+                                    .expose_provenance();
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::projection_pair_callback(
@@ -124231,26 +124075,23 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: i64| {
                 p0_callback_retained
-                    .with_env(
-                        17i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0 = callback_value_0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let p1_w0: i64 = ::core::convert::Into::into(p1_w1);
@@ -132056,31 +131897,28 @@ pub unsafe extern "system" fn Java_org_prebindgen_paramnames_JNINative_call_1par
                 callback_source_0: perftest_flat::ParameterPoint|
             {
                 p2_callback_retained
-                    .with_env(
-                        18i32,
-                        |callback_environment| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
-                            {
-                                let callback_arg_0_w0_record = callback_value_0;
-                                let callback_arg_0_w0_f0 = callback_arg_0_w0_record.x;
-                                let callback_arg_0_w0_f1 = callback_arg_0_w0_record.y;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0_f0,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0_f1,
-                                    },
-                                ];
-                                {}
-                                unsafe {
-                                    p2_callback_retained
-                                        .invoke(callback_environment, &arguments)
-                                }
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0_record = callback_value_0;
+                            let callback_arg_0_w0_f0 = callback_arg_0_w0_record.x;
+                            let callback_arg_0_w0_f1 = callback_arg_0_w0_record.y;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0_f0,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0_f1,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p2_callback_retained
+                                    .invoke(callback_environment, &arguments)
                             }
-                        },
-                    );
+                        }
+                    });
             };
             let __prebindgen_argument_2 = p2_callback_value;
             let source_value = perftest_flat::parameter_external(
