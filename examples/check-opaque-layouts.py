@@ -43,19 +43,35 @@ def check(label, target, artifact=None, *, features=False, failure=None, package
     header = None
     if result.returncode == 0:
         outputs = {}
+        scripts = {}
         for line in result.stdout.splitlines():
             try:
                 event = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            name = PACKAGES.get(event.get("package_id"))
             if event.get("reason") == "build-script-executed":
-                outputs[PACKAGES.get(event["package_id"])] = Path(event["out_dir"])
+                outputs[name] = Path(event["out_dir"])
+            elif event.get("reason") == "compiler-artifact" and "custom-build" in event["target"]["kind"]:
+                scripts[name] = event["filenames"][0]
         header = outputs[package] / ("owners.h" if package == "perftest-c" else "bindings.h")
         measurements = (json.loads(Path(artifact).read_text())
                         if artifact and package == "perftest-c" else None)
         verify_header(target, header, measurements)
+        if package == "example-cbindgen" and target == HOST:
+            check_example_aliases(scripts[package], env)
     print(label + " PASS", flush=True)
     return header
+
+
+def check_example_aliases(script, env):
+    # Reuse the host build script without needing foreign Rust standard libraries.
+    for target in ["aarch64_be-unknown-linux-gnu", "arm64e-apple-darwin", "x86_64h-apple-darwin"]:
+        with tempfile.TemporaryDirectory(dir=METADATA["target_directory"]) as out:
+            subprocess.run([script], check=True, stdout=subprocess.DEVNULL,
+                           env=dict(env, TARGET=HOST, PREBINDGEN_BINDING_TARGET=target, OUT_DIR=out))
+            verify_header(target, Path(out) / "bindings.h", None)
+        print("example header only " + target + " PASS", flush=True)
 
 
 def compile_header(target, language, source):
@@ -65,6 +81,9 @@ def compile_header(target, language, source):
     command = [clang, "--target=" + target, "-ffreestanding",
                "-std=" + ("c++11" if language == "c++" else "c11"),
                "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-x", language, "-"]
+    if language == "c++":
+        # Freestanding C headers need no target C++ standard library.
+        command.insert(1, "-nostdinc++")
     return subprocess.run(command, input=source, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
@@ -72,13 +91,25 @@ def compile_header(target, language, source):
 def verify_header(target, header, artifact):
     if "_TARGET " + json.dumps(target) not in header.read_text():
         raise RuntimeError("generated header has no matching target identity")
+    values = None
+    if header.name == "bindings.h":
+        cfg = subprocess.check_output(["rustc", "--target", target, "--print", "cfg"], text=True)
+        arch = next(json.loads(line.split("=", 1)[1]) for line in cfg.splitlines()
+                    if line.startswith("target_arch="))
+        values = {"x86_64": (42, 24), "aarch64": (14, 88)}.get(arch)
+        if not values and "example_inside_foo" in header.read_text():
+            raise RuntimeError(f"unexpected InsideFoo for {target}")
     for language in ["c", "c++"]:
         lines = ['#include "' + str(header) + '"']
+        assertion = "static_assert" if language == "c++" else "_Static_assert"
+        if values:
+            for variant, value in zip(("DouddleDee", "DouddleDum"), values):
+                lines.append(f'{assertion}(example_inside_foo_{variant} == {value}, "InsideFoo");')
+            lines.append("int32_t round_trip(void) { return example_inside_foo_value(example_inside_foo_default()); }")
         if artifact:
             for owner, key in [("bytes", "std.vec"), ("numbers", "std.vec"),
                                ("text", "std.string"), ("packet", "packet"), ("payload", "payload")]:
                 layout = artifact["layouts"][key]
-                assertion = "static_assert" if language == "c++" else "_Static_assert"
                 alignment = "alignof" if language == "c++" else "_Alignof"
                 lines.append(f'{assertion}(sizeof(owner_{owner})=={layout["size"]},"owner size");')
                 lines.append(f'{assertion}({alignment}(owner_{owner})=={layout["alignment"]},"owner alignment");')
@@ -97,6 +128,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="prebindgen-layout-check-") as temporary:
         directory = Path(temporary)
         data = json.loads(fixture.read_text())
+        check("native example header " + HOST, HOST, package="example-cbindgen")
         check("native automatic layout", HOST)
         check("native external layout", HOST, fixture)
         check("native feature-dependent automatic layout", HOST, features=True)

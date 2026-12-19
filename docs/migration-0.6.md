@@ -22,8 +22,11 @@ Rust calls the target build. Keep their API features aligned.
 
 | Binding crate | `[build-dependencies]` | `[dependencies]` for the cdylib |
 | --- | --- | --- |
-| [C before](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/example-cbindgen/Cargo.toml) → [now](../examples/example-cbindgen/Cargo.toml) | example-flat, prebindgen-c, syn | example-flat, prebindgen-runtime, konst |
+| [C before](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/example-cbindgen/Cargo.toml) → [now](../examples/example-cbindgen/Cargo.toml) | example-flat, prebindgen, prebindgen-c, syn | example-flat, prebindgen-runtime, konst |
 | [JNI before](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/Cargo.toml) → [now](../examples/perftest-kotlin/Cargo.toml) | perftest-flat, prebindgen-jni | perftest-flat, prebindgen-runtime, prebindgen-jni-runtime, konst |
+
+The C example uses `prebindgen::TargetTriple` to match the source's `target_arch`
+when selecting the target-specific `InsideFoo` exports.
 
 Replace `prebindgen-c-runtime` with `prebindgen-runtime` for C. JNI adds
 the same runtime alongside `prebindgen-jni-runtime`. The generated JNI code

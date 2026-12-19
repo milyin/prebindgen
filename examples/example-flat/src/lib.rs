@@ -454,51 +454,32 @@ pub fn calculator_to_string(c: &Calculator) -> String {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Reset the accumulator to zero (feature-gated, mirroring zenoh-flat's
-// /// `unstable` slices of the API).
-// #[cfg(feature = "unstable")]
-// #[prebindgen(cfg = "feature = \"unstable\"")]
-// pub fn calculator_reset(c: &mut Calculator) {
-//     c.value = 0.0;
-//     c.history.clear();
-// }
+/// Reset the accumulator and clear its history.
+#[prebindgen(cfg = r#"feature = "unstable""#)]
+pub fn calculator_reset(c: &mut Calculator) {
+    c.value = 0.0;
+    c.history.clear();
+}
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Multi-target cfg demonstration.
-//
-// These items show that `#[prebindgen]` captures per-target `cfg` and that the C
-// binding crate (`example-cbindgen`) then generates *different* code per target:
-// `InsideFoo`'s discriminants and `Foo`'s field set change with `target_arch`
-// (and `Foo` also varies by feature). Build for x86_64 vs aarch64 to get two
-// different `inside_foo_t` / `foo_t` in the generated header.
-// ─────────────────────────────────────────────────────────────────────────────
+// Capture both definitions even when the build script runs on another
+// architecture. The macro also emits the matching cfg for Rust itself.
+#[prebindgen("structs", cfg = r#"target_arch = "x86_64""#)]
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InsideFoo {
+    DouddleDee = 42,
+    DouddleDum = 24,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A fieldless enum whose **discriminants differ by target architecture**. The two
-// /// definitions are mutually exclusive — the `#[prebindgen(cfg = ...)]` macro emits a
-// /// matching real `#[cfg]`, so each target compiles exactly one and the generated C
-// /// enum carries that target's values. (`lang::CbindgenBuilder` `.enum_type`.)
-// #[prebindgen("structs", cfg = "target_arch = \"x86_64\"")]
-// #[repr(i32)]
-// #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// pub enum InsideFoo {
-//     DouddleDee = 42,
-//     DouddleDum = 24,
-// }
-// Disabled: unsupported by the current binding subset
-// #[prebindgen("structs", cfg = "target_arch = \"aarch64\"")]
-// #[repr(i32)]
-// #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// pub enum InsideFoo {
-//     DouddleDee = 14,
-//     DouddleDum = 88,
-// }
+#[prebindgen("structs", cfg = r#"target_arch = "aarch64""#)]
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InsideFoo {
+    DouddleDee = 14,
+    DouddleDum = 88,
+}
 
-// A by-value data struct whose **field set varies by target architecture and by
-// feature**. `#[prebindgen]` records every `cfg`-gated field; the binding crate
-// keeps only those matching the build target, so the generated `#[repr(C)] foo_t`
-// differs per target. (`lang::CbindgenBuilder` `.data_struct`.)
+// Foo's fields vary by architecture and feature. C holds an opaque pointer.
 #[prebindgen("structs")]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Foo {
@@ -529,19 +510,16 @@ pub fn foo_get_id(f: Foo) -> u64 {
     f.id
 }
 
-// Disabled: unsupported by the current binding subset
-// /// The default `InsideFoo` variant (its numeric value is target-specific).
-// #[prebindgen]
-// pub fn inside_foo_default() -> InsideFoo {
-//     InsideFoo::DouddleDee
-// }
+/// The default variant has a target-specific numeric value.
+#[prebindgen(cfg = r#"any(target_arch = "x86_64", target_arch = "aarch64")"#)]
+pub fn inside_foo_default() -> InsideFoo {
+    InsideFoo::DouddleDee
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The numeric value of an `InsideFoo` (consumes the enum by value).
-// #[prebindgen]
-// pub fn inside_foo_value(x: InsideFoo) -> i32 {
-//     x as i32
-// }
+#[prebindgen(cfg = r#"any(target_arch = "x86_64", target_arch = "aarch64")"#)]
+pub fn inside_foo_value(x: InsideFoo) -> i32 {
+    x as i32
+}
 
 // C pointer coverage: this source type is deliberately neither Send nor Sync.
 #[prebindgen]
@@ -558,4 +536,16 @@ pub fn local_counter_value(counter: &LocalCounter) -> u64 {
 pub fn local_counter_label(counter: LocalCounter, label: &str) -> LocalCounter {
     counter.set(counter.get() + label.len() as u64);
     counter
+}
+
+#[cfg(all(test, feature = "unstable"))]
+#[test]
+fn reset_clears_value_and_history() {
+    let mut calculator = Calculator {
+        value: 7.0,
+        history: vec![3.0, 7.0],
+    };
+    calculator_reset(&mut calculator);
+    assert_eq!(calculator.value, 0.0);
+    assert!(calculator.history.is_empty());
 }

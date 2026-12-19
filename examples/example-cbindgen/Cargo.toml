@@ -3,6 +3,11 @@ name = "example-cbindgen"
 version.workspace = true
 edition.workspace = true
 publish = false
+
+[features]
+unstable = ["example-flat/unstable"]
+internal = ["example-flat/internal"]
+
 [lib]
 crate-type = ["cdylib"]
 [dependencies]
@@ -10,6 +15,7 @@ prebindgen-runtime.workspace = true
 konst.workspace = true
 example-flat = {path = "../example-flat"}
 [build-dependencies]
+prebindgen.workspace = true
 prebindgen-c.workspace = true
 syn.workspace = true
 example-flat = {path = "../example-flat"}
