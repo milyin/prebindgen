@@ -1,6 +1,6 @@
 package io.prebindgen.covertest.members
 
-internal class Return_Empty_ErrorEmpty_a7ee757e32992e01 private constructor(private val pool: Pool) {
+internal class Return_Empty_ErrorEmpty_a7ee757e32992e01 private constructor(private val pool: Pool?) {
     var status: Int = 0
     var message: String? = null
     var discardSuccess: Boolean = false
@@ -8,8 +8,9 @@ internal class Return_Empty_ErrorEmpty_a7ee757e32992e01 private constructor(priv
     fun domainError0() { status = 3 }
     fun bindingError(message: String?, committed: Boolean) { this.message = message; discardSuccess = committed; status = 2 }
     fun release() {
-        status = 0; message = null; discardSuccess = false
-        pool.depth--
+        if (status == 2) { message = null; discardSuccess = false }
+        status = 0
+        pool?.let { it.depth-- }
     }
     private class Pool {
         val frames = java.util.ArrayList<Return_Empty_ErrorEmpty_a7ee757e32992e01>()
@@ -22,7 +23,13 @@ internal class Return_Empty_ErrorEmpty_a7ee757e32992e01 private constructor(priv
         }
     }
     companion object {
-        private val local = ThreadLocal.withInitial { Pool() }
-        fun acquire(): Return_Empty_ErrorEmpty_a7ee757e32992e01 = local.get().acquire()
+        private val local = ThreadLocal.withInitial { Return_Empty_ErrorEmpty_a7ee757e32992e01(null) }
+        private val nested = ThreadLocal.withInitial { Pool() }
+        fun acquire(): Return_Empty_ErrorEmpty_a7ee757e32992e01 {
+            val first = local.get()
+            if (first.status != 0) return nested.get().acquire()
+            first.status = -1 // Reserved until release, even before native entry.
+            return first
+        }
     }
 }

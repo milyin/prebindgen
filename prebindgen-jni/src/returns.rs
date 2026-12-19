@@ -267,7 +267,63 @@ pub(crate) fn capture(name: &str, success: &[&Wire<JniWire>], domain: &[&Wire<Jn
             ));
         }
     }
-    format!("internal class {name} private constructor(private val pool: Pool) {{\n    var status: Int = 0\n    var message: String? = null\n    var discardSuccess: Boolean = false\n{fields}{methods}    fun bindingError(message: String?, committed: Boolean) {{ this.message = message; discardSuccess = committed; status = 2 }}\n    fun release() {{\n{reset}        status = 0; message = null; discardSuccess = false\n        pool.depth--\n    }}\n    private class Pool {{\n        val frames = java.util.ArrayList<{name}>()\n        var depth = 0\n        fun acquire(): {name} {{\n            val index = depth\n            if (index == frames.size) frames.add({name}(this))\n            depth = index + 1\n            return frames[index]\n        }}\n    }}\n    companion object {{\n        private val local = ThreadLocal.withInitial {{ Pool() }}\n        fun acquire(): {name} = local.get().acquire()\n    }}\n}}\n")
+    // A direct return with no domain fields only writes its capture on
+    // failure. Keep the first frame directly in the thread local. Reserve
+    // it until finally, including across nested callbacks and error handlers.
+    let (pool_type, release, acquire) = if success.is_empty() && domain.is_empty() {
+        (
+            "Pool?",
+            "        if (status == 2) { message = null; discardSuccess = false }
+        status = 0
+        pool?.let { it.depth-- }"
+                .to_owned(),
+            format!(
+                "        private val local = ThreadLocal.withInitial {{ {name}(null) }}
+        private val nested = ThreadLocal.withInitial {{ Pool() }}
+        fun acquire(): {name} {{
+            val first = local.get()
+            if (first.status != 0) return nested.get().acquire()
+            first.status = -1 // Reserved until release, even before native entry.
+            return first
+        }}"
+            ),
+        )
+    } else {
+        (
+            "Pool",
+            format!(
+                "{reset}        status = 0; message = null; discardSuccess = false
+        pool.depth--"
+            ),
+            format!(
+                "        private val local = ThreadLocal.withInitial {{ Pool() }}
+        fun acquire(): {name} = local.get().acquire()"
+            ),
+        )
+    };
+    format!("internal class {name} private constructor(private val pool: {pool_type}) {{
+    var status: Int = 0
+    var message: String? = null
+    var discardSuccess: Boolean = false
+{fields}{methods}    fun bindingError(message: String?, committed: Boolean) {{ this.message = message; discardSuccess = committed; status = 2 }}
+    fun release() {{
+{release}
+    }}
+    private class Pool {{
+        val frames = java.util.ArrayList<{name}>()
+        var depth = 0
+        fun acquire(): {name} {{
+            val index = depth
+            if (index == frames.size) frames.add({name}(this))
+            depth = index + 1
+            return frames[index]
+        }}
+    }}
+    companion object {{
+{acquire}
+    }}
+}}
+")
 }
 
 pub(crate) fn binding_failure(
