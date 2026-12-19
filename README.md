@@ -30,6 +30,9 @@ constructors, getters and fields rather than repeating their source definitions.
 
 ## Examples
 
+Upgrading an existing build script? Follow the [0.5.1 to 0.6.0 migration guide](docs/migration-0.6.md)
+for tested C and JNI/Kotlin callers.
+
 The generator supports source capture and source reading. Class, package, and
 conversion declarations use the builder API.
 Import shared declaration types and macros directly from
