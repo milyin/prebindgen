@@ -1,4 +1,4 @@
-//! Constructor-slot boundary and mixed typed/legacy JNI collection rows.
+//! JVM parameter limits for borrowed inputs and mixed typed/legacy JNI collection rows.
 use crate::{callback_row_resource_new, CallbackJob, CallbackRow, CallbackRowResource};
 use prebindgen_proc_macro::prebindgen;
 
@@ -9,6 +9,10 @@ pub struct RowLeaf {
 impl RowLeaf {
     fn new() -> Self {
         Self { value: 1_000_000 }
+    }
+
+    fn sum(&self) -> i64 {
+        self.value
     }
 }
 macro_rules! level {
@@ -24,6 +28,10 @@ macro_rules! level {
                     left: $child::new(),
                     right: $child::new(),
                 }
+            }
+
+            fn sum(&self) -> i64 {
+                self.left.sum() + self.right.sum()
             }
         }
     };
@@ -44,6 +52,17 @@ pub struct Row127 {
     pub f: Row2,
     pub g: RowLeaf,
 }
+
+#[prebindgen]
+pub fn row64_sum(row: &Row64) -> i64 {
+    row.sum()
+}
+
+#[prebindgen]
+pub fn row127_sum(row: &Row127) -> i64 {
+    row.a.sum() + row.b.sum() + row.c.sum() + row.d.sum() + row.e.sum() + row.f.sum() + row.g.sum()
+}
+
 #[prebindgen]
 pub struct WideRow {
     pub left: Row64,
