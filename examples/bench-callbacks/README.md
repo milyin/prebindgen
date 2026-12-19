@@ -2,6 +2,8 @@
 
 See [record list measurements](list-results.md) for the three-build comparison,
 including the `--directions` input and output controls.
+See [owned list input](input-results.md) for the follow-up, including how to
+run a single directional case with `--only`.
 
 Run from any directory with Cargo, a JDK and Kotlin 2.1 available:
 

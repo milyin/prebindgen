@@ -1,0 +1,126 @@
+{
+  "variants": {
+    "main": {
+      "build": {
+        "commit": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+        "dirty": false,
+        "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+        "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+        "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+        "profile": "release",
+        "profile_environment": {},
+        "fixture_sha256": "c23bd3f6839c3ea08ddb7b3bf8074ad7548318e245a2529fff591f6713c11f6b",
+        "cargo_lock_sha256": "2eb16beb168e2fa479181abc237644646e667e89aa4e503e61e676d8213d850d"
+      },
+      "jar_sha256": "35b477ab2c595003578569888f04a499a977d0c2e511d08067dfc2169aaf226d",
+      "native_sha256": "f3feff828cc6c4238e5e3abbb48832f1b063ef552be150469d7003b339f66a37"
+    },
+    "develop": {
+      "build": {
+        "commit": "124d1792a826f92f2dbb60e55f0607395b8a2ddb",
+        "dirty": false,
+        "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+        "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+        "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+        "profile": "release",
+        "profile_environment": {},
+        "fixture_sha256": "c23bd3f6839c3ea08ddb7b3bf8074ad7548318e245a2529fff591f6713c11f6b",
+        "cargo_lock_sha256": "a36277256ff23aa0f7f164fd6c13f9f82d321efc13ca93a9569d723dfa15b08b"
+      },
+      "jar_sha256": "40b79955571d5b37851aa8633d89223ec6736b8f5b0e96a509856965f79bd06e",
+      "native_sha256": "7db0a81dd49d02fca86e96cf15a5b6ee3596fde9f5c2ab2f1f6df84457dc4276"
+    }
+  },
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+  "heap": [
+    "-Xms256m",
+    "-Xmx256m"
+  ],
+  "operations_per_batch": {
+    "batchInNull": 50000
+  },
+  "iterations": 800000,
+  "warmup": 10,
+  "batches": 9,
+  "jvms": 2,
+  "order": "rotate variant order each JVM round; no builds during comparison",
+  "summary": "median of per-JVM medians; batches within one JVM are not independent JVM samples",
+  "median_ns_per_call": {
+    "batchInNull": {
+      "main": 221.9549,
+      "develop": 288.78813
+    }
+  },
+  "per_jvm_median_ns_per_call": {
+    "main": {
+      "batchInNull": [
+        223.7685,
+        220.1413
+      ]
+    },
+    "develop": {
+      "batchInNull": [
+        286.70954,
+        290.86672
+      ]
+    }
+  },
+  "jvm_median_range_ns": {
+    "batchInNull": {
+      "main": [
+        220.1413,
+        223.7685
+      ],
+      "develop": [
+        286.70954,
+        290.86672
+      ]
+    }
+  },
+  "samples_ns_per_call": {
+    "main": {
+      "batchInNull": [
+        235.1286,
+        219.18286,
+        228.95598,
+        220.11072,
+        222.732,
+        232.67388,
+        224.22772,
+        223.049,
+        223.7685,
+        222.62046,
+        217.83496,
+        216.48264,
+        217.81776,
+        226.2773,
+        220.1413,
+        219.79586,
+        221.61898,
+        220.80132
+      ]
+    },
+    "develop": {
+      "batchInNull": [
+        299.78902,
+        281.33906,
+        282.74098,
+        302.17676,
+        284.0703,
+        290.04324,
+        300.23338,
+        285.56104,
+        286.70954,
+        308.07198,
+        287.73544,
+        287.16438,
+        305.40984,
+        288.69132,
+        285.66844,
+        315.73558,
+        294.46824,
+        290.86672
+      ]
+    }
+  }
+}
