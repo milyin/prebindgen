@@ -1,29 +1,7 @@
 //! Reduced Storage example; unsupported source declarations remain commented.
-// Flat, FFI-friendly example library demonstrating a **zero-copy** data struct.
-//
-// Every public function is annotated with `#[prebindgen]`, so `prebindgen`
-// captures this surface and a language adapter (here `prebindgen::lang::CbindgenBuilder`,
-// driven by `perftest-c`) generates the FFI layer — no hand-written `extern "C"`
-// glue.
-//
-// [`Payload`] is `#[repr(C)]` and FFI-safe, so the C binding passes it **directly,
-// by reinterpret** (the C struct's memory *is* the Rust struct's memory) rather
-// than copying field-by-field. The string is carried as an **opaque pointer**
-// (`Option<Box<String>>`): a single nullable pointer that the C side holds as a
-// `string_t *` handle (because `String` is declared `opaque_ptr` in the binding
-// crate). This keeps the whole struct trivially `#[repr(C)]`/reinterpretable while
-// still carrying heap data.
-//
-// The functions operate on an opaque [`Storage`] handle (a `storage_t *` in C, a
-// `Storage` class in Kotlin) that owns the payload, so the matching Rust, C, and
-// Kotlin micro-benchmarks (`examples/perftest.rs`, `perftest-c/c/perftest.c`, and
-// `perftest-kotlin/.../Bench.kt`) measure the cost of the same operations natively
-// vs across the generated C ABI / JNI boundary — and exercise an opaque handle
-// crossing alongside the value struct.
-//
-// All three emit the same normalized `BEGIN_PERFTEST … END_PERFTEST` block;
-// `examples/perftest-bench.sh` builds, runs, and tabulates them into one comparison
-// (run `examples/perftest-bench.sh --quick` for a fast smoke).
+//! Storage owns four-field payloads. The retained batch callback borrows the
+//! stored slice in Rust. C receives a copy in an owned row buffer and Kotlin
+//! receives a list of records.
 
 // The FFI surface is deliberately shaped for the generator, not for idiomatic
 // Rust: `&String` is an opaque-handle borrow (not a slice) and the boxed
@@ -77,10 +55,6 @@ pub const PREBINDGEN_OUT_DIR: &str = prebindgen_out_dir!();
 // The features enabled when this crate was built.
 pub const FEATURES: &str = features!();
 
-// A by-value, FFI-safe payload. Scalars cross the C ABI as themselves; the
-// `label` string crosses as an opaque pointer (`Option<Box<String>>` ⇒ a nullable
-// `string_t *`). Being `#[repr(C)]`, the whole struct is passed by direct
-// reinterpret (zero-copy) — see `perftest-c`'s `.repr_c_struct(Payload)`.
 // Field types are JNI-friendly (`i64`/`i32`/`f64`/`bool`): the JVM has no unsigned
 // primitives, so the Kotlin consumer (`perftest-kotlin`) maps these directly. The C
 // consumer treats them as the corresponding fixed-width C types.
@@ -117,8 +91,7 @@ mod handles {
 
     pub struct PayloadHandler(pub(super) Box<dyn Fn(&Payload) + Send + Sync>);
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct PayloadVecHandler(pub(super) Box<dyn Fn(&[Payload]) + Send + Sync>);
+    pub struct PayloadVecHandler(pub(super) Box<dyn Fn(&[Payload]) + Send + Sync>);
 
     // Disabled: unsupported by the current binding subset
     // pub struct Token {
@@ -144,14 +117,9 @@ pub type Storage = handles::Storage;
 #[prebindgen]
 pub type PayloadHandler = handles::PayloadHandler;
 
-// Disabled: unsupported by the current binding subset
-// /// Like [`PayloadHandler`], but its callback receives the **whole batch at once** as a
-// /// slice (`Fn(&[Payload])`) rather than one payload at a time. Fired by
-// /// [`storage_callback_vec`]. Across the C ABI the slice is delivered **by reference**
-// /// (`const payload_t *` + `size_t` — zero-copy, no per-element materialization); in
-// /// Kotlin it arrives as a `List<Payload>`.
-// #[prebindgen]
-// pub type PayloadVecHandler = handles::PayloadVecHandler;
+/// Retains a callback for whole batches delivered by [`storage_callback_vec`].
+#[prebindgen]
+pub type PayloadVecHandler = handles::PayloadVecHandler;
 
 // Create a new, empty storage handle.
 #[prebindgen]
@@ -288,27 +256,21 @@ pub fn storage_get_vec(s: &Storage) -> Option<Vec<Payload>> {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Prepare a reusable [`PayloadVecHandler`] from a whole-batch callback `f`. Like
-// /// [`payload_handler_new`], the foreign closure is decoded **once** here; reuse the
-// /// handler across many [`storage_callback_vec`] calls.
-// #[prebindgen]
-// pub fn payload_vec_handler_new(
-//     f: impl Fn(&[Payload]) + Send + Sync + 'static,
-// ) -> PayloadVecHandler {
-//     handles::PayloadVecHandler(Box::new(f))
-// }
+/// Register once and reuse the handler across [`storage_callback_vec`] calls.
+#[prebindgen]
+pub fn payload_vec_handler_new(
+    f: impl Fn(&[Payload]) + Send + Sync + 'static,
+) -> PayloadVecHandler {
+    handles::PayloadVecHandler(Box::new(f))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Invoke the prepared `handler` **once** with the whole stored batch as a slice
-// /// (the dual of [`storage_callback`], which fires once per element). In C the closure
-// /// receives the slice **by reference** — `const payload_t *` + `size_t`, zero-copy, no
-// /// per-element materialization; in Kotlin the batch is delivered as a `List<Payload>`
-// /// to the handler's `PayloadVecCallback.run(List<Payload>)`.
-// #[prebindgen]
-// pub fn storage_callback_vec(s: &Storage, handler: &PayloadVecHandler) {
-//     (handler.0)(&s.payloads);
-// }
+/// Deliver the entire batch once, including when storage is empty.
+/// Kotlin receives a `List<Payload>`. The C callback owns a copy and must
+/// release each delivery with `perftest_payload_vec_handler_new_f_arg0_free`.
+#[prebindgen]
+pub fn storage_callback_vec(s: &Storage, handler: &PayloadVecHandler) {
+    (handler.0)(&s.payloads);
+}
 
 // Build the opaque string the C side stores in [`Payload::label`]. To C this
 // returns a `string_t *` (since `String` is declared `opaque_ptr`).

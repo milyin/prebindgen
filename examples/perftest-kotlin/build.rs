@@ -3,22 +3,14 @@
 //!   * `OUT_DIR/bindings.rs` for the native library
 //!   * `OUT_DIR/kotlin/` for the smoke client
 //!
-//! In addition to scalar constructors and projections, the client keeps one
-//! `PayloadHandler` and uses it for repeated delivery from `Storage`.
-//! The separate whole-batch callback example remains disabled below.
+//! Storage supports retained callbacks for individual payloads and whole batches.
 
-/* Unsupported: imports and helpers for the disabled declarations.
-use prebindgen_jni::{data_class, package, ptr_class, JniGen};
-
-use prebindgen_jni::{expand_param,expand_return,fields,fun};
-
-
-*/
-
+use prebindgen_jni::{callback, data_class};
 use prebindgen_jni::{expand_param, expand_return, fields, fun};
 use prebindgen_jni::{package, ptr_class, JniGen};
 
 fn main() {
+    let payload_fields = || expand_return!(Payload).fields(fields!(payload_to_struct));
     // Reads perftest-flat's `#[prebindgen]` output straight from its directory.
     let binding = JniGen::builder()
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
@@ -29,16 +21,10 @@ fn main() {
         // Base-package types.
         .package(
             package!()
-                // `Payload` as a Kotlin `data class` with a `fromParts` companion factory:
-                // returning/accepting it crosses its fields as decoupled leaves and the
-                // object is (re)assembled on the Kotlin side — no Java object is built on
-                // the Rust side.
-                /* Unsupported: this class kind or its binding is not available yet.
                 .class(data_class!(Payload))
-                */
-                                // Matched large-input micro-benchmark. Both roots contain the
-                                // same 64 Long leaves; only the JNI input representation differs.
-                                /* Unsupported: this class kind or its binding is not available yet.
+                // Matched large-input micro-benchmark. Both roots contain the
+                // same 64 Long leaves; only the JNI input representation differs.
+                /* Unsupported: this class kind or its binding is not available yet.
                 .class(data_class!(ObjectBoundaryLeaf))
                 */
                                 /* Unsupported: this class kind or its binding is not available yet.
@@ -71,21 +57,13 @@ fn main() {
                 // `Storage` as an opaque Kotlin handle class (`NativeHandle`, closeable);
                 // the functions read/write the payload it owns.
                 .class(ptr_class!(Storage))
-                .class(ptr_class!(PayloadHandler)),
-            // `PayloadVecHandler`: a prepared WHOLE-BATCH callback fired by
-            // `storageCallbackVec` — its `PayloadListCallback.run(List<Payload>)` receives
-            // the entire batch in one upcall. Because `Payload` is a `data_class!`, the
-            // `List` is assembled by a **fold**: the trampoline allocates the list and
-            // folds each element's raw leaves through the hoisted folder (Kotlin does
-            // `fromParts` + `add`) — no per-element Java object is built on the Rust side.
+                .class(ptr_class!(PayloadHandler))
+                .class(ptr_class!(PayloadVecHandler)),
+            // Twin minimal handles for the LIFECYCLE benchmark: identical Rust
+            // shape, one plain, one `.gc_managed()` — head-to-head rows in
+            // `Bench.kt` price the GC-cleanup machinery (atomic cell, Cleaner
+            // registration, CAS release ticket) per handle create/close/call.
             /* Unsupported: this class kind or its binding is not available yet.
-            .class(ptr_class!(PayloadVecHandler))
-            */
-                            // Twin minimal handles for the LIFECYCLE benchmark: identical Rust
-                            // shape, one plain, one `.gc_managed()` — head-to-head rows in
-                            // `Bench.kt` price the GC-cleanup machinery (atomic cell, Cleaner
-                            // registration, CAS release ticket) per handle create/close/call.
-                            /* Unsupported: this class kind or its binding is not available yet.
             .class(
                                 ptr_class!(Token)
                                     .constructor(fun!(token_new))
@@ -108,14 +86,21 @@ fn main() {
         // Kotlin `data class` is an immutable value with no out-param/uninit
         // semantics — so they are left undeclared here.
         //
-        // Register the callback once. Later calls borrow the stored payloads
-        // and deliver scalar fields through the generated PayloadCallback.
+        // Keep scalar projections local so each batch element is one Payload.
         .package(
             package!("storage")
                 .fun(fun!(storage_new))
-                .fun(fun!(storage_get))
-                .fun(fun!(payload_handler_new))
-                .fun(fun!(storage_callback)),
+                .fun(fun!(storage_get).expand_return(payload_fields()))
+                .fun(
+                    fun!(payload_handler_new).expand_param(
+                        "f",
+                        callback!(impl Fn(&Payload) + Send + Sync + 'static)
+                            .expand_param(0, payload_fields()),
+                    ),
+                )
+                .fun(fun!(storage_callback))
+                .fun(fun!(payload_vec_handler_new))
+                .fun(fun!(storage_callback_vec)),
             /* Unsupported: the signature or function options need unsupported conversions.
             .fun(fun!(storage_put_by_take))
             */
@@ -134,13 +119,6 @@ fn main() {
             */
                             /* Unsupported: the signature or function options need unsupported conversions.
             .fun(fun!(storage_get_vec))
-            */
-                            // Whole-batch callback: prepared once, fired with the entire `List<Payload>`.
-                            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(payload_vec_handler_new))
-            */
-                            /* Unsupported: the signature or function options need unsupported conversions.
-            .fun(fun!(storage_callback_vec))
             */
         );
 
@@ -169,10 +147,9 @@ fn main() {
     */
     let binding = binding
         .expand(expand_param!(Payload).variant(fun!(payload_new)))
-        .expand(expand_return!(Payload).fields(fields!(payload_to_struct)))
         .package(
             package!()
-                .fun(fun!(payload_new))
+                .fun(fun!(payload_new).expand_return(payload_fields()))
                 .fun(fun!(storage_with_payload))
                 .fun(fun!(storage_put_opt)),
         );

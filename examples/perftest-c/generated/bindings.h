@@ -107,6 +107,8 @@ typedef struct perftest_enum_payload perftest_enum_payload;
 void perftest_drop_enum_payload(perftest_enum_payload *ptr);
 typedef struct perftest_storage perftest_storage;
 void perftest_drop_storage(perftest_storage *ptr);
+typedef struct perftest_payload_vec_handler perftest_payload_vec_handler;
+void perftest_drop_payload_vec_handler(perftest_payload_vec_handler *ptr);
 typedef struct perftest_blob perftest_blob;
 void perftest_drop_blob(perftest_blob *ptr);
 typedef struct perftest_report perftest_report;
@@ -383,6 +385,21 @@ typedef struct {
     void (*drop)(void *context);
     void (*release_result)(void *context, const perftest_callback_3c5d45f70fd17829_result *result);
 } perftest_callback_3c5d45f70fd17829;
+typedef struct {
+    int64_t v0;
+    int32_t v1;
+    double v2;
+    uint8_t v3;
+} perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_row;
+typedef struct { perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_row *data; size_t len; } perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows;
+/* Release only the row allocation. Free or transfer owned element fields separately. Only pass buffers returned by this library. */
+void perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows_free(perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows rows);
+/* Rust signature: (& [perftest_flat :: Payload])->(). The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
+typedef struct {
+    void (*run)(void *context, perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows arg0);
+    void *context;
+    void (*drop)(void *context);
+} perftest_callback_3ef4db8ef274466f;
 /* Rust signature: ()->perftest_flat :: CallbackReturnResource. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
 typedef struct {
     perftest_callback_return_resource * (*run)(void *context);
@@ -751,6 +768,9 @@ typedef perftest_callback_0605b38a2f053a56_result perftest_cleanup_optional_call
 typedef perftest_callback_a7558edd85392388 perftest_fixed_cleanup_call_callback;
 typedef perftest_callback_a7558edd85392388_result perftest_fixed_cleanup_call_callback_return;
 typedef perftest_callback_3832b9cb035dc725 perftest_numeric_loan_emit_callback;
+typedef perftest_callback_3ef4db8ef274466f perftest_payload_vec_handler_new_f;
+typedef perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows perftest_payload_vec_handler_new_f_arg0;
+static inline void perftest_payload_vec_handler_new_f_arg0_free(perftest_payload_vec_handler_new_f_arg0 value) { perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows_free(value); }
 typedef perftest_callback_b3a926c45f75675c perftest_wire_checked_callback_callback;
 typedef perftest_wire_checked_event perftest_wire_checked_callback_callback_return;
 typedef perftest_callback_d67524396b65a6b2 perftest_wire_event_callback_callback;
@@ -2073,6 +2093,7 @@ perftest_getter_owner * perftest_owner_view_shared(uint8_t p0_w1, const perftest
 /* Field return.flag: *out3. */
 int64_t perftest_payload_new(int64_t p0_w1, int32_t p1_w1, double p2_w1, uint8_t p3_w1, int32_t *out1, double *out2, uint8_t *out3);
 perftest_priority perftest_payload_priority(const perftest_enum_payload * p0_w1);
+perftest_payload_vec_handler * perftest_payload_vec_handler_new(perftest_callback_3ef4db8ef274466f p0_callback);
 /* Option option0: p0_w1: 0 = None, 1 = Some; other active flags are errors. */
 /* Option option1: return value: 0 = None, 1 = Some; other active flags are errors. */
 int32_t perftest_plain_note_echo(int32_t p0_w1, perftest_buffer p0_w3, perftest_owned_string *out1);
@@ -2238,6 +2259,7 @@ int32_t perftest_sparse_ref(perftest_code p0_w1);
 int64_t perftest_stamp_new(int64_t p0_w1, int64_t p1_w1, int64_t *out1);
 /* Option option0: p8_w3 == NULL means None; non-null means Some. */
 int64_t perftest_storage_accumulate_lengths(perftest_storage * p0_w1, const perftest_storage * p1_w1, const perftest_storage * p2_w1, const perftest_storage * p3_w1, const perftest_storage * p4_w1, const perftest_storage * p5_w1, const perftest_storage * p6_w1, const perftest_storage * p7_w1, const perftest_storage * p8_w3);
+void perftest_storage_callback_vec(const perftest_storage * p0_w1, const perftest_payload_vec_handler * p1_w1);
 uint8_t perftest_storage_contains(const perftest_storage * p0_w1, int64_t p1_w1);
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
 /* Field return.id: *out1. */

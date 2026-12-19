@@ -55,11 +55,18 @@ how to extend it.
 | [example-flat](examples/example-flat) | Calculator/Error aliases, Caption and Foo with primitive fields |
 | [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator/Caption/Foo creation, Foo ID extraction and typed release |
 | [perftest-flat](examples/perftest-flat) | Payload scalar fields, Stamp, Summary, Unsigned, BlobValue and Report projections |
-| [perftest-c](examples/perftest-c/build.rs) | Storage, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
-| [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and a reusable Payload callback through JNI |
+| [perftest-c](examples/perftest-c/build.rs) | Storage, retained batch callbacks with copied rows, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
+| [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and reusable per-item and whole-batch callbacks through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Renamed conversion helpers for the C and Kotlin seconds-to-microseconds examples |
 | [emitcheck](examples/emitcheck/build.rs) | Compiles the generated JNI callback for `z_sample_sub`, including the `z_sample_to_struct` projection and its `Vec<u8>` and `String` fields. [Box and Cow cases](https://github.com/milyin/prebindgen/issues/926) remain deferred |
+
+The perftest clients register a batch handler once. Each `storage_callback_vec`
+call delivers the entire stored batch, including an empty batch. Kotlin receives
+a `List<Payload>`. The C declaration explicitly copies the borrowed slice with
+`.field_self_cloned()`. The callback owns the resulting rows and releases each
+delivery with `perftest_payload_vec_handler_new_f_arg0_free`. Dropping the
+handler releases its callback context separately.
 
 Source selection happens before subset validation. Automatic dependency discovery
 follows unqualified declared type names and `dependency::Type` paths matching a
