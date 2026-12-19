@@ -2,8 +2,29 @@ use example_flat::*;
 
 #[test]
 fn entire_captured_surface_is_in_the_flat_subset() {
-    let source = prebindgen::Source::new(PREBINDGEN_OUT_DIR);
-    let _: prebindgen_flat::Flat = prebindgen_flat::Flat::parse(source.items_all()).unwrap();
+    // The capture contains mutually exclusive definitions of InsideFoo.
+    for (target, has_inside_foo) in [
+        ("x86_64-unknown-linux-gnu", true),
+        ("aarch64-unknown-linux-gnu", true),
+        ("i686-unknown-linux-gnu", false),
+    ] {
+        let source = prebindgen::Source::builder(PREBINDGEN_OUT_DIR)
+            .enable_target_filtering(Some(target))
+            .build();
+        let flat = prebindgen_flat::Flat::<()>::parse(source.items_all()).unwrap();
+        for name in ["inside_foo_default", "inside_foo_value"] {
+            assert_eq!(
+                flat.function(name).is_ok(),
+                has_inside_foo,
+                "{target} {name}"
+            );
+        }
+        assert_eq!(
+            flat.function("calculator_reset").is_ok(),
+            cfg!(feature = "unstable"),
+            "{target}"
+        );
+    }
 }
 
 #[test]

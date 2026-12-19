@@ -310,6 +310,87 @@ pub unsafe extern "C" fn example_foo_new(p0_w1: u64) -> *mut example_flat::Foo {
     value.v0
 }
 #[repr(C)]
+pub struct example_inside_foo_default_result {
+    pub v0: i32,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_inside_foo_default() -> i32 {
+    let mut storage = std::mem::MaybeUninit::<
+        example_inside_foo_default_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let source_value = example_flat::inside_foo_default();
+            let ret_w0: i32 = match &(source_value) {
+                example_flat::InsideFoo::DouddleDee => 42i32,
+                example_flat::InsideFoo::DouddleDum => 24i32,
+            };
+            let result = example_inside_foo_default_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_inside_foo_value_result {
+    pub v0: i32,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_inside_foo_value(p0_w1: i32) -> i32 {
+    let mut storage = std::mem::MaybeUninit::<example_inside_foo_value_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0 = match p0_w1 {
+                42i32 => example_flat::InsideFoo::DouddleDee,
+                24i32 => example_flat::InsideFoo::DouddleDum,
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::inside_foo_value(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let result = example_inside_foo_value_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct example_local_counter_label_result {
     pub v0: *mut example_flat::LocalCounter,
 }
@@ -482,6 +563,18 @@ const _: () = assert!(
     "flat object `Foo` must have nonzero size"
 );
 const _: () = assert!(
+    ::core::mem::size_of:: < example_flat::InsideFoo > () != 0,
+    "flat object `InsideFoo` must have nonzero size"
+);
+const _: () = assert!(
     ::core::mem::size_of:: < example_flat::LocalCounter > () != 0,
     "flat object `LocalCounter` must have nonzero size"
+);
+const _: () = assert!(
+    example_flat::InsideFoo::DouddleDee as i128 == 42i32 as i128,
+    "enum discriminant differs from captured source"
+);
+const _: () = assert!(
+    example_flat::InsideFoo::DouddleDum as i128 == 24i32 as i128,
+    "enum discriminant differs from captured source"
 );

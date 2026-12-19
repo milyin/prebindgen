@@ -11,17 +11,60 @@ ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
 metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--offline", "--no-deps", "--format-version=1"]))
 ids = {p["id"]: p["name"] for p in metadata["packages"]}
-outputs = {}
-# Cargo reports the exact output paths; never select a stale build directory.
-process = subprocess.Popen(["cargo", "build", "--offline", "--workspace", "--message-format=json"], stdout=subprocess.PIPE, text=True)
-for line in process.stdout:
-    message = json.loads(line)
-    if message["reason"] == "build-script-executed" and message["package_id"] in ids:
-        outputs[ids[message["package_id"]]] = Path(message["out_dir"])
-    elif message["reason"] == "compiler-message":
-        print(message["message"]["rendered"], file=sys.stderr)
-if process.wait():
-    sys.exit(process.returncode)
+build = Path(metadata["target_directory"]) / "boundary-tests"
+build.mkdir(parents=True, exist_ok=True)
+
+lib = Path(metadata["target_directory"]) / "debug"
+cc = [os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror"]
+if os.environ.get("SANITIZE") == "1":
+    cc += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
+
+
+def cargo_build(*arguments, features=()):
+    # Cargo reports the exact output paths for this feature set.
+    command = ["cargo", "build", "--offline", "--message-format=json", *arguments]
+    if features:
+        command += ["--features", ",".join(features)]
+    outputs = {}
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    for line in process.stdout:
+        message = json.loads(line)
+        name = ids.get(message.get("package_id"))
+        if message["reason"] == "build-script-executed" and name:
+            outputs[name] = Path(message["out_dir"])
+        elif message["reason"] == "compiler-message":
+            print(message["message"]["rendered"], file=sys.stderr)
+        elif message["reason"] == "compiler-artifact" and name == "example-flat":
+            # internal has no separate C export. Check the actual source features.
+            if set(message["features"]) != set(features):
+                raise RuntimeError(f"example-flat expected {features}, got {message['features']}")
+    if process.wait():
+        sys.exit(process.returncode)
+    return outputs
+
+
+def run_c(name, directory, flags=()):
+    executable = build / name
+    subprocess.run(cc + [*flags, "-I" + str(directory), f"examples/{name}/c/smoke.c",
+                         "-L" + str(lib), "-l" + name.replace("-", "_"), "-ldl",
+                         "-Wl,-rpath," + str(lib), "-o", str(executable)], check=True)
+    subprocess.run([str(executable)], check=True)
+
+
+# Each build replaces the native library. Run its caller immediately, leaving
+# the default workspace artifacts in place for the remaining checks.
+for features in [("internal",), ("unstable",), ("internal", "unstable"), ()]:
+    if features:
+        outputs = cargo_build("-p", "example-cbindgen", features=features)
+    else:
+        outputs = cargo_build("--workspace")
+    directory = outputs["example-cbindgen"]
+    unstable = "unstable" in features
+    if ("example_calculator_reset" in (directory / "bindings.h").read_text()) != unstable:
+        raise RuntimeError(f"unexpected reset declaration for {features}")
+    run_c("example-cbindgen", directory, ["-DEXAMPLE_UNSTABLE"] if unstable else [])
+    print("example-cbindgen features PASS:", ",".join(features) or "default", flush=True)
+
 # Inspect the actual compiled wrappers. The default echo binding also exists,
 # so require all three calls in order within the same wrapper.
 for name in ["perftest-c", "covertest-kotlin"]:
@@ -30,9 +73,6 @@ for name in ["perftest-c", "covertest-kotlin"]:
     _, echo, output = wrapper.partition("perftest_flat::canonical_millis_echo(")
     if not echo or "cov_helpers::millis_to_micros(" not in output:
         raise RuntimeError(f"{name} missing the renamed conversion helpers around the flat echo")
-build = Path(metadata["target_directory"]) / "boundary-tests"
-build.mkdir(exist_ok=True)
-
 # This independent workspace is outside the root build and has its own dependencies.
 adapter = ROOT / "examples/adapter-minimal"
 subprocess.run(["cargo", "fetch"], cwd=adapter, check=True)
@@ -40,14 +80,7 @@ subprocess.run(["cargo", "tree", "--offline"], cwd=adapter, check=True)
 subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
                cwd=adapter, check=True)
 
-lib = Path(metadata["target_directory"]) / "debug"
-cc = [os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror"]
-if os.environ.get("SANITIZE") == "1":
-    cc += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
-for name in ["example-cbindgen", "perftest-c"]:
-    executable = build / name
-    subprocess.run(cc + ["-I" + str(outputs[name]), f"examples/{name}/c/smoke.c", "-L" + str(lib), "-l" + name.replace("-", "_"), "-Wl,-rpath," + str(lib), "-o", str(executable)], check=True)
-    subprocess.run([str(executable)], check=True)
+run_c("perftest-c", outputs["perftest-c"])
 # Public headers remain usable from C++, including aligned inline owners.
 for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h")]:
     subprocess.run([os.environ.get("CXX","c++"),"-std=c++11","-Wall","-Wextra","-Werror","-fsyntax-only","-x","c++","-include",str(outputs[name]/header),"/dev/null"],check=True)

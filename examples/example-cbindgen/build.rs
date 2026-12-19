@@ -3,10 +3,6 @@ use prebindgen_c::fun;
 use syn::parse_quote as pq;
 
 fn main() {
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    let unstable = std::env::var("CARGO_FEATURE_UNSTABLE").is_ok();
-    */
-
     // The C / cbindgen adapter. Name-mangling rules turn each Rust type/function
     // into its C name, so no per-item `.name(...)` is needed.
     let mut cbindgen = prebindgen_c::Cbindgen::builder()
@@ -90,17 +86,19 @@ fn main() {
     cbindgen = cbindgen.tagged_union(pq!(Note));
     */
 
-    // Multi-target cfg demonstration: `InsideFoo` (a fieldless enum whose
-    // discriminants vary by `target_arch`) and `Foo` (a by-value data struct whose
-    // field set varies by `target_arch` + feature). Declared unconditionally —
-    // exactly one `InsideFoo` and one field-shape of `Foo` survive the target's
-    // cfg filtering, so the generated `inside_foo_t` / `foo_t` differ per target.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.enum_type(pq!(InsideFoo));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.data_struct(pq!(Foo));
-    */
+    // Select declarations for the binding target, including when a test
+    // deliberately requests a target different from Cargo's.
+    println!("cargo:rerun-if-env-changed=PREBINDGEN_BINDING_TARGET");
+    let target = std::env::var("PREBINDGEN_BINDING_TARGET")
+        .unwrap_or_else(|_| std::env::var("TARGET").unwrap());
+    if target.starts_with("x86_64-") || target.starts_with("aarch64-") {
+        cbindgen = cbindgen
+            .enum_type("inside_foo", pq!(InsideFoo))
+            .function(fun!(inside_foo_default))
+            .panic()
+            .function(fun!(inside_foo_value))
+            .panic();
+    }
 
     // The history-replay callback signature -> a `closure_value_t` closure struct
     // (`.base_name` gives the otherwise `f64`-derived struct a descriptive name).
@@ -110,11 +108,6 @@ fn main() {
             .base_name("value");
     */
 
-    // Constructors / `Result`-returning ops (fallible inputs route through the
-    // error out-param), plus the infallible by-value `Foo` accessors and the
-    // `InsideFoo` producer — none need `.panic()`. `calculator_apply` takes an
-    // `Operation` by value, so its `char **e` also carries an invalid-discriminant
-    // rejection (see `inside_foo_value` below).
     for function in [
         fun!(calculator_new),
         // Caption retains only its supported text field.
@@ -129,7 +122,6 @@ fn main() {
         // Unsupported signature: pq!(calculator_absorb),
         fun!(foo_new),
         fun!(foo_get_id),
-        // Unsupported signature: pq!(inside_foo_default),
         // The tagged union crossing OUT: constructed and returned. Nothing to
         // validate on this side — Rust always writes a live arm.
         // Unsupported signature: pq!(shape_new_empty),
@@ -146,26 +138,12 @@ fn main() {
     ] {
         cbindgen = cbindgen.function(function).panic();
     }
-    /* Unsupported: these signatures require unsupported conversions.
-    if unstable {
-            // `calculator_reset` mirrors an `#[unstable]` slice of the API; only present
-            // in the captured source when the feature is enabled. Its `&mut` borrow is
-            // fallible (null-checked) with no `Result`, so `.panic()`.
-            cbindgen = cbindgen.function(pq!(calculator_reset)).panic();
-        }
-    */
+    if cfg!(feature = "unstable") {
+        cbindgen = cbindgen.function(fun!(calculator_reset)).panic();
+    }
 
-    // Borrow-only accessors / predicates / the callback driver: they have fallible
-    // (null-checked) borrow inputs but no `Result` channel, so `.panic()` lets the
-    // wrapper abort on a null handle. `inside_foo_value` joins them for the same
-    // reason with a different fallible input: a C enum is an `int` at the ABI, so
-    // its discriminant is validated on the way in (never materialised unchecked),
-    // and with no `char **e` to report an out-of-range one it aborts. The three
-    // union-consuming accessors are the same case one level up — the tag a C
-    // caller supplies is validated before the Rust enum exists, here abortively.
     /* Unsupported: these signatures require unsupported conversions.
     for function in [
-            pq!(inside_foo_value),
             pq!(shape_area),
             pq!(shape_get_label),
             pq!(drawing_new),
@@ -203,12 +181,10 @@ fn main() {
         .opaque_ptr("foo", pq!(Foo));
 
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-    // Exercise explicit target selection independently from Cargo's build target.
-    println!("cargo:rerun-if-env-changed=PREBINDGEN_BINDING_TARGET");
-    if let Ok(target) = std::env::var("PREBINDGEN_BINDING_TARGET") {
-        cbindgen = cbindgen.target(target);
-    }
-    let generation = cbindgen.build().expect("build supported declarations");
+    let generation = cbindgen
+        .target(target)
+        .build()
+        .expect("build supported declarations");
     generation.write_rust(out.join("bindings.rs")).unwrap();
     generation.write_header(out.join("bindings.h")).unwrap();
 }

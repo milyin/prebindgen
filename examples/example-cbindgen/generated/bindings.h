@@ -18,6 +18,9 @@ static_assert(sizeof(void*) * 8 == 64, "prebindgen: header pointer width differs
 #else
 _Static_assert(sizeof(void*) * 8 == 64, "prebindgen: header pointer width differs; regenerate for this target");
 #endif
+typedef int32_t example_inside_foo;
+#define example_inside_foo_DouddleDee ((example_inside_foo)(42))
+#define example_inside_foo_DouddleDum ((example_inside_foo)(24))
 /* Field paths below start at a source parameter or return and list their ABI values.
  * Optional groups below name their discriminator. Rules apply only in active
  * selector arms and present enclosing groups. Absent payload wires are ignored. */
@@ -38,6 +41,8 @@ example_calculator * example_calculator_new(void);
 example_caption * example_caption_new(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
 uint64_t example_foo_get_id(example_foo * p0_w1);
 example_foo * example_foo_new(uint64_t p0_w1);
+example_inside_foo example_inside_foo_default(void);
+int32_t example_inside_foo_value(example_inside_foo p0_w1);
 example_local_counter * example_local_counter_label(example_local_counter * p0_w1, example_buffer p1_w1);
 example_local_counter * example_local_counter_new(uint64_t p0_w1);
 uint64_t example_local_counter_value(const example_local_counter * p0_w1);

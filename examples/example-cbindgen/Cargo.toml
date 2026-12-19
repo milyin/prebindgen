@@ -3,6 +3,11 @@ name = "example-cbindgen"
 version.workspace = true
 edition.workspace = true
 publish = false
+
+[features]
+unstable = ["example-flat/unstable"]
+internal = ["example-flat/internal"]
+
 [lib]
 crate-type = ["cdylib"]
 [dependencies]

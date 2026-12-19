@@ -74,11 +74,18 @@ def verify_header(target, header, artifact):
         raise RuntimeError("generated header has no matching target identity")
     for language in ["c", "c++"]:
         lines = ['#include "' + str(header) + '"']
+        assertion = "static_assert" if language == "c++" else "_Static_assert"
+        if header.name == "bindings.h":
+            values = {"x86_64": (42, 24), "aarch64": (14, 88)}.get(target.split("-")[0])
+            if values:
+                for variant, value in zip(("DouddleDee", "DouddleDum"), values):
+                    lines.append(f'{assertion}(example_inside_foo_{variant} == {value}, "InsideFoo");')
+            elif "example_inside_foo" in header.read_text():
+                raise RuntimeError(f"unexpected InsideFoo for {target}")
         if artifact:
             for owner, key in [("bytes", "std.vec"), ("numbers", "std.vec"),
                                ("text", "std.string"), ("packet", "packet"), ("payload", "payload")]:
                 layout = artifact["layouts"][key]
-                assertion = "static_assert" if language == "c++" else "_Static_assert"
                 alignment = "alignof" if language == "c++" else "_Alignof"
                 lines.append(f'{assertion}(sizeof(owner_{owner})=={layout["size"]},"owner size");')
                 lines.append(f'{assertion}({alignment}(owner_{owner})=={layout["alignment"]},"owner alignment");')
@@ -97,6 +104,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="prebindgen-layout-check-") as temporary:
         directory = Path(temporary)
         data = json.loads(fixture.read_text())
+        check("native example header " + HOST, HOST, package="example-cbindgen")
         check("native automatic layout", HOST)
         check("native external layout", HOST, fixture)
         check("native feature-dependent automatic layout", HOST, features=True)
