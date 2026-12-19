@@ -1,5 +1,8 @@
 # JNI call and callback benchmark
 
+See [integrated JNI timings](integrated.md) for the comparison with 0.5.1
+after the list, scalar and retained callback changes landed together.
+
 See [record list measurements](list-results.md) for the three-build comparison,
 including the `--directions` input and output controls.
 See [owned list input](input-results.md) for the follow-up, including how to
