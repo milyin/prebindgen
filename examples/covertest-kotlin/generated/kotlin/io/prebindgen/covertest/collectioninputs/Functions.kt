@@ -16,7 +16,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements 
 
 public fun collectionInputBulk(values: kotlin.collections.List<Long>, marker: Int, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
@@ -52,7 +52,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements 
 
 public fun collectionInputCustomBulk(values: kotlin.collections.List<Long>, marker: Int, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r560cf018ca83c8a9.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r560cf018ca83c8a9.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r97145e0ef6a1193d)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r560cf018ca83c8a9.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.r97145e0ef6a1193d)
@@ -88,7 +88,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements 
 
 public fun collectionInputNarrowBulk(values: kotlin.collections.List<Int>, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.rca7ae8840b1d5037.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.rca7ae8840b1d5037.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r0724546ec24d95a1)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.rca7ae8840b1d5037.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.r0724546ec24d95a1)

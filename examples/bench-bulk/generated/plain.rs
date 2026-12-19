@@ -2081,31 +2081,30 @@ pub unsafe extern "system" fn Java_bench_plain_JNINative_call_1callback_1mixed_1
                                                                         )?;
                                                                     callback_return_w4_f1.reserve_exact(callback_return_w8);
                                                                     for callback_return_w9 in 0..callback_return_w8 {
-                                                                        let callback_return_w11_f0 = callback_return_w6_reader
-                                                                            .read::<
-                                                                                i64,
-                                                                            >(
-                                                                                (callback_return_w7_start
+                                                                        let callback_return_w7_fields = callback_return_w6_reader
+                                                                            .row(
+                                                                                callback_return_w7_start
                                                                                     + callback_return_w9
                                                                                         * ::core::mem::size_of::<
                                                                                             __PbBulk_i64_i64_b3c08eb92fbbc74c,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_b3c08eb92fbbc74c, v0
-                                                                                    ),
+                                                                                        >(),
+                                                                                ::core::mem::size_of::<__PbBulk_i64_i64_b3c08eb92fbbc74c>(),
                                                                             )?;
-                                                                        let callback_return_w11_f1 = callback_return_w6_reader
+                                                                        let callback_return_w11_f0 = callback_return_w7_fields
                                                                             .read::<
                                                                                 i64,
                                                                             >(
-                                                                                (callback_return_w7_start
-                                                                                    + callback_return_w9
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_b3c08eb92fbbc74c,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_b3c08eb92fbbc74c, v1
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_b3c08eb92fbbc74c, v0
+                                                                                ),
+                                                                            )?;
+                                                                        let callback_return_w11_f1 = callback_return_w7_fields
+                                                                            .read::<
+                                                                                i64,
+                                                                            >(
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_b3c08eb92fbbc74c, v1
+                                                                                ),
                                                                             )?;
                                                                         #[allow(clippy::redundant_closure_call)]
                                                                         let callback_return_w7_element_built = (|| -> ::core::result::Result<

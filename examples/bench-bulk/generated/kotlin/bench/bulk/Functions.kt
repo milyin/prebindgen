@@ -25,7 +25,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { `value` } catch
 
 public fun canonicalValues(values: kotlin.collections.List<Long>, onError: bench.bulk.JniErrorHandler<kotlin.collections.List<Long>> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<Long> = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter(bench.bulk.BulkLayouts.r1800d3dd3eceec6d.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.r1800d3dd3eceec6d.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.ra60d3960993b9a77)
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.r1800d3dd3eceec6d.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.ra60d3960993b9a77)
@@ -61,7 +61,7 @@ requireNotNull(outputbulkList)
 
 public fun expandedValues(values: kotlin.collections.List<Long>, onError: bench.bulk.JniErrorHandler<kotlin.collections.List<Long>> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<Long> = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter(bench.bulk.BulkLayouts.r560cf018ca83c8a9.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.r560cf018ca83c8a9.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.r97145e0ef6a1193d)
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.r560cf018ca83c8a9.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.r97145e0ef6a1193d)
@@ -1506,7 +1506,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_st
 
 public fun numbersSum(values: kotlin.collections.List<Long>, onError: bench.bulk.JniErrorHandler<Long> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter(bench.bulk.BulkLayouts.r1800d3dd3eceec6d.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.r1800d3dd3eceec6d.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.ra60d3960993b9a77)
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.r1800d3dd3eceec6d.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.ra60d3960993b9a77)
@@ -1529,7 +1529,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_st
 
 public fun rowsSum(values: kotlin.collections.List<bench.bulk.Row>, onError: bench.bulk.JniErrorHandler<Long> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.r789cd54eb117685f)
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.rf4d5524a08b9867b.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.r789cd54eb117685f)
@@ -1607,7 +1607,7 @@ requireNotNull(outputbulkList)
 
 public fun rowsEcho(values: kotlin.collections.List<bench.bulk.Row>, onError: bench.bulk.JniErrorHandler<kotlin.collections.List<bench.bulk.Row>> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<bench.bulk.Row> = run {
     val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.r789cd54eb117685f)
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.rf4d5524a08b9867b.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.r789cd54eb117685f)

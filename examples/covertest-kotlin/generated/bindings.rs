@@ -7451,35 +7451,34 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_tag = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_i64_a76ccbbc825e1396,
-                                    >())
-                                + (::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_a76ccbbc825e1396, e0
-                                ))
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i64_a76ccbbc825e1396>(),
+                        )?;
+                    let p0_w7_tag = p0_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            (::core::mem::offset_of!(
+                                __PbBulk_i32_i64_a76ccbbc825e1396, e0
+                            ))
                                 + ::core::mem::offset_of!(
                                     __PbBulk_i32_i64_a76ccbbc825e1396_enum0, tag
                                 ),
                         )?;
                     let p0_w7_a0_f0 = if (p0_w7_tag) == 0i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_a76ccbbc825e1396,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_a76ccbbc825e1396, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_a76ccbbc825e1396, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_a76ccbbc825e1396_enum0, payload
                                     )
@@ -7491,18 +7490,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a1_f0 = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_a76ccbbc825e1396,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_a76ccbbc825e1396, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_a76ccbbc825e1396, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_a76ccbbc825e1396_enum0, payload
                                     )
@@ -7514,18 +7508,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a1_f1 = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_a76ccbbc825e1396,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_a76ccbbc825e1396, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_a76ccbbc825e1396, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_a76ccbbc825e1396_enum0, payload
                                     )
@@ -8837,35 +8826,34 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_tag = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_i32_9667197aedac566a,
-                                    >())
-                                + (::core::mem::offset_of!(
-                                    __PbBulk_i32_i32_9667197aedac566a, e0
-                                ))
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i32_9667197aedac566a>(),
+                        )?;
+                    let p0_w7_tag = p0_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            (::core::mem::offset_of!(
+                                __PbBulk_i32_i32_9667197aedac566a, e0
+                            ))
                                 + ::core::mem::offset_of!(
                                     __PbBulk_i32_i32_9667197aedac566a_enum0, tag
                                 ),
                         )?;
                     let p0_w7_a1_f0_present = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i32,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_9667197aedac566a,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_9667197aedac566a, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_9667197aedac566a, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_9667197aedac566a_enum0, payload
                                     )
@@ -8879,18 +8867,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     let p0_w7_a1_f0_some_f0 = if ((p0_w7_tag) == 1i32)
                         && ((p0_w7_a1_f0_present) == 1)
                     {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 u8,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_9667197aedac566a,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_9667197aedac566a, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_9667197aedac566a, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_9667197aedac566a_enum0, payload
                                     )
@@ -8904,18 +8887,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     let p0_w7_a1_f0_some_f1 = if ((p0_w7_tag) == 1i32)
                         && ((p0_w7_a1_f0_present) == 1)
                     {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_9667197aedac566a,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_9667197aedac566a, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_9667197aedac566a, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_9667197aedac566a_enum0, payload
                                     )
@@ -8927,18 +8905,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a1_f1_some = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_9667197aedac566a,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_9667197aedac566a, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_9667197aedac566a, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_9667197aedac566a_enum0, payload
                                     )
@@ -10245,35 +10218,34 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_tag = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_i64_5e9e672aef1dc190,
-                                    >())
-                                + (::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_5e9e672aef1dc190, e0
-                                ))
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i64_5e9e672aef1dc190>(),
+                        )?;
+                    let p0_w7_tag = p0_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            (::core::mem::offset_of!(
+                                __PbBulk_i32_i64_5e9e672aef1dc190, e0
+                            ))
                                 + ::core::mem::offset_of!(
                                     __PbBulk_i32_i64_5e9e672aef1dc190_enum0, tag
                                 ),
                         )?;
                     let p0_w7_a1_f0 = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_5e9e672aef1dc190,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_5e9e672aef1dc190, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_5e9e672aef1dc190, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_5e9e672aef1dc190_enum0, payload
                                     )
@@ -10285,18 +10257,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a1_f1 = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_5e9e672aef1dc190,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_5e9e672aef1dc190, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_5e9e672aef1dc190, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_5e9e672aef1dc190_enum0, payload
                                     )
@@ -10308,16 +10275,11 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a2_f0 = if (p0_w7_tag) == 2i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_5e9e672aef1dc190,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_5e9e672aef1dc190, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_5e9e672aef1dc190, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_5e9e672aef1dc190_enum0, payload
                                     )
@@ -11180,48 +11142,42 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_i32_8d54fa6b8204159f,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i32_i32_8d54fa6b8204159f, v0
-                                ),
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i32_8d54fa6b8204159f>(),
                         )?;
-                    let p0_w7_f1_tag = p0_w1_reader
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i32_i32_8d54fa6b8204159f,
-                                    >())
-                                + (::core::mem::offset_of!(
-                                    __PbBulk_i32_i32_8d54fa6b8204159f, e1
-                                ))
+                            ::core::mem::offset_of!(
+                                __PbBulk_i32_i32_8d54fa6b8204159f, v0
+                            ),
+                        )?;
+                    let p0_w7_f1_tag = p0_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            (::core::mem::offset_of!(
+                                __PbBulk_i32_i32_8d54fa6b8204159f, e1
+                            ))
                                 + ::core::mem::offset_of!(
                                     __PbBulk_i32_i32_8d54fa6b8204159f_enum1, tag
                                 ),
                         )?;
                     let p0_w7_f1_a0_f0_f0 = if (p0_w7_f1_tag) == 0i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_8d54fa6b8204159f,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_8d54fa6b8204159f, e1
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_8d54fa6b8204159f, e1
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_8d54fa6b8204159f_enum1, payload
                                     )
@@ -11233,16 +11189,11 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_f1_a0_f0_f1 = if (p0_w7_f1_tag) == 0i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_8d54fa6b8204159f,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_8d54fa6b8204159f, e1
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_8d54fa6b8204159f, e1
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_8d54fa6b8204159f_enum1, payload
                                     )
@@ -11254,16 +11205,11 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         None
                     };
                     let p0_w7_f1_a1_f0 = if (p0_w7_f1_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i32_8d54fa6b8204159f,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i32_8d54fa6b8204159f, e1
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i32_8d54fa6b8204159f, e1
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i32_8d54fa6b8204159f_enum1, payload
                                     )
@@ -11620,35 +11566,34 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_tag = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_i64_97c4ef67c98cf0bf,
-                                    >())
-                                + (::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
-                                ))
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i64_97c4ef67c98cf0bf>(),
+                        )?;
+                    let p0_w7_tag = p0_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            (::core::mem::offset_of!(
+                                __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
+                            ))
                                 + ::core::mem::offset_of!(
                                     __PbBulk_i32_i64_97c4ef67c98cf0bf_enum0, tag
                                 ),
                         )?;
                     let p0_w7_a1_f0 = if (p0_w7_tag) == 1i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_97c4ef67c98cf0bf,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_97c4ef67c98cf0bf_enum0, payload
                                     )
@@ -11660,18 +11605,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a2_f0 = if (p0_w7_tag) == 2i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_97c4ef67c98cf0bf,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_97c4ef67c98cf0bf_enum0, payload
                                     )
@@ -11683,16 +11623,11 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         0
                     };
                     let p0_w7_a2_f1 = if (p0_w7_tag) == 2i32 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_i64_97c4ef67c98cf0bf,
-                                        >())
-                                    + (::core::mem::offset_of!(
-                                        __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
-                                    ))
+                                (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_97c4ef67c98cf0bf, e0
+                                ))
                                     + ::core::mem::offset_of!(
                                         __PbBulk_i32_i64_97c4ef67c98cf0bf_enum0, payload
                                     )
@@ -16120,70 +16055,54 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_i32_f2e4d425e0f43581,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i32_f2e4d425e0f43581>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_f2e4d425e0f43581,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_f2e4d425e0f43581, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_f2e4d425e0f43581, v0
+                            ),
                         )?;
-                    let p0_w7_f1_present = p0_w1_reader
+                    let p0_w7_f1_present = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_f2e4d425e0f43581,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_f2e4d425e0f43581, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_f2e4d425e0f43581, v1
+                            ),
                         )?;
                     let p0_w7_f1_some = if (p0_w7_f1_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .read::<
                                 i64,
                             >(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_f2e4d425e0f43581,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_f2e4d425e0f43581, v2
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_f2e4d425e0f43581, v2
+                                ),
                             )?
                     } else {
                         0
                     };
-                    let p0_w8 = p0_w1_reader
+                    let p0_w8 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_f2e4d425e0f43581,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_f2e4d425e0f43581, v3
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_f2e4d425e0f43581, v3
+                            ),
                         )?;
-                    let p0_w7_f3 = p0_w1_reader
+                    let p0_w7_f3 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_f2e4d425e0f43581,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_f2e4d425e0f43581, v4
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_f2e4d425e0f43581, v4
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -16227,14 +16146,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                                     )?;
                                 p0_w6_f2.reserve_exact(p0_w9);
                                 for p0_w10 in 0..p0_w9 {
-                                    let p0_w14 = p0_w1_reader
+                                    let p0_w8_fields = p0_w1_reader
+                                        .row(
+                                            p0_w8_start
+                                                + p0_w10
+                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                        )?;
+                                    let p0_w14 = p0_w8_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w8_start
-                                                + p0_w10
-                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                            ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w8_element_built = (|| -> ::core::result::Result<
@@ -18185,15 +18108,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_d684c8ff2b4fcdbf>(),
+                            ::core::mem::size_of::<__PbBulk_i64_d684c8ff2b4fcdbf>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_d684c8ff2b4fcdbf>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_d684c8ff2b4fcdbf, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_d684c8ff2b4fcdbf, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::CanonOwned,
@@ -19762,15 +19687,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>(),
+                            ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_c2cf5ebe6163507a, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_c2cf5ebe6163507a, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -19831,15 +19758,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p1_w2.reserve_exact(p1_w4);
                 for p1_w5 in 0..p1_w4 {
-                    let p1_w9 = p1_w1_reader
+                    let p1_w3_fields = p1_w1_reader
+                        .row(
+                            p1_w3_start
+                                + p1_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_79d341a04044600f>(),
+                            ::core::mem::size_of::<__PbBulk_i64_79d341a04044600f>(),
+                        )?;
+                    let p1_w9 = p1_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p1_w3_start
-                                + p1_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_79d341a04044600f>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_79d341a04044600f, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_79d341a04044600f, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p1_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -19993,15 +19922,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>(),
+                            ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_08d07586d1573849, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_08d07586d1573849, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -20062,15 +19993,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p1_w2.reserve_exact(p1_w4);
                 for p1_w5 in 0..p1_w4 {
-                    let p1_w9 = p1_w1_reader
+                    let p1_w3_fields = p1_w1_reader
+                        .row(
+                            p1_w3_start
+                                + p1_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_8c73c9ae300a086c>(),
+                            ::core::mem::size_of::<__PbBulk_i64_8c73c9ae300a086c>(),
+                        )?;
+                    let p1_w9 = p1_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p1_w3_start
-                                + p1_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_8c73c9ae300a086c>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_8c73c9ae300a086c, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_8c73c9ae300a086c, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p1_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -20214,15 +20147,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>(),
+                            ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_c2cf5ebe6163507a>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_c2cf5ebe6163507a, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_c2cf5ebe6163507a, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -20283,15 +20218,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p1_w2.reserve_exact(p1_w4);
                 for p1_w5 in 0..p1_w4 {
-                    let p1_w9 = p1_w1_reader
+                    let p1_w3_fields = p1_w1_reader
+                        .row(
+                            p1_w3_start
+                                + p1_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>(),
+                            ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>(),
+                        )?;
+                    let p1_w9 = p1_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p1_w3_start
-                                + p1_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_08d07586d1573849>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_08d07586d1573849, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_08d07586d1573849, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p1_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -21429,31 +21366,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
-                        .read::<
-                            i64,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v0
-                                ),
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i64_f9fa355fe087a0c1>(),
                         )?;
-                    let p0_w7_f1 = p0_w1_reader
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_f9fa355fe087a0c1, v0
+                            ),
+                        )?;
+                    let p0_w7_f1 = p0_w3_fields
+                        .read::<
+                            i64,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_f9fa355fe087a0c1, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -21832,14 +21768,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_62ead3aacdc8be2d, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>(),
+                            ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>(),
+                        )?;
+                    let p0_w7 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_62ead3aacdc8be2d, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -21856,31 +21794,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                                     )?;
                                 p0_w6.reserve_exact(p0_w8);
                                 for p0_w9 in 0..p0_w8 {
-                                    let p0_w11_f0 = p0_w1_reader
-                                        .read::<
-                                            i64,
-                                        >(
-                                            (p0_w7_start
+                                    let p0_w7_fields = p0_w1_reader
+                                        .row(
+                                            p0_w7_start
                                                 + p0_w9
                                                     * ::core::mem::size_of::<
                                                         __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v0
-                                                ),
+                                                    >(),
+                                            ::core::mem::size_of::<__PbBulk_i64_i64_f9fa355fe087a0c1>(),
                                         )?;
-                                    let p0_w11_f1 = p0_w1_reader
+                                    let p0_w11_f0 = p0_w7_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w7_start
-                                                + p0_w9
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v1
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v0
+                                            ),
+                                        )?;
+                                    let p0_w11_f1 = p0_w7_fields
+                                        .read::<
+                                            i64,
+                                        >(
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v1
+                                            ),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w7_element_built = (|| -> ::core::result::Result<
@@ -22204,31 +22141,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7_f0 = callback_return_w1_reader
-                                                        .read::<
-                                                            i64,
-                                                        >(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
                                                                     * ::core::mem::size_of::<
                                                                         __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v0
-                                                                ),
+                                                                    >(),
+                                                            ::core::mem::size_of::<__PbBulk_i64_i64_f9fa355fe087a0c1>(),
                                                         )?;
-                                                    let callback_return_w7_f1 = callback_return_w1_reader
+                                                    let callback_return_w7_f0 = callback_return_w3_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v1
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v0
+                                                            ),
+                                                        )?;
+                                                    let callback_return_w7_f1 = callback_return_w3_fields
+                                                        .read::<
+                                                            i64,
+                                                        >(
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v1
+                                                            ),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -22577,14 +22513,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7 = callback_return_w1_reader
-                                                        .range(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
-                                                                    * ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_Range_62ead3aacdc8be2d, v0
-                                                                ),
+                                                                    * ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>(),
+                                                            ::core::mem::size_of::<__PbBulk_Range_62ead3aacdc8be2d>(),
+                                                        )?;
+                                                    let callback_return_w7 = callback_return_w3_fields
+                                                        .range(
+                                                            ::core::mem::offset_of!(__PbBulk_Range_62ead3aacdc8be2d, v0),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -22603,31 +22541,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                                                                     )?;
                                                                 callback_return_w6.reserve_exact(callback_return_w8);
                                                                 for callback_return_w9 in 0..callback_return_w8 {
-                                                                    let callback_return_w11_f0 = callback_return_w1_reader
-                                                                        .read::<
-                                                                            i64,
-                                                                        >(
-                                                                            (callback_return_w7_start
+                                                                    let callback_return_w7_fields = callback_return_w1_reader
+                                                                        .row(
+                                                                            callback_return_w7_start
                                                                                 + callback_return_w9
                                                                                     * ::core::mem::size_of::<
                                                                                         __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v0
-                                                                                ),
+                                                                                    >(),
+                                                                            ::core::mem::size_of::<__PbBulk_i64_i64_f9fa355fe087a0c1>(),
                                                                         )?;
-                                                                    let callback_return_w11_f1 = callback_return_w1_reader
+                                                                    let callback_return_w11_f0 = callback_return_w7_fields
                                                                         .read::<
                                                                             i64,
                                                                         >(
-                                                                            (callback_return_w7_start
-                                                                                + callback_return_w9
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i64_f9fa355fe087a0c1,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i64_f9fa355fe087a0c1, v1
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v0
+                                                                            ),
+                                                                        )?;
+                                                                    let callback_return_w11_f1 = callback_return_w7_fields
+                                                                        .read::<
+                                                                            i64,
+                                                                        >(
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i64_f9fa355fe087a0c1, v1
+                                                                            ),
                                                                         )?;
                                                                     #[allow(clippy::redundant_closure_call)]
                                                                     let callback_return_w7_element_built = (|| -> ::core::result::Result<
@@ -22855,14 +22792,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                             )?;
                         p0_w4.reserve_exact(p0_w6);
                         for p0_w7 in 0..p0_w6 {
-                            let p0_w9 = p0_w1_reader
+                            let p0_w5_fields = p0_w1_reader
+                                .row(
+                                    p0_w5_start
+                                        + p0_w7
+                                            * ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>(),
+                                    ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>(),
+                                )?;
+                            let p0_w9 = p0_w5_fields
                                 .read::<
                                     i64,
                                 >(
-                                    (p0_w5_start
-                                        + p0_w7
-                                            * ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>())
-                                        + ::core::mem::offset_of!(__PbBulk_i64_f3410c1e0e62c978, v0),
+                                    ::core::mem::offset_of!(__PbBulk_i64_f3410c1e0e62c978, v0),
                                 )?;
                             #[allow(clippy::redundant_closure_call)]
                             let p0_w5_element_built = (|| -> ::core::result::Result<
@@ -23036,15 +22977,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1type_
                 }
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>(),
+                            ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>(),
+                        )?;
+                    let p0_w7 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_f3410c1e0e62c978>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_f3410c1e0e62c978, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_f3410c1e0e62c978, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::TypeInputA,
@@ -24962,15 +24905,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                        )?;
+                    let p0_w7 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -25245,15 +25190,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_97145e0ef6a1193d>(),
+                            ::core::mem::size_of::<__PbBulk_i64_97145e0ef6a1193d>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_97145e0ef6a1193d>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_97145e0ef6a1193d, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_97145e0ef6a1193d, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -25526,15 +25473,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i32_0724546ec24d95a1>(),
+                            ::core::mem::size_of::<__PbBulk_i32_0724546ec24d95a1>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i32_0724546ec24d95a1>())
-                                + ::core::mem::offset_of!(__PbBulk_i32_0724546ec24d95a1, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i32_0724546ec24d95a1, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -26181,14 +26130,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                         }
                         p0_w4.reserve_exact(p0_w6);
                         for p0_w7 in 0..p0_w6 {
-                            let p0_w9 = p0_w1_reader
+                            let p0_w5_fields = p0_w1_reader
+                                .row(
+                                    p0_w5_start
+                                        + p0_w7
+                                            * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                    ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                )?;
+                            let p0_w9 = p0_w5_fields
                                 .read::<
                                     i64,
                                 >(
-                                    (p0_w5_start
-                                        + p0_w7
-                                            * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                        + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                    ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                 )?;
                             #[allow(clippy::redundant_closure_call)]
                             let p0_w5_element_built = (|| -> ::core::result::Result<
@@ -26346,14 +26299,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                             )?;
                         p0_w4.reserve_exact(p0_w6);
                         for p0_w7 in 0..p0_w6 {
-                            let p0_w9 = p0_w1_reader
+                            let p0_w5_fields = p0_w1_reader
+                                .row(
+                                    p0_w5_start
+                                        + p0_w7
+                                            * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                    ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                )?;
+                            let p0_w9 = p0_w5_fields
                                 .read::<
                                     i64,
                                 >(
-                                    (p0_w5_start
-                                        + p0_w7
-                                            * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                        + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                    ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                 )?;
                             #[allow(clippy::redundant_closure_call)]
                             let p0_w5_element_built = (|| -> ::core::result::Result<
@@ -26493,31 +26450,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1defau
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_1962afe2ac010549,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_f64_1962afe2ac010549>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_1962afe2ac010549,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_1962afe2ac010549, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_1962afe2ac010549, v0
+                            ),
                         )?;
-                    let p0_w7_f1 = p0_w1_reader
+                    let p0_w7_f1 = p0_w3_fields
                         .read::<
                             f64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_1962afe2ac010549,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_1962afe2ac010549, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_1962afe2ac010549, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -28527,100 +28483,74 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                            ),
                         )?;
-                    let p0_w7_f1_present = p0_w1_reader
+                    let p0_w7_f1_present = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                            ),
                         )?;
                     let p0_w9 = if (p0_w7_f1_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w7_f2_present = p0_w1_reader
+                    let p0_w7_f2_present = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                            ),
                         )?;
                     let p0_w11 = if (p0_w7_f2_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w13 = p0_w1_reader
+                    let p0_w13 = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                            ),
                         )?;
-                    let p0_w7_f4 = p0_w1_reader
+                    let p0_w7_f4 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -28887,100 +28817,74 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w3.reserve_exact(p0_w5);
                 for p0_w6 in 0..p0_w5 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w4_fields = p0_w1_reader
+                        .row(
+                            p0_w4_start
+                                + p0_w6
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                        )?;
+                    let p0_w8_f0 = p0_w4_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w4_start
-                                + p0_w6
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                            ),
                         )?;
-                    let p0_w8_f1_present = p0_w1_reader
+                    let p0_w8_f1_present = p0_w4_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w4_start
-                                + p0_w6
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                            ),
                         )?;
                     let p0_w10 = if (p0_w8_f1_present) == 1 {
-                        p0_w1_reader
+                        p0_w4_fields
                             .range(
-                                (p0_w4_start
-                                    + p0_w6
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w8_f2_present = p0_w1_reader
+                    let p0_w8_f2_present = p0_w4_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w4_start
-                                + p0_w6
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                            ),
                         )?;
                     let p0_w12 = if (p0_w8_f2_present) == 1 {
-                        p0_w1_reader
+                        p0_w4_fields
                             .range(
-                                (p0_w4_start
-                                    + p0_w6
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w14 = p0_w1_reader
+                    let p0_w14 = p0_w4_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w4_start
-                                + p0_w6
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                            ),
                         )?;
-                    let p0_w8_f4 = p0_w1_reader
+                    let p0_w8_f4 = p0_w4_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w4_start
-                                + p0_w6
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w4_element_built = (|| -> ::core::result::Result<
@@ -29249,14 +29153,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w3.reserve_exact(p0_w5);
                 for p0_w6 in 0..p0_w5 {
-                    let p0_w10 = p0_w1_reader
-                        .range(
-                            (p0_w4_start
+                    let p0_w4_fields = p0_w1_reader
+                        .row(
+                            p0_w4_start
                                 + p0_w6
-                                    * ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_55fb9dde8a946716, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>(),
+                            ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>(),
+                        )?;
+                    let p0_w10 = p0_w4_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_55fb9dde8a946716, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w4_element_built = (|| -> ::core::result::Result<
@@ -29273,100 +29179,74 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                     )?;
                                 p0_w9.reserve_exact(p0_w11);
                                 for p0_w12 in 0..p0_w11 {
-                                    let p0_w14_f0 = p0_w1_reader
+                                    let p0_w10_fields = p0_w1_reader
+                                        .row(
+                                            p0_w10_start
+                                                + p0_w12
+                                                    * ::core::mem::size_of::<
+                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                                    >(),
+                                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                                        )?;
+                                    let p0_w14_f0 = p0_w10_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w10_start
-                                                + p0_w12
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                                            ),
                                         )?;
-                                    let p0_w14_f1_present = p0_w1_reader
+                                    let p0_w14_f1_present = p0_w10_fields
                                         .read::<
                                             i32,
                                         >(
-                                            (p0_w10_start
-                                                + p0_w12
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                                            ),
                                         )?;
                                     let p0_w16 = if (p0_w14_f1_present) == 1 {
-                                        p0_w1_reader
+                                        p0_w10_fields
                                             .range(
-                                                (p0_w10_start
-                                                    + p0_w12
-                                                        * ::core::mem::size_of::<
-                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                        >())
-                                                    + ::core::mem::offset_of!(
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                                    ),
+                                                ::core::mem::offset_of!(
+                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                                ),
                                             )?
                                     } else {
                                         None
                                     };
-                                    let p0_w14_f2_present = p0_w1_reader
+                                    let p0_w14_f2_present = p0_w10_fields
                                         .read::<
                                             i32,
                                         >(
-                                            (p0_w10_start
-                                                + p0_w12
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                                            ),
                                         )?;
                                     let p0_w18 = if (p0_w14_f2_present) == 1 {
-                                        p0_w1_reader
+                                        p0_w10_fields
                                             .range(
-                                                (p0_w10_start
-                                                    + p0_w12
-                                                        * ::core::mem::size_of::<
-                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                        >())
-                                                    + ::core::mem::offset_of!(
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                                    ),
+                                                ::core::mem::offset_of!(
+                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                                ),
                                             )?
                                     } else {
                                         None
                                     };
-                                    let p0_w20 = p0_w1_reader
+                                    let p0_w20 = p0_w10_fields
                                         .read::<
                                             i32,
                                         >(
-                                            (p0_w10_start
-                                                + p0_w12
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                                            ),
                                         )?;
-                                    let p0_w14_f4 = p0_w1_reader
+                                    let p0_w14_f4 = p0_w10_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w10_start
-                                                + p0_w12
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                                            ),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w10_element_built = (|| -> ::core::result::Result<
@@ -29800,14 +29680,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w8 = callback_return_w1_reader
-                                                        .range(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
-                                                                    * ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_Range_55fb9dde8a946716, v0
-                                                                ),
+                                                                    * ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>(),
+                                                            ::core::mem::size_of::<__PbBulk_Range_55fb9dde8a946716>(),
+                                                        )?;
+                                                    let callback_return_w8 = callback_return_w3_fields
+                                                        .range(
+                                                            ::core::mem::offset_of!(__PbBulk_Range_55fb9dde8a946716, v0),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -29826,104 +29708,78 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                                     )?;
                                                                 callback_return_w7.reserve_exact(callback_return_w9);
                                                                 for callback_return_w10 in 0..callback_return_w9 {
-                                                                    let callback_return_w12_f0 = callback_return_w1_reader
+                                                                    let callback_return_w8_fields = callback_return_w1_reader
+                                                                        .row(
+                                                                            callback_return_w8_start
+                                                                                + callback_return_w10
+                                                                                    * ::core::mem::size_of::<
+                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                                                                    >(),
+                                                                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                                                                        )?;
+                                                                    let callback_return_w12_f0 = callback_return_w8_fields
                                                                         .read::<
                                                                             i64,
                                                                         >(
-                                                                            (callback_return_w8_start
-                                                                                + callback_return_w10
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                                                                            ),
                                                                         )?;
-                                                                    let callback_return_w12_f1_present = callback_return_w1_reader
+                                                                    let callback_return_w12_f1_present = callback_return_w8_fields
                                                                         .read::<
                                                                             i32,
                                                                         >(
-                                                                            (callback_return_w8_start
-                                                                                + callback_return_w10
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                                                                            ),
                                                                         )?;
                                                                     let callback_return_w14 = if (callback_return_w12_f1_present)
                                                                         == 1
                                                                     {
-                                                                        callback_return_w1_reader
+                                                                        callback_return_w8_fields
                                                                             .range(
-                                                                                (callback_return_w8_start
-                                                                                    + callback_return_w10
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                                                                ),
                                                                             )?
                                                                     } else {
                                                                         None
                                                                     };
-                                                                    let callback_return_w12_f2_present = callback_return_w1_reader
+                                                                    let callback_return_w12_f2_present = callback_return_w8_fields
                                                                         .read::<
                                                                             i32,
                                                                         >(
-                                                                            (callback_return_w8_start
-                                                                                + callback_return_w10
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                                                                            ),
                                                                         )?;
                                                                     let callback_return_w16 = if (callback_return_w12_f2_present)
                                                                         == 1
                                                                     {
-                                                                        callback_return_w1_reader
+                                                                        callback_return_w8_fields
                                                                             .range(
-                                                                                (callback_return_w8_start
-                                                                                    + callback_return_w10
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                                                                ),
                                                                             )?
                                                                     } else {
                                                                         None
                                                                     };
-                                                                    let callback_return_w18 = callback_return_w1_reader
+                                                                    let callback_return_w18 = callback_return_w8_fields
                                                                         .read::<
                                                                             i32,
                                                                         >(
-                                                                            (callback_return_w8_start
-                                                                                + callback_return_w10
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                                                                            ),
                                                                         )?;
-                                                                    let callback_return_w12_f4 = callback_return_w1_reader
+                                                                    let callback_return_w12_f4 = callback_return_w8_fields
                                                                         .read::<
                                                                             i64,
                                                                         >(
-                                                                            (callback_return_w8_start
-                                                                                + callback_return_w10
-                                                                                    * ::core::mem::size_of::<
-                                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                                    >())
-                                                                                + ::core::mem::offset_of!(
-                                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                                                                ),
+                                                                            ::core::mem::offset_of!(
+                                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                                                                            ),
                                                                         )?;
                                                                     #[allow(clippy::redundant_closure_call)]
                                                                     let callback_return_w8_element_built = (|| -> ::core::result::Result<
@@ -30237,100 +30093,74 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                            ),
                         )?;
-                    let p0_w7_f1_present = p0_w1_reader
+                    let p0_w7_f1_present = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                            ),
                         )?;
                     let p0_w9 = if (p0_w7_f1_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w7_f2_present = p0_w1_reader
+                    let p0_w7_f2_present = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                            ),
                         )?;
                     let p0_w11 = if (p0_w7_f2_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                ),
                             )?
                     } else {
                         None
                     };
-                    let p0_w13 = p0_w1_reader
+                    let p0_w13 = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                            ),
                         )?;
-                    let p0_w7_f4 = p0_w1_reader
+                    let p0_w7_f4 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -30728,104 +30558,78 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7_f0 = callback_return_w1_reader
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
+                                                                + callback_return_w5
+                                                                    * ::core::mem::size_of::<
+                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
+                                                                    >(),
+                                                            ::core::mem::size_of::<__PbBulk_i64_i32_01496d6ef6ccdfde>(),
+                                                        )?;
+                                                    let callback_return_w7_f0 = callback_return_w3_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v0
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v0
+                                                            ),
                                                         )?;
-                                                    let callback_return_w7_f1_present = callback_return_w1_reader
+                                                    let callback_return_w7_f1_present = callback_return_w3_fields
                                                         .read::<
                                                             i32,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v1
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v1
+                                                            ),
                                                         )?;
                                                     let callback_return_w9 = if (callback_return_w7_f1_present)
                                                         == 1
                                                     {
-                                                        callback_return_w1_reader
+                                                        callback_return_w3_fields
                                                             .range(
-                                                                (callback_return_w3_start
-                                                                    + callback_return_w5
-                                                                        * ::core::mem::size_of::<
-                                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                        >())
-                                                                    + ::core::mem::offset_of!(
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v2
-                                                                    ),
+                                                                ::core::mem::offset_of!(
+                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v2
+                                                                ),
                                                             )?
                                                     } else {
                                                         None
                                                     };
-                                                    let callback_return_w7_f2_present = callback_return_w1_reader
+                                                    let callback_return_w7_f2_present = callback_return_w3_fields
                                                         .read::<
                                                             i32,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v3
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v3
+                                                            ),
                                                         )?;
                                                     let callback_return_w11 = if (callback_return_w7_f2_present)
                                                         == 1
                                                     {
-                                                        callback_return_w1_reader
+                                                        callback_return_w3_fields
                                                             .range(
-                                                                (callback_return_w3_start
-                                                                    + callback_return_w5
-                                                                        * ::core::mem::size_of::<
-                                                                            __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                        >())
-                                                                    + ::core::mem::offset_of!(
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde, v4
-                                                                    ),
+                                                                ::core::mem::offset_of!(
+                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v4
+                                                                ),
                                                             )?
                                                     } else {
                                                         None
                                                     };
-                                                    let callback_return_w13 = callback_return_w1_reader
+                                                    let callback_return_w13 = callback_return_w3_fields
                                                         .read::<
                                                             i32,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v5
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v5
+                                                            ),
                                                         )?;
-                                                    let callback_return_w7_f4 = callback_return_w1_reader
+                                                    let callback_return_w7_f4 = callback_return_w3_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i32_01496d6ef6ccdfde,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i32_01496d6ef6ccdfde, v6
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i32_01496d6ef6ccdfde, v6
+                                                            ),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -31123,30 +30927,29 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w3.reserve_exact(p0_w5);
                 for p0_w6 in 0..p0_w5 {
-                    let p0_w9 = p0_w1_reader
-                        .read::<
-                            i32,
-                        >(
-                            (p0_w4_start
+                    let p0_w4_fields = p0_w1_reader
+                        .row(
+                            p0_w4_start
                                 + p0_w6
                                     * ::core::mem::size_of::<
                                         __PbBulk_i32_Range_f27ab2e6065597a6,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i32_Range_f27ab2e6065597a6, v0
-                                ),
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_Range_f27ab2e6065597a6>(),
+                        )?;
+                    let p0_w9 = p0_w4_fields
+                        .read::<
+                            i32,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i32_Range_f27ab2e6065597a6, v0
+                            ),
                         )?;
                     let p0_w11 = if (p0_w9) == 1 {
-                        p0_w1_reader
+                        p0_w4_fields
                             .range(
-                                (p0_w4_start
-                                    + p0_w6
-                                        * ::core::mem::size_of::<
-                                            __PbBulk_i32_Range_f27ab2e6065597a6,
-                                        >())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_i32_Range_f27ab2e6065597a6, v1
-                                    ),
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i32_Range_f27ab2e6065597a6, v1
+                                ),
                             )?
                     } else {
                         None
@@ -31171,14 +30974,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                             )?;
                                         p0_w10.reserve_exact(p0_w12);
                                         for p0_w13 in 0..p0_w12 {
-                                            let p0_w18 = p0_w1_reader
+                                            let p0_w11_fields = p0_w1_reader
+                                                .row(
+                                                    p0_w11_start
+                                                        + p0_w13
+                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                    ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                )?;
+                                            let p0_w18 = p0_w11_fields
                                                 .read::<
                                                     i64,
                                                 >(
-                                                    (p0_w11_start
-                                                        + p0_w13
-                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>())
-                                                        + ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
+                                                    ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
                                                 )?;
                                             #[allow(clippy::redundant_closure_call)]
                                             let p0_w11_element_built = (|| -> ::core::result::Result<
@@ -31537,30 +31344,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7 = callback_return_w1_reader
-                                                        .read::<
-                                                            i32,
-                                                        >(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
                                                                     * ::core::mem::size_of::<
                                                                         __PbBulk_i32_Range_f27ab2e6065597a6,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i32_Range_f27ab2e6065597a6, v0
-                                                                ),
+                                                                    >(),
+                                                            ::core::mem::size_of::<
+                                                                __PbBulk_i32_Range_f27ab2e6065597a6,
+                                                            >(),
+                                                        )?;
+                                                    let callback_return_w7 = callback_return_w3_fields
+                                                        .read::<
+                                                            i32,
+                                                        >(
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i32_Range_f27ab2e6065597a6, v0
+                                                            ),
                                                         )?;
                                                     let callback_return_w9 = if (callback_return_w7) == 1 {
-                                                        callback_return_w1_reader
+                                                        callback_return_w3_fields
                                                             .range(
-                                                                (callback_return_w3_start
-                                                                    + callback_return_w5
-                                                                        * ::core::mem::size_of::<
-                                                                            __PbBulk_i32_Range_f27ab2e6065597a6,
-                                                                        >())
-                                                                    + ::core::mem::offset_of!(
-                                                                        __PbBulk_i32_Range_f27ab2e6065597a6, v1
-                                                                    ),
+                                                                ::core::mem::offset_of!(
+                                                                    __PbBulk_i32_Range_f27ab2e6065597a6, v1
+                                                                ),
                                                             )?
                                                     } else {
                                                         None
@@ -31587,14 +31395,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                                             )?;
                                                                         callback_return_w8.reserve_exact(callback_return_w10);
                                                                         for callback_return_w11 in 0..callback_return_w10 {
-                                                                            let callback_return_w16 = callback_return_w1_reader
+                                                                            let callback_return_w9_fields = callback_return_w1_reader
+                                                                                .row(
+                                                                                    callback_return_w9_start
+                                                                                        + callback_return_w11
+                                                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                                                    ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                                                )?;
+                                                                            let callback_return_w16 = callback_return_w9_fields
                                                                                 .read::<
                                                                                     i64,
                                                                                 >(
-                                                                                    (callback_return_w9_start
-                                                                                        + callback_return_w11
-                                                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>())
-                                                                                        + ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
+                                                                                    ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
                                                                                 )?;
                                                                             #[allow(clippy::redundant_closure_call)]
                                                                             let callback_return_w9_element_built = (|| -> ::core::result::Result<
@@ -32805,30 +32617,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                             )?;
                         p0_w9.reserve_exact(p0_w11);
                         for p0_w12 in 0..p0_w11 {
-                            let p0_w14 = p0_w1_reader
-                                .read::<
-                                    i32,
-                                >(
-                                    (p0_w10_start
+                            let p0_w10_fields = p0_w1_reader
+                                .row(
+                                    p0_w10_start
                                         + p0_w12
                                             * ::core::mem::size_of::<
                                                 __PbBulk_i32_Range_f27ab2e6065597a6,
-                                            >())
-                                        + ::core::mem::offset_of!(
-                                            __PbBulk_i32_Range_f27ab2e6065597a6, v0
-                                        ),
+                                            >(),
+                                    ::core::mem::size_of::<
+                                        __PbBulk_i32_Range_f27ab2e6065597a6,
+                                    >(),
+                                )?;
+                            let p0_w14 = p0_w10_fields
+                                .read::<
+                                    i32,
+                                >(
+                                    ::core::mem::offset_of!(
+                                        __PbBulk_i32_Range_f27ab2e6065597a6, v0
+                                    ),
                                 )?;
                             let p0_w16 = if (p0_w14) == 1 {
-                                p0_w1_reader
+                                p0_w10_fields
                                     .range(
-                                        (p0_w10_start
-                                            + p0_w12
-                                                * ::core::mem::size_of::<
-                                                    __PbBulk_i32_Range_f27ab2e6065597a6,
-                                                >())
-                                            + ::core::mem::offset_of!(
-                                                __PbBulk_i32_Range_f27ab2e6065597a6, v1
-                                            ),
+                                        ::core::mem::offset_of!(
+                                            __PbBulk_i32_Range_f27ab2e6065597a6, v1
+                                        ),
                                     )?
                             } else {
                                 None
@@ -32853,14 +32666,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 p0_w15.reserve_exact(p0_w17);
                                                 for p0_w18 in 0..p0_w17 {
-                                                    let p0_w22 = p0_w1_reader
+                                                    let p0_w16_fields = p0_w1_reader
+                                                        .row(
+                                                            p0_w16_start
+                                                                + p0_w18
+                                                                    * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                            ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                        )?;
+                                                    let p0_w22 = p0_w16_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (p0_w16_start
-                                                                + p0_w18
-                                                                    * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>())
-                                                                + ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
+                                                            ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let p0_w16_element_built = (|| -> ::core::result::Result<
@@ -33280,30 +33097,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7 = callback_return_w1_reader
-                                                        .read::<
-                                                            i32,
-                                                        >(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
                                                                     * ::core::mem::size_of::<
                                                                         __PbBulk_i32_Range_f27ab2e6065597a6,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i32_Range_f27ab2e6065597a6, v0
-                                                                ),
+                                                                    >(),
+                                                            ::core::mem::size_of::<
+                                                                __PbBulk_i32_Range_f27ab2e6065597a6,
+                                                            >(),
+                                                        )?;
+                                                    let callback_return_w7 = callback_return_w3_fields
+                                                        .read::<
+                                                            i32,
+                                                        >(
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i32_Range_f27ab2e6065597a6, v0
+                                                            ),
                                                         )?;
                                                     let callback_return_w9 = if (callback_return_w7) == 1 {
-                                                        callback_return_w1_reader
+                                                        callback_return_w3_fields
                                                             .range(
-                                                                (callback_return_w3_start
-                                                                    + callback_return_w5
-                                                                        * ::core::mem::size_of::<
-                                                                            __PbBulk_i32_Range_f27ab2e6065597a6,
-                                                                        >())
-                                                                    + ::core::mem::offset_of!(
-                                                                        __PbBulk_i32_Range_f27ab2e6065597a6, v1
-                                                                    ),
+                                                                ::core::mem::offset_of!(
+                                                                    __PbBulk_i32_Range_f27ab2e6065597a6, v1
+                                                                ),
                                                             )?
                                                     } else {
                                                         None
@@ -33330,14 +33148,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                                             )?;
                                                                         callback_return_w8.reserve_exact(callback_return_w10);
                                                                         for callback_return_w11 in 0..callback_return_w10 {
-                                                                            let callback_return_w16 = callback_return_w1_reader
+                                                                            let callback_return_w9_fields = callback_return_w1_reader
+                                                                                .row(
+                                                                                    callback_return_w9_start
+                                                                                        + callback_return_w11
+                                                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                                                    ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                                                                )?;
+                                                                            let callback_return_w16 = callback_return_w9_fields
                                                                                 .read::<
                                                                                     i64,
                                                                                 >(
-                                                                                    (callback_return_w9_start
-                                                                                        + callback_return_w11
-                                                                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>())
-                                                                                        + ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
+                                                                                    ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
                                                                                 )?;
                                                                             #[allow(clippy::redundant_closure_call)]
                                                                             let callback_return_w9_element_built = (|| -> ::core::result::Result<
@@ -33577,14 +33399,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w9 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_83cf990f0be55ad5>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_83cf990f0be55ad5, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_83cf990f0be55ad5>(),
+                            ::core::mem::size_of::<__PbBulk_Range_83cf990f0be55ad5>(),
+                        )?;
+                    let p0_w9 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_83cf990f0be55ad5, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -33601,14 +33425,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                     )?;
                                 p0_w8.reserve_exact(p0_w10);
                                 for p0_w11 in 0..p0_w10 {
-                                    let p0_w13 = p0_w1_reader
-                                        .range(
-                                            (p0_w9_start
+                                    let p0_w9_fields = p0_w1_reader
+                                        .row(
+                                            p0_w9_start
                                                 + p0_w11
-                                                    * ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_Range_1800d3dd3eceec6d, v0
-                                                ),
+                                                    * ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>(),
+                                            ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>(),
+                                        )?;
+                                    let p0_w13 = p0_w9_fields
+                                        .range(
+                                            ::core::mem::offset_of!(__PbBulk_Range_1800d3dd3eceec6d, v0),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w9_element_built = (|| -> ::core::result::Result<
@@ -33625,14 +33451,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 p0_w12.reserve_exact(p0_w14);
                                                 for p0_w15 in 0..p0_w14 {
-                                                    let p0_w17 = p0_w1_reader
+                                                    let p0_w13_fields = p0_w1_reader
+                                                        .row(
+                                                            p0_w13_start
+                                                                + p0_w15
+                                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                                        )?;
+                                                    let p0_w17 = p0_w13_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (p0_w13_start
-                                                                + p0_w15
-                                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                                            ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let p0_w13_element_built = (|| -> ::core::result::Result<
@@ -33908,42 +33738,36 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w9 = callback_return_w1_reader
-                                                        .read::<
-                                                            i64,
-                                                        >(
-                                                            (callback_return_w3_start
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
                                                                 + callback_return_w5
                                                                     * ::core::mem::size_of::<
                                                                         __PbBulk_i64_i64_8afc2761c446bf98,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i64_8afc2761c446bf98, v0
-                                                                ),
+                                                                    >(),
+                                                            ::core::mem::size_of::<__PbBulk_i64_i64_8afc2761c446bf98>(),
                                                         )?;
-                                                    let callback_return_w7_f1 = callback_return_w1_reader
+                                                    let callback_return_w9 = callback_return_w3_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i64_8afc2761c446bf98,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i64_8afc2761c446bf98, v1
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i64_8afc2761c446bf98, v0
+                                                            ),
                                                         )?;
-                                                    let callback_return_w7_f2 = callback_return_w1_reader
+                                                    let callback_return_w7_f1 = callback_return_w3_fields
+                                                        .read::<
+                                                            i64,
+                                                        >(
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i64_8afc2761c446bf98, v1
+                                                            ),
+                                                        )?;
+                                                    let callback_return_w7_f2 = callback_return_w3_fields
                                                         .range(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_i64_8afc2761c446bf98,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_i64_8afc2761c446bf98, v2
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_i64_8afc2761c446bf98, v2
+                                                            ),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -34147,29 +33971,28 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_4927f4d69593185a,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_Range_4927f4d69593185a>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_4927f4d69593185a,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_4927f4d69593185a, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_4927f4d69593185a, v0
+                            ),
                         )?;
-                    let p0_w7_f1 = p0_w1_reader
+                    let p0_w7_f1 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_4927f4d69593185a,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_4927f4d69593185a, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_4927f4d69593185a, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -34715,14 +34538,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_42eab86179b36709>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_42eab86179b36709, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_42eab86179b36709>(),
+                            ::core::mem::size_of::<__PbBulk_Range_42eab86179b36709>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_42eab86179b36709, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -34739,14 +34564,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                     )?;
                                 p0_w7.reserve_exact(p0_w9);
                                 for p0_w10 in 0..p0_w9 {
-                                    let p0_w12 = p0_w1_reader
+                                    let p0_w8_fields = p0_w1_reader
+                                        .row(
+                                            p0_w8_start
+                                                + p0_w10
+                                                    * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                            ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                        )?;
+                                    let p0_w12 = p0_w8_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w8_start
-                                                + p0_w10
-                                                    * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>())
-                                                + ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
+                                            ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w8_element_built = (|| -> ::core::result::Result<
@@ -35133,29 +34962,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                     )?;
                                                 callback_return_w2.reserve_exact(callback_return_w4);
                                                 for callback_return_w5 in 0..callback_return_w4 {
-                                                    let callback_return_w7_f0 = callback_return_w1_reader
+                                                    let callback_return_w3_fields = callback_return_w1_reader
+                                                        .row(
+                                                            callback_return_w3_start
+                                                                + callback_return_w5
+                                                                    * ::core::mem::size_of::<
+                                                                        __PbBulk_i64_Range_4927f4d69593185a,
+                                                                    >(),
+                                                            ::core::mem::size_of::<
+                                                                __PbBulk_i64_Range_4927f4d69593185a,
+                                                            >(),
+                                                        )?;
+                                                    let callback_return_w7_f0 = callback_return_w3_fields
                                                         .read::<
                                                             i64,
                                                         >(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_Range_4927f4d69593185a,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_Range_4927f4d69593185a, v0
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_Range_4927f4d69593185a, v0
+                                                            ),
                                                         )?;
-                                                    let callback_return_w7_f1 = callback_return_w1_reader
+                                                    let callback_return_w7_f1 = callback_return_w3_fields
                                                         .range(
-                                                            (callback_return_w3_start
-                                                                + callback_return_w5
-                                                                    * ::core::mem::size_of::<
-                                                                        __PbBulk_i64_Range_4927f4d69593185a,
-                                                                    >())
-                                                                + ::core::mem::offset_of!(
-                                                                    __PbBulk_i64_Range_4927f4d69593185a, v1
-                                                                ),
+                                                            ::core::mem::offset_of!(
+                                                                __PbBulk_i64_Range_4927f4d69593185a, v1
+                                                            ),
                                                         )?;
                                                     #[allow(clippy::redundant_closure_call)]
                                                     let callback_return_w3_element_built = (|| -> ::core::result::Result<
@@ -35623,15 +35453,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i32_dc22244d89c2587b>(),
+                            ::core::mem::size_of::<__PbBulk_i32_dc22244d89c2587b>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i32_dc22244d89c2587b>())
-                                + ::core::mem::offset_of!(__PbBulk_i32_dc22244d89c2587b, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i32_dc22244d89c2587b, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::BulkKind,
@@ -35811,6 +35643,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_904fefb3d01cb2ae>(),
+                            ::core::mem::size_of::<__PbBulk_u8_904fefb3d01cb2ae>(),
+                        )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<(), String> {
                         {
@@ -35970,15 +35809,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_c958cabd18f5a53a>(),
+                            ::core::mem::size_of::<__PbBulk_u8_c958cabd18f5a53a>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             u8,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_c958cabd18f5a53a>())
-                                + ::core::mem::offset_of!(__PbBulk_u8_c958cabd18f5a53a, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_u8_c958cabd18f5a53a, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         bool,
@@ -36829,14 +36670,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                                             )?;
                                                         callback_return_w5.reserve_exact(callback_return_w7);
                                                         for callback_return_w8 in 0..callback_return_w7 {
-                                                            let callback_return_w10 = callback_return_w4_reader
+                                                            let callback_return_w6_fields = callback_return_w4_reader
+                                                                .row(
+                                                                    callback_return_w6_start
+                                                                        + callback_return_w8
+                                                                            * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                                                    ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                                                )?;
+                                                            let callback_return_w10 = callback_return_w6_fields
                                                                 .read::<
                                                                     i64,
                                                                 >(
-                                                                    (callback_return_w6_start
-                                                                        + callback_return_w8
-                                                                            * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>())
-                                                                        + ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
+                                                                    ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
                                                                 )?;
                                                             #[allow(clippy::redundant_closure_call)]
                                                             let callback_return_w6_element_built = (|| -> ::core::result::Result<
@@ -37007,44 +36852,38 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_220da08e0b780b69,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i32_i64_220da08e0b780b69>(),
+                        )?;
+                    let p0_w8_f0 = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i32_i64_220da08e0b780b69,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_220da08e0b780b69, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i32_i64_220da08e0b780b69, v0
+                            ),
                         )?;
-                    let p0_w8_f1 = p0_w1_reader
+                    let p0_w8_f1 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i32_i64_220da08e0b780b69,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_220da08e0b780b69, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i32_i64_220da08e0b780b69, v1
+                            ),
                         )?;
-                    let p0_w8_f2 = p0_w1_reader
+                    let p0_w8_f2 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i32_i64_220da08e0b780b69,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i32_i64_220da08e0b780b69, v2
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i32_i64_220da08e0b780b69, v2
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -37409,29 +37248,28 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_535f9e324da6eaa9,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_Range_535f9e324da6eaa9>(),
+                        )?;
+                    let p0_w8_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_535f9e324da6eaa9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_535f9e324da6eaa9, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_535f9e324da6eaa9, v0
+                            ),
                         )?;
-                    let p0_w8_f1 = p0_w1_reader
+                    let p0_w8_f1 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_535f9e324da6eaa9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_535f9e324da6eaa9, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_535f9e324da6eaa9, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -38300,15 +38138,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                            ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::BulkHandle,
@@ -38814,17 +38654,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_Array_659298f90cfa7005>(),
+                            ::core::mem::size_of::<__PbBulk_Array_659298f90cfa7005>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             [u8; 16],
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Array_659298f90cfa7005>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Array_659298f90cfa7005, v0
-                                ),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_Array_659298f90cfa7005, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         i128,
@@ -39001,17 +38841,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_Array_98c254983b527011>(),
+                            ::core::mem::size_of::<__PbBulk_Array_98c254983b527011>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             [u8; 16],
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Array_98c254983b527011>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Array_98c254983b527011, v0
-                                ),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_Array_98c254983b527011, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
                         u128,
@@ -39297,14 +39137,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                         )?;
                                     callback_return_w3.reserve_exact(callback_return_w5);
                                     for callback_return_w6 in 0..callback_return_w5 {
-                                        let callback_return_w8 = callback_return_w2_reader
+                                        let callback_return_w4_fields = callback_return_w2_reader
+                                            .row(
+                                                callback_return_w4_start
+                                                    + callback_return_w6
+                                                        * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                                ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                            )?;
+                                        let callback_return_w8 = callback_return_w4_fields
                                             .read::<
                                                 i64,
                                             >(
-                                                (callback_return_w4_start
-                                                    + callback_return_w6
-                                                        * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                                    + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                                ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                             )?;
                                         #[allow(clippy::redundant_closure_call)]
                                         let callback_return_w4_element_built = (|| -> ::core::result::Result<
@@ -39599,14 +39443,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                         )?;
                                     callback_return_w3.reserve_exact(callback_return_w5);
                                     for callback_return_w6 in 0..callback_return_w5 {
-                                        let callback_return_w8 = callback_return_w2_reader
+                                        let callback_return_w4_fields = callback_return_w2_reader
+                                            .row(
+                                                callback_return_w4_start
+                                                    + callback_return_w6
+                                                        * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                                ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                            )?;
+                                        let callback_return_w8 = callback_return_w4_fields
                                             .read::<
                                                 i64,
                                             >(
-                                                (callback_return_w4_start
-                                                    + callback_return_w6
-                                                        * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                                    + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                                ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                             )?;
                                         #[allow(clippy::redundant_closure_call)]
                                         let callback_return_w4_element_built = (|| -> ::core::result::Result<
@@ -39983,14 +39831,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                             )?;
                                         callback_return_w3.reserve_exact(callback_return_w5);
                                         for callback_return_w6 in 0..callback_return_w5 {
-                                            let callback_return_w8 = callback_return_w2_reader
+                                            let callback_return_w4_fields = callback_return_w2_reader
+                                                .row(
+                                                    callback_return_w4_start
+                                                        + callback_return_w6
+                                                            * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                                    ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>(),
+                                                )?;
+                                            let callback_return_w8 = callback_return_w4_fields
                                                 .read::<
                                                     i64,
                                                 >(
-                                                    (callback_return_w4_start
-                                                        + callback_return_w6
-                                                            * ::core::mem::size_of::<__PbBulk_i64_638fef00b45d8f09>())
-                                                        + ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
+                                                    ::core::mem::offset_of!(__PbBulk_i64_638fef00b45d8f09, v0),
                                                 )?;
                                             #[allow(clippy::redundant_closure_call)]
                                             let callback_return_w4_element_built = (|| -> ::core::result::Result<
@@ -40354,31 +40206,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_554fa1d6f8692db9,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
+                        )?;
+                    let p0_w8_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v0
+                            ),
                         )?;
-                    let p0_w8_f1 = p0_w1_reader
+                    let p0_w8_f1 = p0_w3_fields
                         .read::<
                             f64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -40580,31 +40431,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                 }
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_554fa1d6f8692db9,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
+                        )?;
+                    let p0_w8_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v0
+                            ),
                         )?;
-                    let p0_w8_f1 = p0_w1_reader
+                    let p0_w8_f1 = p0_w3_fields
                         .read::<
                             f64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -40806,31 +40656,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_554fa1d6f8692db9,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
+                        )?;
+                    let p0_w8_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v0
+                            ),
                         )?;
-                    let p0_w8_f1 = p0_w1_reader
+                    let p0_w8_f1 = p0_w3_fields
                         .read::<
                             f64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_f64_554fa1d6f8692db9, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_f64_554fa1d6f8692db9, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -41151,14 +41000,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                             )?;
                         p0_w4.reserve_exact(p0_w6);
                         for p0_w7 in 0..p0_w6 {
-                            let p0_w12 = p0_w1_reader
+                            let p0_w5_fields = p0_w1_reader
+                                .row(
+                                    p0_w5_start
+                                        + p0_w7
+                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                    ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>(),
+                                )?;
+                            let p0_w12 = p0_w5_fields
                                 .read::<
                                     i64,
                                 >(
-                                    (p0_w5_start
-                                        + p0_w7
-                                            * ::core::mem::size_of::<__PbBulk_i64_cbe830243575e259>())
-                                        + ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
+                                    ::core::mem::offset_of!(__PbBulk_i64_cbe830243575e259, v0),
                                 )?;
                             #[allow(clippy::redundant_closure_call)]
                             let p0_w5_element_built = (|| -> ::core::result::Result<
@@ -41426,15 +41279,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                 }
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -41610,15 +41465,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                 }
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -42741,15 +42598,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
                         {
@@ -42919,14 +42778,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_1800d3dd3eceec6d, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>(),
+                            ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_1800d3dd3eceec6d, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -42943,14 +42804,18 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                                     )?;
                                 p0_w7.reserve_exact(p0_w9);
                                 for p0_w10 in 0..p0_w9 {
-                                    let p0_w13 = p0_w1_reader
+                                    let p0_w8_fields = p0_w1_reader
+                                        .row(
+                                            p0_w8_start
+                                                + p0_w10
+                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
+                                        )?;
+                                    let p0_w13 = p0_w8_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w8_start
-                                                + p0_w10
-                                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                                                + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
+                                            ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w8_element_built = (|| -> ::core::result::Result<
@@ -43291,14 +43156,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_963ae3ba49e0cb2b>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_963ae3ba49e0cb2b, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_963ae3ba49e0cb2b>(),
+                            ::core::mem::size_of::<__PbBulk_Range_963ae3ba49e0cb2b>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_963ae3ba49e0cb2b, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -43499,30 +43366,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                             )?;
                         p0_w4.reserve_exact(p0_w6);
                         for p0_w7 in 0..p0_w6 {
-                            let p0_w10 = p0_w1_reader
-                                .read::<
-                                    i32,
-                                >(
-                                    (p0_w5_start
+                            let p0_w5_fields = p0_w1_reader
+                                .row(
+                                    p0_w5_start
                                         + p0_w7
                                             * ::core::mem::size_of::<
                                                 __PbBulk_i32_Range_e5f8866547bdf41a,
-                                            >())
-                                        + ::core::mem::offset_of!(
-                                            __PbBulk_i32_Range_e5f8866547bdf41a, v0
-                                        ),
+                                            >(),
+                                    ::core::mem::size_of::<
+                                        __PbBulk_i32_Range_e5f8866547bdf41a,
+                                    >(),
+                                )?;
+                            let p0_w10 = p0_w5_fields
+                                .read::<
+                                    i32,
+                                >(
+                                    ::core::mem::offset_of!(
+                                        __PbBulk_i32_Range_e5f8866547bdf41a, v0
+                                    ),
                                 )?;
                             let p0_w12 = if (p0_w10) == 1 {
-                                p0_w1_reader
+                                p0_w5_fields
                                     .range(
-                                        (p0_w5_start
-                                            + p0_w7
-                                                * ::core::mem::size_of::<
-                                                    __PbBulk_i32_Range_e5f8866547bdf41a,
-                                                >())
-                                            + ::core::mem::offset_of!(
-                                                __PbBulk_i32_Range_e5f8866547bdf41a, v1
-                                            ),
+                                        ::core::mem::offset_of!(
+                                            __PbBulk_i32_Range_e5f8866547bdf41a, v1
+                                        ),
                                     )?
                             } else {
                                 None
@@ -43770,14 +43638,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w8 = p0_w1_reader
-                        .range(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_Range_e048ef6766326a01>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_Range_e048ef6766326a01, v0
-                                ),
+                                    * ::core::mem::size_of::<__PbBulk_Range_e048ef6766326a01>(),
+                            ::core::mem::size_of::<__PbBulk_Range_e048ef6766326a01>(),
+                        )?;
+                    let p0_w8 = p0_w3_fields
+                        .range(
+                            ::core::mem::offset_of!(__PbBulk_Range_e048ef6766326a01, v0),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -49704,29 +49574,28 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1param
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_1de7836fa633c010,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_Range_1de7836fa633c010>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_1de7836fa633c010,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_1de7836fa633c010, v0
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_1de7836fa633c010, v0
+                            ),
                         )?;
-                    let p0_w7_f1 = p0_w1_reader
+                    let p0_w7_f1 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_Range_1de7836fa633c010,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_Range_1de7836fa633c010, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_Range_1de7836fa633c010, v1
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -60459,57 +60328,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                         )?;
                                                                     callback_return_w4_f1.reserve_exact(callback_return_w8);
                                                                     for callback_return_w9 in 0..callback_return_w8 {
-                                                                        let callback_return_w11_f0 = callback_return_w6_reader
-                                                                            .read::<
-                                                                                i64,
-                                                                            >(
-                                                                                (callback_return_w7_start
+                                                                        let callback_return_w7_fields = callback_return_w6_reader
+                                                                            .row(
+                                                                                callback_return_w7_start
                                                                                     + callback_return_w9
                                                                                         * ::core::mem::size_of::<
                                                                                             __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                                                    ),
+                                                                                        >(),
+                                                                                ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                                                             )?;
-                                                                        let callback_return_w11_f1_some = callback_return_w6_reader
+                                                                        let callback_return_w11_f0 = callback_return_w7_fields
                                                                             .read::<
                                                                                 i64,
                                                                             >(
-                                                                                (callback_return_w7_start
-                                                                                    + callback_return_w9
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                                                                ),
                                                                             )?;
-                                                                        let callback_return_w13 = callback_return_w6_reader
+                                                                        let callback_return_w11_f1_some = callback_return_w7_fields
+                                                                            .read::<
+                                                                                i64,
+                                                                            >(
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                                                                ),
+                                                                            )?;
+                                                                        let callback_return_w13 = callback_return_w7_fields
                                                                             .read::<
                                                                                 i32,
                                                                             >(
-                                                                                (callback_return_w7_start
-                                                                                    + callback_return_w9
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                                                                ),
                                                                             )?;
-                                                                        let callback_return_w11_f3 = callback_return_w6_reader
+                                                                        let callback_return_w11_f3 = callback_return_w7_fields
                                                                             .read::<
                                                                                 i64,
                                                                             >(
-                                                                                (callback_return_w7_start
-                                                                                    + callback_return_w9
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                                                                ),
                                                                             )?;
                                                                         #[allow(clippy::redundant_closure_call)]
                                                                         let callback_return_w7_element_built = (|| -> ::core::result::Result<
@@ -61293,29 +61151,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                 )?;
                                                             callback_return_w4_f1.reserve_exact(callback_return_w8);
                                                             for callback_return_w9 in 0..callback_return_w8 {
-                                                                let callback_return_w11_f0 = callback_return_w6_reader
+                                                                let callback_return_w7_fields = callback_return_w6_reader
+                                                                    .row(
+                                                                        callback_return_w7_start
+                                                                            + callback_return_w9
+                                                                                * ::core::mem::size_of::<
+                                                                                    __PbBulk_i64_Range_0d4a0111cad6e1de,
+                                                                                >(),
+                                                                        ::core::mem::size_of::<
+                                                                            __PbBulk_i64_Range_0d4a0111cad6e1de,
+                                                                        >(),
+                                                                    )?;
+                                                                let callback_return_w11_f0 = callback_return_w7_fields
                                                                     .read::<
                                                                         i64,
                                                                     >(
-                                                                        (callback_return_w7_start
-                                                                            + callback_return_w9
-                                                                                * ::core::mem::size_of::<
-                                                                                    __PbBulk_i64_Range_0d4a0111cad6e1de,
-                                                                                >())
-                                                                            + ::core::mem::offset_of!(
-                                                                                __PbBulk_i64_Range_0d4a0111cad6e1de, v0
-                                                                            ),
+                                                                        ::core::mem::offset_of!(
+                                                                            __PbBulk_i64_Range_0d4a0111cad6e1de, v0
+                                                                        ),
                                                                     )?;
-                                                                let callback_return_w11_f1 = callback_return_w6_reader
+                                                                let callback_return_w11_f1 = callback_return_w7_fields
                                                                     .range(
-                                                                        (callback_return_w7_start
-                                                                            + callback_return_w9
-                                                                                * ::core::mem::size_of::<
-                                                                                    __PbBulk_i64_Range_0d4a0111cad6e1de,
-                                                                                >())
-                                                                            + ::core::mem::offset_of!(
-                                                                                __PbBulk_i64_Range_0d4a0111cad6e1de, v1
-                                                                            ),
+                                                                        ::core::mem::offset_of!(
+                                                                            __PbBulk_i64_Range_0d4a0111cad6e1de, v1
+                                                                        ),
                                                                     )?;
                                                                 #[allow(clippy::redundant_closure_call)]
                                                                 let callback_return_w7_element_built = (|| -> ::core::result::Result<
@@ -61741,30 +61600,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                         )?;
                                                     callback_return_w0_f2.reserve_exact(callback_return_w6);
                                                     for callback_return_w7 in 0..callback_return_w6 {
-                                                        let callback_return_w9 = callback_return_w4_reader
-                                                            .read::<
-                                                                i32,
-                                                            >(
-                                                                (callback_return_w5_start
+                                                        let callback_return_w5_fields = callback_return_w4_reader
+                                                            .row(
+                                                                callback_return_w5_start
                                                                     + callback_return_w7
                                                                         * ::core::mem::size_of::<
                                                                             __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                                        >())
-                                                                    + ::core::mem::offset_of!(
-                                                                        __PbBulk_i32_Range_1033cb21c6bf06e2, v0
-                                                                    ),
+                                                                        >(),
+                                                                ::core::mem::size_of::<
+                                                                    __PbBulk_i32_Range_1033cb21c6bf06e2,
+                                                                >(),
+                                                            )?;
+                                                        let callback_return_w9 = callback_return_w5_fields
+                                                            .read::<
+                                                                i32,
+                                                            >(
+                                                                ::core::mem::offset_of!(
+                                                                    __PbBulk_i32_Range_1033cb21c6bf06e2, v0
+                                                                ),
                                                             )?;
                                                         let callback_return_w11 = if (callback_return_w9) == 1 {
-                                                            callback_return_w4_reader
+                                                            callback_return_w5_fields
                                                                 .range(
-                                                                    (callback_return_w5_start
-                                                                        + callback_return_w7
-                                                                            * ::core::mem::size_of::<
-                                                                                __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                                            >())
-                                                                        + ::core::mem::offset_of!(
-                                                                            __PbBulk_i32_Range_1033cb21c6bf06e2, v1
-                                                                        ),
+                                                                    ::core::mem::offset_of!(
+                                                                        __PbBulk_i32_Range_1033cb21c6bf06e2, v1
+                                                                    ),
                                                                 )?
                                                         } else {
                                                             None
@@ -61791,57 +61651,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                                 )?;
                                                                             callback_return_w10.reserve_exact(callback_return_w12);
                                                                             for callback_return_w13 in 0..callback_return_w12 {
-                                                                                let callback_return_w15_f0 = callback_return_w4_reader
-                                                                                    .read::<
-                                                                                        i64,
-                                                                                    >(
-                                                                                        (callback_return_w11_start
+                                                                                let callback_return_w11_fields = callback_return_w4_reader
+                                                                                    .row(
+                                                                                        callback_return_w11_start
                                                                                             + callback_return_w13
                                                                                                 * ::core::mem::size_of::<
                                                                                                     __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                >())
-                                                                                            + ::core::mem::offset_of!(
-                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                                                            ),
+                                                                                                >(),
+                                                                                        ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                                                                     )?;
-                                                                                let callback_return_w15_f1_some = callback_return_w4_reader
+                                                                                let callback_return_w15_f0 = callback_return_w11_fields
                                                                                     .read::<
                                                                                         i64,
                                                                                     >(
-                                                                                        (callback_return_w11_start
-                                                                                            + callback_return_w13
-                                                                                                * ::core::mem::size_of::<
-                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                >())
-                                                                                            + ::core::mem::offset_of!(
-                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                                                            ),
+                                                                                        ::core::mem::offset_of!(
+                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                                                                        ),
                                                                                     )?;
-                                                                                let callback_return_w17 = callback_return_w4_reader
+                                                                                let callback_return_w15_f1_some = callback_return_w11_fields
+                                                                                    .read::<
+                                                                                        i64,
+                                                                                    >(
+                                                                                        ::core::mem::offset_of!(
+                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                                                                        ),
+                                                                                    )?;
+                                                                                let callback_return_w17 = callback_return_w11_fields
                                                                                     .read::<
                                                                                         i32,
                                                                                     >(
-                                                                                        (callback_return_w11_start
-                                                                                            + callback_return_w13
-                                                                                                * ::core::mem::size_of::<
-                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                >())
-                                                                                            + ::core::mem::offset_of!(
-                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                                                            ),
+                                                                                        ::core::mem::offset_of!(
+                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                                                                        ),
                                                                                     )?;
-                                                                                let callback_return_w15_f3 = callback_return_w4_reader
+                                                                                let callback_return_w15_f3 = callback_return_w11_fields
                                                                                     .read::<
                                                                                         i64,
                                                                                     >(
-                                                                                        (callback_return_w11_start
-                                                                                            + callback_return_w13
-                                                                                                * ::core::mem::size_of::<
-                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                >())
-                                                                                            + ::core::mem::offset_of!(
-                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                                                            ),
+                                                                                        ::core::mem::offset_of!(
+                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                                                                        ),
                                                                                     )?;
                                                                                 #[allow(clippy::redundant_closure_call)]
                                                                                 let callback_return_w11_element_built = (|| -> ::core::result::Result<
@@ -62972,79 +62821,58 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
-                        .read::<
-                            i64,
-                        >(
-                            (p0_w3_start
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
                                 + p0_w5
                                     * ::core::mem::size_of::<
                                         __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v0
-                                ),
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i64_d54b28f5270f2e89>(),
                         )?;
-                    let p0_w7_f1 = p0_w1_reader
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v1
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v0
+                            ),
                         )?;
-                    let p0_w8 = p0_w1_reader
+                    let p0_w7_f1 = p0_w3_fields
+                        .read::<
+                            i64,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v1
+                            ),
+                        )?;
+                    let p0_w8 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v2
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v2
+                            ),
                         )?;
-                    let p0_w22 = p0_w1_reader
+                    let p0_w22 = p0_w3_fields
                         .read::<
                             i32,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v3
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v3
+                            ),
                         )?;
-                    let p0_w23 = p0_w1_reader
+                    let p0_w23 = p0_w3_fields
                         .range(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v4
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v4
+                            ),
                         )?;
-                    let p0_w7_f5 = p0_w1_reader
+                    let p0_w7_f5 = p0_w3_fields
                         .read::<
                             i64,
                         >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_d54b28f5270f2e89,
-                                    >())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_i64_i64_d54b28f5270f2e89, v5
-                                ),
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i64_d54b28f5270f2e89, v5
+                            ),
                         )?;
                     #[allow(clippy::redundant_closure_call)]
                     let p0_w3_element_built = (|| -> ::core::result::Result<
@@ -63093,30 +62921,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     )?;
                                 p0_w6_f2.reserve_exact(p0_w9);
                                 for p0_w10 in 0..p0_w9 {
-                                    let p0_w12 = p0_w1_reader
-                                        .read::<
-                                            i32,
-                                        >(
-                                            (p0_w8_start
+                                    let p0_w8_fields = p0_w1_reader
+                                        .row(
+                                            p0_w8_start
                                                 + p0_w10
                                                     * ::core::mem::size_of::<
                                                         __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i32_Range_1033cb21c6bf06e2, v0
-                                                ),
+                                                    >(),
+                                            ::core::mem::size_of::<
+                                                __PbBulk_i32_Range_1033cb21c6bf06e2,
+                                            >(),
+                                        )?;
+                                    let p0_w12 = p0_w8_fields
+                                        .read::<
+                                            i32,
+                                        >(
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i32_Range_1033cb21c6bf06e2, v0
+                                            ),
                                         )?;
                                     let p0_w14 = if (p0_w12) == 1 {
-                                        p0_w1_reader
+                                        p0_w8_fields
                                             .range(
-                                                (p0_w8_start
-                                                    + p0_w10
-                                                        * ::core::mem::size_of::<
-                                                            __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                        >())
-                                                    + ::core::mem::offset_of!(
-                                                        __PbBulk_i32_Range_1033cb21c6bf06e2, v1
-                                                    ),
+                                                ::core::mem::offset_of!(
+                                                    __PbBulk_i32_Range_1033cb21c6bf06e2, v1
+                                                ),
                                             )?
                                     } else {
                                         None
@@ -63141,57 +62970,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                             )?;
                                                         p0_w13.reserve_exact(p0_w15);
                                                         for p0_w16 in 0..p0_w15 {
-                                                            let p0_w18_f0 = p0_w1_reader
-                                                                .read::<
-                                                                    i64,
-                                                                >(
-                                                                    (p0_w14_start
+                                                            let p0_w14_fields = p0_w1_reader
+                                                                .row(
+                                                                    p0_w14_start
                                                                         + p0_w16
                                                                             * ::core::mem::size_of::<
                                                                                 __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                            >())
-                                                                        + ::core::mem::offset_of!(
-                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                                        ),
+                                                                            >(),
+                                                                    ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                                                 )?;
-                                                            let p0_w18_f1_some = p0_w1_reader
+                                                            let p0_w18_f0 = p0_w14_fields
                                                                 .read::<
                                                                     i64,
                                                                 >(
-                                                                    (p0_w14_start
-                                                                        + p0_w16
-                                                                            * ::core::mem::size_of::<
-                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                            >())
-                                                                        + ::core::mem::offset_of!(
-                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                                        ),
+                                                                    ::core::mem::offset_of!(
+                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                                                    ),
                                                                 )?;
-                                                            let p0_w20 = p0_w1_reader
+                                                            let p0_w18_f1_some = p0_w14_fields
+                                                                .read::<
+                                                                    i64,
+                                                                >(
+                                                                    ::core::mem::offset_of!(
+                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                                                    ),
+                                                                )?;
+                                                            let p0_w20 = p0_w14_fields
                                                                 .read::<
                                                                     i32,
                                                                 >(
-                                                                    (p0_w14_start
-                                                                        + p0_w16
-                                                                            * ::core::mem::size_of::<
-                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                            >())
-                                                                        + ::core::mem::offset_of!(
-                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                                        ),
+                                                                    ::core::mem::offset_of!(
+                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                                                    ),
                                                                 )?;
-                                                            let p0_w18_f3 = p0_w1_reader
+                                                            let p0_w18_f3 = p0_w14_fields
                                                                 .read::<
                                                                     i64,
                                                                 >(
-                                                                    (p0_w14_start
-                                                                        + p0_w16
-                                                                            * ::core::mem::size_of::<
-                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                            >())
-                                                                        + ::core::mem::offset_of!(
-                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                                        ),
+                                                                    ::core::mem::offset_of!(
+                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                                                    ),
                                                                 )?;
                                                             #[allow(clippy::redundant_closure_call)]
                                                             let p0_w14_element_built = (|| -> ::core::result::Result<
@@ -63326,57 +63144,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     )?;
                                 p0_w6_f4.reserve_exact(p0_w24);
                                 for p0_w25 in 0..p0_w24 {
-                                    let p0_w27_f0 = p0_w1_reader
-                                        .read::<
-                                            i64,
-                                        >(
-                                            (p0_w23_start
+                                    let p0_w23_fields = p0_w1_reader
+                                        .row(
+                                            p0_w23_start
                                                 + p0_w25
                                                     * ::core::mem::size_of::<
                                                         __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                ),
+                                                    >(),
+                                            ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                         )?;
-                                    let p0_w27_f1_some = p0_w1_reader
+                                    let p0_w27_f0 = p0_w23_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w23_start
-                                                + p0_w25
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                            ),
                                         )?;
-                                    let p0_w29 = p0_w1_reader
+                                    let p0_w27_f1_some = p0_w23_fields
+                                        .read::<
+                                            i64,
+                                        >(
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                            ),
+                                        )?;
+                                    let p0_w29 = p0_w23_fields
                                         .read::<
                                             i32,
                                         >(
-                                            (p0_w23_start
-                                                + p0_w25
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                            ),
                                         )?;
-                                    let p0_w27_f3 = p0_w1_reader
+                                    let p0_w27_f3 = p0_w23_fields
                                         .read::<
                                             i64,
                                         >(
-                                            (p0_w23_start
-                                                + p0_w25
-                                                    * ::core::mem::size_of::<
-                                                        __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                    >())
-                                                + ::core::mem::offset_of!(
-                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                ),
+                                            ::core::mem::offset_of!(
+                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                            ),
                                         )?;
                                     #[allow(clippy::redundant_closure_call)]
                                     let p0_w23_element_built = (|| -> ::core::result::Result<
@@ -64299,30 +64106,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                         )?;
                                                                     callback_return_w4_f2.reserve_exact(callback_return_w10);
                                                                     for callback_return_w11 in 0..callback_return_w10 {
-                                                                        let callback_return_w13 = callback_return_w8_reader
-                                                                            .read::<
-                                                                                i32,
-                                                                            >(
-                                                                                (callback_return_w9_start
+                                                                        let callback_return_w9_fields = callback_return_w8_reader
+                                                                            .row(
+                                                                                callback_return_w9_start
                                                                                     + callback_return_w11
                                                                                         * ::core::mem::size_of::<
                                                                                             __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i32_Range_1033cb21c6bf06e2, v0
-                                                                                    ),
+                                                                                        >(),
+                                                                                ::core::mem::size_of::<
+                                                                                    __PbBulk_i32_Range_1033cb21c6bf06e2,
+                                                                                >(),
+                                                                            )?;
+                                                                        let callback_return_w13 = callback_return_w9_fields
+                                                                            .read::<
+                                                                                i32,
+                                                                            >(
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i32_Range_1033cb21c6bf06e2, v0
+                                                                                ),
                                                                             )?;
                                                                         let callback_return_w15 = if (callback_return_w13) == 1 {
-                                                                            callback_return_w8_reader
+                                                                            callback_return_w9_fields
                                                                                 .range(
-                                                                                    (callback_return_w9_start
-                                                                                        + callback_return_w11
-                                                                                            * ::core::mem::size_of::<
-                                                                                                __PbBulk_i32_Range_1033cb21c6bf06e2,
-                                                                                            >())
-                                                                                        + ::core::mem::offset_of!(
-                                                                                            __PbBulk_i32_Range_1033cb21c6bf06e2, v1
-                                                                                        ),
+                                                                                    ::core::mem::offset_of!(
+                                                                                        __PbBulk_i32_Range_1033cb21c6bf06e2, v1
+                                                                                    ),
                                                                                 )?
                                                                         } else {
                                                                             None
@@ -64350,57 +64158,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                                                 )?;
                                                                                             callback_return_w14.reserve_exact(callback_return_w16);
                                                                                             for callback_return_w17 in 0..callback_return_w16 {
-                                                                                                let callback_return_w19_f0 = callback_return_w8_reader
-                                                                                                    .read::<
-                                                                                                        i64,
-                                                                                                    >(
-                                                                                                        (callback_return_w15_start
+                                                                                                let callback_return_w15_fields = callback_return_w8_reader
+                                                                                                    .row(
+                                                                                                        callback_return_w15_start
                                                                                                             + callback_return_w17
                                                                                                                 * ::core::mem::size_of::<
                                                                                                                     __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                                >())
-                                                                                                            + ::core::mem::offset_of!(
-                                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                                                                            ),
+                                                                                                                >(),
+                                                                                                        ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                                                                                     )?;
-                                                                                                let callback_return_w19_f1_some = callback_return_w8_reader
+                                                                                                let callback_return_w19_f0 = callback_return_w15_fields
                                                                                                     .read::<
                                                                                                         i64,
                                                                                                     >(
-                                                                                                        (callback_return_w15_start
-                                                                                                            + callback_return_w17
-                                                                                                                * ::core::mem::size_of::<
-                                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                                >())
-                                                                                                            + ::core::mem::offset_of!(
-                                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                                                                            ),
+                                                                                                        ::core::mem::offset_of!(
+                                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                                                                                        ),
                                                                                                     )?;
-                                                                                                let callback_return_w21 = callback_return_w8_reader
+                                                                                                let callback_return_w19_f1_some = callback_return_w15_fields
+                                                                                                    .read::<
+                                                                                                        i64,
+                                                                                                    >(
+                                                                                                        ::core::mem::offset_of!(
+                                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                                                                                        ),
+                                                                                                    )?;
+                                                                                                let callback_return_w21 = callback_return_w15_fields
                                                                                                     .read::<
                                                                                                         i32,
                                                                                                     >(
-                                                                                                        (callback_return_w15_start
-                                                                                                            + callback_return_w17
-                                                                                                                * ::core::mem::size_of::<
-                                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                                >())
-                                                                                                            + ::core::mem::offset_of!(
-                                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                                                                            ),
+                                                                                                        ::core::mem::offset_of!(
+                                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                                                                                        ),
                                                                                                     )?;
-                                                                                                let callback_return_w19_f3 = callback_return_w8_reader
+                                                                                                let callback_return_w19_f3 = callback_return_w15_fields
                                                                                                     .read::<
                                                                                                         i64,
                                                                                                     >(
-                                                                                                        (callback_return_w15_start
-                                                                                                            + callback_return_w17
-                                                                                                                * ::core::mem::size_of::<
-                                                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                                                >())
-                                                                                                            + ::core::mem::offset_of!(
-                                                                                                                __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                                                                            ),
+                                                                                                        ::core::mem::offset_of!(
+                                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                                                                                        ),
                                                                                                     )?;
                                                                                                 #[allow(clippy::redundant_closure_call)]
                                                                                                 let callback_return_w15_element_built = (|| -> ::core::result::Result<
@@ -64579,57 +64376,46 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                                         )?;
                                                                     callback_return_w4_f4.reserve_exact(callback_return_w26);
                                                                     for callback_return_w27 in 0..callback_return_w26 {
-                                                                        let callback_return_w29_f0 = callback_return_w24_reader
-                                                                            .read::<
-                                                                                i64,
-                                                                            >(
-                                                                                (callback_return_w25_start
+                                                                        let callback_return_w25_fields = callback_return_w24_reader
+                                                                            .row(
+                                                                                callback_return_w25_start
                                                                                     + callback_return_w27
                                                                                         * ::core::mem::size_of::<
                                                                                             __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v0
-                                                                                    ),
+                                                                                        >(),
+                                                                                ::core::mem::size_of::<__PbBulk_i64_i64_3f18e0d568ad44e3>(),
                                                                             )?;
-                                                                        let callback_return_w29_f1_some = callback_return_w24_reader
+                                                                        let callback_return_w29_f0 = callback_return_w25_fields
                                                                             .read::<
                                                                                 i64,
                                                                             >(
-                                                                                (callback_return_w25_start
-                                                                                    + callback_return_w27
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v1
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v0
+                                                                                ),
                                                                             )?;
-                                                                        let callback_return_w31 = callback_return_w24_reader
+                                                                        let callback_return_w29_f1_some = callback_return_w25_fields
+                                                                            .read::<
+                                                                                i64,
+                                                                            >(
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v1
+                                                                                ),
+                                                                            )?;
+                                                                        let callback_return_w31 = callback_return_w25_fields
                                                                             .read::<
                                                                                 i32,
                                                                             >(
-                                                                                (callback_return_w25_start
-                                                                                    + callback_return_w27
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v2
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v2
+                                                                                ),
                                                                             )?;
-                                                                        let callback_return_w29_f3 = callback_return_w24_reader
+                                                                        let callback_return_w29_f3 = callback_return_w25_fields
                                                                             .read::<
                                                                                 i64,
                                                                             >(
-                                                                                (callback_return_w25_start
-                                                                                    + callback_return_w27
-                                                                                        * ::core::mem::size_of::<
-                                                                                            __PbBulk_i64_i64_3f18e0d568ad44e3,
-                                                                                        >())
-                                                                                    + ::core::mem::offset_of!(
-                                                                                        __PbBulk_i64_i64_3f18e0d568ad44e3, v3
-                                                                                    ),
+                                                                                ::core::mem::offset_of!(
+                                                                                    __PbBulk_i64_i64_3f18e0d568ad44e3, v3
+                                                                                ),
                                                                             )?;
                                                                         #[allow(clippy::redundant_closure_call)]
                                                                         let callback_return_w25_element_built = (|| -> ::core::result::Result<
@@ -97841,114 +97627,53 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                            ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             u8,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v0
-                                ),
-                        )?;
-                    let p0_w7_f1 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v0))?;
+                    let p0_w7_f1 = p0_w3_fields
                         .read::<
                             i8,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v1
-                                ),
-                        )?;
-                    let p0_w7_f2 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v1))?;
+                    let p0_w7_f2 = p0_w3_fields
                         .read::<
                             i16,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v2
-                                ),
-                        )?;
-                    let p0_w7_f3 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v2))?;
+                    let p0_w7_f3 = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v3
-                                ),
-                        )?;
-                    let p0_w7_f4 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v3))?;
+                    let p0_w7_f4 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v4
-                                ),
-                        )?;
-                    let p0_w7_f5 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v4))?;
+                    let p0_w7_f5 = p0_w3_fields
                         .read::<
                             f32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v5
-                                ),
-                        )?;
-                    let p0_w7_f6 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v5))?;
+                    let p0_w7_f6 = p0_w3_fields
                         .read::<
                             f64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v6
-                                ),
-                        )?;
-                    let p0_w7_f7 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v6))?;
+                    let p0_w7_f7 = p0_w3_fields
                         .read::<
                             [u8; 16],
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v7
-                                ),
-                        )?;
-                    let p0_w7_f8_present = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v7))?;
+                    let p0_w7_f8_present = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v8
-                                ),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v8))?;
                     let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_u8_i8_16c9028899446031, v9
-                                    ),
+                                ::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v9),
                             )?
                     } else {
                         None
@@ -126999,114 +126724,53 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bindi
                     )?;
                 p0_w2.reserve_exact(p0_w4);
                 for p0_w5 in 0..p0_w4 {
-                    let p0_w7_f0 = p0_w1_reader
+                    let p0_w3_fields = p0_w1_reader
+                        .row(
+                            p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                            ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                        )?;
+                    let p0_w7_f0 = p0_w3_fields
                         .read::<
                             u8,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v0
-                                ),
-                        )?;
-                    let p0_w7_f1 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v0))?;
+                    let p0_w7_f1 = p0_w3_fields
                         .read::<
                             i8,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v1
-                                ),
-                        )?;
-                    let p0_w7_f2 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v1))?;
+                    let p0_w7_f2 = p0_w3_fields
                         .read::<
                             i16,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v2
-                                ),
-                        )?;
-                    let p0_w7_f3 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v2))?;
+                    let p0_w7_f3 = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v3
-                                ),
-                        )?;
-                    let p0_w7_f4 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v3))?;
+                    let p0_w7_f4 = p0_w3_fields
                         .read::<
                             i64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v4
-                                ),
-                        )?;
-                    let p0_w7_f5 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v4))?;
+                    let p0_w7_f5 = p0_w3_fields
                         .read::<
                             f32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v5
-                                ),
-                        )?;
-                    let p0_w7_f6 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v5))?;
+                    let p0_w7_f6 = p0_w3_fields
                         .read::<
                             f64,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v6
-                                ),
-                        )?;
-                    let p0_w7_f7 = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v6))?;
+                    let p0_w7_f7 = p0_w3_fields
                         .read::<
                             [u8; 16],
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v7
-                                ),
-                        )?;
-                    let p0_w7_f8_present = p0_w1_reader
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v7))?;
+                    let p0_w7_f8_present = p0_w3_fields
                         .read::<
                             i32,
-                        >(
-                            (p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                + ::core::mem::offset_of!(
-                                    __PbBulk_u8_i8_16c9028899446031, v8
-                                ),
-                        )?;
+                        >(::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v8))?;
                     let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
-                        p0_w1_reader
+                        p0_w3_fields
                             .range(
-                                (p0_w3_start
-                                    + p0_w5
-                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
-                                    + ::core::mem::offset_of!(
-                                        __PbBulk_u8_i8_16c9028899446031, v9
-                                    ),
+                                ::core::mem::offset_of!(__PbBulk_u8_i8_16c9028899446031, v9),
                             )?
                     } else {
                         None

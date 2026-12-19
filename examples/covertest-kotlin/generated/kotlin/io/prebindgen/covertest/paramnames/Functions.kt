@@ -96,7 +96,7 @@ val nativeResult = try { run { run { val nativeArgument0 = try { `value`.p0_w1 }
 
 public fun parameterRecords(items: kotlin.collections.List<io.prebindgen.covertest.paramnames.WireNamedFields>, onError: io.prebindgen.covertest.JniErrorHandler<kotlin.collections.List<io.prebindgen.covertest.paramnames.WireNamedFields>> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<io.prebindgen.covertest.paramnames.WireNamedFields> = run {
     val p0_w3_elements = try { if (true) items?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r770a3fc76f5123be.size)
+val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r770a3fc76f5123be.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.r1de7836fa633c010)
 val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r770a3fc76f5123be.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.r1de7836fa633c010)
