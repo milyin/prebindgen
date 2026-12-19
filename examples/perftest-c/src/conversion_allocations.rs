@@ -820,7 +820,7 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
     let (sizes, calls): (&[usize], usize) = if cfg!(miri) {
         (&[0, 1, 64], 3)
     } else {
-        (&[0, 1, 65536], 1000)
+        (&[0, 1, 16, 128, 129, 65536], 1000)
     };
     for &n in sizes {
         let values = (0..n).map(|i| i as i64 + 7).collect::<Vec<_>>();
@@ -862,7 +862,7 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
         });
         assert_eq!(count, 0, "{n} elements");
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
-        // An explicit temporary owns its allocation until the source call returns.
+        // Explicit copies have their own address even when they fit on the stack.
         let rows = (0..n)
             .map(|i| __PbRow_shared_input_copy_p0_w2 { v0: i as i64 + 7 })
             .collect::<Vec<_>>();
@@ -877,10 +877,11 @@ fn shared_input_views_preserve_foreign_addresses_without_allocations() {
                 }
             }
         });
-        assert_eq!(count, if n == 0 { 0 } else { calls });
+        let heap_calls = if n > 128 { calls } else { 0 };
+        assert_eq!(count, heap_calls);
         assert_eq!(
             ALLOCATED_BYTES.with(Cell::get),
-            n * std::mem::size_of::<i64>() * calls
+            n * std::mem::size_of::<i64>() * heap_calls
         );
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
     }
@@ -953,5 +954,61 @@ fn shared_input_native_owners_and_nested_slice_constructors_avoid_copies() {
             2 * std::mem::size_of::<perftest_flat::SharedInputRow>() * calls
         );
         assert_eq!(REALLOCATIONS.with(Cell::get), 0);
+    }
+}
+
+#[test]
+fn storage_getters_keep_independent_results_within_the_clone_budget() {
+    use super::*;
+    unsafe {
+        let storage = perftest_storage_new();
+        let mut rows = __PbRows {
+            data: core::ptr::null(),
+            len: 0,
+        };
+        let (mut id, mut seq, mut value, mut flag) = (0, 0, 0.0, 0);
+        let mut single = || perftest_storage_get(storage, &mut id, &mut seq, &mut value, &mut flag);
+        assert_eq!(
+            allocations(|| {
+                assert_eq!(single(), 0);
+                assert_eq!(perftest_storage_get_vec(storage, &mut rows), 0);
+            }),
+            0
+        );
+
+        let input = std::array::from_fn::<_, 16, _>(|i| __PbRow_storage_put_slice_p1_w2 {
+            v0: i as i64 + 7,
+            v1: -(i as i32),
+            v2: i as f64 + 0.25,
+            v3: (i % 2) as u8,
+        });
+        perftest_storage_put_slice(
+            storage,
+            __PbRows {
+                data: input.as_ptr().cast(),
+                len: input.len(),
+            },
+        );
+        assert_eq!(allocations(|| assert_eq!(single(), 1)), 0);
+        assert_eq!(
+            allocations(|| assert_eq!(perftest_storage_get_vec(storage, &mut rows), 1)),
+            1
+        );
+        assert_eq!(REALLOCATIONS.with(Cell::get), 0);
+        perftest_drop_storage(storage);
+
+        assert_eq!((id, seq, value, flag), (7, 0, 0.25, 0));
+        assert_eq!(rows.len, input.len());
+        let output = core::slice::from_raw_parts(
+            rows.data.cast::<__PbRow_storage_get_vec_ret_w2>(),
+            rows.len,
+        );
+        for (src, dst) in input.iter().zip(output) {
+            assert_eq!(
+                (src.v0, src.v1, src.v2, src.v3),
+                (dst.v0, dst.v1, dst.v2, dst.v3)
+            );
+        }
+        perftest_storage_get_vec_ret_w2_rows_free(rows);
     }
 }

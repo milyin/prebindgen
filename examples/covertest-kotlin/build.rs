@@ -1369,6 +1369,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .package(package!("collections").class(data_class!(Payload))
             .class(data_class!(SequenceScalars))
             .fun(fun!(collection_scalars).callback_return())
+            // Keep the raw object-row validation probes on an explicit ordinary binding.
+            .fun(fun!(collection_scalars).name("collectionScalarsBoxed")
+                .expand_param("values", expand_param!(SequenceScalars).variant_self()))
             .fun(fun!(collection_u128).callback_return())
             .fun(fun!(collection_construct_all).expand_param("values",expand_param!(CollectionItem).variant(fun!(collection_construct))))
 .fun(fun!(collection_make_items).expand_return(expand_return!(CollectionItem).fields_into(fields!(collection_item_into))))
@@ -1734,14 +1737,11 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .method(fun!(stamp_nanos)),
                 )
 */
-                // `BlobValue` is the array-backed EQUALITY probe: a raw-bytes
-                // field beside a scalar, plus a nested data class. Both compare
-                // by identity in Kotlin unless the binding says otherwise.
-                /* Unsupported: direct jobject input is not available yet.
-.class(data_class!(BlobValue).jobject_input())
-*/
                 // Value records cross as fields and are reconstructed automatically.
                 .class(data_class!(BlobValue))
+                .class(data_class!(ChunkList))
+                .class(data_class!(ChunkScores))
+                .class(data_class!(ChunkGroups))
                 .class(data_class!(Stamp))
                 // Fixed-size arrays of every JNI-primitive element.
                 /* Unsupported: this class kind or its binding is not available yet.
@@ -2170,7 +2170,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(unsigned_series))
 */
-                .fun(fun!(blob_value_new))
+                .fun(fun!(blob_value_with_chunks).name("blobValueNew"))
+                .fun(fun!(chunk_list_echo))
                 .fun(fun!(blob_value_echo))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(arrays_echo))

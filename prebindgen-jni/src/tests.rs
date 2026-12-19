@@ -669,6 +669,72 @@ fn data_classes_resolve_forward_declarations_and_keep_overrides() {
 }
 
 #[test]
+fn data_class_byte_lists_enable_content_operators_without_direct_bytes() {
+    let generated = JniGen::builder()
+        .flat(flat(
+            "pub struct Batch {
+                 pub chunks: Vec<Vec<u8>>, pub score: f64, pub f: Option<f32>,
+                 pub d: Option<f64>, pub kotlin: i32, pub names: Vec<String>
+             }
+             pub struct Names { pub names: Vec<String> }",
+        ))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Batch))
+                .class(data_class!(Names)),
+        )
+        .build()
+        .unwrap();
+    let batch = &generated.kotlin["test/Batch.kt"];
+    for expression in [
+        "this.chunks.size == other.chunks.size",
+        ".contentEquals(",
+        "this.chunks.fold(1)",
+        ".contentHashCode()",
+        "this.chunks.joinToString(",
+        ".contentToString()",
+        "this.score.compareTo(other.score) == 0",
+        "this.f?.equals(other.f)",
+        "this.d?.equals(other.d)",
+        "other.chunks.iterator().let",
+        "this.names == other.names",
+        "this.names.hashCode()",
+    ] {
+        assert!(
+            batch.contains(expression),
+            "{expression} missing in {batch}"
+        );
+    }
+    assert!(!generated.kotlin["test/Names.kt"].contains("override fun"));
+}
+
+#[test]
+fn data_class_selector_validates_receiver_before_list_snapshot() {
+    let generated = JniGen::builder()
+        .flat(flat(
+            "pub struct Batch { pub chunks: Vec<Vec<u8>> }
+             pub fn empty() -> Batch {}
+             pub fn choose(value: Batch) -> Batch {}",
+        ))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Batch))
+                .fun(fun!(choose).expand_param(
+                    "value",
+                    expand_param!(Batch).variant_self().variant(fun!(empty)),
+                )),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    let snapshot = "if (valueVariant == 0) test.InputValidation.value { \
+                    requireNotNull(valueVariant0) }.chunks?.toList()";
+    assert!(functions.contains(snapshot), "{functions}");
+}
+
+#[test]
 fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
     let source = syn::parse_file(
         "pub const WIDTH: usize = 16;
@@ -2980,7 +3046,7 @@ fn bulk_result(model: &JniBindings, name: &str) -> bool {
 }
 
 #[test]
-fn automatic_bulk_collection_outputs_keep_inputs_and_direct_buffers_ordinary() {
+fn automatic_bulk_collections_pack_record_inputs_and_keep_direct_buffers_ordinary() {
     let source = "pub struct Row { pub x:i64, pub y:f64 } pub struct TextRow { pub n:i64, pub text:String } pub struct BytesRow { pub n:i64, pub bytes:Vec<u8> } pub type Handle=String; pub fn numbers()->Vec<i64>{} pub fn rows()->Vec<Row>{} pub fn optional()->Option<Vec<Row>>{} pub fn array()->[Row;2]{} pub fn single()->Row{} pub fn bytes()->Vec<u8>{} pub fn texts()->Vec<TextRow>{} pub fn payloads()->Vec<BytesRow>{} pub fn handles()->Vec<Handle>{} pub fn echo(value:Vec<Row>)->Vec<Row>{}";
     let model = JniGen::builder()
         .flat(flat(source))
@@ -3016,10 +3082,64 @@ fn automatic_bulk_collection_outputs_keep_inputs_and_direct_buffers_ordinary() {
     assert!(matches!(
         input.input_node(),
         prebindgen_conversions::WireNode::Container {
-            meta: JniInputWireContainer::KList,
+            meta: JniInputWireContainer::BulkFrame,
             ..
         }
     ));
+}
+
+#[test]
+fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
+    use std::fmt::Write;
+
+    let mut extra = String::new();
+    for i in 0..127 {
+        write!(extra, ", n{i}: i64").unwrap();
+    }
+    let source = format!(
+        "pub struct Row {{ pub n:i64, pub label:Option<String> }}
+        pub fn take(values:Vec<Row>){{}}
+        pub fn plain(values:Vec<Row>){{}}
+        pub fn wide(values:Vec<Row>{extra}){{}}"
+    );
+    let builder = || {
+        JniGen::builder()
+            .flat(flat(&source))
+            .set_package_prefix("test")
+            .package(
+                package!()
+                    .class(data_class!(Row))
+                    .fun(fun!(take))
+                    .fun(fun!(plain).expand_param("values", expand_param!(Row).variant_self()))
+                    .fun(fun!(wide)),
+            )
+    };
+    let packed = |model: &JniBindings, name: &str| {
+        let input = model.function(name).unwrap().input_conversions().unwrap()[0];
+        matches!(
+            input.input_node(),
+            prebindgen_conversions::WireNode::Container {
+                meta: JniInputWireContainer::BulkFrame,
+                ..
+            }
+        )
+    };
+    let model = builder().prepare().unwrap();
+    assert!(packed(&model, "take"));
+    assert!(!packed(&model, "plain"));
+    assert!(!packed(&model, "wide"));
+    generate(&model).unwrap();
+    let ordinary_outputs = builder()
+        .set_bulk_collection_outputs(false)
+        .prepare()
+        .unwrap();
+    assert!(packed(&ordinary_outputs, "take"));
+    assert!(!packed(&ordinary_outputs, "plain"));
+    let explicit = builder()
+        .expand(expand_param!(Row).variant_self())
+        .prepare()
+        .unwrap();
+    assert!(!packed(&explicit, "take"));
 }
 
 #[test]

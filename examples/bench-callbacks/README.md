@@ -1,5 +1,8 @@
 # JNI call and callback benchmark
 
+See [record list measurements](list-results.md) for the three-build comparison,
+including the `--directions` input and output controls.
+
 Run from any directory with Cargo, a JDK and Kotlin 2.1 available:
 
 ```sh

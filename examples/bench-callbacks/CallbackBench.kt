@@ -46,12 +46,25 @@ private fun callbacks(count: Long, warmup: Int, batches: Int) {
 
 private const val WIDTH = 16
 
-private fun calls(count: Int, warmup: Int, batches: Int) {
+private fun calls(count: Int, warmup: Int, batches: Int, directions: Boolean = false) {
     require(count >= WIDTH && count % WIDTH == 0)
     val rows = List(WIDTH) { i -> Payload(1000L + i, i, i + 0.5, i % 2 == 0, null) }
     val labeled = rows.map { it.copy(label = "payload-${it.id}") }
     // Inputs live across iterations. Check and discard each returned value before the next call.
-    val cases = listOf(
+    val cases = if (directions) listOf(
+        "batchInNull" to { measureNanoTime {
+            repeat(count / WIDTH) { check(takeBatch(rows, ::fail) == WIDTH.toLong()) }
+        } },
+        "batchInString" to { measureNanoTime {
+            repeat(count / WIDTH) { check(takeBatch(labeled, ::fail) == WIDTH.toLong()) }
+        } },
+        "batchOutNull" to { measureNanoTime {
+            repeat(count / WIDTH) { check(makeBatch(false, ::fail) == rows) }
+        } },
+        "batchOutString" to { measureNanoTime {
+            repeat(count / WIDTH) { check(makeBatch(true, ::fail) == labeled) }
+        } },
+    ) else listOf(
         "echo" to { measureNanoTime {
             repeat(count) { check(echoScalar(it.toLong(), ::fail) == it.toLong()) }
         } },
@@ -83,12 +96,14 @@ fun main(args: Array<String>) {
         checkOwnership()
         callbacks(256, 1, 1)
         calls(256, 1, 1)
+        calls(256, 1, 1, directions = true)
         println("CHECK OK")
         return
     }
     val warmup = args[1].toInt()
     val batches = args[2].toInt()
-    if (args.getOrNull(3) == "calls") calls(args[0].toInt(), warmup, batches)
+    if (args.getOrNull(3) == "directions") calls(args[0].toInt(), warmup, batches, directions = true)
+    else if (args.getOrNull(3) == "calls") calls(args[0].toInt(), warmup, batches)
     else callbacks(args[0].toLong(), warmup, batches)
     println("SINK,$sink")
 }

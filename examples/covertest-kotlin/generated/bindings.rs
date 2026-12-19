@@ -26451,7 +26451,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1defau
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> ::prebindgen_jni_runtime::jni::sys::jobject {
     #[allow(unused_mut)]
@@ -26461,81 +26462,91 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1defau
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let mut p0_w0: Vec<perftest_flat::DefaultBulkRow> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_d59a56236bfd5111>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_d59a56236bfd5111, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::DefaultBulkRow> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            10i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        2usize,
+                        ::core::mem::size_of::<__PbBulk_i64_f64_1962afe2ac010549>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        0usize,
-                    );
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_f64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_1962afe2ac010549,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_f64_1962afe2ac010549, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_f64_1962afe2ac010549,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_f64_1962afe2ac010549, v1
+                                ),
+                        )?;
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::DefaultBulkRow,
                         String,
                     > {
                         {
-                            let p0_w4_f0: i64 = ::core::convert::Into::into(
-                                *p0_w5_f0.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: f64 = ::core::convert::Into::into(
-                                *p0_w5_f1.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4: perftest_flat::DefaultBulkRow = perftest_flat::DefaultBulkRow {
-                                number: p0_w4_field_0,
-                                fraction: p0_w4_field_1,
+                            let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: f64 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6: perftest_flat::DefaultBulkRow = perftest_flat::DefaultBulkRow {
+                                number: p0_w6_field_0,
+                                fraction: p0_w6_field_1,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let source_value = perftest_flat::default_bulk_echo(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
                 ::core::mem::size_of::<__PbBulk_Range_d59a56236bfd5111>(),
@@ -49651,7 +49662,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1param
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> ::prebindgen_jni_runtime::jni::sys::jobject {
     #[allow(unused_mut)]
@@ -49661,84 +49673,96 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1param
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let mut p0_w0: Vec<perftest_flat::WireNamedFields> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_770a3fc76f5123be>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_770a3fc76f5123be, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::WireNamedFields> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            10i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        2usize,
+                        ::core::mem::size_of::<__PbBulk_i64_Range_1de7836fa633c010>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        0usize,
-                    );
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_text(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_1de7836fa633c010,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_Range_1de7836fa633c010, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .range(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_Range_1de7836fa633c010,
+                                    >())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i64_Range_1de7836fa633c010, v1
+                                ),
+                        )?;
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::WireNamedFields,
                         String,
                     > {
                         {
-                            let p0_w4_f0: i64 = ::core::convert::Into::into(
-                                *p0_w5_f0.as_ref().map_err(|e| e.clone())?,
+                            let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: String = ::core::convert::Into::into(
+                                ::core::str::from_utf8(
+                                        p0_w1_reader
+                                            .buffer_range(p0_w7_f1)?
+                                            .ok_or("null bulk text")?,
+                                    )
+                                    .map_err(|_| "invalid UTF-8 in bulk text")?,
                             );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: String = ::core::convert::Into::into(
-                                ::prebindgen_jni_runtime::text(
-                                    &mut jni_environment,
-                                    &(*p0_w5_f1.as_ref().map_err(|e| e.clone())?),
-                                )?,
-                            );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4: perftest_flat::WireNamedFields = perftest_flat::WireNamedFields {
-                                p0_w1: p0_w4_field_0,
-                                p1_w1: p0_w4_field_1,
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6: perftest_flat::WireNamedFields = perftest_flat::WireNamedFields {
+                                p0_w1: p0_w6_field_0,
+                                p1_w1: p0_w6_field_1,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let source_value = perftest_flat::parameter_records(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
                 ::core::mem::size_of::<__PbBulk_Range_770a3fc76f5123be>(),
@@ -97769,7 +97793,467 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1outpu
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1collection_1scalars_1d9a5730159aaf1ce<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_122dbf8c1fb423524_1d8c95f62c191db7e<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
+    p1_w1: f64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::SequenceScalars> = Vec::new();
+            if true {
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
+                        p0_w3,
+                        ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                    )?;
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            u8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            i8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v1
+                                ),
+                        )?;
+                    let p0_w7_f2 = p0_w1_reader
+                        .read::<
+                            i16,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v2
+                                ),
+                        )?;
+                    let p0_w7_f3 = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v3
+                                ),
+                        )?;
+                    let p0_w7_f4 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v4
+                                ),
+                        )?;
+                    let p0_w7_f5 = p0_w1_reader
+                        .read::<
+                            f32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v5
+                                ),
+                        )?;
+                    let p0_w7_f6 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v6
+                                ),
+                        )?;
+                    let p0_w7_f7 = p0_w1_reader
+                        .read::<
+                            [u8; 16],
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v7
+                                ),
+                        )?;
+                    let p0_w7_f8_present = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v8
+                                ),
+                        )?;
+                    let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
+                        p0_w1_reader
+                            .range(
+                                (p0_w3_start
+                                    + p0_w5
+                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                    + ::core::mem::offset_of!(
+                                        __PbBulk_u8_i8_16c9028899446031, v9
+                                    ),
+                            )?
+                    } else {
+                        None
+                    };
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
+                        perftest_flat::SequenceScalars,
+                        String,
+                    > {
+                        {
+                            let p0_w6_f0: bool = ::core::convert::Into::into(
+                                (p0_w7_f0) != 0,
+                            );
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: i8 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6_f2: i16 = ::core::convert::Into::into(p0_w7_f2);
+                            let p0_w6_field_2 = p0_w6_f2;
+                            let p0_w6_f3: i32 = ::core::convert::Into::into(p0_w7_f3);
+                            let p0_w6_field_3 = p0_w6_f3;
+                            let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
+                            let p0_w6_field_4 = p0_w6_f4;
+                            let p0_w6_f5: f32 = ::core::convert::Into::into(p0_w7_f5);
+                            let p0_w6_field_5 = p0_w6_f5;
+                            let p0_w6_f6: f64 = ::core::convert::Into::into(p0_w7_f6);
+                            let p0_w6_field_6 = p0_w6_f6;
+                            let p0_w6_f7: i128 = ::core::convert::Into::into(
+                                i128::from_be_bytes(p0_w7_f7),
+                            );
+                            let p0_w6_field_7 = p0_w6_f7;
+                            if (p0_w7_f8_present) != 0 && (p0_w7_f8_present) != 1 {
+                                return Err("invalid option presence".into());
+                            }
+                            let p0_w6_f8 = if (p0_w7_f8_present) == 1i32 {
+                                {
+                                    let p0_w6_f8_some: String = ::core::convert::Into::into(
+                                        ::core::str::from_utf8(
+                                                p0_w1_reader
+                                                    .buffer_range(p0_w7_f8_some)?
+                                                    .ok_or("null bulk text")?,
+                                            )
+                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
+                                    );
+                                    let p0_w6_f8_payload = p0_w6_f8_some;
+                                    Some(p0_w6_f8_payload)
+                                }
+                            } else {
+                                None
+                            };
+                            let p0_w6_field_8 = p0_w6_f8;
+                            let p0_w6: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
+                                flag: p0_w6_field_0,
+                                byte: p0_w6_field_1,
+                                short: p0_w6_field_2,
+                                number: p0_w6_field_3,
+                                long: p0_w6_field_4,
+                                float: p0_w6_field_5,
+                                double: p0_w6_field_6,
+                                wide: p0_w6_field_7,
+                                text: p0_w6_field_8,
+                            };
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
+                        }
+                    })();
+                    let element = p0_w3_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let __prebindgen_argument_0 = p0_w2;
+            let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::collection_scalars(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
+                ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>(),
+            );
+            let ret_w1_source: ::std::vec::Vec<perftest_flat::SequenceScalars> = source_value;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1 = ret_w0_writer
+                .rows(
+                    ret_w3,
+                    ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                    ::core::mem::align_of::<__PbBulk_u8_i8_16c9028899446031>(),
+                )?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w5_record = ret_w2;
+                let ret_w5_f0 = u8::from(ret_w5_record.flag);
+                let ret_w5_f1 = ret_w5_record.byte;
+                let ret_w5_f2 = ret_w5_record.short;
+                let ret_w5_f3 = ret_w5_record.number;
+                let ret_w5_f4 = ret_w5_record.long;
+                let ret_w5_f5 = ret_w5_record.float;
+                let ret_w5_f6 = ret_w5_record.double;
+                let ret_w5_f7 = (ret_w5_record.wide).to_be_bytes();
+                let (
+                    ret_w5_f8_present,
+                    (ret_w5_f8_present_value0,),
+                    ret_w5_f8_present_commit,
+                ) = if let Some(ret_w5_f8_payload) = ret_w5_record.text {
+                    let ret_w5_f8_some_source = ret_w5_f8_payload;
+                    let ret_w5_f8_some = Some(
+                        ret_w0_writer.append_buffer(ret_w5_f8_some_source.as_bytes())?,
+                    );
+                    let ret_w5_f8_present_values = (ret_w5_f8_some,);
+                    (1i32, ret_w5_f8_present_values, Some(move || {}))
+                } else {
+                    (0i32, (None,), None)
+                };
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v0
+                            ),
+                        ret_w5_f0,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v1
+                            ),
+                        ret_w5_f1,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v2
+                            ),
+                        ret_w5_f2,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v3
+                            ),
+                        ret_w5_f3,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v4
+                            ),
+                        ret_w5_f4,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v5
+                            ),
+                        ret_w5_f5,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v6
+                            ),
+                        ret_w5_f6,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v7
+                            ),
+                        ret_w5_f7,
+                    )?;
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                            + ::core::mem::offset_of!(
+                                __PbBulk_u8_i8_16c9028899446031, v8
+                            ),
+                        ret_w5_f8_present,
+                    )?;
+                if (ret_w5_f8_present) == 1 {
+                    ret_w0_writer
+                        .range(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v9
+                                ),
+                            ret_w5_f8_present_value0,
+                        )?;
+                }
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {
+                    if let Some(ret_w5_f8_present_action) = ret_w5_f8_present_commit {
+                        ret_w5_f8_present_action();
+                    }
+                })();
+            }
+            let ret_w1 = Some(ret_w1);
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0),
+                    ret_w1,
+                )?;
+            let ret_w0 = ::prebindgen_jni_runtime::jni::objects::JObject::from(
+                jni_environment
+                    .byte_array_from_slice(ret_w0_writer.bytes())
+                    .map_err(|e| e.to_string())?,
+            );
+            let __pb_direct_object = ret_w0;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                ret_w0_writer.commit();
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_15d2192f7e47fb367_187400ec08125ff4a<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
@@ -113744,13 +114228,14 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1unsig
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_1value_1new_134260fb08c70acda<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_1value_1with_1chunks_1750d617ee6269075<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
     p0_w1: i64,
     p1_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p2_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -113765,9 +114250,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p1_w1)?,
             );
             let __prebindgen_argument_1 = p1_w0;
-            let source_value = perftest_flat::blob_value_new(
+            let mut p2_w0: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p2_w1.is_null() {
+                    return Err("null collection".into());
+                }
+                let p2_w2 = jni_environment
+                    .get_array_length(&p2_w1)
+                    .map_err(|e| e.to_string())? as usize;
+                p2_w0.reserve_exact(p2_w2);
+                for p2_w3 in 0..p2_w2 {
+                    let p2_w1_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p2_w1_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p2_w1,
+                        p2_w3,
+                        1usize,
+                    )?;
+                    let p2_w5 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p2_w1_row),
+                        0usize,
+                    );
+                    if p2_w5.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p2_w1_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p2_w4: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p2_w5.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p2_w1_row_value = p2_w4;
+                            Ok(p2_w1_row_value)
+                        }
+                    })();
+                    drop(p2_w1_frame);
+                    let element = p2_w1_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p2_w0.len();
+                        p2_w0.as_mut_ptr().add(initialized).write(element);
+                        p2_w0.set_len(initialized + 1);
+                    }
+                }
+            }
+            let __prebindgen_argument_2 = p2_w0;
+            let source_value = perftest_flat::blob_value_with_chunks(
                 __prebindgen_argument_0,
                 __prebindgen_argument_1,
+                __prebindgen_argument_2,
             );
             let ret_w0_record = source_value;
             let ret_w0_f0_record = ret_w0_record.stamp;
@@ -113780,7 +114322,55 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1),
                 )?
             };
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
             let __pb_return_argument_2 = ret_w0_f1;
+            let __pb_return_argument_3 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
             static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
             unsafe {
                 __PB_RETURN_METHOD_0
@@ -113788,7 +114378,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(JJ[B)V",
+                        "(JJ[B[Ljava/lang/Object;)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 j: ret_w0_f0_f0,
@@ -113798,6 +114388,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_2.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_3.as_raw(),
                             },
                         ],
                     )
@@ -113854,6 +114447,191 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1chunk_1list_1echo_15e33acc4984ddacd<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let mut p0_w0_f0: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p0_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w3 = jni_environment
+                    .get_array_length(&p0_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w0_f0.reserve_exact(p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w2,
+                        p0_w4,
+                        1usize,
+                    )?;
+                    let p0_w6 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p0_w2_row),
+                        0usize,
+                    );
+                    if p0_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w2_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p0_w5: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p0_w2_row_value = p0_w5;
+                            Ok(p0_w2_row_value)
+                        }
+                    })();
+                    drop(p0_w2_frame);
+                    let element = p0_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w0_f0.len();
+                        p0_w0_f0.as_mut_ptr().add(initialized).write(element);
+                        p0_w0_f0.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w0: perftest_flat::ChunkList = perftest_flat::ChunkList {
+                chunks: p0_w0_field_0,
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::chunk_list_echo(__prebindgen_argument_0);
+            let ret_w0_record = source_value;
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
+            let __pb_direct_object = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_1value_1echo_1711e78e87dab6447<
     'local,
 >(
@@ -113862,6 +114640,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
     p0_w1_f0_f0: i64,
     p0_w1_f0_f1: i64,
     p0_w1_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -113883,9 +114662,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w1_f1)?,
             );
             let p0_w0_field_1 = p0_w0_f1;
+            let mut p0_w0_f2: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p0_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w3 = jni_environment
+                    .get_array_length(&p0_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w0_f2.reserve_exact(p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w2,
+                        p0_w4,
+                        1usize,
+                    )?;
+                    let p0_w6 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p0_w2_row),
+                        0usize,
+                    );
+                    if p0_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w2_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p0_w5: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p0_w2_row_value = p0_w5;
+                            Ok(p0_w2_row_value)
+                        }
+                    })();
+                    drop(p0_w2_frame);
+                    let element = p0_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w0_f2.len();
+                        p0_w0_f2.as_mut_ptr().add(initialized).write(element);
+                        p0_w0_f2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w0_field_2 = p0_w0_f2;
             let p0_w0: perftest_flat::BlobValue = perftest_flat::BlobValue {
                 stamp: p0_w0_field_0,
                 id: p0_w0_field_1,
+                chunks: p0_w0_field_2,
             };
             let __prebindgen_argument_0 = p0_w0;
             let source_value = perftest_flat::blob_value_echo(__prebindgen_argument_0);
@@ -113900,7 +114736,55 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1),
                 )?
             };
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
             let __pb_return_argument_2 = ret_w0_f1;
+            let __pb_return_argument_3 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
             static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
             unsafe {
                 __PB_RETURN_METHOD_0
@@ -113908,7 +114792,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(JJ[B)V",
+                        "(JJ[B[Ljava/lang/Object;)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 j: ret_w0_f0_f0,
@@ -113918,6 +114802,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_2.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_3.as_raw(),
                             },
                         ],
                     )
@@ -120298,6 +121185,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
     p0_w1_f1_f0_f0: i64,
     p0_w1_f1_f0_f1: i64,
     p0_w1_f1_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     p0_w1_f2_f0: i32,
     p0_w1_f2_f1: i32,
     p0_w1_f2_f2: i64,
@@ -120333,9 +121221,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w1_f1_f1)?,
             );
             let p0_w0_f1_field_1 = p0_w0_f1_f1;
+            let mut p0_w0_f1_f2: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p0_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w3 = jni_environment
+                    .get_array_length(&p0_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w0_f1_f2.reserve_exact(p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w2,
+                        p0_w4,
+                        1usize,
+                    )?;
+                    let p0_w6 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p0_w2_row),
+                        0usize,
+                    );
+                    if p0_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w2_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p0_w5: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p0_w2_row_value = p0_w5;
+                            Ok(p0_w2_row_value)
+                        }
+                    })();
+                    drop(p0_w2_frame);
+                    let element = p0_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w0_f1_f2.len();
+                        p0_w0_f1_f2.as_mut_ptr().add(initialized).write(element);
+                        p0_w0_f1_f2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w0_f1_field_2 = p0_w0_f1_f2;
             let p0_w0_f1: perftest_flat::BlobValue = perftest_flat::BlobValue {
                 stamp: p0_w0_f1_field_0,
                 id: p0_w0_f1_field_1,
+                chunks: p0_w0_f1_field_2,
             };
             let p0_w0_field_1 = p0_w0_f1;
             let p0_w0_f2_f0: u8 = ::core::convert::Into::into(
@@ -120424,6 +121369,48 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1_f1),
                 )?
             };
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_f1_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
             let ret_w0_f2_record = ret_w0_record.unsigned;
             let ret_w0_f2_f0 = (ret_w0_f2_record.byte) as i32;
             let ret_w0_f2_f1 = (ret_w0_f2_record.short) as i32;
@@ -120446,11 +121433,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
             let ret_w0_f6 = (ret_w0_record.wide).to_be_bytes();
             let __pb_return_argument_0 = ret_w0_f0;
             let __pb_return_argument_3 = ret_w0_f1_f1;
-            let __pb_return_argument_12 = ::prebindgen_jni_runtime::bytes_object(
+            let __pb_return_argument_4 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            let __pb_return_argument_13 = ::prebindgen_jni_runtime::bytes_object(
                 &mut jni_environment,
                 &(ret_w0_f5),
             )?;
-            let __pb_return_argument_13 = ::prebindgen_jni_runtime::bytes_object(
+            let __pb_return_argument_14 = ::prebindgen_jni_runtime::bytes_object(
                 &mut jni_environment,
                 &(ret_w0_f6),
             )?;
@@ -120461,7 +121454,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(Ljava/lang/String;JJ[BIIJJIJZI[B[B)V",
+                        "(Ljava/lang/String;JJ[B[Ljava/lang/Object;IIJJIJZI[B[B)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_0.as_raw(),
@@ -120474,6 +121467,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_3.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_4.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 i: ret_w0_f2_f0,
@@ -120500,10 +121496,10 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                                 i: ret_w0_f4,
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_12.as_raw(),
+                                l: __pb_return_argument_13.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_13.as_raw(),
+                                l: __pb_return_argument_14.as_raw(),
                             },
                         ],
                     )
@@ -120573,6 +121569,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
     p1_w1_f1_f0_f0: i64,
     p1_w1_f1_f0_f1: i64,
     p1_w1_f1_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p1_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     p1_w1_f2_f0: i32,
     p1_w1_f2_f1: i32,
     p1_w1_f2_f2: i64,
@@ -120629,9 +121626,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p1_w1_f1_f1)?,
             );
             let p1_w0_f1_field_1 = p1_w0_f1_f1;
+            let mut p1_w0_f1_f2: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p1_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p1_w3 = jni_environment
+                    .get_array_length(&p1_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p1_w0_f1_f2.reserve_exact(p1_w3);
+                for p1_w4 in 0..p1_w3 {
+                    let p1_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p1_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p1_w2,
+                        p1_w4,
+                        1usize,
+                    )?;
+                    let p1_w6 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p1_w2_row),
+                        0usize,
+                    );
+                    if p1_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p1_w2_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p1_w5: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p1_w6.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p1_w2_row_value = p1_w5;
+                            Ok(p1_w2_row_value)
+                        }
+                    })();
+                    drop(p1_w2_frame);
+                    let element = p1_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p1_w0_f1_f2.len();
+                        p1_w0_f1_f2.as_mut_ptr().add(initialized).write(element);
+                        p1_w0_f1_f2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p1_w0_f1_field_2 = p1_w0_f1_f2;
             let p1_w0_f1: perftest_flat::BlobValue = perftest_flat::BlobValue {
                 stamp: p1_w0_f1_field_0,
                 id: p1_w0_f1_field_1,
+                chunks: p1_w0_f1_field_2,
             };
             let p1_w0_field_1 = p1_w0_f1;
             let p1_w0_f2_f0: u8 = ::core::convert::Into::into(
@@ -120787,6 +121841,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
     p0_w2_f0_f0: i64,
     p0_w2_f0_f1: i64,
     p0_w2_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w3: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -120808,9 +121863,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w2_f1)?,
             );
             let p0_w1_field_1 = p0_w1_f1;
+            let mut p0_w1_f2: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p0_w3.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w4 = jni_environment
+                    .get_array_length(&p0_w3)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w1_f2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w3_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w3_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w3,
+                        p0_w5,
+                        1usize,
+                    )?;
+                    let p0_w7 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p0_w3_row),
+                        0usize,
+                    );
+                    if p0_w7.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p0_w6: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p0_w7.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
+                        }
+                    })();
+                    drop(p0_w3_frame);
+                    let element = p0_w3_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w1_f2.len();
+                        p0_w1_f2.as_mut_ptr().add(initialized).write(element);
+                        p0_w1_f2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w1_field_2 = p0_w1_f2;
             let p0_w1: perftest_flat::BlobValue = perftest_flat::BlobValue {
                 stamp: p0_w1_field_0,
                 id: p0_w1_field_1,
+                chunks: p0_w1_field_2,
             };
             let p0_w0_argument_0 = p0_w1;
             let p0_w0: perftest_flat::DataEnvelope = perftest_flat::data_envelope_from_blob(
@@ -120839,6 +121951,48 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1_f1),
                 )?
             };
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_f1_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
             let ret_w0_f2_record = ret_w0_record.unsigned;
             let ret_w0_f2_f0 = (ret_w0_f2_record.byte) as i32;
             let ret_w0_f2_f1 = (ret_w0_f2_record.short) as i32;
@@ -120861,11 +122015,17 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
             let ret_w0_f6 = (ret_w0_record.wide).to_be_bytes();
             let __pb_return_argument_0 = ret_w0_f0;
             let __pb_return_argument_3 = ret_w0_f1_f1;
-            let __pb_return_argument_12 = ::prebindgen_jni_runtime::bytes_object(
+            let __pb_return_argument_4 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            let __pb_return_argument_13 = ::prebindgen_jni_runtime::bytes_object(
                 &mut jni_environment,
                 &(ret_w0_f5),
             )?;
-            let __pb_return_argument_13 = ::prebindgen_jni_runtime::bytes_object(
+            let __pb_return_argument_14 = ::prebindgen_jni_runtime::bytes_object(
                 &mut jni_environment,
                 &(ret_w0_f6),
             )?;
@@ -120876,7 +122036,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(Ljava/lang/String;JJ[BIIJJIJZI[B[B)V",
+                        "(Ljava/lang/String;JJ[B[Ljava/lang/Object;IIJJIJZI[B[B)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_0.as_raw(),
@@ -120889,6 +122049,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_3.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_4.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 i: ret_w0_f2_f0,
@@ -120915,10 +122078,10 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1data_
                                 i: ret_w0_f4,
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_12.as_raw(),
+                                l: __pb_return_argument_13.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_13.as_raw(),
+                                l: __pb_return_argument_14.as_raw(),
                             },
                         ],
                     )
@@ -121102,8 +122265,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
     p0_w3_f0_f0: i64,
     p0_w3_f0_f1: i64,
     p0_w3_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
-    p0_w6: i64,
-    p0_w8: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w4: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w11: i64,
+    p0_w13: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -121130,25 +122294,87 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                         ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w3_f1)?,
                     );
                     let p0_w2_field_1 = p0_w2_f1;
+                    let mut p0_w2_f2: Vec<Vec<u8>> = Vec::new();
+                    if p0_w1 == 0i32 {
+                        if p0_w4.is_null() {
+                            return Err("null collection".into());
+                        }
+                        let p0_w5 = jni_environment
+                            .get_array_length(&p0_w4)
+                            .map_err(|e| e.to_string())? as usize;
+                        p0_w2_f2.reserve_exact(p0_w5);
+                        for p0_w6 in 0..p0_w5 {
+                            let p0_w4_frame = unsafe {
+                                ::prebindgen_jni_runtime::LocalFrame::new(
+                                    &jni_environment,
+                                    9i32,
+                                )
+                            }?;
+                            let p0_w4_row = ::prebindgen_jni_runtime::row(
+                                &mut jni_environment,
+                                &p0_w4,
+                                p0_w6,
+                                1usize,
+                            )?;
+                            let p0_w8 = ::prebindgen_jni_runtime::row_bytes(
+                                &mut jni_environment,
+                                &(p0_w4_row),
+                                0usize,
+                            );
+                            if p0_w8.is_err()
+                                && jni_environment
+                                    .exception_check()
+                                    .map_err(|e| e.to_string())?
+                            {
+                                return Err("JNI collection field decoding failed".into());
+                            }
+                            #[allow(clippy::redundant_closure_call)]
+                            let p0_w4_element_built = (|| -> ::core::result::Result<
+                                Vec<u8>,
+                                String,
+                            > {
+                                {
+                                    let p0_w7: Vec<u8> = ::core::convert::Into::into(
+                                        ::prebindgen_jni_runtime::bytes(
+                                            &mut jni_environment,
+                                            &(*p0_w8.as_ref().map_err(|e| e.clone())?),
+                                        )?,
+                                    );
+                                    let p0_w4_row_value = p0_w7;
+                                    Ok(p0_w4_row_value)
+                                }
+                            })();
+                            drop(p0_w4_frame);
+                            let element = p0_w4_element_built?;
+                            #[allow(clippy::zst_offset)]
+                            unsafe {
+                                let initialized = p0_w2_f2.len();
+                                p0_w2_f2.as_mut_ptr().add(initialized).write(element);
+                                p0_w2_f2.set_len(initialized + 1);
+                            }
+                        }
+                    }
+                    let p0_w2_field_2 = p0_w2_f2;
                     let p0_w2: perftest_flat::BlobValue = perftest_flat::BlobValue {
                         stamp: p0_w2_field_0,
                         id: p0_w2_field_1,
+                        chunks: p0_w2_field_2,
                     };
                     let p0_w0_alternative_0 = p0_w2;
                     p0_w0_alternative_0
                 }
                 1i32 => {
-                    let p0_w5: i64 = ::core::convert::Into::into(p0_w6);
-                    let p0_w4_argument_0 = p0_w5;
-                    let p0_w7: Vec<u8> = ::core::convert::Into::into(
-                        ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w8)?,
+                    let p0_w10: i64 = ::core::convert::Into::into(p0_w11);
+                    let p0_w9_argument_0 = p0_w10;
+                    let p0_w12: Vec<u8> = ::core::convert::Into::into(
+                        ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w13)?,
                     );
-                    let p0_w4_argument_1 = p0_w7;
-                    let p0_w4: perftest_flat::BlobValue = perftest_flat::blob_value_new(
-                        p0_w4_argument_0,
-                        p0_w4_argument_1,
+                    let p0_w9_argument_1 = p0_w12;
+                    let p0_w9: perftest_flat::BlobValue = perftest_flat::blob_value_new(
+                        p0_w9_argument_0,
+                        p0_w9_argument_1,
                     );
-                    let p0_w0_alternative_1 = p0_w4;
+                    let p0_w0_alternative_1 = p0_w9;
                     p0_w0_alternative_1
                 }
                 _ => unreachable!("validated selector"),
@@ -121168,7 +122394,55 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1),
                 )?
             };
+            let ret_w1_source: ::std::vec::Vec<Vec<u8>> = ret_w0_record.chunks;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
             let __pb_return_argument_2 = ret_w0_f1;
+            let __pb_return_argument_3 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
             static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
             unsafe {
                 __PB_RETURN_METHOD_0
@@ -121176,7 +122450,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(JJ[B)V",
+                        "(JJ[B[Ljava/lang/Object;)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 j: ret_w0_f0_f0,
@@ -121186,6 +122460,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 l: __pb_return_argument_2.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_3.as_raw(),
                             },
                         ],
                     )
@@ -121250,6 +122527,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
     p0_w1_f0_f0: i64,
     p0_w1_f0_f1: i64,
     p0_w1_f1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -121271,9 +122549,66 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                 ::prebindgen_jni_runtime::bytes(&mut jni_environment, &p0_w1_f1)?,
             );
             let p0_w0_field_1 = p0_w0_f1;
+            let mut p0_w0_f2: Vec<Vec<u8>> = Vec::new();
+            if true {
+                if p0_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w3 = jni_environment
+                    .get_array_length(&p0_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w0_f2.reserve_exact(p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w2,
+                        p0_w4,
+                        1usize,
+                    )?;
+                    let p0_w6 = ::prebindgen_jni_runtime::row_bytes(
+                        &mut jni_environment,
+                        &(p0_w2_row),
+                        0usize,
+                    );
+                    if p0_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w2_element_built = (|| -> ::core::result::Result<
+                        Vec<u8>,
+                        String,
+                    > {
+                        {
+                            let p0_w5: Vec<u8> = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::bytes(
+                                    &mut jni_environment,
+                                    &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                )?,
+                            );
+                            let p0_w2_row_value = p0_w5;
+                            Ok(p0_w2_row_value)
+                        }
+                    })();
+                    drop(p0_w2_frame);
+                    let element = p0_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w0_f2.len();
+                        p0_w0_f2.as_mut_ptr().add(initialized).write(element);
+                        p0_w0_f2.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w0_field_2 = p0_w0_f2;
             let p0_w0: perftest_flat::BlobValue = perftest_flat::BlobValue {
                 stamp: p0_w0_field_0,
                 id: p0_w0_field_1,
+                chunks: p0_w0_field_2,
             };
             let __prebindgen_argument_0 = p0_w0;
             let source_value = perftest_flat::blob_value_views(__prebindgen_argument_0);
@@ -121290,32 +122625,183 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                     ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f1),
                 )?
             };
-            let ret_w2 = perftest_flat::blob_value_copy(&source_value);
-            let ret_w3_record = ret_w2;
-            let ret_w3_f0_record = ret_w3_record.stamp;
-            let ret_w3_f0_f0 = ret_w3_f0_record.secs;
-            let ret_w3_f0_f1 = ret_w3_f0_record.nanos;
-            let ret_w3_f1: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
-                let ret_w3_f1 = ret_w3_record.id;
+            let ret_w1_source: &::std::vec::Vec<Vec<u8>> = &(&ret_w0_record.chunks);
+            let ret_w3 = <[Vec<
+                u8,
+            >]>::len(::core::convert::AsRef::<[Vec<u8>]>::as_ref(ret_w1_source));
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                <[Vec<
+                    u8,
+                >]>::iter(::core::convert::AsRef::<[Vec<u8>]>::as_ref(ret_w1_source)),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w5 = ret_w2;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w5),
+                    )?
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
+            let ret_w12 = perftest_flat::blob_value_copy(&source_value);
+            let ret_w13_record = ret_w12;
+            let ret_w13_f0_record = ret_w13_record.stamp;
+            let ret_w13_f0_f0 = ret_w13_f0_record.secs;
+            let ret_w13_f0_f1 = ret_w13_f0_record.nanos;
+            let ret_w13_f1: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                let ret_w13_f1 = ret_w13_record.id;
                 ::prebindgen_jni_runtime::bytes_object(
                     &mut jni_environment,
-                    ::core::convert::AsRef::<[u8]>::as_ref(&ret_w3_f1),
+                    ::core::convert::AsRef::<[u8]>::as_ref(&ret_w13_f1),
                 )?
             };
-            let ret_w1_record = source_value;
-            let ret_w1_f0_record = ret_w1_record.stamp;
-            let ret_w1_f0_f0 = ret_w1_f0_record.secs;
-            let ret_w1_f0_f1 = ret_w1_f0_record.nanos;
-            let ret_w1_f1: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
-                let ret_w1_f1 = ret_w1_record.id;
+            let ret_w14_source: ::std::vec::Vec<Vec<u8>> = ret_w13_record.chunks;
+            let ret_w16 = ::std::vec::Vec::len(&ret_w14_source);
+            let ret_w14_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w14 = ::prebindgen_jni_runtime::array(
+                &mut jni_environment,
+                ret_w16,
+            )?;
+            for (ret_w17, ret_w15) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w14_source),
+            ) {
+                let ret_w14_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w18: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w18 = ret_w15;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w18),
+                    )?
+                };
+                let ret_w14_row_argument_0 = ret_w18;
+                let ret_w14_row = unsafe {
+                    ret_w14_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w14_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w14, ret_w17 as i32, &ret_w14_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w14_frame);
+            }
+            let ret_w14 = Some(ret_w14);
+            let ret_w6_record = source_value;
+            let ret_w6_f0_record = ret_w6_record.stamp;
+            let ret_w6_f0_f0 = ret_w6_f0_record.secs;
+            let ret_w6_f0_f1 = ret_w6_f0_record.nanos;
+            let ret_w6_f1: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                let ret_w6_f1 = ret_w6_record.id;
                 ::prebindgen_jni_runtime::bytes_object(
                     &mut jni_environment,
-                    ::core::convert::AsRef::<[u8]>::as_ref(&ret_w1_f1),
+                    ::core::convert::AsRef::<[u8]>::as_ref(&ret_w6_f1),
                 )?
             };
+            let ret_w7_source: ::std::vec::Vec<Vec<u8>> = ret_w6_record.chunks;
+            let ret_w9 = ::std::vec::Vec::len(&ret_w7_source);
+            let ret_w7_row_constructor = __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c
+                .get()?;
+            let ret_w7 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w9)?;
+            for (ret_w10, ret_w8) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w7_source),
+            ) {
+                let ret_w7_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w11: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w11 = ret_w8;
+                    ::prebindgen_jni_runtime::bytes_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<[u8]>::as_ref(&ret_w11),
+                    )?
+                };
+                let ret_w7_row_argument_0 = ret_w11;
+                let ret_w7_row = unsafe {
+                    ret_w7_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w7_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w7, ret_w10 as i32, &ret_w7_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w7_frame);
+            }
+            let ret_w7 = Some(ret_w7);
             let __pb_return_argument_2 = ret_w0_f1;
-            let __pb_return_argument_5 = ret_w1_f1;
-            let __pb_return_argument_8 = ret_w3_f1;
+            let __pb_return_argument_3 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            let __pb_return_argument_6 = ret_w6_f1;
+            let __pb_return_argument_7 = match (ret_w7).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            let __pb_return_argument_10 = ret_w13_f1;
+            let __pb_return_argument_11 = match (ret_w14).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
             static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
             unsafe {
                 __PB_RETURN_METHOD_0
@@ -121323,7 +122809,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                         &mut jni_environment,
                         &__pb_return,
                         "success0",
-                        "(JJ[BJJ[BJJ[B)V",
+                        "(JJ[B[Ljava/lang/Object;JJ[B[Ljava/lang/Object;JJ[B[Ljava/lang/Object;)V",
                         &[
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
                                 j: ret_w0_f0_f0,
@@ -121335,22 +122821,31 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
                                 l: __pb_return_argument_2.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                j: ret_w1_f0_f0,
+                                l: __pb_return_argument_3.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                j: ret_w1_f0_f1,
+                                j: ret_w6_f0_f0,
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_5.as_raw(),
+                                j: ret_w6_f0_f1,
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                j: ret_w3_f0_f0,
+                                l: __pb_return_argument_6.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                j: ret_w3_f0_f1,
+                                l: __pb_return_argument_7.as_raw(),
                             },
                             ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                l: __pb_return_argument_8.as_raw(),
+                                j: ret_w13_f0_f0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w13_f0_f1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_10.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_11.as_raw(),
                             },
                         ],
                     )
@@ -125445,12 +126940,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1outpu
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1collection_1scalars_1fold_13627b263ec4e572b<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1collection_1scalars_122dbf8c1fb423524_1fold_1e0f7cfe4431551bf<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
     p1_w1: f64,
     __pb_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
     __pb_output_accepted: ::prebindgen_jni_runtime::jni::objects::JBooleanArray<'local>,
@@ -125472,204 +126968,220 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
             return Err("null sequence callback".into());
         }
         {
-            let mut p0_w0: Vec<perftest_flat::SequenceScalars> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_47d5b4cf248acabb>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3 = if true {
+                p0_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_47d5b4cf248acabb, v0))?
+            } else {
+                None
+            };
+            let mut p0_w2: Vec<perftest_flat::SequenceScalars> = Vec::new();
             if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
-                    .get_array_length(&p0_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            17i32,
-                        )
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
+                let (p0_w3_start, p0_w4) = p0_w1_reader
+                    .rows(
                         p0_w3,
-                        9usize,
+                        ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>(),
                     )?;
-                    let p0_w5_f0 = ::prebindgen_jni_runtime::row_bool(
-                            &mut jni_environment,
-                            &(p0_w1_row),
-                            0usize,
-                        )
-                        .map(u8::from);
-                    if p0_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f1 = ::prebindgen_jni_runtime::row_i8(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        1usize,
-                    );
-                    if p0_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f2 = ::prebindgen_jni_runtime::row_i16(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        2usize,
-                    );
-                    if p0_w5_f2.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f3 = ::prebindgen_jni_runtime::row_i32(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        3usize,
-                    );
-                    if p0_w5_f3.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f4 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        4usize,
-                    );
-                    if p0_w5_f4.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f5 = ::prebindgen_jni_runtime::row_f32(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        5usize,
-                    );
-                    if p0_w5_f5.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f6 = ::prebindgen_jni_runtime::row_f64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        6usize,
-                    );
-                    if p0_w5_f6.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f7 = ::prebindgen_jni_runtime::row_bytes(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        7usize,
-                    );
-                    if p0_w5_f7.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p0_w5_f8_some = ::prebindgen_jni_runtime::row_text(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        8usize,
-                    );
-                    if p0_w5_f8_some.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p0_w2.reserve_exact(p0_w4);
+                for p0_w5 in 0..p0_w4 {
+                    let p0_w7_f0 = p0_w1_reader
+                        .read::<
+                            u8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v0
+                                ),
+                        )?;
+                    let p0_w7_f1 = p0_w1_reader
+                        .read::<
+                            i8,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v1
+                                ),
+                        )?;
+                    let p0_w7_f2 = p0_w1_reader
+                        .read::<
+                            i16,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v2
+                                ),
+                        )?;
+                    let p0_w7_f3 = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v3
+                                ),
+                        )?;
+                    let p0_w7_f4 = p0_w1_reader
+                        .read::<
+                            i64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v4
+                                ),
+                        )?;
+                    let p0_w7_f5 = p0_w1_reader
+                        .read::<
+                            f32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v5
+                                ),
+                        )?;
+                    let p0_w7_f6 = p0_w1_reader
+                        .read::<
+                            f64,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v6
+                                ),
+                        )?;
+                    let p0_w7_f7 = p0_w1_reader
+                        .read::<
+                            [u8; 16],
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v7
+                                ),
+                        )?;
+                    let p0_w7_f8_present = p0_w1_reader
+                        .read::<
+                            i32,
+                        >(
+                            (p0_w3_start
+                                + p0_w5
+                                    * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_u8_i8_16c9028899446031, v8
+                                ),
+                        )?;
+                    let p0_w7_f8_some = if (p0_w7_f8_present) == 1 {
+                        p0_w1_reader
+                            .range(
+                                (p0_w3_start
+                                    + p0_w5
+                                        * ::core::mem::size_of::<__PbBulk_u8_i8_16c9028899446031>())
+                                    + ::core::mem::offset_of!(
+                                        __PbBulk_u8_i8_16c9028899446031, v9
+                                    ),
+                            )?
+                    } else {
+                        None
+                    };
                     #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<
+                    let p0_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::SequenceScalars,
                         String,
                     > {
                         {
-                            let p0_w4_f0: bool = ::core::convert::Into::into(
-                                (*p0_w5_f0.as_ref().map_err(|e| e.clone())?) != 0,
+                            let p0_w6_f0: bool = ::core::convert::Into::into(
+                                (p0_w7_f0) != 0,
                             );
-                            let p0_w4_field_0 = p0_w4_f0;
-                            let p0_w4_f1: i8 = ::core::convert::Into::into(
-                                *p0_w5_f1.as_ref().map_err(|e| e.clone())?,
+                            let p0_w6_field_0 = p0_w6_f0;
+                            let p0_w6_f1: i8 = ::core::convert::Into::into(p0_w7_f1);
+                            let p0_w6_field_1 = p0_w6_f1;
+                            let p0_w6_f2: i16 = ::core::convert::Into::into(p0_w7_f2);
+                            let p0_w6_field_2 = p0_w6_f2;
+                            let p0_w6_f3: i32 = ::core::convert::Into::into(p0_w7_f3);
+                            let p0_w6_field_3 = p0_w6_f3;
+                            let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
+                            let p0_w6_field_4 = p0_w6_f4;
+                            let p0_w6_f5: f32 = ::core::convert::Into::into(p0_w7_f5);
+                            let p0_w6_field_5 = p0_w6_f5;
+                            let p0_w6_f6: f64 = ::core::convert::Into::into(p0_w7_f6);
+                            let p0_w6_field_6 = p0_w6_f6;
+                            let p0_w6_f7: i128 = ::core::convert::Into::into(
+                                i128::from_be_bytes(p0_w7_f7),
                             );
-                            let p0_w4_field_1 = p0_w4_f1;
-                            let p0_w4_f2: i16 = ::core::convert::Into::into(
-                                *p0_w5_f2.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_2 = p0_w4_f2;
-                            let p0_w4_f3: i32 = ::core::convert::Into::into(
-                                *p0_w5_f3.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_3 = p0_w4_f3;
-                            let p0_w4_f4: i64 = ::core::convert::Into::into(
-                                *p0_w5_f4.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_4 = p0_w4_f4;
-                            let p0_w4_f5: f32 = ::core::convert::Into::into(
-                                *p0_w5_f5.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_5 = p0_w4_f5;
-                            let p0_w4_f6: f64 = ::core::convert::Into::into(
-                                *p0_w5_f6.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w4_field_6 = p0_w4_f6;
-                            let p0_w4_f7: i128 = ::core::convert::Into::into(
-                                ::prebindgen_jni_runtime::signed128(
-                                    &mut jni_environment,
-                                    &(*p0_w5_f7.as_ref().map_err(|e| e.clone())?),
-                                )?,
-                            );
-                            let p0_w4_field_7 = p0_w4_f7;
-                            let p0_w5_f8_present: i32 = i32::from(
-                                !(*p0_w5_f8_some.as_ref().map_err(|e| e.clone())?).is_null(),
-                            );
-                            let p0_w4_f8 = if p0_w5_f8_present == 1i32 {
+                            let p0_w6_field_7 = p0_w6_f7;
+                            if (p0_w7_f8_present) != 0 && (p0_w7_f8_present) != 1 {
+                                return Err("invalid option presence".into());
+                            }
+                            let p0_w6_f8 = if (p0_w7_f8_present) == 1i32 {
                                 {
-                                    let p0_w4_f8_some: String = ::core::convert::Into::into(
-                                        ::prebindgen_jni_runtime::text(
-                                            &mut jni_environment,
-                                            &(*p0_w5_f8_some.as_ref().map_err(|e| e.clone())?),
-                                        )?,
+                                    let p0_w6_f8_some: String = ::core::convert::Into::into(
+                                        ::core::str::from_utf8(
+                                                p0_w1_reader
+                                                    .buffer_range(p0_w7_f8_some)?
+                                                    .ok_or("null bulk text")?,
+                                            )
+                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
                                     );
-                                    let p0_w4_f8_payload = p0_w4_f8_some;
-                                    Some(p0_w4_f8_payload)
+                                    let p0_w6_f8_payload = p0_w6_f8_some;
+                                    Some(p0_w6_f8_payload)
                                 }
                             } else {
                                 None
                             };
-                            let p0_w4_field_8 = p0_w4_f8;
-                            let p0_w4: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
-                                flag: p0_w4_field_0,
-                                byte: p0_w4_field_1,
-                                short: p0_w4_field_2,
-                                number: p0_w4_field_3,
-                                long: p0_w4_field_4,
-                                float: p0_w4_field_5,
-                                double: p0_w4_field_6,
-                                wide: p0_w4_field_7,
-                                text: p0_w4_field_8,
+                            let p0_w6_field_8 = p0_w6_f8;
+                            let p0_w6: perftest_flat::SequenceScalars = perftest_flat::SequenceScalars {
+                                flag: p0_w6_field_0,
+                                byte: p0_w6_field_1,
+                                short: p0_w6_field_2,
+                                number: p0_w6_field_3,
+                                long: p0_w6_field_4,
+                                float: p0_w6_field_5,
+                                double: p0_w6_field_6,
+                                wide: p0_w6_field_7,
+                                text: p0_w6_field_8,
                             };
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
+                            let p0_w3_row_value = p0_w6;
+                            Ok(p0_w3_row_value)
                         }
                     })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
+                    let element = p0_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
+                        let initialized = p0_w2.len();
+                        p0_w2.as_mut_ptr().add(initialized).write(element);
+                        p0_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_0 = p0_w0;
+            let __prebindgen_argument_0 = p0_w2;
             let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
             let __prebindgen_argument_1 = p1_w0;
             let source_value = perftest_flat::collection_scalars(
@@ -131472,6 +132984,18 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::CanonView > () != 0,
     "flat object `CanonView` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ChunkGroups > () != 0,
+    "flat object `ChunkGroups` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ChunkList > () != 0,
+    "flat object `ChunkList` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ChunkScores > () != 0,
+    "flat object `ChunkScores` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::CollectionBundle > () != 0,

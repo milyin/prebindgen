@@ -114,6 +114,51 @@ impl JniSourceResolver {
         codec.compile_declarations(flat, extra)?;
         crate::bindings::compile_with(flat, codec, extra)
     }
+    // Only infer a frame for a whole, unconfigured list parameter. In particular,
+    // a nested list must not change its enclosing row or callback transport.
+    fn pack_record_list(&self, flat: &Flat<JniSchema>, ty: &Type, input: &JniInput) -> bool {
+        let JniInput::Unary {
+            operation: JniInputUnary::Sequence,
+            child,
+        } = input
+        else {
+            return false;
+        };
+        let JniInput::Branch {
+            operation: JniInputBranch::Record,
+            children,
+        } = child.as_ref()
+        else {
+            return false;
+        };
+        let Some((element, _)) = sequence_parts(ty) else {
+            return false;
+        };
+        if self.input_default(flat, &type_key(ty)).is_some()
+            || self.input_default(flat, &type_key(element)).is_some()
+        {
+            return false;
+        }
+        // Keep handles, conversions and compound fields on their existing paths.
+        let Ok(record) = flat.record(element) else {
+            return false;
+        };
+        record.fields.iter().zip(children).all(|(field, op)| {
+            let (ty, op) = match (option_inner(&field.ty), op) {
+                (
+                    Some(ty),
+                    JniInput::Unary {
+                        operation: JniInputUnary::Optional,
+                        child,
+                    },
+                ) => (ty, child.as_ref()),
+                _ => (&field.ty, op),
+            };
+            matches!(op, JniInput::Leaf(JniInputLeafOp::Value))
+                && matches!(Value::of(ty), Some(Value::Scalar(_) | Value::Text))
+        })
+    }
+
     pub(crate) fn resolve_call(
         &self,
         flat: &Flat<JniSchema>,
@@ -134,8 +179,15 @@ impl JniSourceResolver {
             JniOutputConverter,
         >,
     > {
-        prebindgen_declarations::resolve_call(
-            flat.function(source)?,
+        use prebindgen_declarations::{ConfiguredSlot, ResolvedSlot};
+        let function = flat.function(source)?;
+        let implicit = call
+            .inputs
+            .iter()
+            .map(|slot| matches!(slot, ConfiguredSlot::Default))
+            .collect::<Vec<_>>();
+        let mut resolved = prebindgen_declarations::resolve_call(
+            function,
             call,
             |ty, tree| {
                 self.resolve_input(
@@ -165,7 +217,38 @@ impl JniSourceResolver {
                 );
                 self.resolve_output(flat, codec, ty, &tree, extra)
             },
-        )
+        )?;
+        // A frame adds a length slot. Infer it only when each argument takes
+        // at most two JVM slots and there is room for the ownership receipt,
+        // two fold arguments and the return capture even in the worst case.
+        if resolved.inputs.len() * 2 + 4 <= 255
+            && resolved.inputs.iter().all(|slot| {
+                matches!(
+                    slot,
+                    ResolvedSlot::Tree(
+                        JniInput::Leaf(_)
+                            | JniInput::Unary {
+                                operation: JniInputUnary::Sequence | JniInputUnary::Bulk,
+                                ..
+                            }
+                    )
+                )
+            })
+        {
+            for ((slot, param), implicit) in resolved
+                .inputs
+                .iter_mut()
+                .zip(&function.params)
+                .zip(implicit)
+            {
+                if let ResolvedSlot::Tree(input) = slot {
+                    if implicit && self.pack_record_list(flat, &param.ty.ty, input) {
+                        *input = std::mem::replace(input, JniInput::None).bulk();
+                    }
+                }
+            }
+        }
+        Ok(resolved)
     }
     /// Prepare owned source-field decomposition, retaining each field's conversion default.
     pub fn owned_record_output(

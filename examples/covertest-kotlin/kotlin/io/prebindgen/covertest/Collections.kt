@@ -12,8 +12,7 @@ private fun collectionInvalid(action: () -> Unit) {
 }
 
 fun checkCollections() {
-    // Every boxed JVM primitive and the wide-integer/reference paths use the
-    // same per-wire operations for input rows, ordinary output and upcalls.
+    // Compare automatic packing with the explicit object-row binding below.
     val wideMin = java.math.BigInteger.ONE.shiftLeft(127).negate()
     val rawRows = listOf(
         SequenceScalars(true, Byte.MIN_VALUE, Short.MIN_VALUE, Int.MIN_VALUE,
@@ -21,7 +20,38 @@ fun checkCollections() {
         SequenceScalars(false, Byte.MAX_VALUE, Short.MAX_VALUE, Int.MAX_VALUE,
             Long.MAX_VALUE, Float.NaN, Double.POSITIVE_INFINITY,
             wideMin.negate().subtract(java.math.BigInteger.ONE), null))
+    check(collectionScalarsBoxed(rawRows, 0.0) == rawRows)
     check(collectionScalars(rawRows, 0.0) == rawRows)
+    check(collectionScalars(emptyList(), 0.0).isEmpty())
+    check(collectionScalars(rawRows.take(1), 0.0) == rawRows.take(1))
+    val mixedRows = List(16) { i ->
+        rawRows[i % 2].copy(number = i, text = when (i % 3) {
+            0 -> null
+            1 -> ""
+            else -> "é世界\u0000🦀$i"
+        })
+    }
+    val seen = IntArray(mixedRows.size)
+    val once = object : AbstractList<SequenceScalars>() {
+        override val size get() = mixedRows.size
+        override fun get(index: Int): SequenceScalars {
+            check(++seen[index] == 1)
+            return mixedRows[index]
+        }
+    }
+    check(collectionScalars(once, 0.0) == mixedRows)
+    check(seen.all { it == 1 })
+    // Fail after earlier rows were packed, then reuse the wrapper.
+    val invalid = mixedRows.dropLast(1) + mixedRows.last().copy(text = "\uD800")
+    var failures = 0
+    check(collectionScalars(invalid, 0.0) { message ->
+        check(message?.contains("UTF-16") == true)
+        failures++
+        rawRows
+    } === rawRows)
+    check(failures == 1)
+    collectionInvalid { collectionScalars(invalid, 0.0) }
+    check(collectionScalars(mixedRows, 0.0) == mixedRows)
     check(collectionScalarsFold(rawRows, 0.0, emptyList<SequenceScalars>()) { a, v -> a + v } == rawRows)
     val unsigned = listOf(java.math.BigInteger.ZERO, java.math.BigInteger.ONE.shiftLeft(128).subtract(java.math.BigInteger.ONE))
     check(collectionU128(unsigned) == unsigned)

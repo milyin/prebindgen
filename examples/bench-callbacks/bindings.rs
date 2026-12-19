@@ -16,6 +16,8 @@ fn main() {
                 .fun(fun!(echo_scalar))
                 .fun(fun!(echo_payload))
                 .fun(fun!(echo_batch))
+                .fun(fun!(take_batch))
+                .fun(fun!(make_batch))
                 .fun(fun!(scalar_handler_new))
                 .fun(fun!(scalar_fire))
                 .fun(fun!(record_handler_new))

@@ -369,13 +369,22 @@ uintptr_t owner_inline_text_take(owner_text * p0_w1);
 owner_bytes owner_mutable_bytes_vector_expanded(uintptr_t p0_w1, owner_buffer_view_mut *out1);
 uintptr_t owner_owned_resource_drops(void);
 int64_t owner_owned_resource_id(const owner_resource * p0_w1);
+owner_payload owner_payload_new(int64_t p0_w1, int32_t p1_w1, double p2_w1, uint8_t p3_w1);
 int64_t owner_payload_take_id(owner_payload * p0_w1);
+/* Field return.id: return value. */
+/* Field return.seq: *out1. */
+/* Field return.value: *out2. */
+/* Field return.flag: *out3. */
+int64_t owner_payload_to_struct(const owner_payload * p0_w1, int32_t *out1, double *out2, uint8_t *out3);
 uintptr_t owner_shared_input_bytes(const owner_bytes * p0_w1);
 uintptr_t owner_shared_input_string(const owner_text * p0_w1);
 uintptr_t owner_shared_input_vector(const owner_numbers * p0_w1);
+uint8_t owner_storage_get_into_init(const owner_storage * p0_w1, owner_payload * p1_w1);
 /* p1_w1 (payload): exclusive writable storage. Follow the source function's initialization and consumption contract. */
 uint8_t owner_storage_get_into_uninit(const owner_storage * p0_w1, owner_payload * p1_w1);
 owner_storage * owner_storage_new(void);
+void owner_storage_put_by_read(owner_storage * p0_w1, const owner_payload * p1_w1);
+void owner_storage_put_by_read_and_update(owner_storage * p0_w1, owner_payload * p1_w1);
 void owner_storage_put_by_take(owner_storage * p0_w1, int64_t p1_w2, int32_t p1_w4, double p1_w6, uint8_t p1_w8);
 /* p0_w1 (slot): exclusive writable storage. Follow the source function's initialization and consumption contract. */
 void owner_uninit_write_address(uintptr_t * p0_w1);

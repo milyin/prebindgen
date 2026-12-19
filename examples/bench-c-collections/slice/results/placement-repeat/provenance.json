@@ -1,0 +1,154 @@
+{
+  "inputs": {
+    "develop": {
+      "revision": "af5fbe3ef23b89b59de469b3a6410d29d51dcdd1",
+      "cargo": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "perftest-c",
+        "--config",
+        "profile.release.build-override.opt-level=3",
+        "--message-format=json-render-diagnostics",
+        "--offline"
+      ],
+      "profiles": {
+        "library": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "generator": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "sha256": {
+        "bindings.h": "175c373912cd2c65115adc9d5bf757c78e6c4afba60b25b5eca3b4eacfef1fa0",
+        "bindings.rs": "081c6c442308c7a92331bcd881692ffb34cb3015e86eb3a17c08f1257b5631cf",
+        "libperftest_c.so": "51e7e8dfa5c6dfe7a2398af714f699d3b8da65db3c4a8fb952a38aae9363bb33",
+        "time": "c4fb62ca5587c340626194460be3d5d853de48a9321e89d12bdd7577957408a6",
+        "count": "ed95daeefd48c638efcb3170243dbc8ba89b9e08dc5652526638dca87c2202c6"
+      }
+    },
+    "candidate": {
+      "revision": "d44ce9afb4f22ee9de496c041d8acca33c1e2cad",
+      "cargo": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "perftest-c",
+        "--config",
+        "profile.release.build-override.opt-level=3",
+        "--message-format=json-render-diagnostics",
+        "--offline"
+      ],
+      "profiles": {
+        "library": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "generator": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "sha256": {
+        "bindings.h": "175c373912cd2c65115adc9d5bf757c78e6c4afba60b25b5eca3b4eacfef1fa0",
+        "bindings.rs": "abe05c0fd7bd0871780cc76f1f63793316c014f3ce33c04bb0edc5ceae668811",
+        "libperftest_c.so": "717b9e95c4ad25f4b29bca7bcea9f8c08d71738108bfd507554ff74a96190d4b",
+        "time": "c4fb62ca5587c340626194460be3d5d853de48a9321e89d12bdd7577957408a6",
+        "count": "ed95daeefd48c638efcb3170243dbc8ba89b9e08dc5652526638dca87c2202c6"
+      }
+    }
+  },
+  "observed": {
+    "develop": [
+      84528,
+      78512,
+      86160
+    ],
+    "developAA": [
+      84496,
+      78480,
+      86128
+    ],
+    "developAB": [
+      84496,
+      78480,
+      85792
+    ],
+    "developBA": [
+      78992,
+      80528,
+      86128
+    ],
+    "developBB": [
+      78992,
+      80528,
+      85792
+    ],
+    "candidate": [
+      79040,
+      80576,
+      85840
+    ],
+    "candidateAA": [
+      84496,
+      78480,
+      86128
+    ],
+    "candidateAB": [
+      84496,
+      78480,
+      85792
+    ],
+    "candidateBA": [
+      78992,
+      80528,
+      86128
+    ],
+    "candidateBB": [
+      78992,
+      80528,
+      85792
+    ]
+  },
+  "requested": {
+    "AA": [
+      84496,
+      78480,
+      86128
+    ],
+    "AB": [
+      84496,
+      78480,
+      85792
+    ],
+    "BA": [
+      78992,
+      80528,
+      86128
+    ],
+    "BB": [
+      78992,
+      80528,
+      85792
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 //! Panic containment and pointer validation for foreign adapters.
 #![warn(missing_docs)]
+mod input;
+pub use input::{InputBuffer, InputRows};
 mod output;
 pub use output::OutputRows;
 mod callback;
@@ -61,6 +63,9 @@ fn no_subscriber() -> bool {
 /// assert_eq!(boundary::<()>(|| Err("invalid input".into())),
 ///            Err("invalid input".into()));
 /// ```
+// Keep the successful path in the caller so output fields need not cross
+// a second call boundary in a temporary result record.
+#[inline(always)]
 pub fn boundary<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f))
         .unwrap_or_else(|_| Err("Rust operation panicked".into()))

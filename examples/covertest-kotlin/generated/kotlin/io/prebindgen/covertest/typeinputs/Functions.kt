@@ -291,7 +291,7 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeH
 }
 
 public fun typeInputHolderChoice(valueVariant: Int, valueVariant1: io.prebindgen.covertest.typeinputs.TypeInputHolder?, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val __pb_p0_w4_field0 = try { if (valueVariant == 1) requireNotNull(valueVariant1).row else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    val __pb_p0_w4_field0 = try { if (valueVariant == 1) io.prebindgen.covertest.InputValidation.value { requireNotNull(valueVariant1) }.row else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val __pb_p0_w4_f0_some_field0 = try { if ((valueVariant == 1) && (__pb_p0_w4_field0 != null)) (requireNotNull(__pb_p0_w4_field0).a) else (null) } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val __pb_p0_w4_f0_some_field1 = try { if ((valueVariant == 1) && (__pb_p0_w4_field0 != null)) (requireNotNull(__pb_p0_w4_field0).b) else (null) } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()

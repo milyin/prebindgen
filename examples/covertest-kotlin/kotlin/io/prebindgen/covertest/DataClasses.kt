@@ -1,9 +1,14 @@
 package io.prebindgen.covertest
 
 import io.prebindgen.covertest.model.BlobValue
+import io.prebindgen.covertest.model.ChunkGroups
+import io.prebindgen.covertest.model.ChunkList
+import io.prebindgen.covertest.model.ChunkScores
 import io.prebindgen.covertest.model.Stamp
 import io.prebindgen.covertest.model.Unsigned
 import io.prebindgen.covertest.model.blobValueEcho
+import io.prebindgen.covertest.model.blobValueNew
+import io.prebindgen.covertest.model.chunkListEcho
 import io.prebindgen.covertest.values.*
 import java.math.BigInteger
 
@@ -12,10 +17,75 @@ private fun invalidData(action: () -> Unit) {
     error("expected data conversion failure")
 }
 
+private fun checkByteLists() {
+    val chunks = listOf(byteArrayOf(9), byteArrayOf(), byteArrayOf(8, -7))
+    val blob = blobValueNew(7, byteArrayOf(1, 2), chunks)
+    val echoed = blobValueEcho(blob)
+    check(echoed.chunks.size == chunks.size)
+    for (i in chunks.indices) {
+        check(echoed.chunks[i] !== blob.chunks[i])
+        check(echoed.chunks[i].contentEquals(chunks[i]))
+    }
+    check(blob == echoed) { "Equal bytes after JNI round trip but unequal values: $blob vs $echoed" }
+    check(blob.hashCode() == echoed.hashCode())
+    check(echoed in hashSetOf(blob))
+    check(blob.toString().contains("chunks=[[9], [], [8, -7]]"))
+    check(blob.copy(chunks = chunks.reversed()) != blob)
+    check(blob.copy().chunks === blob.chunks)
+
+    val value = ChunkList(chunks)
+    val copy = value.copy(chunks = chunks.map { it.copyOf() })
+    val returned = chunkListEcho(value)
+    check(value == copy && copy == returned)
+    check(value.hashCode() == copy.hashCode() && copy.hashCode() == returned.hashCode())
+    check(value.hashCode() == chunks.map { it.toList() }.hashCode())
+    check(hashSetOf(value, copy, returned).size == 1)
+    check(returned in hashSetOf(value))
+    check(value.toString() == "ChunkList(chunks=[[9], [], [8, -7]])")
+    check(value != value.copy(chunks = chunks.dropLast(1) + byteArrayOf(8, -6)))
+    check(value != value.copy(chunks = chunks.dropLast(1) + byteArrayOf(8)))
+    check(value != value.copy(chunks = chunks.dropLast(1)))
+    check(value != value.copy(chunks = chunks.reversed()))
+    val empty = ChunkList(emptyList())
+    check(chunkListEcho(empty) == empty && empty.toString() == "ChunkList(chunks=[])")
+    val groups = ChunkGroups(listOf(null, listOf(null, byteArrayOf(1))))
+    val same = ChunkGroups(listOf(null, listOf(null, byteArrayOf(1))))
+    check(groups == same && groups.hashCode() == same.hashCode())
+    check(groups.toString() == "ChunkGroups(groups=[null, [null, [1]]])")
+    check(groups != ChunkGroups(listOf(emptyList(), listOf(null, byteArrayOf(1)))))
+    check(ChunkGroups(null) != ChunkGroups(emptyList()))
+    check(ChunkGroups(null) == ChunkGroups(null) && ChunkGroups(null).hashCode() == 0)
+    println("Kotlin byte-list value semantics PASS: $returned")
+}
+
+private fun checkChunkScores() {
+    val missing = ChunkScores(listOf(byteArrayOf(9)), null, null, kotlin = 7)
+    fun checkEqual(value: ChunkScores) {
+        val copy = value.copy(chunks = value.chunks.map { it.copyOf() })
+        check(value == copy && value.hashCode() == copy.hashCode())
+        check(copy in hashSetOf(value))
+    }
+    checkEqual(missing)
+    check(missing != missing.copy(kotlin = 8))
+    for (nan in listOf(missing.copy(f = Float.NaN), missing.copy(d = Double.NaN))) {
+        checkEqual(nan)
+        check(nan != missing && missing != nan)
+    }
+    val zero = missing.copy(f = 0.0f, d = 0.0)
+    checkEqual(zero)
+    for (negative in listOf(zero.copy(f = -0.0f), zero.copy(d = -0.0))) {
+        checkEqual(negative)
+        check(zero != negative && negative !in hashSetOf(zero))
+    }
+    println("Kotlin nullable float and double byte-list equality PASS")
+}
+
 fun checkDataClasses() {
+    checkByteLists()
+    checkChunkScores()
     val bytes = byteArrayOf(0, -1, 127, -128)
-    val blob = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes)
-    val same = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes.copyOf())
+    val blob = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes, emptyList())
+    val same = BlobValue(Stamp(Long.MIN_VALUE, Long.MAX_VALUE), bytes.copyOf(), emptyList())
     check(blob == same && blob.hashCode() == same.hashCode())
     check(blob.toString().contains("[0, -1, 127, -128]"))
     check(blob.copy(id = byteArrayOf(1)) != blob)
@@ -46,9 +116,23 @@ fun checkDataClasses() {
     // Each selected arm uses the same data class differently; inactive arms are
     // not read, and can contain null/invalid values without failing conversion.
     check(blobValueSelected(0, blob, 0, null) == blob)
-    check(blobValueSelected(1, null, 19, bytes) == BlobValue(Stamp(19, 0), bytes))
+    check(blobValueSelected(1, null, 19, bytes) == BlobValue(Stamp(19, 0), bytes, emptyList()))
     invalidData { blobValueSelected(2, null, 0, null) }
     invalidData { blobValueSelected(0, null, 0, null) }
+    var errors = 0
+    val fallback = blobValueSelected(0, null, 0, null) { errors++; blob }
+    check(errors == 1 && fallback === blob)
+    val failureOnRead = IllegalArgumentException("unexpected list access")
+    val unreadable = blob.copy(chunks = object : AbstractList<ByteArray>() {
+        override val size: Int get() = throw failureOnRead
+        override fun get(index: Int): ByteArray = throw failureOnRead
+    })
+    val selected = blobValueSelected(1, unreadable, 19, bytes) { error("unexpected binding error: $it") }
+    check(selected == BlobValue(Stamp(19, 0), bytes, emptyList()))
+    // User list failures must propagate without going through binding validation.
+    val readResult = runCatching { blobValueSelected(0, unreadable, 0, null) { errors++; blob } }
+    check(readResult.exceptionOrNull() === failureOnRead && errors == 1)
+    println("Kotlin selector fallback and inactive list PASS")
     // Even invalid, unselected class fields must not be decoded.
     val primitives = dataPrimitivesZero().copy(i8v = Byte.MIN_VALUE, i16v = Short.MIN_VALUE,
         i32v = Int.MIN_VALUE, i64v = Long.MIN_VALUE, i128v = min128, isizev = -123L, usizev = 456UL,
