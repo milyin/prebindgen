@@ -2132,59 +2132,69 @@ pub unsafe extern "C" fn bench_make_records(p0_w1: usize) -> __PbRows {
                     });
                 }
             }
-            let mut ret_w0 = unsafe {
-                ::prebindgen_runtime::OutputRows::<
-                    __PbRow_make_records_ret_w0,
-                >::new(ret_w2, ret_w0_release_row)
-            };
-            for (ret_w3, ret_w1) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w0_source),
-            ) {
-                let ret_w4 = c_collection_flat::record_into(ret_w1);
-                let ret_w5 = ret_w4;
-                let ret_w6: *mut c_collection_flat::Resource = Box::into_raw(
-                    Box::new(ret_w5.first),
-                );
-                let ret_w6_owner = __PbOutputOwner(ret_w6);
-                let ret_w7 = ret_w5.tag;
-                let ret_w8: *mut c_collection_flat::Resource = Box::into_raw(
-                    Box::new(ret_w5.second),
-                );
-                let ret_w8_owner = __PbOutputOwner(ret_w8);
-                unsafe {
-                    ret_w0
-                        .write_next(__PbRow_make_records_ret_w0 {
+            #[repr(transparent)]
+            #[allow(non_camel_case_types)]
+            struct __PbGuard_ret_w0(__PbRow_make_records_ret_w0);
+            impl ::core::ops::Drop for __PbGuard_ret_w0 {
+                fn drop(&mut self) {
+                    unsafe {
+                        ret_w0_release_row(&self.0);
+                    }
+                }
+            }
+            let ret_w0 = ::core::iter::Iterator::collect::<
+                ::std::vec::Vec<_>,
+            >(
+                ::core::iter::Iterator::map(
+                    ::core::iter::Iterator::enumerate(
+                        ::core::iter::IntoIterator::into_iter(ret_w0_source),
+                    ),
+                    |(ret_w3, ret_w1)| {
+                        let ret_w4 = c_collection_flat::record_into(ret_w1);
+                        let ret_w5 = ret_w4;
+                        let ret_w6: *mut c_collection_flat::Resource = Box::into_raw(
+                            Box::new(ret_w5.first),
+                        );
+                        let ret_w6_owner = __PbOutputOwner(ret_w6);
+                        let ret_w7 = ret_w5.tag;
+                        let ret_w8: *mut c_collection_flat::Resource = Box::into_raw(
+                            Box::new(ret_w5.second),
+                        );
+                        let ret_w8_owner = __PbOutputOwner(ret_w8);
+                        let row = __PbRow_make_records_ret_w0 {
                             v0: ret_w6,
                             v1: ret_w7,
                             v2: ret_w8,
-                        });
-                }
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {
-                    ::core::mem::forget(ret_w6_owner);
-                    ::core::mem::forget(ret_w8_owner);
-                })();
-                unsafe {
-                    ret_w0.commit_row();
-                }
-            }
+                        };
+                        #[allow(
+                            clippy::redundant_closure_call,
+                            clippy::let_unit_value,
+                            clippy::unused_unit
+                        )]
+                        let _: () = (|| -> () {
+                            ::core::mem::forget(ret_w6_owner);
+                            ::core::mem::forget(ret_w8_owner);
+                        })();
+                        __PbGuard_ret_w0(row)
+                    },
+                ),
+            );
+            let ret_w0 = __PbOutputOwner(
+                ::std::boxed::Box::into_raw(::std::vec::Vec::into_boxed_slice(ret_w0)),
+            );
             let result = bench_make_records_result {
                 v0: __PbRows {
-                    data: if ret_w0.is_empty() {
+                    data: if ret_w0.0.len() == 0 {
                         ::core::ptr::null()
                     } else {
-                        ret_w0.as_ptr().cast()
+                        ret_w0.0.cast()
                     },
-                    len: ret_w0.len(),
+                    len: ret_w0.0.len(),
                 },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ret_w0.commit();
+                ::core::mem::forget(ret_w0);
             };
             Ok(())
         }

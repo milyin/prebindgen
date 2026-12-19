@@ -1,23 +1,30 @@
 # Buffered C collection outputs
 
 See [C storage across releases](storage/README.md) for the separate 0.5.1 versus
-develop comparison of storage operations with optional labels.
+develop comparison of storage operations with optional labels. The
+[getter comparison](get/README.md) measures the subsequent C output
+changes, including allocation reuse for projected record vectors.
 
 This fixture measures native allocation and complete C produce/read/free cycles
 for converted collection outputs. It exercises opaque handles, two-handle
 records, nested lists, primitive arrays and an unchanged scalar control.
 
-The optimization replaces per-row ownership-transfer closures with a runtime
+The original optimization replaced per-row ownership-transfer closures with a runtime
 `OutputRows<T>` guard around the final row allocation. Each row is written before
 its resources transfer and its completed count advances. On conversion failure,
 the guard reclaims the completed prefix using generated typed cleanup. Nested
 buffers follow the same ownership rule. Successful delivery relinquishes the
 guard. C callers still destroy owned fields and row storage separately.
 
-Final storage is allocated as an uninitialized boxed slice at its known length.
+On the ordinary path final storage is allocated as an uninitialized boxed slice at its known length.
 There is no intermediate row Vec or Vec-to-box finalization. The old path's
 preallocated row Vec did not reallocate in the measured cases; the observed
 allocation savings come from removed ownership queues.
+
+Owned vectors with infallible grouped projections can now collect guarded
+rows directly, letting Rust reuse compatible source allocations. Each guard
+owns one row until the final boxed slice transfers to C. This applies to
+the two-handle record case here. The historical results below predate it.
 
 See [results/README.md](results/README.md) for every result, protocol, limitations,
 and provenance; [results/review.md](results/review.md) records the Opus review.
