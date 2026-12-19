@@ -3024,7 +3024,12 @@ fn automatic_bulk_collections_pack_record_inputs_and_keep_direct_buffers_ordinar
 
 #[test]
 fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
-    let extra = (0..127).map(|i| format!(", n{i}: i64")).collect::<String>();
+    use std::fmt::Write;
+
+    let mut extra = String::new();
+    for i in 0..127 {
+        write!(extra, ", n{i}: i64").unwrap();
+    }
     let source = format!(
         "pub struct Row {{ pub n:i64, pub label:Option<String> }}
         pub fn take(values:Vec<Row>){{}}
@@ -3058,6 +3063,12 @@ fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
     assert!(!packed(&model, "plain"));
     assert!(!packed(&model, "wide"));
     generate(&model).unwrap();
+    let ordinary_outputs = builder()
+        .set_bulk_collection_outputs(false)
+        .prepare()
+        .unwrap();
+    assert!(packed(&ordinary_outputs, "take"));
+    assert!(!packed(&ordinary_outputs, "plain"));
     let explicit = builder()
         .expand(expand_param!(Row).variant_self())
         .prepare()

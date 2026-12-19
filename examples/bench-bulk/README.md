@@ -6,9 +6,10 @@ relevant expansion. Identical `handle_input`, `selected_handle_input`,
 `inactive_handle_input` and `buffer_input` cases measure direct handle reads,
 active/inactive constructor slots and required text/byte arguments separately
 from collection transport.
-Both modes disable automatic bulk-return selection with
-`set_bulk_collection_outputs(false)` so future defaults cannot change the ordinary
-baseline. The comparison still uses explicit bulk overrides.
+Both modes use `set_bulk_collection_outputs(false)` to disable automatic packing
+of collection outputs. The plain bindings for `rows_sum` and `rows_echo` also
+select ordinary inputs explicitly. Without this override, both modes would
+pack the record lists in `records_input` and `records_roundtrip`.
 
 ```sh
 KOTLINC=/path/to/kotlinc taskset -c 0,1 python3 examples/bench-bulk/run.py \

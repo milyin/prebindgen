@@ -45,9 +45,10 @@ fn main() {
                 scalar,
                 row,
                 numbers,
-                rows,
+                // Record lists would otherwise pack automatically in both modes.
+                rows.expand_param("values", expand_param!(&[Row]).variant_self()),
                 make,
-                echo,
+                echo.expand_param("values", expand_param!(Vec<Row>).variant_self()),
                 handler.expand_param(
                     "callback",
                     callback!(impl Fn(Vec<Row>) -> i64 + Send + Sync + 'static)
@@ -289,7 +290,7 @@ fn main() {
                     .input(fun!(bench_value_from))
                     .output(fun!(bench_value_to)),
             )
-            // Freeze both baselines: this fixture compares explicit transport choices.
+            // Keep collection outputs ordinary unless explicitly packed above.
             .set_bulk_collection_outputs(false)
             .source(bench_flat::PREBINDGEN_OUT_DIR)
             .set_package_prefix(format!("bench.{mode}"))
