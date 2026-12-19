@@ -9,11 +9,13 @@ crate-type = ["cdylib"]
 prebindgen-runtime.workspace = true
 konst.workspace = true
 perftest-flat = {path = "../perftest-flat"}
+cov_helpers = { package = "covertest-helpers", path = "../covertest-helpers" }
 [build-dependencies]
 prebindgen-c.workspace = true
 prebindgen-declarations.workspace = true
 syn.workspace = true
 perftest-flat = {path = "../perftest-flat"}
+cov_helpers = { package = "covertest-helpers", path = "../covertest-helpers" }
 
 [features]
 layout-wide = ["perftest-flat/layout-wide"]

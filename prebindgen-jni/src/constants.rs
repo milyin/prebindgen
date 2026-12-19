@@ -50,8 +50,9 @@ impl DeclJniConstant {
 
     /// Evaluate a binding-local Rust expression with an explicit Rust type.
     ///
-    /// When a source directory is configured, that source crate's public names
-    /// are in scope. Rust paths may also refer to the binding crate.
+    /// With one capture directory its public names are in scope. With multiple
+    /// directories, qualify source names with their Rust crate paths.
+    /// Rust paths may also refer to the binding crate.
     pub fn expr(self, ty: syn::Type, expr: syn::Expr) -> Self {
         self.with_source(Value::Expression(ty, expr))
     }

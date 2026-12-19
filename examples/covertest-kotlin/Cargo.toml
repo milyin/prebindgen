@@ -10,6 +10,7 @@ prebindgen-runtime.workspace = true
 prebindgen-jni-runtime.workspace = true
 konst.workspace = true
 perftest-flat = {path = "../perftest-flat"}
+cov_helpers = { package = "covertest-helpers", path = "../covertest-helpers" }
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 [build-dependencies]
@@ -22,3 +23,4 @@ prebindgen-conversions.workspace = true
 prebindgen-jni.workspace = true
 prebindgen-declarations.workspace = true
 perftest-flat = {path = "../perftest-flat"}
+cov_helpers = { package = "covertest-helpers", path = "../covertest-helpers" }

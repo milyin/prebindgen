@@ -18,7 +18,7 @@ pub use crate::api::{
         is_feature_enabled,
     },
     record::SourceLocation,
-    source::Source,
+    source::{Source, Sources},
     utils::{edition::RustEdition, target_triple::TargetTriple},
 };
 

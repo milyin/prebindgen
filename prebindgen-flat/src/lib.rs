@@ -275,11 +275,10 @@ impl<M: Schema> Flat<M> {
     /// Select the source declarations needed by this binding before validating
     /// the supported flat subset. Items outside the selection are skipped without validation.
     ///
-    /// Dependency discovery follows unqualified declared type names in function
-    /// signatures and record fields transitively. A type referenced only through
-    /// a qualified path (such as `crate::Foo`) must also be selected explicitly
-    /// through `types` using its unqualified name (`Foo`), or included by parsing
-    /// the complete item set with [`Self::parse`]. Opaque alias implementations
+    /// Dependency discovery follows unqualified declared type names and
+    /// `dependency::Type` paths matching a captured Rust crate name. All
+    /// selected names must be unique across sources. Other qualified paths
+    /// need explicit selection by unqualified name. Opaque alias implementations
     /// are not inspected. Unnamed constant guards are retained. Selected items
     /// are validated by [`Self::parse`].
     ///
@@ -323,7 +322,11 @@ impl<M: Schema> Flat<M> {
             .iter()
             .filter_map(|(item, location)| match item {
                 syn::Item::Struct(_) | syn::Item::Enum(_) | syn::Item::Type(_) => Some((
-                    location.crate_name.as_deref().unwrap_or("crate").to_owned(),
+                    location
+                        .crate_name
+                        .as_deref()
+                        .unwrap_or("crate")
+                        .replace('-', "_"),
                     name(item).unwrap(),
                 )),
                 _ => None,

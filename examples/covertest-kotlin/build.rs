@@ -16,7 +16,6 @@
 //!
 //! | JniGenBuilder feature                       | Exercised by |
 //! |--------------------------------------|--------------|
-//! | default module (first stream origin)  | `perftest_flat` |
 //! | `JniGenBuilder::set_package_prefix`       | `io.prebindgen.covertest` |
 //! | `JniGenBuilder::package` (subpackages)      | `model` / `errors` / `analytics` / `storage` |
 //! | `JniGenBuilder::set_jni_native_init`      | `NativeLibrary.ensureLoaded()` |
@@ -25,7 +24,7 @@
 //! | `DeclJniDataClass::jobject_input()`     | `ObjectBoundary` (127 `Long` leaves plus JNI infrastructure exceed the JVM's 255-slot method limit) |
 //! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StorageError` / `Archive` / handlers |
 //! | `DeclJniEnumClass`                      | `Priority` |
-//! | `convert!` + chained source streams   | `Millis` ⇄ `Long` via `covertest-helpers` fns |
+//! | `convert!` + chained source streams   | `secondsToMicros` via `CanonMillis` and `covertest-helpers` |
 //! | `.source_named(dir, "cov_helpers")`   | the helpers dep is RENAMED to `cov_helpers` in Cargo.toml |
 //! | `convert!` `.input(from!)`/`.output(into!)` | `Celsius` ⇄ `Int` via `From`/`Into` impls |
 //! | fallible conversion stages under `Option` | `Option<Percent>` ⇄ `Int?`; raw `TryFrom::Error` input and binding-local `String` output errors normalize to `JniErrorHandler` |
@@ -362,6 +361,9 @@ fn main() {
                 .fun(fun!(canonical_millis_echo).name("canonicalMillisEchoInt")
                     .expand_param("value",convert!(CanonMillis).input(from!(i32)))
                     .expand_return(convert!(CanonMillis).output(into!(i32))))
+                .fun(fun!(canonical_millis_echo).name("secondsToMicros")
+                    .expand_param("value", convert!(CanonMillis).input(fun!(millis_from_seconds)))
+                    .expand_return(convert!(CanonMillis).output(fun!(millis_to_micros))))
                 .fun(fun!(canonical_millis_optional))
                 .fun(fun!(bounded_duration_optional))
                 .fun(fun!(bounded_duration_required))
@@ -1459,9 +1461,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(optional_field_new).expand_return(expand_return!(OptionalField).fields(fields!(optional_field_fields))))
             .fun(fun!(optional_resource_new)))
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
-        /* Unsupported: multiple source streams.
-.source_named(cov_helpers::PREBINDGEN_OUT_DIR, "cov_helpers")
-*/
+        .source_named(cov_helpers::PREBINDGEN_OUT_DIR, "cov_helpers")
         .set_package_prefix("io.prebindgen.covertest")
         .set_jni_native_init("io.prebindgen.covertest.NativeLibrary.ensureLoaded()")
         // Every naming tier used here is configured. The harness hook is a
@@ -1497,19 +1497,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             }
             strip_flat_class_prefix(class, n)
         })
-*/
-        // `Millis` newtype: a canonical single-value conversion to a bare
-        // `Long` (no generated class) via two ordinary `#[prebindgen]` fns —
-        // defined in the SEPARATE `covertest-helpers` source crate, proving
-        // the multi-source model (generated calls carry the
-        // `cov_helpers::` prefix). The Kotlin surface (`Long`) derives
-        // from the fns' `i64` side; nothing is stated verbatim.
-        /* Unsupported: this builder feature is not implemented.
-.convert(
-            convert!(Millis)
-                .input(fun!(millis_from_long))
-                .output(fun!(millis_value)),
-        )
 */
         // `Celsius`: canonical conversion via `From`/`Into` impls in the flat
         // crate — the repr (`i32`) is stated, the impls do the work.
@@ -1901,7 +1888,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .constant(constant!(COVER_VERSION).with(syn::parse_quote!(String), syn::parse_quote!(crate::cover_version)))
                 .constant(
                     constant!(COVER_BANNER)
-                        .expr(syn::parse_quote!(String), syn::parse_quote!(format!("{COVER_TAG}:{COVER_MAGIC:#x}"))),
+                        .expr(syn::parse_quote!(String), syn::parse_quote!(format!("{}:{:#x}", perftest_flat::COVER_TAG, perftest_flat::COVER_MAGIC))),
                 )
                 .class(
                     ptr_class!(Storage)
@@ -2523,14 +2510,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 .ignore(fun!(storage_put_by_read_and_update))
 */;
 
-    // Two prebindgen sources: the flat crate plus the binding-side helper crate
-    // (conversion fns for `convert!`). The registry records each fn's origin from
-    // the `SourceLocation` stamps so generated calls qualify with the defining
-    // crate (`perftest_flat::…` vs `cov_helpers::…`). The helper dependency is
-    // RENAMED in Cargo.toml (`cov_helpers = { package = "covertest-helpers", .. }`),
-    // so the stamp recorded at capture time (`covertest-helpers`) would not
-    // resolve from this crate — `source_named` overrides it with the name this
-    // crate actually uses, per directory.
     /* Unsupported: source-tree artifact publishing and the old surface report.
         let crate_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
 
@@ -2686,7 +2665,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .unwrap()
             .metadata
             .len(),
-        2
+        3
     );
     for name in ["scoped_input_pair", "scoped_input_failure"] {
         let ty = prepared.function(name).unwrap().params[0].ty.ty.clone();
