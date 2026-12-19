@@ -30,15 +30,17 @@ pub(crate) fn native_element_type(element: Primitive) -> syn::Type {
     let name = format_ident!("{}", prebindgen_flat::type_key(&element.rust_type()));
     syn::parse_quote!(::core::primitive::#name)
 }
-pub(crate) fn ident(element: Primitive) -> syn::Ident {
+pub(crate) fn ident(element: Primitive, mutable: bool) -> syn::Ident {
+    let suffix = if mutable { "_mut" } else { "" };
     format_ident!(
-        "__PbSliceView_{}",
+        "__PbSliceView_{}{suffix}",
         prebindgen_flat::type_key(&element.rust_type())
     )
 }
-pub(crate) fn c_name(element: Primitive, prefix: &str) -> String {
+pub(crate) fn c_name(element: Primitive, prefix: &str, mutable: bool) -> String {
+    let suffix = if mutable { "_mut" } else { "" };
     format!(
-        "{prefix}_{}_slice_view",
+        "{prefix}_{}_slice_view{suffix}",
         prebindgen_flat::type_key(&element.rust_type())
     )
 }
@@ -64,17 +66,35 @@ pub(crate) fn sequence(
     }
     let (element_type, view) =
         prebindgen_flat::sequence_parts(ty).ok_or("borrowed sequence requires a collection")?;
-    if view == prebindgen_flat::SequenceView::Mutable {
-        return Err("mutable C collection views are unsupported".into());
+    let mutable = view == prebindgen_flat::SequenceView::Mutable;
+    if mutable
+        && !matches!(ty, syn::Type::Reference(r) if matches!(r.elem.as_ref(), syn::Type::Slice(_) | syn::Type::Array(_)))
+    {
+        return Err("direct mutable C collection views require a slice or fixed array".into());
     }
     let primitive = primitive(element_type, &flat.types);
     let Some(element) = primitive.filter(|_| matches!(recipe, COutput::Leaf(COutputLeafOp::Value)))
     else {
+        if mutable {
+            return Err("mutable C collection views require a directly compatible numeric element without conversion".into());
+        }
         return Err(format!("borrowed C collection `{}` cannot allocate converted rows implicitly; use an address-preserving numeric element representation or explicitly permit a collection-level copy with expand_return!(&[T]).field_self_cloned() (not an element-only expansion)", prebindgen_flat::type_key(ty)));
     };
     let element_type = native_element_type(element);
-    let carrier = ident(element);
-    let source = format_ident!("{wire}_source");
+    let carrier = ident(element, mutable);
+    let statements = if mutable {
+        quote!(
+            let #wire: &mut [#element_type] = #value;
+            let #wire = #carrier { len: <[#element_type]>::len(#wire), data: <[#element_type]>::as_mut_ptr(#wire) };
+        )
+    } else {
+        let source = format_ident!("{wire}_source");
+        quote!(
+            let #source = &(#value);
+            let #wire: &[#element_type] = ::core::convert::AsRef::<[#element_type]>::as_ref(#source);
+            let #wire = #carrier { data: <[#element_type]>::as_ptr(#wire), len: <[#element_type]>::len(#wire) };
+        )
+    };
     Ok(Some(COutputPlan {
         fallible: false,
         context: Default::default(),
@@ -83,16 +103,16 @@ pub(crate) fn sequence(
         outcomes: prebindgen_conversions::Outcomes {
             success: prebindgen_conversions::WireNode::Leaf(vec![Wire {
                 name: wire.clone(),
-                kind: CWire::SliceView { element },
+                kind: if mutable {
+                    CWire::SliceViewMut { element }
+                } else {
+                    CWire::SliceView { element }
+                },
             }]),
             source_error: None,
             binding_failure: None,
         },
-        statements: quote!(
-            let #source = &(#value);
-            let #wire: &[#element_type] = ::core::convert::AsRef::<[#element_type]>::as_ref(#source);
-            let #wire = #carrier { data: <[#element_type]>::as_ptr(#wire), len: <[#element_type]>::len(#wire) };
-        ),
+        statements,
         values: vec![(wire.clone(), quote!(#wire))],
     }))
 }
@@ -108,48 +128,128 @@ pub(crate) fn input_sequence(
     let syn::Type::Reference(reference) = ty else {
         return Err("borrowed C input requires a reference".into());
     };
-    if reference.mutability.is_some() {
-        return Err("mutable C collection inputs are unsupported".into());
-    }
+    let mutable = reference.mutability.is_some();
     if reference
         .lifetime
         .as_ref()
         .is_some_and(|l| l.ident == "static")
     {
-        return Err("shared C collection inputs cannot promise a 'static lifetime".into());
+        return Err("borrowed C collection inputs cannot promise a 'static lifetime".into());
     }
     let target = &reference.elem;
     let (source_element, array_length) = match target.as_ref() {
         syn::Type::Slice(slice) => (slice.elem.as_ref(), None),
         syn::Type::Array(array) => (array.elem.as_ref(), Some(&array.len)),
+        _ if mutable => return Err("direct mutable C collection inputs require a slice or fixed array".into()),
         _ => return Err(format!("shared C input `{}` cannot reconstruct an owning collection implicitly; declare a native opaque owner input or explicitly select expand_param!({}).reconstruct()",prebindgen_flat::type_key(ty),prebindgen_flat::type_key(ty))),
     };
     let Some(element) = primitive(source_element, &flat.types)
         .filter(|_| matches!(recipe, crate::operations::CInput::Leaf(CInputLeafOp::Value)))
     else {
+        if mutable {
+            return Err("mutable C collection inputs require a directly compatible numeric element without conversion".into());
+        }
         return Err(format!("shared C input `{}` cannot allocate converted elements implicitly; use a compatible numeric slice, a native opaque owner, or explicitly select expand_param!({}).reconstruct()",prebindgen_flat::type_key(ty),prebindgen_flat::type_key(ty)));
     };
     let native = native_element_type(element);
     let condition = active.rust();
     let pointer = format_ident!("{var}_pointer");
     let slice = format_ident!("{var}_slice");
-    let argument = if array_length.is_some() {
-        quote!(unsafe {&*(#slice.as_ptr() as *const [#native;#array_length])})
+    let (kind, dangling, prepare, argument) = if mutable {
+        // Fixed-array extent is part of the trusted C ABI. Form only the
+        // array reference, without lending the same storage through a second slice.
+        let argument = if let Some(length) = array_length {
+            quote!(unsafe { &mut *#pointer.cast::<[#native; #length]>() })
+        } else {
+            quote!(unsafe { ::core::slice::from_raw_parts_mut(#pointer, #wire.len) })
+        };
+        let kind = if element == Primitive::U8 && array_length.is_none() {
+            CWire::MutableView
+        } else {
+            CWire::SliceViewMut { element }
+        };
+        (
+            kind,
+            quote!(::core::ptr::NonNull::<#native>::dangling().as_ptr()),
+            TokenStream::new(),
+            argument,
+        )
     } else {
-        quote!(#slice)
+        let argument = if array_length.is_some() {
+            quote!(unsafe {&*(#slice.as_ptr() as *const [#native;#array_length])})
+        } else {
+            quote!(#slice)
+        };
+        (
+            CWire::SliceView { element },
+            quote!(::core::ptr::NonNull::<#native>::dangling().as_ptr() as *const #native),
+            quote!(let #slice=unsafe {::core::slice::from_raw_parts(#pointer,#wire.len)};),
+            argument,
+        )
     };
     Ok(CInputPlan::new(
         prebindgen_conversions::WireNode::Leaf(vec![Wire {
             name: wire.clone(),
-            kind: CWire::SliceView { element },
+            kind,
         }]),
         quote!(let #var=if #condition {
-        let #pointer=if #wire.len==0 && #wire.data.is_null(){::core::ptr::NonNull::<#native>::dangling().as_ptr() as *const #native}else{#wire.data};
-        let #slice=unsafe {::core::slice::from_raw_parts(#pointer,#wire.len)};Some(#argument)
+        let #pointer=if #wire.len==0 && #wire.data.is_null(){#dangling}else{#wire.data};
+        #prepare Some(#argument)
     } else {None};),
         quote!(#var.expect("active slice view")),
     ))
 }
+pub(crate) fn describe_fixed_array_input(
+    mut ty: &syn::Type,
+    mut node: &CInputWireNode,
+    parameter: &syn::Ident,
+) -> Option<String> {
+    let optional = prebindgen_flat::option_inner(ty).is_some();
+    while let (
+        Some(inner),
+        prebindgen_conversions::WireNode::Chain {
+            meta: CInputWireChain::Optional(_),
+            child,
+            ..
+        },
+    ) = (prebindgen_flat::option_inner(ty), node)
+    {
+        ty = inner;
+        node = child;
+    }
+
+    let syn::Type::Reference(reference) = ty else {
+        return None;
+    };
+    let syn::Type::Array(array) = reference.elem.as_ref() else {
+        return None;
+    };
+    let prebindgen_conversions::WireNode::Leaf(wires) = node else {
+        return None;
+    };
+    let [wire] = wires.as_slice() else {
+        return None;
+    };
+    if !matches!(wire.kind, CWire::SliceViewMut { .. }) {
+        return None;
+    }
+
+    let length = &array.len;
+    let extent = quote!(#length)
+        .to_string()
+        .replace("*/", "* /")
+        .replace(['\r', '\n'], " ");
+    let requirement = if optional {
+        "When present, fixed-array input"
+    } else {
+        "Fixed-array input"
+    };
+    Some(format!(
+        "/* {} ({parameter}): {requirement} requires len == {extent}. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */\n",
+        wire.name
+    ))
+}
+
 /// A loan anywhere in a packet, including fields inside converted rows.
 pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
@@ -160,6 +260,7 @@ pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
             CWire::View
                 | CWire::MutableView
                 | CWire::SliceView { .. }
+                | CWire::SliceViewMut { .. }
                 | CWire::Owned {
                     access: Access::Shared | Access::Exclusive,
                     ..
@@ -174,12 +275,13 @@ pub(crate) fn collect<
     Container: group::ContainerMetadata,
 >(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
-    out: &mut BTreeMap<String, Primitive>,
+    out: &mut BTreeMap<String, (Primitive, bool)>,
 ) {
     for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
         match &wire.kind {
-            CWire::SliceView { element } => {
-                out.insert(prebindgen_flat::type_key(&element.rust_type()), *element);
+            CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+                let mutable = matches!(&wire.kind, CWire::SliceViewMut { .. });
+                out.insert(ident(*element, mutable).to_string(), (*element, mutable));
             }
             CWire::Callback { callback } => callback.slice_views(out),
             _ => {}
@@ -188,20 +290,36 @@ pub(crate) fn collect<
 }
 pub(crate) fn emit(
     element: Primitive,
+    mutable: bool,
     prefix: &str,
     symbols: &mut BTreeSet<String>,
     tokens: &mut TokenStream,
     header: &mut String,
 ) -> Result<()> {
-    let name = c_name(element, prefix);
+    let name = c_name(element, prefix, mutable);
     if !symbols.insert(name.clone()) {
         return Err("generated C slice-view type collides with another C symbol".into());
     }
-    let rust = ident(element);
+    let rust = ident(element, mutable);
     let ty = native_element_type(element);
-    tokens.extend(quote!(#[allow(non_camel_case_types)] #[repr(C)] #[derive(Clone,Copy)] pub struct #rust {pub data: *const #ty,pub len: usize}));
     let c = c_scalar(element, prefix);
-    header.push_str(&format!("/* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */\ntypedef struct {{ const {c} *data; size_t len; }} {name};\n"));
+    let (pointer, qualifier, contract) = if mutable {
+        (
+            quote!(*mut #ty),
+            "",
+            "Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view.",
+        )
+    } else {
+        (
+            quote!(*const #ty),
+            "const ",
+            "Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation.",
+        )
+    };
+    tokens.extend(quote!(#[allow(non_camel_case_types)] #[repr(C)] #[derive(Clone,Copy)] pub struct #rust {pub data: #pointer,pub len: usize}));
+    header.push_str(&format!(
+        "/* {contract} */\ntypedef struct {{ {qualifier}{c} *data; size_t len; }} {name};\n"
+    ));
     Ok(())
 }
 

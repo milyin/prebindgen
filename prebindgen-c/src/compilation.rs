@@ -413,6 +413,11 @@ impl<C: Codec<InOps = CInputOps, OutOps = COutputOps, CompileState = CCompileSta
                 operation: COutputUnary::Sequence { delivery, mode },
                 child: element,
             } => {
+                if borrowed && matches!(ty, Type::Reference(r) if r.mutability.is_some()) {
+                    return Err(
+                        "cannot lend a mutable collection through a shared reference".into(),
+                    );
+                }
                 return self
                     .cx
                     .output_sequence(ty, element, extra, value, borrowed, delivery, mode, false);

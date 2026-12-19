@@ -449,8 +449,8 @@ pub(crate) fn emit_accessors<R, E, P>(
             if !symbols.insert(view.clone()) {
                 return Err("generated owner view accessor collides with a C symbol".into());
             }
-            let rust_view = crate::borrowed::ident(primitive);
-            let c_view = crate::borrowed::c_name(primitive, prefix);
+            let rust_view = crate::borrowed::ident(primitive, false);
+            let c_view = crate::borrowed::c_name(primitive, prefix, false);
             tokens.extend(quote!(#[doc="# Safety\nKeep the owner alive; do not mutate it, obtain overlapping exclusive/mutable access, consume or destroy it until the returned view's last use."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->#rust_view {let values=#helper((*value).as_rust()); #rust_view {data:values.as_ptr(),len:values.len()}}));
             header.push_str(&format!("/* Borrowed view; never free. Keep the owner alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. */\n{c_view} {view}(const {c_name} *value);\n"));
         }
