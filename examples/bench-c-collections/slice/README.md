@@ -39,9 +39,80 @@ pairs. [Timings](results/empty/samples.csv) and [counts](results/empty/counts.cs
 are separate from the primary run. The two C timing executables have the
 same hash. Only the put wrapper differs in the generated Rust. Disassembly
 shows the same empty getter operations at different addresses, including
-the exported function at 0x14a10 and 0x13490 respectively. Binary placement
-is a possible factor. The cause remains open. All other operations have
+the exported function at 0x14a10 and 0x13490 respectively.
+The [placement control](#empty-getter-placement-control) below isolates
+the effect of moving the native getter. All other operations have
 unchanged allocation counts and bytes against develop.
+
+## Empty getter placement control
+
+**The slowdown followed the address of the native Rust getter.** Both
+revisions slowed down when `perftest_flat::storage_get_vec` moved to its
+candidate offset. Matching locations removed the repeatable difference
+between revisions. The original measurements above stand for those
+particular binaries. These results explain the empty read on this host
+and leave the slice-put latency and labelled allocation gaps open.
+
+In response to [review](https://github.com/milyin/prebindgen/pull/1010#issuecomment-7870118931),
+I used the two frozen libraries above and relinked disposable copies of both
+release exports. The [diagnostic](placement.py) sets three function offsets
+relative to the library base. The first letter selects the exported C wrapper
+and its panic boundary together. The second selects the native Rust getter.
+For example, AB holds the wrapper and boundary at develop offsets and puts
+only the native getter at the candidate offset.
+
+| Location | Wrapper | Boundary | Native getter |
+|---|---:|---:|---:|
+| A (develop) | 0x14a10 | 0x13290 | 0x15070 |
+| B (candidate) | 0x13490 | 0x13a90 | 0x14f20 |
+
+The table shows paired median change in percent for the two identical
+empty cases (label flag 0 / 1). Asterisks mark changes that cleared the
+noise and direction checks. The [full results](results/placement/summary.csv)
+include ns per call, paired quartiles, p90 noise and agreement for every
+comparison, including the reciprocal control moving only the wrapper and
+boundary.
+
+| Before → after | Flag 0 | Flag 1 |
+|---|---:|---:|
+| Original develop → original candidate | +5.265\* | +4.067\* |
+| Develop AA → candidate BB | +3.821 | +4.350\* |
+| Develop BB → candidate AA | −4.963\* | −3.673 |
+| Develop AA → candidate AA | +0.120 | −0.015 |
+| Develop AB → candidate AB | +0.346 | +0.402 |
+| Develop BA → candidate BA | +0.189 | −0.241 |
+| Develop BB → candidate BB | −0.665 | +0.552 |
+| Develop AA → develop AB | +4.288\* | +3.825\* |
+| Develop BA → develop BB | +4.614\* | +4.163\* |
+| Candidate AA → candidate AB | +4.231\* | +4.407\* |
+| Candidate BA → candidate BB | +4.317 | +4.003 |
+
+Moving only the native getter from A to B cost 3.825–4.614% across eight
+comparisons. All had at least 18 slower pairs out of 20 and six exceeded
+their same-build noise threshold. Moving only the wrapper and boundary
+changed medians by at most 0.56% in magnitude, all within noise. Swapping
+the complete placements reversed the direction. At each matched placement
+the difference between revisions was below 0.7% in magnitude, within noise
+and without a consistent direction.
+
+The [hashes](results/placement/hashes.json) show identical wrapper,
+boundary and remaining `.text` bytes within each native-only pair. The
+linker holds the start of the remaining `.text` at 0x15100. The script
+checks the requested addresses and compares the 44-byte native functions
+across the eight relinks, excluding the four-byte displacement of the
+nonempty path's relative call. Both C executables (time and count) are
+unchanged across all ten builds. The test isolates placement sensitivity
+without identifying a specific processor mechanism. It introduces no
+alignment requirement in the generator or production build.
+
+All ten binaries passed the fixture's content, ownership and Valgrind
+checks. The [40 allocation samples](results/placement/counts.csv) were
+all zero. For the [800 timings](results/placement/samples.csv), each of
+20 rounds runs all ten builds in forward and reverse order for each flag
+on CPU 6 with a 36 ms target. The order rotates once per round and is
+reshuffled after ten rounds. Each comparison uses the original fixture's
+paired means and requires at least 18 agreeing rounds and a change larger
+than p90 of the 40 same-build shifts.
 
 ## Where the allocations go
 
@@ -121,6 +192,11 @@ these 40-byte rows already take the vector path.
 
 From the repository root on x86-64 glibc Linux with the tools and cached
 dependencies in the provenance file, use an available CPU (6 here).
+The placement test uses GNU nm, objdump and objcopy (binutils 2.38)
+and Rust 1.93.0's default linker. It checks the original symbol offsets
+and stops on an incompatible build. Use a clean build environment with
+no compiler, linker or dynamic loader overrides.
+
 The pinned fixture predates the renamed example helper dependency. That
 helper requires CanonMillis, absent from the benchmark flat source. The
 temporary Cargo wrapper removes the two unused helper dependency entries
@@ -138,6 +214,7 @@ export PYTHONPATH="$out/pinned/examples/bench-c-collections/storage"
 slice=examples/bench-c-collections/slice
 # Audit the committed results without building
 python3 -B "$slice/compare.py" "$slice/results"
+python3 -B "$slice/placement.py" "$slice/results/placement"
 
 mkdir "$out/shim"
 cat > "$out/shim/cargo" <<'SH'
@@ -185,5 +262,8 @@ REPEAT
         objdump -dC --no-show-raw-insn "$d/develop/libperftest_c.so" > "$d.asm"
     done
 )
+# Run after the other builds and measurements have finished
+python3 -B "$slice/placement.py" "$out/placement" "$out/base" "$out/candidate"
+python3 -B "$slice/placement.py" "$out/placement"
 git worktree remove "$out/pinned"
 ```

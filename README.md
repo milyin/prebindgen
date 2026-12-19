@@ -1388,13 +1388,19 @@ bool, char, 128-bit integers, nested collections or overridden primitive
 representations) likewise reject implicit reconstruction. An element constructor
 alone does not permit allocation of its enclosing borrowed collection.
 
-Use `.reconstruct()` to deliberately build an owned temporary and lend it to the
-source call. This is the `CInputUnary::Temporary` operation: slices build a Vec, str
-builds a String, and sized references build their referent. The child describes
-that **owned** value, retaining ordinary constructor/default/ownership rules.
-It may copy buffers or acquire owned handles; acquired values are dropped on
-failure or after use, and consumed-input receipts still apply. It does not imply
-cloning opaque objects whose ordinary input conversion consumes them.
+Use `.reconstruct()` to build an owned temporary and lend it to the source
+call. For each C slice reconstructed row by row, `CInputUnary::Temporary`
+reserves 1 KiB of stack scratch space. If the rows do not fit in the aligned
+portion, all rows go into a `Vec`'s spare capacity instead. Simultaneous
+slice temporaries each have their own budget. Reconstructing `&str` builds
+a `String`, and reconstructing a reference to a sized type builds its referent.
+
+The child still describes the **owned** value. Each element keeps its usual
+constructor, allocation and ownership rules even when the rows fit on the
+stack. A constructor may copy a buffer or acquire an owned handle. Acquired
+values are dropped on failure or after use, and consumed-input receipts still
+apply. Reconstruction does not clone opaque objects whose ordinary input
+conversion consumes them.
 
 ```rust,ignore
 // Generator-wide, also applies to &String inside Option or constructor arguments.
@@ -1495,11 +1501,15 @@ around a collection distinguish absence from an empty collection, and
 C native vector returns retain their original allocation through inline owners.
 Byte inputs and JNI byte collections retain their byte-buffer transport.
 
-Collection inputs reserve their row count and construct elements directly in the
-final Rust vector in one traversal. Row-local borrowed values and reconstruction
-temporaries stay alive until their constructor finishes. JNI releases each row's
-local references afterward. No address history, alias-validation pass, row replay
-or intermediate vector of construction closures is generated.
+Owned vector inputs reserve their row count and construct elements directly
+in the final Rust vector in one traversal. [Shared C inputs](#shared-c-input-storage)
+can borrow compatible numeric slices directly. Explicit row-by-row slice
+reconstruction uses 1 KiB of stack space per temporary with vector fallback
+when the aligned rows do not fit. Element ownership and allocation rules
+stay the same. Row-local borrows and temporaries live through their constructor
+call. JNI releases each row's local references afterward. No address history,
+alias-validation pass, row replay or intermediate vector of construction
+closures is generated.
 
 C trusts all arguments and callback results. The caller guarantees valid pointers,
 readable ranges, UTF-8, character and enum values, option/selector tags, fixed-array
