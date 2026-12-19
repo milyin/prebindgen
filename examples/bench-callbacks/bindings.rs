@@ -1,5 +1,5 @@
 use prebindgen_jni::{data_class, package, ptr_class, JniGen};
-use DECLARATIONS_CRATE::fun;
+use FUN_CRATE::fun;
 fn main() {
     let generated = JniGen::builder()
         .source(bench_flat::PREBINDGEN_OUT_DIR)
@@ -12,6 +12,10 @@ fn main() {
                 .class(ptr_class!(Owned))
                 .class(ptr_class!(OwnedHandler))
                 .class(data_class!(Record))
+                .class(data_class!(Payload))
+                .fun(fun!(echo_scalar))
+                .fun(fun!(echo_payload))
+                .fun(fun!(echo_batch))
                 .fun(fun!(scalar_handler_new))
                 .fun(fun!(scalar_fire))
                 .fun(fun!(record_handler_new))
