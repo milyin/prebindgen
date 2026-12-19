@@ -58,7 +58,7 @@ internal object JNINative {
     @JvmStatic private external fun init_OutputRows_776ecb9d0c3754e8(classes: Array<Class<*>>)
     init { init_OutputRows_776ecb9d0c3754e8(arrayOf(SequenceRow_Array_Any___1_00f39593b4ea53ea::class.java, SequenceRow_ByteArray_1_92dc0f7ab995287c::class.java, SequenceRow_Int_1_740d8169e2b203e5::class.java, SequenceRow_Int_Long_String_4_3817dc835fa26831::class.java, SequenceRow_Int_Long_String_7_e1006826998dc4d4::class.java, SequenceRow_Long_1_127a3c24b600dbe0::class.java, SequenceRow_Long_Double_2_012db11776ed72c5::class.java, SequenceRow_Long_Int_2_cec315495ba8c6f9::class.java, SequenceRow_Long_Long_Int_4_851daa809dd7a1b1::class.java, SequenceRow_Long_Long_Long_127_725c521ebd1c733a::class.java, SequenceRow_Long_Long_Long_3_ad466713697fa9e4::class.java, SequenceRow_Long_String_2_3ea2c8aa47ab7590::class.java, SequenceRow_Long_String_ByteArray_3_e5ce0d0d57155c04::class.java, SequenceRow_Long_String_Long_3_b4558cb7b740d7c6::class.java)) }
     @JvmStatic external fun payloadEnumSchema(): Long
-    init { require(payloadEnumSchema() == -5695124300702348130L) { "incompatible payload enum tag mapping" } }
+    init { require(payloadEnumSchema() == -2708743262932704142L) { "incompatible payload enum tag mapping" } }
     @JvmStatic external fun bulkLayouts(): LongArray
     @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -565,6 +565,9 @@ internal object JNINative {
     @JvmStatic external fun call_payload_priority_05fa05ed04713bec(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_priority_weight_bcf2d93ac3538d33(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_priority_or_8b7e9d67b98b36fd(p0_w3: Int, p1_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_tagged_new_e3f5ea1dd2087fb2(p0_w1: Int, returns: Return_Long_Int_Int3_ErrorEmpty_3f3bb07772802c9e): Unit
+    @JvmStatic external fun call_marker_of_e0334bfffffc1de9(p0_w1: Int, returns: Return_Int_Int2_ErrorEmpty_1d2a9157b2d89875): Unit
+    @JvmStatic external fun call_tagged_rank_8a1da096ed35f9a3(p0_w1_f0: Long, p0_w1_f1_tag: Int, p0_w1_f1_a1_f0_some: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_echo_ff112271a9f96bd5(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_optional_d96a4fb0a1baa04f(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_nested_80137c780e0dbc13(p0_w5: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int

@@ -13,6 +13,22 @@ fun checkEnums() {
     check(priorityWeight(Priority.High) == 10)
     check(priorityOr(null, Priority.High) == Priority.High)
     check(priorityOr(Priority.Low, Priority.High) == Priority.Low)
+
+    fun checkMarker(which: Int, expected: Marker, rank: Int) {
+        val record = taggedNew(which)
+        check(record.marker == expected)
+        check(taggedRank(record) == rank)
+
+        val direct = markerOf(which)
+        check(direct == expected)
+        check(taggedRank(Tagged(1L, direct)) == rank)
+        check(taggedRank(Tagged(1L, expected)) == rank)
+    }
+    checkMarker(0, Marker.None_, -1)
+    checkMarker(1, Marker.Ranked(null), 0)
+    checkMarker(2, Marker.Ranked(Priority.High), 10)
+    check(taggedRank(Tagged(1L, Marker.Ranked(Priority.Low))) == 1)
+
     for (code in Code.entries) {
         check(sparseEcho(code) == code)
         check(sparseOptional(code) == code)

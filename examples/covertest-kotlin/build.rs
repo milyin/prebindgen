@@ -1430,6 +1430,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(payload_priority)).class(enum_class!(SparseCode).name("Code"))
             .class(enum_class!(EnumNames).variant_name("name","Name").variant_name("ordinal","Ordinal").variant_name("entries","Entries").variant_name("kotlin","Kotlin")).class(data_class!(EnumRecord))
             .fun(fun!(priority_weight)).fun(fun!(priority_or))
+            .class(sealed_class!(Marker)).class(data_class!(Tagged))
+            .fun(fun!(tagged_new)).fun(fun!(marker_of)).fun(fun!(tagged_rank))
             .fun(fun!(sparse_echo)).fun(fun!(sparse_optional)).fun(fun!(sparse_nested))
             .fun(fun!(sparse_ref)).fun(fun!(sparse_borrowed)).fun(fun!(enum_record_echo)).fun(fun!(enum_names_echo)))
         .expand(expand_param!(TextNicheInput).variant(fun!(text_niche_input_new)))
