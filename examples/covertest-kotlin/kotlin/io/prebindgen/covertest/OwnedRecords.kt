@@ -2,6 +2,15 @@ package io.prebindgen.covertest
 
 import io.prebindgen.covertest.resources.*
 
+private fun withResourceBundle(block: (ResourceBundle) -> Unit) {
+    val bundle = resourceBundleNew()
+    bundle.pair.first.use {
+        bundle.pair.second.use {
+            bundle.tail.use { block(bundle) }
+        }
+    }
+}
+
 fun checkOwnedRecords() {
     val cloneStart = projectionClones()
     val dropStart = projectionDrops()
@@ -61,30 +70,16 @@ fun checkOwnedRecords() {
     check(apiRecordRowsFold(0L) { sum, count, label -> check(label == "api record"); sum + count } == 14L)
     check(ownedResourceDrops() == omittedBefore + 12uL)
 
-    val before = ownedResourceDrops()
-    val bundle = resourceBundleNew()
-    check(bundle.label == "owned bundle")
-    check(bundle.details.bytes.contentEquals(byteArrayOf(1, 2, 3)))
-    check(bundle.details.f == 1.5f && bundle.details.d == 2.5)
-    check(ownedResourceId(bundle.pair.first) == 1L)
-    check(ownedResourceId(bundle.pair.second) == 2L)
-    check(ownedResourceId(bundle.tail) == 3L)
-    check(ownedResourceDrops() == before)
-    val copy = bundle.copy(label = "shared handles")
-    check(copy.pair === bundle.pair && copy.tail === bundle.tail)
-    bundle.pair.first.close()
-    check(copy.pair.first.isClosed)
-    bundle.pair.second.close()
-    copy.tail.close()
-    bundle.tail.close()
-    check(ownedResourceDrops() == before + 3uL)
+    checkBundleCleanup(null)
+    checkBundleCleanup(IllegalStateException("after delivery"))
 
+    val before = ownedResourceDrops()
     // Observation runs before decomposition, even though the owned view is first.
     io.prebindgen.covertest.resourceViews.resourceBundleViews { owned, label ->
         check(label == owned.label)
         owned.pair.first.close(); owned.pair.second.close(); owned.tail.close()
     }
-    check(ownedResourceDrops() == before + 6uL)
+    check(ownedResourceDrops() == before + 3uL)
 
     // A throwing Kotlin delivery callback closes every nested handle once.
     var escaped: ResourceBundle? = null
@@ -100,18 +95,44 @@ fun checkOwnedRecords() {
     val failed = checkNotNull(escaped)
     check(failed.pair.first.isClosed && failed.pair.second.isClosed && failed.tail.isClosed)
     failed.tail.close()
-    check(ownedResourceDrops() == before + 9uL)
+    check(ownedResourceDrops() == before + 6uL)
 
     // Type-wide owned policy, separately from resourceBundleNew's field override.
     val defaultBundle = resourceBundleDefault()
     check(defaultBundle.details.bytes.contentEquals(byteArrayOf(1, 2, 3)))
     defaultBundle.pair.first.close(); defaultBundle.pair.second.close(); defaultBundle.tail.close()
-    check(ownedResourceDrops() == before + 12uL)
+    check(ownedResourceDrops() == before + 9uL)
     // Consuming accessor plus per-field expansion overrides.
     resourceBundleFields { label, pair, tail, details ->
         check(label == "owned bundle" && details.f == 1.5f)
         check(ownedResourceId(pair.first) == 1L && ownedResourceId(tail) == 3L)
         pair.first.close(); pair.second.close(); tail.close()
     }
-    check(ownedResourceDrops() == before + 15uL)
+    check(ownedResourceDrops() == before + 12uL)
+}
+
+private fun checkBundleCleanup(failure: IllegalStateException?) {
+    val before = ownedResourceDrops()
+    lateinit var copy: ResourceBundle
+    try {
+        withResourceBundle { bundle ->
+            check(bundle.label == "owned bundle")
+            check(bundle.details.bytes.contentEquals(byteArrayOf(1, 2, 3)))
+            check(bundle.details.f == 1.5f && bundle.details.d == 2.5)
+            check(ownedResourceId(bundle.pair.first) == 1L)
+            check(ownedResourceId(bundle.pair.second) == 2L)
+            check(ownedResourceId(bundle.tail) == 3L)
+            check(ownedResourceDrops() == before)
+            copy = bundle.copy(label = "shared handles")
+            check(copy.pair === bundle.pair && copy.tail === bundle.tail)
+            if (failure != null) throw failure
+        }
+        check(failure == null) { "expected caller failure" }
+    } catch (caught: IllegalStateException) {
+        if (caught !== failure) throw caught
+    }
+    check(copy.pair.first.isClosed && copy.pair.second.isClosed && copy.tail.isClosed)
+    check(ownedResourceDrops() == before + 3uL)
+    copy.tail.close()
+    check(ownedResourceDrops() == before + 3uL)
 }
