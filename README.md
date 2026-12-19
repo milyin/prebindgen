@@ -56,7 +56,7 @@ how to extend it.
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and a reusable Payload callback through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Feature-stamped helper crate for a multi-source example whose bindings remain commented |
-| [emitcheck](examples/emitcheck/build.rs) | Plain string/byte-vector fields compile; callback entry points remain commented, so it currently emits no API wrappers |
+| [emitcheck](examples/emitcheck/build.rs) | Compiles the generated JNI callback for `z_sample_sub`, including the `z_sample_to_struct` projection and its `Vec<u8>` and `String` fields. [Box and Cow cases](https://github.com/milyin/prebindgen/issues/926) remain deferred |
 
 Source selection happens before subset validation. Automatic dependency discovery
 follows unqualified declared type names. Types referenced only through qualified
