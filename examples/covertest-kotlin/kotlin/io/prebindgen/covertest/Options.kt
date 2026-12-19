@@ -1,7 +1,45 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.analytics.SummaryValue
+import io.prebindgen.covertest.analytics.archiveLatest
+import io.prebindgen.covertest.analytics.archiveNew
+import io.prebindgen.covertest.analytics.archiveStore
 import io.prebindgen.covertest.options.*
 import io.prebindgen.covertest.resources.ownedResourceDrops
+
+private fun checkArchiveReplacement() {
+    // Merging with zero exposes both fields and consumes just this copy.
+    fun consumeAndCheck(copy: SummaryValue, expectedCount: Long, expectedTotal: Double) {
+        summaryMerge(copy, 0, 0.0) { count, total ->
+            check(count == expectedCount && total == expectedTotal) {
+                "Expected Summary($expectedCount, $expectedTotal), got Summary($count, $total)"
+            }
+        }
+        check(copy.isClosed)
+    }
+
+    archiveNew().use { archive ->
+        archiveLatest(archive).use { check(it == null) }
+        archiveStore(archive, 0, 2, 40.0, null)
+        checkNotNull(archiveLatest(archive)).use { original ->
+            checkNotNull(archiveLatest(archive)).use { sibling ->
+                archiveStore(archive, 0, 3, 75.0, null)
+                checkNotNull(archiveLatest(archive)).use { replacement ->
+                    check(!original.isClosed && !sibling.isClosed)
+                    archiveStore(archive, 1, 0, 0.0, original)
+                    check(original.isClosed && !sibling.isClosed && !replacement.isClosed)
+                    checkNotNull(archiveLatest(archive)).use { restored ->
+                        archive.close()
+                        consumeAndCheck(sibling, 2, 40.0)
+                        check(!replacement.isClosed && !restored.isClosed)
+                        consumeAndCheck(replacement, 3, 75.0)
+                        consumeAndCheck(restored, 2, 40.0)
+                    }
+                }
+            }
+        }
+    }
+}
 
 fun checkOptions() {
     for (v in listOf(-1L, -2L, -3L)) {
@@ -35,15 +73,7 @@ fun checkOptions() {
         check(id == 42L && seq == 7 && value == 1.5 && flag == false)
     }
     stored.close()
-    val archive = io.prebindgen.covertest.analytics.archiveNew()
-    check(io.prebindgen.covertest.analytics.archiveLatest(archive) == null)
-    io.prebindgen.covertest.analytics.archiveStore(archive, 0, 2, 40.0, null)
-    val first = io.prebindgen.covertest.analytics.archiveLatest(archive)!!
-    val second = io.prebindgen.covertest.analytics.archiveLatest(archive)!!
-    archive.close()
-    check(summaryTotalRaw(1, 0, 0.0, first) == 40.0)
-    check(first.isClosed && !second.isClosed)
-    check(summaryTotalRaw(1, 0, 0.0, second) == 40.0)
+    checkArchiveReplacement()
 
     for (v in listOf(null, 0L, Long.MIN_VALUE, Long.MAX_VALUE)) check(optionI64(v) == v)
     for (v in listOf(null, 0, 0x10ffff)) check(optionChar(v) == v)
