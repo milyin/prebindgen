@@ -77,13 +77,8 @@ pub const PREBINDGEN_OUT_DIR: &str = prebindgen_out_dir!();
 // The features enabled when this crate was built.
 pub const FEATURES: &str = features!();
 
-// A by-value, FFI-safe payload. Scalars cross the C ABI as themselves; the
-// `label` string crosses as an opaque pointer (`Option<Box<String>>` ⇒ a nullable
-// `string_t *`). Being `#[repr(C)]`, the whole struct is passed by direct
-// reinterpret (zero-copy) — see `perftest-c`'s `.repr_c_struct(Payload)`.
-// Field types are JNI-friendly (`i64`/`i32`/`f64`/`bool`): the JVM has no unsigned
-// primitives, so the Kotlin consumer (`perftest-kotlin`) maps these directly. The C
-// consumer treats them as the corresponding fixed-width C types.
+// The C storage example projects these fields or keeps the payload in an
+// opaque inline owner. Without a boxed label, replacement cannot test its drop.
 #[prebindgen]
 #[repr(C)]
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -166,61 +161,38 @@ pub fn storage_get(s: &Storage) -> Option<Payload> {
     s.payloads.first().cloned()
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Five parameter-passing semantics for a `Payload` value struct, demonstrating the
-// C wrappers the generator emits for each (see `perftest-c`):
-//   - by_take            : `Payload`                  — by-value consume (`*mut`, move
-//                                                       out + gravestone the owned ptr)
-//   - by_read            : `&Payload`                 — shared read borrow (`const *`)
-//   - by_read_and_update : `&mut Payload`             — read + write back in place
-//   - get_into_init      : `&mut Payload`             — out-param; drops the old value
-//                                                       (frees old label) before writing
-//   - get_into_uninit    : `&mut MaybeUninit<Payload>`— out-param into uninit memory
-//                                                       (writes without dropping)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// Move `payload` into the storage. Taken **by value**: across the C ABI this is a
-/// consume — Rust reads the `payload_t` out through a `*mut` and writes a gravestone
-/// back (nulling the owned `label` pointer) so the caller's later free is a no-op
-/// (see `perftest-c`'s `.repr_c_struct(Payload)` — owned-ness is inferred from `label`).
+/// Replace the stored batch with the supplied payload.
 #[prebindgen]
 pub fn storage_put_by_take(s: &mut Storage, payload: Payload) {
     s.payloads = vec![payload];
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Store a clone of `payload`, read through a shared borrow (`const payload_t *`).
-// /// The caller's payload is left untouched.
-// #[prebindgen]
-// pub fn storage_put_by_read(s: &mut Storage, payload: &Payload) {
-//     s.payloads = vec![payload.clone()];
-// }
+/// Store a copy and leave the caller's payload unchanged.
+#[prebindgen]
+pub fn storage_put_by_read(s: &mut Storage, payload: &Payload) {
+    s.payloads = vec![payload.clone()];
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Store a clone of `payload`, then **update the caller's payload in place** by
-// /// bumping its `seq` counter (a `&mut Payload` read/write borrow → `payload_t *`).
-// #[prebindgen]
-// pub fn storage_put_by_read_and_update(s: &mut Storage, payload: &mut Payload) {
-//     s.payloads = vec![payload.clone()];
-//     payload.seq += 1;
-// }
+/// Store a copy before advancing the caller's sequence in place.
+#[prebindgen]
+pub fn storage_put_by_read_and_update(s: &mut Storage, payload: &mut Payload) {
+    storage_put_by_read(s, payload);
+    payload.seq += 1;
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Write the first stored payload into the caller's **already-initialized** `payload`
-// /// slot and return `true`; return `false` (leaving the slot untouched) if the storage
-// /// is empty. When it does write, the assignment drops the old value first (freeing its
-// /// old `label`) — so the slot must hold a valid payload (use [`storage_get_into_uninit`]
-// /// for raw memory). The `bool` is the C function's return; `payload` is the out-param.
-// #[prebindgen]
-// pub fn storage_get_into_init(s: &Storage, payload: &mut Payload) -> bool {
-//     match s.payloads.first() {
-//         Some(p) => {
-//             *payload = p.clone();
-//             true
-//         }
-//         None => false,
-//     }
-// }
+/// Replace a live payload with the first stored payload.
+/// Return false and leave the slot untouched when storage is empty.
+/// Use [`storage_get_into_uninit`] for uninitialized storage.
+#[prebindgen]
+pub fn storage_get_into_init(s: &Storage, payload: &mut Payload) -> bool {
+    match storage_get(s) {
+        Some(p) => {
+            *payload = p;
+            true
+        }
+        None => false,
+    }
+}
 
 /// Initialize the caller's payload slot with the first stored payload.
 /// Return false and leave the slot untouched when storage is empty.
