@@ -1,0 +1,84 @@
+{
+  "storage_get_vec 0 null": {
+    "wall_ns": {
+      "develop": [
+        5.33,
+        5.364,
+        5.409
+      ],
+      "candidate": [
+        5.59,
+        5.629,
+        5.687
+      ]
+    },
+    "change_pct": [
+      4.123,
+      5.063,
+      6.353
+    ],
+    "same_build_abs_pct": [
+      0.547,
+      1.605,
+      2.192
+    ],
+    "noise_p90_pct": 3.655,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_get_vec 0 str": {
+    "wall_ns": {
+      "develop": [
+        5.349,
+        5.375,
+        5.406
+      ],
+      "candidate": [
+        5.564,
+        5.598,
+        5.67
+      ]
+    },
+    "change_pct": [
+      3.324,
+      4.361,
+      4.807
+    ],
+    "same_build_abs_pct": [
+      0.424,
+      1.356,
+      3.181
+    ],
+    "noise_p90_pct": 5.676,
+    "agreeing_rounds": 16,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

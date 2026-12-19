@@ -1,0 +1,9 @@
+op,n,label,side,repeat,alloc,realloc,bytes,free
+storage_get_vec,0,0,develop,0,0,0,0,0
+storage_get_vec,0,0,develop,1,0,0,0,0
+storage_get_vec,0,1,develop,0,0,0,0,0
+storage_get_vec,0,1,develop,1,0,0,0,0
+storage_get_vec,0,0,candidate,0,0,0,0,0
+storage_get_vec,0,0,candidate,1,0,0,0,0
+storage_get_vec,0,1,candidate,0,0,0,0,0
+storage_get_vec,0,1,candidate,1,0,0,0,0
