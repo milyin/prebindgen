@@ -1,47 +1,65 @@
 # Minimal public-API adapter
 
-This independent crate implements a small conversion compiler using public APIs:
-`ResolvedCall` → `compile_call` → `PreparedCall::view` → `staged::emit_call`.
-It has its own input/output operation vocabulary and no C/JNI dependencies or
-private test frontend imports. Its separate workspace keeps the external-crate
-boundary visible; the root workspace commands do not run it.
+This independent crate uses the public conversion pipeline used by C and JNI.
+It depends on the shared crates and Rust syntax tools. Root workspace commands
+skip this separate workspace, so the pull request `boundaries` job runs it
+explicitly through [check.py](../check.py).
 
-From the repository root, choose an output directory and run:
+## Run both modes
+
+From the repository root, with Cargo and `rustc` available, run
 
 ```sh
-cargo run --offline --manifest-path examples/adapter-minimal/Cargo.toml -- "$TMPDIR/adapter-minimal"
+manifest=examples/adapter-minimal/Cargo.toml
+cargo fetch --manifest-path "$manifest"
+cargo tree --offline --manifest-path "$manifest"
+out=$(mktemp -d)
+cargo run --offline --manifest-path "$manifest" -- "$out"
 ```
 
-Set `TMPDIR` to your scratch directory first. Cargo and `rustc` must be available;
-offline execution requires dependencies to have been fetched. The program writes
-`generated.rs` and an executable into the supplied directory, invokes
-`rustc --edition=2021`, and runs the executable. Successful output includes:
+Inspect the tree for the shared `prebindgen-declarations`, `prebindgen-conversions`
+and `prebindgen-flat` crates. Neither language adapter nor private test helpers
+are required. The program writes `generated.rs` to the output directory, compiles
+it with `rustc --edition=2021` and runs the executable. Expect these lines.
 
 ```text
 expected rejection for maybe's optional input: function `maybe` parameter `value`: optional conversion is unsupported by this codec
 generated scalar/unit assertions passed
+generated optional input/output and invalid flag assertions passed
 ```
 
-Read [src/main.rs](src/main.rs) in order:
+## Follow a call in [src/main.rs](src/main.rs)
 
-1. `Incoming` and `Outgoing` define a scalar leaf, one input optional operation,
-   and uninhabited unsupported branch/arrow operations. `None` represents unit.
-2. `Scalars` selects unit source attachments independently of its input/output
-   plan types. Its interpreters use public leaf and unit composition helpers.
-3. `finish_output` selects the scalar wire or `()` as final result delivery.
-   The default root compiler applies finalization and validation.
-4. `bridge` compiles a resolved call without changing source occurrence slots,
-   borrows the original signature through `view`, and emits a Rust wrapper.
-5. `main` checks the named optional-input rejection, compiles the emitted Rust,
-   and runs assertions for scalar arguments/results, unit results and a unit
-   argument with no boundary wires.
+1. `Incoming` and `Outgoing` use a leaf for `i64`, a unary operation for
+   `Option` and the empty node for unit. Branches and arrows are uninhabited.
+2. `bridge` passes the trees in a `ResolvedCall` to `compile_call`. Both modes
+   dispatch the optional operation to the shared compiler, which compiles the
+   child and asks the codec for an encoding.
+3. `Adapter::Scalars` rejects that request for `maybe(value)`.
+   `Adapter::Flagged` supplies an `i32` presence wire in each direction so
+   every `i64` remains available. Its output hook supplies zero by payload
+   binding name for absence. The shared compiler validates input flags and
+   runs the child conversion only for present values.
+4. `finish_output` delivers unit, a scalar or a pair. `bridge` borrows the
+   source signature through `PreparedCall::view`, derives the wrapper result
+   type from the output wires and calls `staged::emit_call`. This example
+   uses a Rust boundary with `Result<_, String>` wrappers.
 
-The boundary is deliberately Rust `i64`/unit with `Result<_, String>` wrappers.
-It demonstrates adapter authoring and executable emission, not a foreign ABI.
-Optional encoding is rejected through the codec's default; records, other scalar
-types, collections, callbacks, borrowed values, source `Result` errors and bulk
-transport are outside this example. A successful generated Rust assertion does
-not establish C/JNI runtime behavior or the broader release criteria.
+## Check the two directions independently
+
+The source function `checked` uses a separate case number to select the
+expected Rust value. It asserts that the decoded argument matches and returns
+the selected value. The caller checks the raw result pair directly.
+
+| Case | Input (flag, payload) | Source value | Output (flag, payload) |
+| --- | --- | --- | --- |
+| 0 | `(0, 99)` | `None` | `(0, 0)` |
+| 1 | `(1, 0)` | `Some(0)` | `(1, 0)` |
+| 2 | `(1, i64::MIN)` | `Some(i64::MIN)` | `(1, i64::MIN)` |
+| 3 | `(1, i64::MAX)` | `Some(i64::MAX)` | `(1, i64::MAX)` |
+
+Flag `2` must produce `invalid option presence`. The same executable checks
+scalar addition, a unit result and a unit argument with no boundary wires.
 
 Continue with the [adapter guide](../../docs/declaration-codec.md), especially
 [richer conversions](../../docs/declaration-codec.md#progressing-to-richer-conversions)

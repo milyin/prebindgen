@@ -8,27 +8,32 @@ resolution helpers and compilation helpers.
 ## Start with a runnable adapter
 
 The [minimal adapter](../examples/adapter-minimal/README.md) is an independent
-crate using only public APIs. From the repository root, with `TMPDIR` set to a
-scratch directory, run:
+crate using only public APIs. Run it from the repository root with Cargo and
+`rustc` available.
 
 ```sh
-cargo run --offline --manifest-path examples/adapter-minimal/Cargo.toml -- "$TMPDIR/adapter-minimal"
+manifest=examples/adapter-minimal/Cargo.toml
+cargo fetch --manifest-path "$manifest"
+cargo tree --offline --manifest-path "$manifest"
+cargo run --offline --manifest-path "$manifest" -- "$(mktemp -d)"
 ```
 
-It defines its own operation vocabulary, compiles `i64` and unit calls through
-`ResolvedCall` → `compile_call` → `PreparedCall::view`, and selects final result
-delivery before emitting wrappers. It then invokes `rustc` on the emitted program
-and runs scalar/unit assertions. An optional-input recipe is deliberately rejected
-with a named feature diagnostic. The crate has no private test frontend or C/JNI
-imports; its Rust boundary demonstrates conversion compilation, not a foreign ABI.
-Its separate workspace means root workspace checks do not run it automatically.
+The example compiles `i64`, unit and `Option<i64>` calls through
+`ResolvedCall` → `compile_call` → `PreparedCall::view` → `staged::emit_call`.
+It invokes `rustc` and runs the emitted wrappers. Pull request CI runs this
+separate workspace explicitly. It has no C/JNI or private test dependencies.
 
-Read [src/main.rs](../examples/adapter-minimal/src/main.rs) before extending the
-vocabulary. Unit is `InputNode::None` / `OutputNode::None`; unsupported branch and
-arrow operations use `Infallible`. The required group/field hooks still need a
-deliberate policy: the example permits empty unit groups and rejects source fields.
-The [richer-conversion paths](#progressing-to-richer-conversions) below explain
-the extra contracts needed beyond this scalar/unit subset.
+In [src/main.rs](../examples/adapter-minimal/src/main.rs), compare the two
+modes of the same codec. Scalar mode rejects optional input and checks that
+the diagnostic identifies `maybe` and its parameter `value`. Flagged mode
+supplies a separate `i32` presence wire and a zero for the inactive output
+payload. The shared compiler checks the flag and composes the payload
+conversion. The adapter returns the two wires as a Rust tuple.
+
+Unit is `InputNode::None` / `OutputNode::None`. Unsupported branch and arrow
+operations use `Infallible`. The example permits empty unit groups and rejects
+source fields. See [richer conversions](#progressing-to-richer-conversions)
+for the contracts involved in expanding this subset.
 
 ## Trees and names
 
@@ -513,10 +518,10 @@ constructors/getters/fields without requiring support for every other feature.
 | Typed errors and binding failures | [Root/Result migration](#root-and-result-migration), [README Result rules](../README.md#result-returns) | [Reference-mapper tests](../prebindgen-jni/src/result_output.rs), [Kotlin result assertions](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Results.kt). Keep typed domain payloads separate from conversion/panic failures and run user handlers after JNI/locks. |
 
 These links identify coverage sources, not a promise that every shape works in
-every position or language. The minimal example runs only its scalar/unit Rust
-boundary. Richer C/JNI changes require their actual generated foreign-boundary
-checks; reference-valued collection elements and full lifetime-bearing records
-remain outside the documented supported subset.
+every position or language. The minimal example exercises a Rust boundary for
+scalars, unit and optional integers. C/JNI changes require their actual
+generated foreign-boundary checks. Reference-valued collection elements and
+full lifetime-bearing records remain outside the documented supported subset.
 
 ## Migration
 
