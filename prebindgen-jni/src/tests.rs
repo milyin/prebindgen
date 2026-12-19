@@ -669,6 +669,72 @@ fn data_classes_resolve_forward_declarations_and_keep_overrides() {
 }
 
 #[test]
+fn data_class_byte_lists_enable_content_operators_without_direct_bytes() {
+    let generated = JniGen::builder()
+        .flat(flat(
+            "pub struct Batch {
+                 pub chunks: Vec<Vec<u8>>, pub score: f64, pub f: Option<f32>,
+                 pub d: Option<f64>, pub kotlin: i32, pub names: Vec<String>
+             }
+             pub struct Names { pub names: Vec<String> }",
+        ))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Batch))
+                .class(data_class!(Names)),
+        )
+        .build()
+        .unwrap();
+    let batch = &generated.kotlin["test/Batch.kt"];
+    for expression in [
+        "this.chunks.size == other.chunks.size",
+        ".contentEquals(",
+        "this.chunks.fold(1)",
+        ".contentHashCode()",
+        "this.chunks.joinToString(",
+        ".contentToString()",
+        "this.score.compareTo(other.score) == 0",
+        "this.f?.equals(other.f)",
+        "this.d?.equals(other.d)",
+        "other.chunks.iterator().let",
+        "this.names == other.names",
+        "this.names.hashCode()",
+    ] {
+        assert!(
+            batch.contains(expression),
+            "{expression} missing in {batch}"
+        );
+    }
+    assert!(!generated.kotlin["test/Names.kt"].contains("override fun"));
+}
+
+#[test]
+fn data_class_selector_validates_receiver_before_list_snapshot() {
+    let generated = JniGen::builder()
+        .flat(flat(
+            "pub struct Batch { pub chunks: Vec<Vec<u8>> }
+             pub fn empty() -> Batch {}
+             pub fn choose(value: Batch) -> Batch {}",
+        ))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Batch))
+                .fun(fun!(choose).expand_param(
+                    "value",
+                    expand_param!(Batch).variant_self().variant(fun!(empty)),
+                )),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    let snapshot = "if (valueVariant == 0) test.InputValidation.value { \
+                    requireNotNull(valueVariant0) }.chunks?.toList()";
+    assert!(functions.contains(snapshot), "{functions}");
+}
+
+#[test]
 fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
     let source = syn::parse_file(
         "pub const WIDTH: usize = 16;

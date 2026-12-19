@@ -267,8 +267,9 @@ Supported fields are scalars, `String`, `Vec<u8>`, other declared data classes,
 and declared opaque handles. Records without handle fields support owned inputs
 and outputs as ordinary Kotlin values, without `close()`. Nested classes
 may be declared in any order and in different packages; `.name(...)` changes the
-Kotlin class name. Byte-array properties use content-based equality, hashing,
-and display. Arrays remain mutable, and Kotlin's generated `copy()` is shallow.
+Kotlin class name. Equality, hashing and display use byte content for both
+`ByteArray` and arrays nested in lists such as `List<ByteArray>`. List order
+matters. Arrays remain mutable, and Kotlin's generated `copy()` is shallow.
 
 ```rust,ignore
 .package(package!("model")
