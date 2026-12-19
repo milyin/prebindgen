@@ -920,11 +920,7 @@ fn main() {
     cbindgen = cbindgen.opaque_ptr(pq!(PayloadHandler));
     */
 
-    // `PayloadVecHandler` as an opaque handle: a prepared WHOLE-BATCH callback fired by
-    // `storage_callback_vec` (its closure receives the slice by reference).
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.opaque_ptr(pq!(PayloadVecHandler));
-    */
+    cbindgen = cbindgen.opaque_ptr("payload_vec_handler", pq!(PayloadVecHandler));
 
     // The zero-copy, `#[repr(C)]` value struct. Emits a visible-field `payload_t`
     // mirror (`Option<Box<String>>` -> `string_t *label`) + a `Transmute` and a
@@ -953,15 +949,6 @@ fn main() {
     cbindgen = cbindgen
             .callback(pq!(impl Fn(&Payload) + Send + Sync + 'static))
             .base_name("payload");
-    */
-
-    // The whole-batch `&[Payload]` callback signature -> a `closure_payload_vec_t` whose
-    // `call` takes a `const payload_t *` + `size_t` — the slice delivered **by reference**
-    // (zero-copy, no per-element materialization).
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen
-            .callback(pq!(impl Fn(&[Payload]) + Send + Sync + 'static))
-            .base_name("payload_vec");
     */
 
     // Functions. `storage_new` returns a fresh handle (no fallible input). The others
@@ -993,26 +980,19 @@ fn main() {
     cbindgen = cbindgen.function(fun!(string_new)).panic()/* C errors now return a status. */;
     cbindgen = cbindgen.function(fun!(string_len)).panic()/* C errors now return a status. */;
 
-    // Array (slice / Vec) API. `storage_put_slice` takes `&[Payload]` — a
-    // `repr_c_struct` slice — which lowers to `(const payload_t *, size_t)`
-    // reinterpreted zero-copy (the slice analogue of the `&Payload` borrow).
-    // `storage_get_vec` returns `Vec<Payload>` → a malloc'd `(payload_t *, size_t)`
-    // array the C side frees per-element. Both have only null-checked borrow inputs
-    // and no `Result`, so `.panic()`.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(storage_put_slice)).panic();
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(storage_get_vec)).panic();
-    */
-
-    // Whole-batch callback: prepare once, fire with the slice by reference.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(payload_vec_handler_new));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(storage_callback_vec)).panic();
-    */
+    // Copy the borrowed batch into owned rows. The C callback must call
+    // perftest_payload_vec_handler_new_f_arg0_free on every delivery.
+    cbindgen = cbindgen
+        .function(
+            fun!(payload_vec_handler_new).expand_param(
+                "f",
+                prebindgen_c::callback!(impl Fn(&[Payload]) + Send + Sync + 'static)
+                    .expand_param(0, expand_return!(&[Payload]).field_self_cloned()),
+            ),
+        )
+        .panic()
+        .function(fun!(storage_callback_vec))
+        .panic();
 
     // Reduced flat records now allow constructor selectors and field projections.
     cbindgen = cbindgen
@@ -1269,6 +1249,16 @@ fn main() {
             fun!(storage_put_by_take)
                 .expand_param("payload", expand_param!(Payload).variant(fun!(payload_new))),
         )
+        .panic()
+        .function(fun!(payload_new))
+        .panic()
+        .function(fun!(payload_to_struct).expand_return(expand_return!(Payload).fields(fields!())))
+        .panic()
+        .function(fun!(storage_put_by_read))
+        .panic()
+        .function(fun!(storage_put_by_read_and_update))
+        .panic()
+        .function(fun!(storage_get_into_init))
         .panic()
         .function(fun!(storage_get_into_uninit))
         .panic()

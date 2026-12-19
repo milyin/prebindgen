@@ -1,29 +1,7 @@
 //! Reduced Storage example; unsupported source declarations remain commented.
-// Flat, FFI-friendly example library demonstrating a **zero-copy** data struct.
-//
-// Every public function is annotated with `#[prebindgen]`, so `prebindgen`
-// captures this surface and a language adapter (here `prebindgen::lang::CbindgenBuilder`,
-// driven by `perftest-c`) generates the FFI layer — no hand-written `extern "C"`
-// glue.
-//
-// [`Payload`] is `#[repr(C)]` and FFI-safe, so the C binding passes it **directly,
-// by reinterpret** (the C struct's memory *is* the Rust struct's memory) rather
-// than copying field-by-field. The string is carried as an **opaque pointer**
-// (`Option<Box<String>>`): a single nullable pointer that the C side holds as a
-// `string_t *` handle (because `String` is declared `opaque_ptr` in the binding
-// crate). This keeps the whole struct trivially `#[repr(C)]`/reinterpretable while
-// still carrying heap data.
-//
-// The functions operate on an opaque [`Storage`] handle (a `storage_t *` in C, a
-// `Storage` class in Kotlin) that owns the payload, so the matching Rust, C, and
-// Kotlin micro-benchmarks (`examples/perftest.rs`, `perftest-c/c/perftest.c`, and
-// `perftest-kotlin/.../Bench.kt`) measure the cost of the same operations natively
-// vs across the generated C ABI / JNI boundary — and exercise an opaque handle
-// crossing alongside the value struct.
-//
-// All three emit the same normalized `BEGIN_PERFTEST … END_PERFTEST` block;
-// `examples/perftest-bench.sh` builds, runs, and tabulates them into one comparison
-// (run `examples/perftest-bench.sh --quick` for a fast smoke).
+//! Storage owns four-field payloads. The retained batch callback borrows the
+//! stored slice in Rust. C receives a copy in an owned row buffer and Kotlin
+//! receives a list of records.
 
 // The FFI surface is deliberately shaped for the generator, not for idiomatic
 // Rust: `&String` is an opaque-handle borrow (not a slice) and the boxed
@@ -77,13 +55,11 @@ pub const PREBINDGEN_OUT_DIR: &str = prebindgen_out_dir!();
 // The features enabled when this crate was built.
 pub const FEATURES: &str = features!();
 
-// A by-value, FFI-safe payload. Scalars cross the C ABI as themselves; the
-// `label` string crosses as an opaque pointer (`Option<Box<String>>` ⇒ a nullable
-// `string_t *`). Being `#[repr(C)]`, the whole struct is passed by direct
-// reinterpret (zero-copy) — see `perftest-c`'s `.repr_c_struct(Payload)`.
 // Field types are JNI-friendly (`i64`/`i32`/`f64`/`bool`): the JVM has no unsigned
 // primitives, so the Kotlin consumer (`perftest-kotlin`) maps these directly. The C
 // consumer treats them as the corresponding fixed-width C types.
+// The C storage example projects these fields or keeps the payload in an
+// opaque inline owner. Without a boxed label, replacement cannot test its drop.
 #[prebindgen]
 #[repr(C)]
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -117,8 +93,7 @@ mod handles {
 
     pub struct PayloadHandler(pub(super) Box<dyn Fn(&Payload) + Send + Sync>);
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct PayloadVecHandler(pub(super) Box<dyn Fn(&[Payload]) + Send + Sync>);
+    pub struct PayloadVecHandler(pub(super) Box<dyn Fn(&[Payload]) + Send + Sync>);
 
     // Disabled: unsupported by the current binding subset
     // pub struct Token {
@@ -144,14 +119,9 @@ pub type Storage = handles::Storage;
 #[prebindgen]
 pub type PayloadHandler = handles::PayloadHandler;
 
-// Disabled: unsupported by the current binding subset
-// /// Like [`PayloadHandler`], but its callback receives the **whole batch at once** as a
-// /// slice (`Fn(&[Payload])`) rather than one payload at a time. Fired by
-// /// [`storage_callback_vec`]. Across the C ABI the slice is delivered **by reference**
-// /// (`const payload_t *` + `size_t` — zero-copy, no per-element materialization); in
-// /// Kotlin it arrives as a `List<Payload>`.
-// #[prebindgen]
-// pub type PayloadVecHandler = handles::PayloadVecHandler;
+/// Retains a callback for whole batches delivered by [`storage_callback_vec`].
+#[prebindgen]
+pub type PayloadVecHandler = handles::PayloadVecHandler;
 
 // Create a new, empty storage handle.
 #[prebindgen]
@@ -166,61 +136,38 @@ pub fn storage_get(s: &Storage) -> Option<Payload> {
     s.payloads.first().cloned()
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Five parameter-passing semantics for a `Payload` value struct, demonstrating the
-// C wrappers the generator emits for each (see `perftest-c`):
-//   - by_take            : `Payload`                  — by-value consume (`*mut`, move
-//                                                       out + gravestone the owned ptr)
-//   - by_read            : `&Payload`                 — shared read borrow (`const *`)
-//   - by_read_and_update : `&mut Payload`             — read + write back in place
-//   - get_into_init      : `&mut Payload`             — out-param; drops the old value
-//                                                       (frees old label) before writing
-//   - get_into_uninit    : `&mut MaybeUninit<Payload>`— out-param into uninit memory
-//                                                       (writes without dropping)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// Move `payload` into the storage. Taken **by value**: across the C ABI this is a
-/// consume — Rust reads the `payload_t` out through a `*mut` and writes a gravestone
-/// back (nulling the owned `label` pointer) so the caller's later free is a no-op
-/// (see `perftest-c`'s `.repr_c_struct(Payload)` — owned-ness is inferred from `label`).
+/// Replace the stored batch with the supplied payload.
 #[prebindgen]
 pub fn storage_put_by_take(s: &mut Storage, payload: Payload) {
     s.payloads = vec![payload];
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Store a clone of `payload`, read through a shared borrow (`const payload_t *`).
-// /// The caller's payload is left untouched.
-// #[prebindgen]
-// pub fn storage_put_by_read(s: &mut Storage, payload: &Payload) {
-//     s.payloads = vec![payload.clone()];
-// }
+/// Store a copy and leave the caller's payload unchanged.
+#[prebindgen]
+pub fn storage_put_by_read(s: &mut Storage, payload: &Payload) {
+    s.payloads = vec![payload.clone()];
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Store a clone of `payload`, then **update the caller's payload in place** by
-// /// bumping its `seq` counter (a `&mut Payload` read/write borrow → `payload_t *`).
-// #[prebindgen]
-// pub fn storage_put_by_read_and_update(s: &mut Storage, payload: &mut Payload) {
-//     s.payloads = vec![payload.clone()];
-//     payload.seq += 1;
-// }
+/// Store a copy before advancing the caller's sequence in place.
+#[prebindgen]
+pub fn storage_put_by_read_and_update(s: &mut Storage, payload: &mut Payload) {
+    storage_put_by_read(s, payload);
+    payload.seq += 1;
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Write the first stored payload into the caller's **already-initialized** `payload`
-// /// slot and return `true`; return `false` (leaving the slot untouched) if the storage
-// /// is empty. When it does write, the assignment drops the old value first (freeing its
-// /// old `label`) — so the slot must hold a valid payload (use [`storage_get_into_uninit`]
-// /// for raw memory). The `bool` is the C function's return; `payload` is the out-param.
-// #[prebindgen]
-// pub fn storage_get_into_init(s: &Storage, payload: &mut Payload) -> bool {
-//     match s.payloads.first() {
-//         Some(p) => {
-//             *payload = p.clone();
-//             true
-//         }
-//         None => false,
-//     }
-// }
+/// Replace a live payload with the first stored payload.
+/// Return false and leave the slot untouched when storage is empty.
+/// Use [`storage_get_into_uninit`] for uninitialized storage.
+#[prebindgen]
+pub fn storage_get_into_init(s: &Storage, payload: &mut Payload) -> bool {
+    match storage_get(s) {
+        Some(p) => {
+            *payload = p;
+            true
+        }
+        None => false,
+    }
+}
 
 /// Initialize the caller's payload slot with the first stored payload.
 /// Return false and leave the slot untouched when storage is empty.
@@ -288,27 +235,21 @@ pub fn storage_get_vec(s: &Storage) -> Option<Vec<Payload>> {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Prepare a reusable [`PayloadVecHandler`] from a whole-batch callback `f`. Like
-// /// [`payload_handler_new`], the foreign closure is decoded **once** here; reuse the
-// /// handler across many [`storage_callback_vec`] calls.
-// #[prebindgen]
-// pub fn payload_vec_handler_new(
-//     f: impl Fn(&[Payload]) + Send + Sync + 'static,
-// ) -> PayloadVecHandler {
-//     handles::PayloadVecHandler(Box::new(f))
-// }
+/// Register once and reuse the handler across [`storage_callback_vec`] calls.
+#[prebindgen]
+pub fn payload_vec_handler_new(
+    f: impl Fn(&[Payload]) + Send + Sync + 'static,
+) -> PayloadVecHandler {
+    handles::PayloadVecHandler(Box::new(f))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Invoke the prepared `handler` **once** with the whole stored batch as a slice
-// /// (the dual of [`storage_callback`], which fires once per element). In C the closure
-// /// receives the slice **by reference** — `const payload_t *` + `size_t`, zero-copy, no
-// /// per-element materialization; in Kotlin the batch is delivered as a `List<Payload>`
-// /// to the handler's `PayloadVecCallback.run(List<Payload>)`.
-// #[prebindgen]
-// pub fn storage_callback_vec(s: &Storage, handler: &PayloadVecHandler) {
-//     (handler.0)(&s.payloads);
-// }
+/// Deliver the entire batch once, including when storage is empty.
+/// Kotlin receives a `List<Payload>`. The C callback owns a copy and must
+/// release each delivery with `perftest_payload_vec_handler_new_f_arg0_free`.
+#[prebindgen]
+pub fn storage_callback_vec(s: &Storage, handler: &PayloadVecHandler) {
+    (handler.0)(&s.payloads);
+}
 
 // Build the opaque string the C side stores in [`Payload::label`]. To C this
 // returns a `string_t *` (since `String` is declared `opaque_ptr`).

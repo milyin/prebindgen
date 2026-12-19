@@ -165,6 +165,52 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+## Kotlin — close nested handles
+
+In the [0.5.1 client](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L637-L681),
+`d.close()` on a `Dossier` also closed `d.holder.summary`. In 0.6.0 ordinary
+data classes have no collective `close()`. For example, in the separate
+[covertest bindings](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/resources/ResourceBundle.kt),
+neither `ResourceBundle` nor its nested `ResourcePair` is `AutoCloseable`.
+Once `resourceBundleNew()` returns, the caller owns three `OwnedResource` handles.
+
+Replace the outer `close()` with a `use` scope for each handle. Put the work
+inside all three scopes so even an exception on the first read releases all
+three. This helper belongs to the caller.
+
+```kotlin
+import io.prebindgen.covertest.resources.*
+
+private fun withResourceBundle(block: (ResourceBundle) -> Unit) {
+    val bundle = resourceBundleNew()
+    bundle.pair.first.use {
+        bundle.pair.second.use {
+            bundle.tail.use { block(bundle) }
+        }
+    }
+}
+```
+
+Inside `withResourceBundle { bundle -> ... }`, a call to
+`bundle.copy(label = "shared handles")` reuses the same pair and tail.
+Closing through either record changes `isClosed` in both. Keep all reads
+inside the block. On return or exception, `use` closes `tail`, `pair.second`
+and `pair.first` in that order. A retained copy cannot extend their lifetime.
+
+- A sealed owner such as [WireOwnedEvent](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/payloadenums/WireOwnedEvent.kt)
+  still supports `use` on the event itself. Closing its `Pair` variant closes both handles.
+- If the delivery callback passed to [resourceBundleViews](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/resourceViews/Functions.kt)
+  throws, the generated wrapper closes the delivered handles and rethrows.
+  An already closed member is safe to close again. On successful delivery
+  the caller must arrange cleanup, just as for `resourceBundleNew()`.
+
+[OwnedRecords.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
+runs this helper with both a normal return and a thrown exception. It checks
+IDs 1, 2 and 3, all three closed states through the copy, and exactly three
+native drops even after closing the tail again. It tests failed callback
+delivery separately. Run the stock boundary suite below and look for
+`covertest-kotlin PASS`.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.
@@ -225,7 +271,8 @@ KT
 </details>
 
 For the new callers, run the following from the checkout containing this guide.
-It extracts the four snippets above into a fresh copy of
+It checks the cleanup helper against the stock test, then extracts the C and
+storage snippets into a fresh copy of
 [the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
 Both runs should return zero. C checks `UINT64_MAX` and Kotlin checks absence,
 then IDs 42 and 7 with the other fields unchanged.
@@ -242,7 +289,9 @@ import pathlib, re, sys
 guide = pathlib.Path("docs/migration-0.6.md").read_text()
 files = ["examples/example-cbindgen/build.rs", "read.c",
          "examples/perftest-kotlin/build.rs", "Read.kt"]
-blocks = re.findall(r"^```(?:rust|c|kotlin)\n(.*?)^```", guide, re.M | re.S)
+*blocks, cleanup = re.findall(r"^```(?:rust|c|kotlin)\n(.*?)^```", guide, re.M | re.S)
+test = pathlib.Path("examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt")
+assert cleanup in test.read_text()
 assert len(blocks) == len(files)
 for name, code in zip(files, blocks):
     pathlib.Path(sys.argv[1], name).write_text(code)

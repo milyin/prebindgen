@@ -5536,6 +5536,61 @@ pub unsafe extern "C" fn owner_owned_resource_id(
     value.v0
 }
 #[repr(C)]
+pub struct owner_payload_new_result {
+    pub v0: __PbOwned_payload,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_payload_new(
+    p0_w1: i64,
+    p1_w1: i32,
+    p2_w1: f64,
+    p3_w1: u8,
+) -> __PbOwned_payload {
+    let mut storage = std::mem::MaybeUninit::<owner_payload_new_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: i32 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let p2_w0: f64 = ::core::convert::Into::into(p2_w1);
+            let __prebindgen_argument_2 = p2_w0;
+            let p3_w0: bool = ::core::convert::Into::into(p3_w1 != 0);
+            let __prebindgen_argument_3 = p3_w0;
+            let source_value = perftest_flat::payload_new(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+                __prebindgen_argument_3,
+            );
+            let ret_w0 = __PbOwned_payload::guard(source_value);
+            let result = owner_payload_new_result {
+                v0: ret_w0.0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct owner_payload_take_id_result {
     pub v0: i64,
 }
@@ -5590,6 +5645,66 @@ pub unsafe extern "C" fn owner_payload_take_id(p0_w1: *mut __PbOwned_payload) ->
         panic!("C binding failed: {}", error);
     }
     let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct owner_payload_to_struct_result {
+    pub v0: i64,
+    pub v1: i32,
+    pub v2: f64,
+    pub v3: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_payload_to_struct(
+    p0_w1: *const __PbOwned_payload,
+    out1: *mut i32,
+    out2: *mut f64,
+    out3: *mut u8,
+) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<owner_payload_to_struct_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Payload;
+            let p0_w0: &perftest_flat::Payload = unsafe { &*(p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::payload_to_struct(__prebindgen_argument_0);
+            let ret_w0 = &(source_value);
+            let ret_w1: &i64 = &ret_w0.id;
+            let ret_w1 = *ret_w1;
+            let ret_w2: &i32 = &ret_w0.seq;
+            let ret_w2 = *ret_w2;
+            let ret_w3: &f64 = &ret_w0.value;
+            let ret_w3 = *ret_w3;
+            let ret_w4: &bool = &ret_w0.flag;
+            let ret_w4 = u8::from(*ret_w4);
+            let result = owner_payload_to_struct_result {
+                v0: ret_w1,
+                v1: ret_w2,
+                v2: ret_w3,
+                v3: ret_w4,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    std::ptr::write(out1, value.v1);
+    std::ptr::write(out2, value.v2);
+    std::ptr::write(out3, value.v3);
     value.v0
 }
 #[repr(C)]
@@ -5723,6 +5838,55 @@ pub unsafe extern "C" fn owner_shared_input_vector(
     value.v0
 }
 #[repr(C)]
+pub struct owner_storage_get_into_init_result {
+    pub v0: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_get_into_init(
+    p0_w1: *const perftest_flat::Storage,
+    p1_w1: *mut __PbOwned_payload,
+) -> u8 {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_storage_get_into_init_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &perftest_flat::Storage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut perftest_flat::Payload;
+            let p1_w0: &mut perftest_flat::Payload = unsafe { &mut *(p1_w1_pointer) };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_get_into_init(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = u8::from(source_value);
+            let result = owner_storage_get_into_init_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct owner_storage_get_into_uninit_result {
     pub v0: u8,
 }
@@ -5811,6 +5975,98 @@ pub unsafe extern "C" fn owner_storage_new() -> *mut perftest_flat::Storage {
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct owner_storage_put_by_read_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_put_by_read(
+    p0_w1: *mut perftest_flat::Storage,
+    p1_w1: *const __PbOwned_payload,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_storage_put_by_read_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &mut perftest_flat::Storage = unsafe { &mut (*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut perftest_flat::Payload;
+            let p1_w0: &perftest_flat::Payload = unsafe { &*(p1_w1_pointer) };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_put_by_read(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = owner_storage_put_by_read_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
+#[repr(C)]
+pub struct owner_storage_put_by_read_and_update_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn owner_storage_put_by_read_and_update(
+    p0_w1: *mut perftest_flat::Storage,
+    p1_w1: *mut __PbOwned_payload,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        owner_storage_put_by_read_and_update_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &mut perftest_flat::Storage = unsafe { &mut (*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut perftest_flat::Payload;
+            let p1_w0: &mut perftest_flat::Payload = unsafe { &mut *(p1_w1_pointer) };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_put_by_read_and_update(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = owner_storage_put_by_read_and_update_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
 }
 #[repr(C)]
 pub struct owner_storage_put_by_take_result {
