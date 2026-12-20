@@ -1176,6 +1176,9 @@ bool perftest_canonical_consume(perftest_canonical_token * p0_w3, perftest_canon
 bool perftest_canonical_domain_error(int64_t p0_w3, int64_t *out0, perftest_canonical_error *error);
 int64_t perftest_canonical_live(void);
 int64_t perftest_canonical_millis_borrow(int64_t p0_w4);
+/* Option option0: p0_w2: 0 = None, 1 = Some; other active flags are errors. */
+/* Option option1: return value: 0 = None, 1 = Some; other active flags are errors. */
+int32_t perftest_canonical_millis_boxed(int32_t p0_w2, int64_t p0_w7, int64_t *out1);
 int64_t perftest_canonical_millis_callback(perftest_callback_4f90a51a652b13b2 p0_callback);
 int64_t perftest_canonical_millis_echo(int64_t p0_w3);
 int32_t perftest_canonical_millis_echo_i32(int32_t p0_w3);

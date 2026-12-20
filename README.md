@@ -59,7 +59,7 @@ how to extend it.
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and reusable per-item and whole-batch callbacks through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Renamed conversion helpers for the C and Kotlin seconds-to-microseconds examples |
-| [emitcheck](examples/emitcheck/build.rs) | Compiles the generated JNI callback for `z_sample_sub`, including the `z_sample_to_struct` projection and its `Vec<u8>` and `String` fields. [Box and Cow cases](https://github.com/milyin/prebindgen/issues/926) remain deferred |
+| [emitcheck](examples/emitcheck/build.rs) | Compiles a JNI callback that projects optional keys, bytes and text through plain, boxed and Cow fields |
 
 The perftest clients register a batch handler once. Each `storage_callback_vec`
 call delivers the entire stored batch, including an empty batch. Kotlin receives
@@ -170,19 +170,29 @@ binders, lifetime-bearing records and general reference-element collections
 remain outside this stage; accepting a source shape does not promise that every
 adapter can represent it.
 
-JNI byte outputs also accept `Cow<'_, [u8]>` and `Cow<'static, [u8]>` (including
-standard qualified paths and inferred `Cow<[u8]>` spelling). Both variants are
-encoded directly from their byte view while the Cow is alive, including options,
-collection rows and callback arguments. There is no intermediate Rust owning
-buffer. A source `Cow::Owned` branch may allocate itself; the generator adds no
-extra Rust byte-buffer copy. Cow inputs require an explicitly selected source
-constructor/conversion, and C requires an explicit native owner or source
-conversion rather than inventing an escaping buffer view. Constructed Cow inputs
-with inferred lifetimes cannot back C output loans: select an owning output copy
-when the source view could refer to decoded temporary storage. Unsupported mutable
-Kotlin value inputs require a native handle representation; generated copy-back
-storage is not provided. Existing native-handle mutation and direct C loans
-retain their behavior.
+C and JNI compose a source `Box<T>` with the conversion for its sized payload.
+For example, `Box<Option<Box<String>>>` exposes the same Kotlin `String?` as
+`Option<String>`. Rust input construction allocates the outer box even for
+`None` and the inner box only for `Some`. An owned output can move its payload
+out of the box. A shared field such as `&Box<Option<Key>>` exposes a shared
+optional key, so an owning handle still requires an explicit copy. A source
+box alone requests neither a foreign handle nor a clone. Unsized box payloads
+such as `Box<str>` require an explicit source conversion.
+
+JNI can read either arm of `Cow<'_, T>` or `Cow<'static, T>` while the Cow is
+alive. For example, `Cow<str>` produces a Kotlin string, `Cow<[u8]>` a byte
+array, and `Cow<[i32]>` a list of integers. Sized payloads need a conversion
+that accepts a shared borrow. Options, collection rows and callback arguments
+preserve this rule. The source can allocate for `Cow::Owned`. Encoding text
+or bytes adds no intermediate Rust owning copy.
+
+Cow inputs require an explicitly selected source constructor or conversion.
+C also requires an explicit owner or conversion for Cow outputs. A constructed
+Cow with an inferred lifetime cannot back an escaping C loan, even inside a box.
+Select an owning output copy when the source view could refer to decoded
+temporary storage. Mutable Kotlin value inputs require a native handle that
+preserves updates. Existing native-handle mutation and direct C loans retain
+their behavior.
 
 Public Kotlin function parameters use the Rust source names in camelCase. For
 example, `gcResourceNew(id = 1uL, value = 42uL)` uses `id` and `value` rather than

@@ -30,6 +30,10 @@ fun checkBorrowedBuffers() {
     check(jniBufferText() == text && jniBufferString() == text)
     check(jniBufferBytes().contentEquals(bytes) && jniBufferVec().contentEquals(bytes))
     check(jniBufferCow(false).contentEquals(bytes) && jniBufferCow(true).contentEquals(bytes))
+    check(jniBufferBoxes(null) == null)
+    check(jniBufferBoxes(bufferUnicode) == bufferUnicode)
+    check(jniBufferBoxedCow(false) == text && jniBufferBoxedCow(true) == text)
+    check(jniBufferNumbers() == listOf(-1, 0, 7))
     check(jniBufferCowInput(bytes) == bytes.size.toULong())
     check(jniBufferCowInput(byteArrayOf()) == 0uL)
     jniBufferRows()
@@ -39,6 +43,8 @@ fun checkBorrowedBuffers() {
     check(byteEncoding == 0L) // Copying a slice into byte[] needs no native staging allocation.
     repeat(16) {
         check(largeNativeAllocations { check(jniBufferText() == text) } == textEncoding)
+        check(largeNativeAllocations { check(jniBufferBoxedCow(false) == text) } == textEncoding)
+        check(largeNativeAllocations { check(jniBufferBoxedCow(true) == text) } == textEncoding + 1)
         check(largeNativeAllocations { check(jniBufferString() == text) } == textEncoding)
         check(largeNativeAllocations { check(jniBufferBytes().contentEquals(bytes)) } == byteEncoding)
         check(largeNativeAllocations { check(jniBufferVec().contentEquals(bytes)) } == byteEncoding)

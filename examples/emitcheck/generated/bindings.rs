@@ -26,14 +26,14 @@ pub unsafe extern "system" fn Java_io_prebindgen_emitcheck_JNINative_call_1z_1sa
             let p0_callback_retained = ::prebindgen_jni_runtime::Callback::new_named(
                 &mut jni_environment,
                 &p0_callback,
-                "([BLjava/lang/String;)V",
+                "(Ljava/lang/String;Ljava/lang/String;[B[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
                 "io.prebindgen.emitcheck.ZSampleCallback",
             )?;
             #[allow(unused_mut, clippy::collapsible_if)]
             let p0_callback_value = move |callback_source_0: myflat::ZSample| {
                 p0_callback_retained
                     .with_env(
-                        18i32,
+                        23i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
@@ -42,26 +42,121 @@ pub unsafe extern "system" fn Java_io_prebindgen_emitcheck_JNINative_call_1z_1sa
                                     &callback_value_0,
                                 );
                                 let callback_arg_0_w1 = &(callback_arg_0_w0);
-                                let callback_arg_0_w2: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                let (
+                                    _,
+                                    (callback_arg_0_w2_value0,),
+                                    callback_arg_0_w2_commit,
+                                ) = if let Some(callback_arg_0_w3) = (&callback_arg_0_w1
+                                    .opt_plain)
+                                    .as_ref()
+                                {
+                                    let callback_arg_0_w4 = myflat::z_keyexpr_as_str(
+                                        callback_arg_0_w3,
+                                    );
+                                    let callback_arg_0_w5: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                        '_,
+                                    > = {
+                                        let callback_arg_0_w5 = callback_arg_0_w4;
+                                        ::prebindgen_jni_runtime::text_object(
+                                            &mut callback_environment,
+                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w5),
+                                        )?
+                                    };
+                                    let callback_arg_0_w2_values = (callback_arg_0_w5,);
+                                    (1i32, callback_arg_0_w2_values, Some(move || {}))
+                                } else {
+                                    (
+                                        0i32,
+                                        (::prebindgen_jni_runtime::jni::objects::JObject::null(),),
+                                        None,
+                                    )
+                                };
+                                let (
+                                    _,
+                                    (callback_arg_0_w6_value0,),
+                                    callback_arg_0_w6_commit,
+                                ) = if let Some(callback_arg_0_w7) = (::core::ops::Deref::deref(
+                                    &callback_arg_0_w1.opt_boxed,
+                                ))
+                                    .as_ref()
+                                {
+                                    let callback_arg_0_w8 = myflat::z_keyexpr_as_str(
+                                        callback_arg_0_w7,
+                                    );
+                                    let callback_arg_0_w9: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                        '_,
+                                    > = {
+                                        let callback_arg_0_w9 = callback_arg_0_w8;
+                                        ::prebindgen_jni_runtime::text_object(
+                                            &mut callback_environment,
+                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w9),
+                                        )?
+                                    };
+                                    let callback_arg_0_w6_values = (callback_arg_0_w9,);
+                                    (1i32, callback_arg_0_w6_values, Some(move || {}))
+                                } else {
+                                    (
+                                        0i32,
+                                        (::prebindgen_jni_runtime::jni::objects::JObject::null(),),
+                                        None,
+                                    )
+                                };
+                                let callback_arg_0_w10: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
                                 > = {
-                                    let callback_arg_0_w2 = &callback_arg_0_w1.seq_plain;
+                                    let callback_arg_0_w10 = &callback_arg_0_w1.seq_plain;
                                     ::prebindgen_jni_runtime::bytes_object(
                                         &mut callback_environment,
-                                        ::core::convert::AsRef::<[u8]>::as_ref(&callback_arg_0_w2),
+                                        ::core::convert::AsRef::<[u8]>::as_ref(&callback_arg_0_w10),
                                     )?
                                 };
-                                let callback_arg_0_w3: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                let callback_arg_0_w11: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
                                 > = {
-                                    let callback_arg_0_w3 = &callback_arg_0_w1.text_plain;
-                                    ::prebindgen_jni_runtime::text_object(
+                                    let callback_arg_0_w11 = &callback_arg_0_w1.seq_cow;
+                                    ::prebindgen_jni_runtime::bytes_object(
                                         &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w3),
+                                        ::core::convert::AsRef::<[u8]>::as_ref(&callback_arg_0_w11),
                                     )?
                                 };
-                                let callback_java_0_0 = callback_arg_0_w2;
-                                let callback_java_0_1 = callback_arg_0_w3;
+                                let callback_arg_0_w12: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                    '_,
+                                > = {
+                                    let callback_arg_0_w12 = &callback_arg_0_w1.text_plain;
+                                    ::prebindgen_jni_runtime::text_object(
+                                        &mut callback_environment,
+                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w12),
+                                    )?
+                                };
+                                let callback_arg_0_w13: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                    '_,
+                                > = {
+                                    let callback_arg_0_w13 = ::core::ops::Deref::deref(
+                                        &callback_arg_0_w1.text_boxed,
+                                    );
+                                    ::prebindgen_jni_runtime::text_object(
+                                        &mut callback_environment,
+                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w13),
+                                    )?
+                                };
+                                let callback_arg_0_w14: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                    '_,
+                                > = {
+                                    let callback_arg_0_w14 = ::core::ops::Deref::deref(
+                                        &callback_arg_0_w1.text_cow,
+                                    );
+                                    ::prebindgen_jni_runtime::text_object(
+                                        &mut callback_environment,
+                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w14),
+                                    )?
+                                };
+                                let callback_java_0_0 = callback_arg_0_w2_value0;
+                                let callback_java_0_1 = callback_arg_0_w6_value0;
+                                let callback_java_0_2 = callback_arg_0_w10;
+                                let callback_java_0_3 = callback_arg_0_w11;
+                                let callback_java_0_4 = callback_arg_0_w12;
+                                let callback_java_0_5 = callback_arg_0_w13;
+                                let callback_java_0_6 = callback_arg_0_w14;
                                 let arguments = [
                                     ::prebindgen_jni_runtime::jni::sys::jvalue {
                                         l: callback_java_0_0.as_raw(),
@@ -69,8 +164,30 @@ pub unsafe extern "system" fn Java_io_prebindgen_emitcheck_JNINative_call_1z_1sa
                                     ::prebindgen_jni_runtime::jni::sys::jvalue {
                                         l: callback_java_0_1.as_raw(),
                                     },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_2.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_3.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_4.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_5.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_6.as_raw(),
+                                    },
                                 ];
-                                {}
+                                {
+                                    if let Some(callback_arg_0_w2_action) = callback_arg_0_w2_commit {
+                                        callback_arg_0_w2_action();
+                                    }
+                                    if let Some(callback_arg_0_w6_action) = callback_arg_0_w6_commit {
+                                        callback_arg_0_w6_action();
+                                    }
+                                }
                                 unsafe {
                                     p0_callback_retained
                                         .invoke(callback_environment, &arguments)
@@ -103,6 +220,10 @@ pub unsafe extern "system" fn Java_io_prebindgen_emitcheck_JNINative_call_1z_1sa
         }
     }
 }
+const _: () = assert!(
+    ::core::mem::size_of:: < myflat::ZKeyExpr > () != 0,
+    "flat object `ZKeyExpr` must have nonzero size"
+);
 const _: () = assert!(
     ::core::mem::size_of:: < myflat::ZSample > () != 0,
     "flat object `ZSample` must have nonzero size"

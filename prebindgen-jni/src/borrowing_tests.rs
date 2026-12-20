@@ -102,3 +102,84 @@ fn mutable_value_inputs_report_the_missing_mutation_contract() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn boxed_fields_and_cow_rows_reuse_payload_conversions() {
+    for bulk in [false, true] {
+        let generated = JniGen::builder()
+            .items(items(
+                "pub struct Row { pub label: Option<Box<String>> }
+                pub fn echo(rows: Vec<Box<Row>>) -> Vec<Box<Row>> {}
+                pub fn words() -> Vec<Box<Cow<'static, str>>> {}
+                pub fn number() -> Cow<'static, i32> {}",
+            ))
+            .set_package_prefix("test")
+            .set_bulk_collection_outputs(bulk)
+            .package(
+                package!()
+                    .class(data_class!(Row))
+                    .fun(fun!(echo))
+                    .fun(fun!(words))
+                    .fun(fun!(number)),
+            )
+            .build()
+            .unwrap();
+        syn::parse_file(&generated.rust).unwrap();
+        assert!(generated.kotlin["test/Row.kt"].contains("String?"));
+        assert!(generated.kotlin["test/Functions.kt"].contains("List<String>"));
+        assert!(!generated.rust.contains("into_owned"));
+        assert!(!generated.rust.contains("Clone::clone"));
+        assert_eq!(generated.rust.contains("append_buffer"), bulk);
+    }
+}
+
+#[test]
+fn cow_properties_follow_the_shared_output_view() {
+    let generated = JniGen::builder()
+        .items(items("pub struct Summary { pub label: Box<Cow<'static,str>>, pub values: Cow<'static,[i32]> }
+            pub fn read()->Summary {}"))
+        .set_package_prefix("test")
+        .package(package!().class(data_class!(Summary)).fun(fun!(read)))
+        .build().unwrap();
+    let class = &generated.kotlin["test/Summary.kt"];
+    assert!(
+        class.contains("label: kotlin.String") && class.contains("List<kotlin.Int>"),
+        "{class}"
+    );
+    assert!(!generated.rust.contains("into_owned"));
+}
+
+#[test]
+fn wrappers_cannot_hide_implicit_ownership_changes() {
+    for (source, reason) in [
+        (
+            "pub fn check(value:Option<Box<Cow<'_,str>>>){}",
+            "explicit source constructor",
+        ),
+        (
+            "pub type Owner=String;pub fn check()->&'static Box<Owner>{}",
+            "would clone",
+        ),
+        (
+            "pub type Owner=String;pub fn check()->Cow<'static, Owner>{}",
+            "would clone",
+        ),
+        (
+            "pub fn check(values:Vec<Box<&str>>){}",
+            "collection reference elements are unsupported",
+        ),
+        (
+            "pub fn check(cb:impl Fn()->Box<&str> + Send + Sync){}",
+            "borrowed returns",
+        ),
+    ] {
+        let error = JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .package(package!().fun(fun!(check)))
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(reason), "{source}: {error}");
+    }
+}

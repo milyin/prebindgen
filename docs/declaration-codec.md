@@ -48,6 +48,13 @@ variants. An arrow's domain uses the opposite conversion direction; its
 codomain uses the enclosing direction. Its argument and result conversions are
 ordinary visible subtrees.
 
+A Rust `Box<T>` adds a unary `SourceBox` operation to the C and JNI trees.
+The child owns the wire metadata. The shared compiler constructs the box
+inside the successful input continuation and preserves the child's backing
+storage. Output compilation moves the payload or dereferences a shared box
+according to the access mode. JNI's `CowView` output operation passes a shared
+view to its child. The byte Cow leaf also supports direct byte encoding.
+
 | Role | C | JNI |
 | --- | --- | --- |
 | Final trees | `CInput` / `COutput` | `JniInput` / `JniOutput` |

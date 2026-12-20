@@ -166,7 +166,9 @@ pub(crate) fn input(
     let return_value = if returns_unit {
         None
     } else {
-        if has_reference(&signature.return_type) {
+        if has_reference(&signature.return_type)
+            || prebindgen_flat::contains_scoped_cow(&signature.return_type)
+        {
             return Err(
                 "callback return values must be owned; borrowed returns are unsupported".into(),
             );
@@ -581,7 +583,9 @@ impl JniCallback {
 }
 fn has_reference(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Reference(_))
-        || prebindgen_flat::option_inner(ty).is_some_and(has_reference)
+        || prebindgen_flat::option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
+            .is_some_and(has_reference)
         || prebindgen_flat::sequence_parts(ty).is_some_and(|(t, _)| has_reference(t))
 }
 impl CallbackReturn {
@@ -1076,6 +1080,7 @@ fn subject_type(ty: &syn::Type) -> &syn::Type {
     match ty {
         syn::Type::Reference(r) => subject_type(&r.elem),
         _ => prebindgen_flat::option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
             .map(subject_type)
             .unwrap_or(ty),
     }
@@ -1085,6 +1090,9 @@ fn subject_name(ty: &syn::Type) -> String {
         syn::Type::Reference(r) => subject_name(&r.elem),
         syn::Type::Slice(s) => format!("{}List", subject_name(&s.elem)),
         _ => {
+            if let Some(inner) = prebindgen_flat::box_inner(ty) {
+                return format!("Boxed{}", subject_name(inner));
+            }
             if let Some(inner) = prebindgen_flat::option_inner(ty) {
                 return format!("Optional{}", subject_name(inner));
             }

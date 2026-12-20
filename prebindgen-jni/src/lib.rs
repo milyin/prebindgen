@@ -1677,8 +1677,13 @@ impl JniCodec {
         if prebindgen_declarations::option_inner(ty).is_some() {
             return Err("resolve Optional operations before leaf compilation".into());
         }
-        if prebindgen_flat::is_cow_bytes(ty) {
-            return Err("JNI Cow byte inputs have no implicit conversion; select an explicit source constructor instead of silently constructing an owned Cow".into());
+        if prebindgen_flat::cow_parts(ty).is_some() {
+            let kind = if prebindgen_flat::is_cow_bytes(ty) {
+                "Cow byte"
+            } else {
+                "Cow"
+            };
+            return Err(format!("JNI {kind} inputs have no implicit conversion; select an explicit source constructor instead of silently constructing an owned Cow"));
         }
         let env = prebindgen_conversions::template_parameter("environment");
         let (decode, kind) = match Value::of(ty) {

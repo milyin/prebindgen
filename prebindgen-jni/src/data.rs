@@ -239,13 +239,22 @@ fn value_type(
         stack.pop();
         return result.map(|(ty, _)| (ty, true));
     }
+    if !input && prebindgen_flat::cow_parts(ty).is_some() {
+        let view = crate::declarations::cow_view(ty)?;
+        let (property, _) = value_type(flat, &view, false, stack, true)?;
+        return Ok((property, true));
+    }
+    if let Some(inner) = prebindgen_flat::box_inner(ty) {
+        return value_type(flat, inner, input, stack, converted);
+    }
     if let Some(inner) = prebindgen_flat::option_inner(ty) {
         let (inner, changed) = value_type(flat, inner, input, stack, converted)?;
         return Ok((PropertyType::Optional(Box::new(inner)), changed));
     }
-    if let Some((inner, _)) = prebindgen_flat::sequence_parts(ty)
-        .filter(|(_, view)| view.is_owned() && Value::of(ty) != Some(Value::Bytes))
-    {
+    if let Some((inner, _)) = prebindgen_flat::sequence_parts(ty).filter(|(_, view)| {
+        (view.is_owned() || (converted && !input && *view == prebindgen_flat::SequenceView::Slice))
+            && Value::of(ty) != Some(Value::Bytes)
+    }) {
         let (inner, changed) = value_type(flat, inner, input, stack, converted)?;
         return Ok((PropertyType::List(Box::new(inner)), changed));
     }

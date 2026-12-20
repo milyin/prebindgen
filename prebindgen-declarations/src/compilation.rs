@@ -117,6 +117,29 @@ impl<C: Codec> Compiler<'_, C> {
             Ok(plan)
         }
     }
+    pub fn input_box(
+        &self,
+        ty: &Type,
+        extra: &C::Extra,
+        active: &Condition,
+        names: Option<(&syn::Ident, &syn::Ident)>,
+        child: &ResolvedInput<C>,
+    ) -> Result<CodecInputPlan<C>> {
+        let inner = crate::box_payload(ty)?;
+        let mut plan = self.input_named(inner, child, extra, active, names)?;
+        // Keep backing storage outside conditional branches. Allocate only
+        // inside the successful child continuation, once per source layer.
+        let storage = std::mem::take(&mut plan.storage);
+        let payload = self.name();
+        let target = prebindgen_conversions::template_parameter("input_target");
+        let next = prebindgen_conversions::template_parameter("continuation");
+        plan.code = plan.bind(
+            &payload,
+            quote!(let #target = ::std::boxed::Box::new(#payload); #next),
+        )?;
+        plan.storage = storage;
+        Ok(plan)
+    }
     pub fn input_optional(
         &self,
         ty: &Type,
@@ -389,6 +412,23 @@ impl<C: Codec> Compiler<'_, C> {
             };
             Ok(plan)
         }
+    }
+    pub fn output_box(
+        &self,
+        ty: &Type,
+        child: &ResolvedOutput<C>,
+        extra: &C::Extra,
+        value: TokenStream,
+        borrowed: bool,
+        wire: Option<&syn::Ident>,
+    ) -> Result<CodecOutputPlan<C>> {
+        let inner = crate::box_payload(ty)?;
+        let payload = if borrowed {
+            quote!(::core::ops::Deref::deref(#value))
+        } else {
+            quote!(*(#value))
+        };
+        self.output_named(inner, child, extra, payload, borrowed, wire)
     }
     pub fn output_optional(
         &self,

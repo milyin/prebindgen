@@ -635,6 +635,9 @@ fn close_member<S: prebindgen_flat::Schema<Field = data::JniField, Type = JniTyp
     value: &str,
     depth: usize,
 ) -> Result<String> {
+    if let Some(inner) = prebindgen_flat::box_inner(ty) {
+        return close_member(flat, inner, value, depth);
+    }
     if let Some(inner) = prebindgen_flat::option_inner(ty) {
         let name = format!("member{depth}");
         let body = close_member(flat, inner, &name, depth + 1)?;

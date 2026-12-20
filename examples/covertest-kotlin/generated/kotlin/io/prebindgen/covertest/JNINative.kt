@@ -335,6 +335,9 @@ internal object JNINative {
     @JvmStatic external fun call_jni_buffer_vec_18f26d75535912ae(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_jni_buffer_cow_c00d5b1db157fdea(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_jni_buffer_optional_cow_4b21ec90dc9a28c8(p0_w1: Boolean, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_jni_buffer_boxes_9f56e853ddff3a40(p0_w5: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call_jni_buffer_boxed_cow_12de2db4b69a107f(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call_jni_buffer_numbers_e80bfa905a6b42ba(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_jni_buffer_cow_rows_1e4f332f5563d479(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_jni_buffer_cow_rows_plain_e1c6278d7942aaa2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_jni_buffer_cow_callback_7c37b4924fd2209a(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit

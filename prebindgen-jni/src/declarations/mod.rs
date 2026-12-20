@@ -142,3 +142,10 @@ macro_rules! param_fields {
         $crate::param_fields()
     };
 }
+
+/// The view of either arm is always a shared reference. Resolution uses
+/// the referent's defaults when the ordinary reference compiler peels it.
+pub(crate) fn cow_view(ty: &Type) -> Result<Type> {
+    let (_, inner) = prebindgen_flat::cow_parts(ty).ok_or("Cow view requires Cow<T>")?;
+    Ok(syn::parse_quote!(&#inner))
+}

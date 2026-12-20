@@ -492,14 +492,23 @@ impl Codec for CCodec {
             }
             return Ok(owned_pointer_output(ty, w, v).0);
         }
-        if prebindgen_flat::is_cow_bytes(ty) {
-            return Err("C Cow byte outputs require an explicit native owner or source conversion; there is no implicit owning copy or escaping temporary view".into());
+        if prebindgen_flat::cow_parts(ty).is_some() {
+            let kind = if prebindgen_flat::is_cow_bytes(ty) {
+                "Cow byte"
+            } else {
+                "Cow"
+            };
+            return Err(format!("C {kind} outputs require an explicit native owner or source conversion; there is no implicit owning copy or escaping temporary view"));
         }
         if let syn::Type::Reference(r) = ty {
             let payload = prebindgen_flat::type_key(&r.elem);
             if payload == "[u8]" || (payload == "str" && r.mutability.is_none()) {
                 return Ok(byte_view(w, v, r.mutability.is_some()));
             }
+        }
+        if matches!(ty, syn::Type::Reference(r) if prebindgen_flat::box_inner(&r.elem).is_some() || prebindgen_flat::cow_parts(&r.elem).is_some())
+        {
+            return Err("references to source wrappers require an explicit representation".into());
         }
         if prebindgen_flat::sequence_parts(ty).is_some() {
             return Err("collections require a Sequence recipe, not an opaque leaf; use an alias for opaque storage".into());
@@ -681,6 +690,9 @@ impl Codec for CCodec {
         value: TokenStream,
     ) -> Result<Option<COutputPlan<CWire>>> {
         let ty = &*reference.elem;
+        if prebindgen_flat::cow_parts(ty).is_some() || prebindgen_flat::box_inner(ty).is_some() {
+            return Ok(None);
+        }
         if let Some(owner) = owned::declaration(flat, ty) {
             return Ok(Some(owned::borrowed(
                 owner,
@@ -815,7 +827,9 @@ impl Codec for CCodec {
         _: &(),
     ) -> Result<()> {
         let mut reference_type = ty;
-        while let Some(inner) = prebindgen_flat::option_inner(reference_type) {
+        while let Some(inner) = prebindgen_flat::option_inner(reference_type)
+            .or_else(|| prebindgen_flat::box_inner(reference_type))
+        {
             reference_type = inner;
         }
         if matches!(reference_type,syn::Type::Reference(r) if r.lifetime.as_ref().is_some_and(|l| l.ident=="static"))
@@ -1063,8 +1077,17 @@ impl CCodec {
             }
             return Ok(plan);
         }
-        if prebindgen_flat::is_cow_bytes(ty) {
-            return Err("C Cow byte inputs require an explicit native owner or source constructor; implicit owned Cow construction is unsupported".into());
+        if prebindgen_flat::cow_parts(ty).is_some() {
+            let kind = if prebindgen_flat::is_cow_bytes(ty) {
+                "Cow byte"
+            } else {
+                "Cow"
+            };
+            return Err(format!("C {kind} inputs require an explicit native owner or source constructor; implicit owned Cow construction is unsupported"));
+        }
+        if matches!(ty, syn::Type::Reference(r) if prebindgen_flat::box_inner(&r.elem).is_some() || prebindgen_flat::cow_parts(&r.elem).is_some())
+        {
+            return Err("references to source wrappers require an explicit representation".into());
         }
         if prebindgen_flat::sequence_parts(ty).is_some() {
             return Err("collections require a Sequence recipe, not an opaque leaf; use an alias for opaque storage".into());
@@ -2864,7 +2887,9 @@ where
         if let syn::Type::Reference(r) = ty {
             return Some(r);
         }
-        prebindgen_flat::option_inner(ty).and_then(reference)
+        prebindgen_flat::option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
+            .and_then(reference)
     }
     let returned = prebindgen_flat::result_parts(function.ret.ty)
         .map_or(function.ret.ty, |(success, _)| success);
@@ -2884,6 +2909,9 @@ where
         {
             return stable_input(inner, child);
         }
+        if let Some(inner) = prebindgen_flat::box_inner(ty) {
+            return stable_input(inner, node);
+        }
         match (ty, node) {
             (syn::Type::Reference(r), prebindgen_conversions::WireNode::Leaf(wires))
                 if wires.len() == 1 =>
@@ -2902,39 +2930,11 @@ where
             _ => false,
         }
     }
-    fn contains_scoped_cow(ty: &syn::Type) -> bool {
-        if prebindgen_flat::is_cow_bytes(ty) {
-            // An owned Cow<'static, _> can yield only static borrows after it
-            // is consumed; a safe source function cannot lend its owned arm.
-            if let syn::Type::Path(path) = ty {
-                if let syn::PathArguments::AngleBracketed(args) =
-                    &path.path.segments.last().unwrap().arguments
-                {
-                    return !matches!(args.args.first(),Some(syn::GenericArgument::Lifetime(l)) if l.ident == "static");
-                }
-            }
-            return true;
-        }
-        if let Some(inner) =
-            prebindgen_flat::option_inner(ty).or_else(|| prebindgen_flat::vec_inner(ty))
-        {
-            return contains_scoped_cow(inner);
-        }
-        if let Some((ok, error)) = prebindgen_flat::result_parts(ty) {
-            return contains_scoped_cow(ok) || contains_scoped_cow(error);
-        }
-        match ty {
-            syn::Type::Reference(r) => contains_scoped_cow(&r.elem),
-            syn::Type::Array(a) => contains_scoped_cow(&a.elem),
-            syn::Type::Slice(s) => contains_scoped_cow(&s.elem),
-            _ => false,
-        }
-    }
     for parameter in &function.params {
         // Cow can carry a borrow of a constructor's decoded temporary. The
         // source type alone cannot prove this storage survives the FFI call.
         // Keep this scoped subset conservative instead of inventing an owner graph.
-        if contains_scoped_cow(parameter.ty.ty) {
+        if prebindgen_flat::contains_scoped_cow(parameter.ty.ty) {
             return Err(format!("C function `{}` cannot return borrowed storage with Cow input `{}`; use an explicit owning output projection or a 'static return because constructor backing storage may expire at the end of the call", function.name, parameter.name));
         }
         if reference(parameter.ty.ty).is_some()

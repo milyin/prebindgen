@@ -178,6 +178,8 @@ pub enum JniInputUnary<TypeScope = Infallible> {
     Bulk,
     /// Convert the payload only when present.
     Optional,
+    /// Construct the source Box around the decoded payload.
+    SourceBox,
 }
 /// Multiple-child input operations.
 #[derive(Clone, Debug)]
@@ -291,6 +293,10 @@ pub enum JniOutputUnary<
     },
     /// Convert the payload only when present.
     Optional,
+    /// Move or observe the payload of a source Box.
+    SourceBox,
+    /// Encode a shared view of either arm of a source Cow.
+    CowView,
     /// Call a consuming source accessor and convert its result.
     Into {
         /// Accessor declaration or resolved Flat key.
@@ -400,7 +406,7 @@ pub(crate) fn lift_input_bulk(tree: JniInput) -> JniInput {
             }
         }
         JniInput::Unary {
-            operation: JniInputUnary::Optional,
+            operation: operation @ (JniInputUnary::Optional | JniInputUnary::SourceBox),
             child: c,
         } => match lift_input_bulk(*c) {
             JniInput::Unary {
@@ -409,12 +415,12 @@ pub(crate) fn lift_input_bulk(tree: JniInput) -> JniInput {
             } => JniInput::Unary {
                 operation: JniInputUnary::Bulk,
                 child: Box::new(JniInput::Unary {
-                    operation: JniInputUnary::Optional,
+                    operation,
                     child: c,
                 }),
             },
             c => JniInput::Unary {
-                operation: JniInputUnary::Optional,
+                operation,
                 child: Box::new(c),
             },
         },
@@ -501,7 +507,10 @@ pub(crate) fn lift_output_bulk(tree: JniOutput) -> JniOutput {
             }
         }
         JniOutput::Unary {
-            operation: JniOutputUnary::Optional,
+            operation:
+                operation @ (JniOutputUnary::Optional
+                | JniOutputUnary::SourceBox
+                | JniOutputUnary::CowView),
             child: c,
         } => match lift_output_bulk(*c) {
             JniOutput::Unary {
@@ -510,12 +519,12 @@ pub(crate) fn lift_output_bulk(tree: JniOutput) -> JniOutput {
             } => JniOutput::Unary {
                 operation: JniOutputUnary::Bulk,
                 child: Box::new(JniOutput::Unary {
-                    operation: JniOutputUnary::Optional,
+                    operation,
                     child: c,
                 }),
             },
             c => JniOutput::Unary {
-                operation: JniOutputUnary::Optional,
+                operation,
                 child: Box::new(c),
             },
         },
@@ -610,7 +619,7 @@ fn input_has_bulk(tree: &JniInput) -> bool {
             child: _,
         } => true,
         JniInput::Unary {
-            operation: JniInputUnary::Optional,
+            operation: JniInputUnary::Optional | JniInputUnary::SourceBox,
             child: c,
         }
         | JniInput::Unary {
@@ -665,7 +674,8 @@ fn output_has_bulk(tree: &JniOutput) -> bool {
             child: _,
         } => true,
         JniOutput::Unary {
-            operation: JniOutputUnary::Optional,
+            operation:
+                JniOutputUnary::Optional | JniOutputUnary::SourceBox | JniOutputUnary::CowView,
             child: c,
         }
         | JniOutput::Unary {
@@ -726,7 +736,8 @@ pub(crate) fn sequence_callback(
                 1
             }
             JniOutput::Unary {
-                operation: JniOutputUnary::Optional,
+                operation:
+                    JniOutputUnary::Optional | JniOutputUnary::SourceBox | JniOutputUnary::CowView,
                 child,
             }
             | JniOutput::Unary {
@@ -788,6 +799,13 @@ pub(crate) fn sequence_callback(
                     })
                 }
                 JniOutput::Unary {
+                    operation: JniOutputUnary::SourceBox,
+                    child,
+                } => Some(crate::JniOutputConfig::Unary {
+                    operation: crate::JniOutputUnary::SourceBox,
+                    child: Box::new(structural(prebindgen_flat::box_inner(ty)?, child)?),
+                }),
+                JniOutput::Unary {
                     operation: JniOutputUnary::Optional,
                     child,
                 } => Some(crate::JniOutputConfig::Unary {
@@ -845,6 +863,7 @@ impl From<JniInputUnary> for JniInputConfigUnary {
             JniInputUnary::Temporary => Self::Temporary,
             JniInputUnary::Bulk => Self::Bulk,
             JniInputUnary::Optional => Self::Optional,
+            JniInputUnary::SourceBox => Self::SourceBox,
         }
     }
 }
@@ -900,6 +919,8 @@ impl From<JniOutputUnary> for JniOutputConfigUnary {
             JniOutputUnary::Sequence { delivery, mode } => Self::Sequence { delivery, mode },
             JniOutputUnary::ConfigResult { error: never } => match never {},
             JniOutputUnary::Optional => Self::Optional,
+            JniOutputUnary::SourceBox => Self::SourceBox,
+            JniOutputUnary::CowView => Self::CowView,
             JniOutputUnary::Into { function } => Self::Into {
                 function: function.into(),
             },

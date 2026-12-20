@@ -113,8 +113,11 @@ fn byte_cow_source_forms_are_canonical_without_general_lifetime_support() {
     }
     for result in [
         "unrelated::Cow<'_,[u8]>",
-        "Cow<'_,str>",
-        "Cow<'_,[i8]>",
+        "Cow<'_,Unknown>",
+        "Box<Unknown>",
+        "Box<u8, u8>",
+        "unrelated::Box<i32>",
+        "std::boxed::<i8>::Box<u8>",
         "Cow<'a,[u8]>",
         "Cow<'_,[u8],u8>",
     ] {
@@ -127,6 +130,23 @@ fn byte_cow_source_forms_are_canonical_without_general_lifetime_support() {
     assert_eq!(
         type_key(&inferred.function("bytes").unwrap().ret.ty),
         ":: std :: borrow :: Cow < '_ , [u8] >"
+    );
+}
+#[test]
+fn wrappers_qualify_payloads_and_preserve_layers() {
+    let model = parse(
+        "pub struct Row { pub text: Box<Cow<'static, str>> }
+        pub fn rows(arg: alloc::boxed::Box<Option<Box<Row>>>) -> ::std::boxed::Box<Cow<[Row]>> {}",
+    )
+    .unwrap();
+    let f = model.function("rows").unwrap();
+    let row = box_inner(option_inner(box_inner(&f.params[0].ty.ty).unwrap()).unwrap()).unwrap();
+    let (lifetime, slice) = cow_parts(box_inner(&f.ret.ty).unwrap()).unwrap();
+    assert_eq!(lifetime.ident, "_");
+    assert!(matches!(slice, Type::Slice(s) if same_type(&s.elem, row)));
+    assert_eq!(
+        type_key(&model.record(row).unwrap().fields[0].ty),
+        ":: std :: boxed :: Box < :: std :: borrow :: Cow < 'static , str > >"
     );
 }
 #[test]

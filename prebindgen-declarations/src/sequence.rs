@@ -124,6 +124,14 @@ struct PreparedRows<C: Codec> {
     fallible: bool,
 }
 
+// A Box owns its allocation, but cannot extend a reference stored inside it.
+fn reference_element(mut ty: &Type) -> bool {
+    while let Some(inner) = prebindgen_flat::box_inner(ty) {
+        ty = inner;
+    }
+    matches!(ty, Type::Reference(_))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn prepare_rows<C: Codec>(
     flat: &Flat<C::Schema>,
@@ -143,7 +151,7 @@ fn prepare_rows<C: Codec>(
     if view == SequenceView::Mutable {
         return Err("mutable collections require explicit write-back support".into());
     }
-    if matches!(element, Type::Reference(_)) {
+    if reference_element(element) {
         return Err("collection reference elements are unsupported; use owned elements".into());
     }
     codec.validate_input(&child)?;
@@ -434,7 +442,7 @@ pub fn output<C: Codec>(
 ) -> Result<CodecOutputPlan<C>> {
     let (element_type, view) =
         prebindgen_flat::collection_parts(ty).ok_or("sequence recipe requires a collection")?;
-    if matches!(element_type, Type::Reference(_)) {
+    if reference_element(element_type) {
         return Err("collection reference elements are unsupported; use owned elements".into());
     }
     if view == SequenceView::Mutable {

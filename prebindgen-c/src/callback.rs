@@ -183,7 +183,9 @@ pub(crate) fn input(
     let returned = if unit {
         None
     } else {
-        if has_reference(&signature.return_type) {
+        if has_reference(&signature.return_type)
+            || prebindgen_flat::contains_scoped_cow(&signature.return_type)
+        {
             return Err(
                 "callback return values must be owned; borrowed returns are unsupported".into(),
             );
@@ -273,7 +275,9 @@ fn has_mutable_reference(ty: &syn::Type) -> bool {
             reference.mutability.is_some() || has_mutable_reference(&reference.elem)
         }
         _ => {
-            prebindgen_flat::option_inner(ty).is_some_and(has_mutable_reference)
+            prebindgen_flat::option_inner(ty)
+                .or_else(|| prebindgen_flat::box_inner(ty))
+                .is_some_and(has_mutable_reference)
                 || prebindgen_flat::sequence_parts(ty)
                     .is_some_and(|(ty, _)| has_mutable_reference(ty))
         }
@@ -281,7 +285,9 @@ fn has_mutable_reference(ty: &syn::Type) -> bool {
 }
 fn has_reference(ty: &syn::Type) -> bool {
     matches!(ty, syn::Type::Reference(_))
-        || prebindgen_flat::option_inner(ty).is_some_and(has_reference)
+        || prebindgen_flat::option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
+            .is_some_and(has_reference)
         || prebindgen_flat::sequence_parts(ty).is_some_and(|(ty, _)| has_reference(ty))
 }
 impl CCallback {

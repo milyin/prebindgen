@@ -426,7 +426,15 @@ pub fn prepare_value_conversions<S: Schema, Extension>(
                 read,
             )?;
             active.pop();
-        } else if let Some(inner) = prebindgen_flat::option_inner(ty) {
+        } else if let Some(inner) = prebindgen_flat::option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
+            .or_else(|| {
+                prebindgen_flat::cow_parts(ty).map(|(_, view)| match view {
+                    Type::Slice(slice) => slice.elem.as_ref(),
+                    other => other,
+                })
+            })
+        {
             check(flat, selected, inner, input, active, read)?;
         } else if let Some((inner, _)) = prebindgen_flat::sequence_parts(ty) {
             check(flat, selected, inner, input, active, read)?;

@@ -68,7 +68,6 @@ pub struct Payload {
     pub seq: i32,
     pub value: f64,
     pub flag: bool,
-    // Unsupported field/value:     pub label: Option<Box<String>>,
 }
 
 // An opaque storage handle owning the **most recently stored batch** of

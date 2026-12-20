@@ -105,3 +105,44 @@ fn cow_constructor_temporaries_cannot_back_escaping_c_loans() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn boxed_loans_keep_their_source_lifetime() {
+    let source = "pub type Owner=String;
+        pub fn view(owner:Box<&Owner>)->Box<&Owner>{}
+        pub fn from_text(value:&str)->Cow<'_,str>{}
+        pub fn temporary(value:Box<Cow<'_, str>>)->&str{}";
+    let prepared = Cbindgen::new(model(source))
+        .opaque_ptr("owner", syn::parse_quote!(Owner))
+        .function(fun!(view))
+        .panic()
+        .prepare()
+        .unwrap();
+    let output = test_output(&prepared, "view");
+    assert!(
+        crate::group::result_packet_fields(&output.outcomes.success).any(
+            |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
+        )
+    );
+    let error = Cbindgen::new(model(source))
+        .function(fun!(temporary).expand_param(
+            "value",
+            expand_param!(Cow<'_, str>).variant(fun!(from_text)),
+        ))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("backing storage may expire"), "{error}");
+}
+
+#[test]
+fn cow_text_has_no_implicit_c_buffer() {
+    let error = Cbindgen::new(model("pub fn output()->Box<Cow<'static,str>>{}"))
+        .function(fun!(output))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("explicit native owner"), "{error}");
+}

@@ -845,8 +845,8 @@ impl<M: Schema> Flat<M> {
     /// Qualify the declared names in `ty` and validate the supported source-type grammar.
     ///
     /// Accepts primitives, declared types, unit, strings, byte vectors/slices and
-    /// `Option<T>`, `Result<T, E>`, vectors and slices recursively, byte
-    /// `Cow<'_, [u8]>`/`Cow<'static, [u8]>`, and references with elided or
+    /// `Option<T>`, `Result<T, E>`, vectors, slices and `Box<T>` recursively,
+    /// `Cow<'_, T>`/`Cow<'static, T>`, and references with elided or
     /// `'static` lifetimes. Placeholder reference lifetimes (`&'_ T`) normalize
     /// to elided spelling. A successful result does not mean a consumer can use
     /// the type in every position. Aliases remain opaque.
@@ -889,8 +889,15 @@ impl<M: Schema> Flat<M> {
                     let inner = inner.clone();
                     *ty = syn::parse_quote!(::core::mem::MaybeUninit<#inner>);
                 }
-                if let Some(lifetime) = cow_bytes_lifetime(ty) {
-                    *ty = syn::parse_quote!(::std::borrow::Cow<#lifetime, [u8]>);
+                if let Some(inner) = box_inner(ty) {
+                    *ty = syn::parse_quote!(::std::boxed::Box<#inner>);
+                }
+                if let Some((lifetime, inner)) = cow_parts(ty) {
+                    *ty = if is_cow_bytes(ty) {
+                        syn::parse_quote!(::std::borrow::Cow<#lifetime, [u8]>)
+                    } else {
+                        syn::parse_quote!(::std::borrow::Cow<#lifetime, #inner>)
+                    };
                 }
             }
         }
@@ -938,8 +945,11 @@ impl<M: Schema> Flat<M> {
         if let Some(inner) = vec_inner(ty) {
             return self.validate_type(inner);
         }
-        if is_cow_bytes(ty) {
-            return Ok(());
+        if let Some(inner) = box_inner(ty) {
+            return self.validate_type(inner);
+        }
+        if let Some((_, inner)) = cow_parts(ty) {
+            return self.validate_type(inner);
         }
         if let Some((ok, err)) = result_parts(ty) {
             self.validate_type(ok)?;
@@ -1193,58 +1203,85 @@ pub fn vec_inner(ty: &Type) -> Option<&Type> {
     }
 }
 
-/// Whether this is a standard byte Cow with an inferred or static lifetime.
-///
-/// Flat preserves the borrow-or-owned source shape. Adapters decide which
-/// positions can convert it; accepting the source does not authorize copying
-/// a borrowed Cow into another Rust owning buffer.
-pub fn is_cow_bytes(ty: &Type) -> bool {
-    cow_bytes_lifetime(ty).is_some()
+/// Payload of a standard single-argument Box. Allocator arguments and
+/// unrelated paths are not source wrappers.
+pub fn box_inner(ty: &Type) -> Option<&Type> {
+    let args = wrapper_args(ty, "boxed", "Box")?;
+    match (args.len(), args.first()?) {
+        (1, syn::GenericArgument::Type(inner)) => Some(inner),
+        _ => None,
+    }
 }
 
-fn cow_bytes_lifetime(ty: &Type) -> Option<syn::Lifetime> {
+fn wrapper_args<'a>(
+    ty: &'a Type,
+    module: &str,
+    name: &str,
+) -> Option<&'a syn::punctuated::Punctuated<syn::GenericArgument, syn::Token![,]>> {
     let Type::Path(path) = ty else { return None };
-    if path.qself.is_some() {
+    let mut segments = path.path.segments.iter().rev();
+    let last = segments.next()?;
+    if path.qself.is_some() || last.ident != name {
         return None;
     }
-    let name = path
-        .path
-        .segments
-        .iter()
-        .map(|s| s.ident.to_string())
-        .collect::<Vec<_>>()
-        .join("::");
-    if !matches!(
-        name.as_str(),
-        "Cow" | "std::borrow::Cow" | "alloc::borrow::Cow"
-    ) || path
-        .path
-        .segments
-        .iter()
-        .take(path.path.segments.len() - 1)
-        .any(|s| !matches!(s.arguments, syn::PathArguments::None))
-    {
-        return None;
-    }
-    let syn::PathArguments::AngleBracketed(args) = &path.path.segments.last()?.arguments else {
-        return None;
-    };
-    let mut args = args.args.iter();
-    let (lifetime, bytes) = match (args.next(), args.next(), args.next()) {
-        (Some(syn::GenericArgument::Type(Type::Slice(bytes))), None, None) => {
-            (syn::parse_quote!('_), bytes)
+    if let Some(parent) = segments.next() {
+        let root = segments.next()?;
+        if parent.ident != module
+            || !(root.ident == "std" || root.ident == "alloc")
+            || !parent.arguments.is_none()
+            || !root.arguments.is_none()
+            || segments.next().is_some()
+        {
+            return None;
         }
-        (
-            Some(syn::GenericArgument::Lifetime(lifetime)),
-            Some(syn::GenericArgument::Type(Type::Slice(bytes))),
-            None,
-        ) => (lifetime.clone(), bytes),
-        _ => return None,
+    }
+    let syn::PathArguments::AngleBracketed(args) = &last.arguments else {
+        return None;
     };
-    ((lifetime.ident == "_" || lifetime.ident == "static")
-        && Primitive::from_type(&bytes.elem) == Some(Primitive::U8))
-    .then_some(lifetime)
+    Some(&args.args)
 }
+
+/// Standard Cow lifetime and view type. Omitted lifetimes normalize to `'_`.
+pub fn cow_parts(ty: &Type) -> Option<(syn::Lifetime, &Type)> {
+    let mut args = wrapper_args(ty, "borrow", "Cow")?.iter();
+    match (args.next()?, args.next(), args.next()) {
+        (syn::GenericArgument::Type(inner), None, None) => Some((syn::parse_quote!('_), inner)),
+        (
+            syn::GenericArgument::Lifetime(lifetime),
+            Some(syn::GenericArgument::Type(inner)),
+            None,
+        ) if lifetime.ident == "_" || lifetime.ident == "static" => Some((lifetime.clone(), inner)),
+        _ => None,
+    }
+}
+
+/// Whether this is a standard byte Cow with an inferred or static lifetime.
+pub fn is_cow_bytes(ty: &Type) -> bool {
+    matches!(cow_parts(ty), Some((_, Type::Slice(bytes))) if Primitive::from_type(&bytes.elem) == Some(Primitive::U8))
+}
+/// Whether this source shape can carry a Cow borrowing call-scoped storage.
+/// A static Cow can only lend static storage after it has been consumed.
+pub fn contains_scoped_cow(ty: &Type) -> bool {
+    if let Some((lifetime, inner)) = cow_parts(ty) {
+        return lifetime.ident != "static" || contains_scoped_cow(inner);
+    }
+    if let Some(inner) = option_inner(ty)
+        .or_else(|| vec_inner(ty))
+        .or_else(|| box_inner(ty))
+    {
+        return contains_scoped_cow(inner);
+    }
+    if let Some((ok, error)) = result_parts(ty) {
+        return contains_scoped_cow(ok) || contains_scoped_cow(error);
+    }
+    match ty {
+        Type::Reference(r) => contains_scoped_cow(&r.elem),
+        Type::Array(a) => contains_scoped_cow(&a.elem),
+        Type::Slice(s) => contains_scoped_cow(&s.elem),
+        _ => false,
+    }
+}
+
 /// Which Rust collection view an occurrence uses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SequenceView {

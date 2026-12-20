@@ -59,6 +59,16 @@ impl Consumes for COutput {
                 ..
             } => child.consumes(flat, ty, extra, codec, borrowed),
             COutput::Unary {
+                operation: COutputUnary::SourceBox,
+                child,
+            } => child.consumes(
+                flat,
+                prebindgen_flat::box_inner(ty).unwrap_or(ty),
+                extra,
+                codec,
+                borrowed,
+            ),
+            COutput::Unary {
                 operation: COutputUnary::Optional,
                 child,
             } => child.consumes(flat, option_inner(ty).unwrap_or(ty), extra, codec, borrowed),
@@ -204,6 +214,10 @@ impl<C: Codec<InOps = CInputOps, OutOps = COutputOps, CompileState = CCompileSta
                 .cx
                 .input_sequence(ty, element_recipe, extra, active, names, var, false),
             CInput::Unary {
+                operation: CInputUnary::SourceBox,
+                child,
+            } => self.cx.input_box(ty, extra, active, names, child),
+            CInput::Unary {
                 operation: CInputUnary::Optional,
                 child: inner,
             } => self.cx.input_optional(ty, extra, active, names, var, inner),
@@ -299,6 +313,16 @@ impl<C: Codec<InOps = CInputOps, OutOps = COutputOps, CompileState = CCompileSta
         borrowed: bool,
     ) -> Result<CodecOutputPlan<C>> {
         if !borrowed {
+            if let (
+                Some(inner),
+                COutput::Unary {
+                    operation: COutputUnary::SourceBox,
+                    child,
+                },
+            ) = (prebindgen_flat::box_inner(ty), recipe)
+            {
+                return self.output_return(inner, child, extra, quote!(*(#value)), false);
+            }
             if matches!(ty, Type::Reference(_)) {
                 if let COutput::Branch {
                     operation: COutputBranch::Combine,
@@ -373,6 +397,15 @@ impl<C: Codec<InOps = CInputOps, OutOps = COutputOps, CompileState = CCompileSta
         }
         let mut out = self.cx.empty_output()?;
         match recipe {
+            COutput::Unary {
+                operation: COutputUnary::SourceBox,
+                child,
+            } => {
+                return self
+                    .cx
+                    .output_box(ty, child, extra, value, borrowed, wire_name);
+            }
+
             COutput::Unary {
                 operation: COutputUnary::CallbackArgument { .. },
                 ..

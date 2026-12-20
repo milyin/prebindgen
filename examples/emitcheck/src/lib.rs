@@ -14,6 +14,12 @@ fn emits_sample_callback_projection() {
         "fn Java_io_prebindgen_emitcheck_JNINative_call_1z_1sample_1sub_1",
         "myflat::z_sample_sub(",
         "myflat::z_sample_to_struct(",
+        "myflat::z_keyexpr_as_str(",
+        ".opt_plain",
+        ".opt_boxed",
+        ".seq_cow",
+        ".text_boxed",
+        ".text_cow",
         ".seq_plain",
         ".text_plain",
     ] {
