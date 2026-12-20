@@ -105,3 +105,109 @@ fn cow_constructor_temporaries_cannot_back_escaping_c_loans() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn boxed_loans_keep_their_source_lifetime() {
+    let source = "pub type Owner=String;
+        pub fn view(owner:Box<&Owner>)->Box<&Owner>{}
+        pub fn from_text(value:&str)->Cow<'_,str>{}
+        pub fn temporary(value:Box<Cow<'_, str>>)->&str{}";
+    let prepared = Cbindgen::new(model(source))
+        .opaque_ptr("owner", syn::parse_quote!(Owner))
+        .function(fun!(view))
+        .panic()
+        .prepare()
+        .unwrap();
+    let output = test_output(&prepared, "view");
+    assert!(
+        crate::group::result_packet_fields(&output.outcomes.success).any(
+            |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
+        )
+    );
+    let error = Cbindgen::new(model(source))
+        .function(fun!(temporary).expand_param(
+            "value",
+            expand_param!(Cow<'_, str>).variant(fun!(from_text)),
+        ))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("backing storage may expire"), "{error}");
+}
+
+#[test]
+fn cow_text_has_no_implicit_c_buffer() {
+    let error = Cbindgen::new(model("pub fn output()->Box<Cow<'static,str>>{}"))
+        .function(fun!(output))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("explicit native owner"), "{error}");
+}
+
+#[test]
+fn collection_inputs_cannot_borrow_row_storage() {
+    for element in ["Box<Option<&str>>", "Option<Box<&[u8]>>"] {
+        let source = format!("pub fn check(v: Vec<{element}>) {{}}");
+        let error = Cbindgen::new(model(&source))
+            .function(fun!(check))
+            .panic()
+            .build()
+            .err()
+            .expect("a row cannot return a reference to its decoded input");
+        assert!(
+            error.contains("collection reference elements"),
+            "{element}: {error}"
+        );
+    }
+}
+
+#[test]
+fn scoped_cow_constructor_needs_call_scoped_storage() {
+    let source = "pub fn make(v: &str) -> Cow<'_, str> { Cow::Borrowed(v) }
+        pub fn make_static(v: String) -> Cow<'static, str> { Cow::Owned(v) }
+        pub fn owned(v: Vec<Box<Cow<'static, str>>>) {}
+        pub fn check(v: Vec<Box<Cow<'_, str>>>) {}
+        pub fn single(v: Box<Cow<'_, str>>) {}";
+    let input = || expand_param!(std::borrow::Cow<'_, str>).variant(fun!(make));
+    let error = Cbindgen::new(model(source))
+        .function(fun!(check).expand_param("v", input()))
+        .panic()
+        .build()
+        .err()
+        .expect("the constructed Cow cannot outlive its row");
+    assert!(
+        error.contains("scoped Cow") && error.contains("row"),
+        "{error}"
+    );
+    Cbindgen::new(model(source))
+        .function(fun!(owned).expand_param(
+            "v",
+            expand_param!(Cow<'static, str>).variant(fun!(make_static)),
+        ))
+        .panic()
+        .function(fun!(single).expand_param("v", input()))
+        .panic()
+        .build()
+        .unwrap();
+}
+
+#[test]
+fn shared_box_cannot_lend_a_mutable_byte_view() {
+    let error = Cbindgen::new(model(
+        "pub type Owner = Box<&'static mut [u8]>;
+         pub fn check(v: &Owner) -> &Box<&'static mut [u8]> { v }",
+    ))
+    .opaque_ptr("owner", syn::parse_quote!(Owner))
+    .function(fun!(check))
+    .panic()
+    .build()
+    .err()
+    .expect("a shared box cannot grant exclusive access");
+    assert!(
+        error.contains("mutable reference") && error.contains("shared"),
+        "{error}"
+    );
+}

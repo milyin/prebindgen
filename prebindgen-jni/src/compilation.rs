@@ -75,6 +75,16 @@ impl Consumes for JniOutput {
                 ..
             } => child.consumes(flat, ty, extra, codec, borrowed),
             JniOutput::Unary {
+                operation: JniOutputUnary::SourceBox,
+                child,
+            } => child.consumes(
+                flat,
+                prebindgen_flat::box_inner(ty).unwrap_or(ty),
+                extra,
+                codec,
+                borrowed,
+            ),
+            JniOutput::Unary {
                 operation: JniOutputUnary::Optional,
                 child,
             } => child.consumes(flat, option_inner(ty).unwrap_or(ty), extra, codec, borrowed),
@@ -264,6 +274,10 @@ where
                 )
             }
             JniInput::Unary {
+                operation: JniInputUnary::SourceBox,
+                child,
+            } => self.cx.input_box(ty, extra, active, names, child),
+            JniInput::Unary {
                 operation: JniInputUnary::Optional,
                 child: inner,
             } => self.cx.input_optional(ty, extra, active, names, var, inner),
@@ -386,6 +400,16 @@ where
         borrowed: bool,
     ) -> Result<CodecOutputPlan<C>> {
         if !borrowed {
+            if let (
+                Some(inner),
+                JniOutput::Unary {
+                    operation: JniOutputUnary::SourceBox,
+                    child,
+                },
+            ) = (prebindgen_flat::box_inner(ty), recipe)
+            {
+                return self.output_return(inner, child, extra, quote!(*(#value)), false);
+            }
             if matches!(ty, Type::Reference(_)) {
                 if let JniOutput::Branch {
                     operation: JniOutputBranch::Combine,
@@ -461,6 +485,27 @@ where
         }
         let mut out = self.cx.empty_output()?;
         match recipe {
+            JniOutput::Unary {
+                operation: JniOutputUnary::SourceBox,
+                child,
+            } => {
+                return self
+                    .cx
+                    .output_box(ty, child, extra, value, borrowed, wire_name);
+            }
+            JniOutput::Unary {
+                operation: JniOutputUnary::CowView,
+                child,
+            } => {
+                let view = crate::declarations::cow_view(ty)?;
+                let payload = if borrowed {
+                    quote!(::core::ops::Deref::deref(#value))
+                } else {
+                    quote!(::core::ops::Deref::deref(&(#value)))
+                };
+                return self.output_named(&view, child, extra, payload, false, wire_name);
+            }
+
             JniOutput::Unary {
                 operation: JniOutputUnary::CallbackArgument { .. },
                 ..

@@ -3,7 +3,7 @@
 //! Parse the same source that lib.rs compiles as `myflat`. Cargo builds the
 //! generated Rust from OUT_DIR. The snapshot under generated/ is for review.
 //!
-//! `cargo test -p emitcheck` also checks that the export, projection and both
+//! `cargo test -p emitcheck` also checks that the export, projection and all
 //! field accesses are present. Removing the registration below can otherwise
 //! leave a valid but empty Rust file. No JVM or Kotlin code runs here.
 
@@ -42,6 +42,7 @@ fn main() {
         .package(package!().fun(fun!(z_sample_sub)))
         // ZSample leaves Rust through the callback. Derive every field
         // access from the record returned by the borrowing projection.
+        .expand(expand_return!(ZKeyExpr).field(fun!(z_keyexpr_as_str)))
         .expand(expand_return!(ZSample).fields(fields!(z_sample_to_struct)));
 
     let generation = jni.build().unwrap_or_else(|err| {

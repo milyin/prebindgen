@@ -3665,6 +3665,10 @@ pub fn mutable_bytes_mut(value: &mut MutableBytes) -> &mut [u8] {
     value.0.as_mut_slice()
 }
 #[prebindgen]
+pub fn mutable_bytes_boxed(value: &mut MutableBytes) -> Box<&mut [u8]> {
+    Box::new(value.0.as_mut_slice())
+}
+#[prebindgen]
 pub fn mutable_bytes_optional(value: &mut MutableBytes, present: bool) -> Option<&mut [u8]> {
     if present {
         Some(value.0.as_mut_slice())

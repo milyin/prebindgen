@@ -54,6 +54,26 @@ pub fn jni_buffer_cow(owned: bool) -> std::borrow::Cow<'static, [u8]> {
 }
 
 #[prebindgen]
+pub fn jni_buffer_boxed_cow(owned: bool) -> Box<std::borrow::Cow<'static, str>> {
+    Box::new(if owned {
+        std::borrow::Cow::Owned(rows()[0].text.clone())
+    } else {
+        std::borrow::Cow::Borrowed(&rows()[0].text)
+    })
+}
+
+#[prebindgen]
+#[allow(clippy::boxed_local)] // Exercise the exact nested source signature.
+pub fn jni_buffer_boxes(value: Box<Option<Box<String>>>) -> Option<Box<Box<String>>> {
+    value.map(Box::new)
+}
+
+#[prebindgen]
+pub fn jni_buffer_numbers() -> std::borrow::Cow<'static, [i32]> {
+    std::borrow::Cow::Borrowed(&[-1, 0, 7])
+}
+
+#[prebindgen]
 pub fn jni_buffer_optional_cow(
     present: bool,
     owned: bool,

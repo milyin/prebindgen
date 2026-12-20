@@ -184,6 +184,8 @@ pub enum CInputUnary<TypeScope = Infallible> {
     Temporary,
     /// Convert the payload only when present.
     Optional,
+    /// Construct the source Box around the decoded payload.
+    SourceBox,
 }
 /// Multiple-child input operations.
 #[derive(Clone, Debug)]
@@ -283,6 +285,8 @@ pub enum COutputUnary<TypeScope = Infallible, SequenceSelection = Infallible, Ac
     },
     /// Convert the payload only when present.
     Optional,
+    /// Move or observe the payload of a source Box.
+    SourceBox,
     /// Call a consuming source accessor and convert its result.
     Into {
         /// Accessor declaration or resolved Flat key.
@@ -343,7 +347,7 @@ pub(crate) fn sequence_callback(
                 1
             }
             COutput::Unary {
-                operation: COutputUnary::Optional,
+                operation: COutputUnary::Optional | COutputUnary::SourceBox,
                 child,
             }
             | COutput::Unary {
@@ -395,6 +399,13 @@ pub(crate) fn sequence_callback(
                         child: Box::new(crate::COutputConfig::auto()),
                     })
                 }
+                COutput::Unary {
+                    operation: COutputUnary::SourceBox,
+                    child,
+                } => Some(crate::COutputConfig::Unary {
+                    operation: crate::COutputUnary::SourceBox,
+                    child: Box::new(structural(prebindgen_flat::box_inner(ty)?, child)?),
+                }),
                 COutput::Unary {
                     operation: COutputUnary::Optional,
                     child,
@@ -452,6 +463,7 @@ impl From<CInputUnary> for CInputConfigUnary {
             CInputUnary::Sequence => Self::Sequence,
             CInputUnary::Temporary => Self::Temporary,
             CInputUnary::Optional => Self::Optional,
+            CInputUnary::SourceBox => Self::SourceBox,
         }
     }
 }
@@ -501,6 +513,7 @@ impl From<COutputUnary> for COutputConfigUnary {
             COutputUnary::Sequence { delivery, mode } => Self::Sequence { delivery, mode },
             COutputUnary::Result { error } => Self::Result { error },
             COutputUnary::Optional => Self::Optional,
+            COutputUnary::SourceBox => Self::SourceBox,
             COutputUnary::Into { function } => Self::Into {
                 function: function.into(),
             },

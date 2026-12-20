@@ -307,7 +307,29 @@ impl JniSourceResolver {
         let resolve = |ty: &syn::Type, tree: &JniInputConfig, stack: &mut Vec<String>| {
             self.input(flat, codec, ty, tree, extra, stack)
         };
+        let wrap = |operation, child| InputNode::Unary {
+            operation,
+            child: Box::new(child),
+        };
         match tree {
+            InputNode::Unary {
+                operation: JniInputUnary::SourceBox,
+                child,
+            } => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(
+                    JniInputUnary::SourceBox,
+                    resolve(inner, child, stack)?,
+                ))
+            }
+            InputNode::Leaf(
+                JniInputLeafOp::ConfigDefault(_)
+                | JniInputLeafOp::ConfigValue(_)
+                | JniInputLeafOp::Value,
+            ) if prebindgen_flat::box_inner(ty).is_some() => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(JniInputUnary::SourceBox, resolve(inner, tree, stack)?))
+            }
             InputNode::None => {
                 if type_key(ty) == "()" {
                     Ok(InputNode::None)
@@ -436,6 +458,10 @@ impl JniSourceResolver {
                 let target = prebindgen_declarations::callback::input_type(flat, target)?;
                 let matched =
                     prebindgen_declarations::callback::input_key(flat, ty)? == type_key(&target);
+                if !matched && prebindgen_flat::box_inner(ty).is_some() {
+                    let inner = prebindgen_declarations::box_payload(ty)?;
+                    return Ok(wrap(JniInputUnary::SourceBox, resolve(inner, tree, stack)?));
+                }
                 prebindgen_declarations::resolve_typed_expansion(
                     ty,
                     matched,
@@ -751,6 +777,11 @@ impl JniSourceResolver {
             self.output(flat, codec, ty, tree, extra, stack, getter_result)
         };
         if let Some(referent) = prebindgen_declarations::output_referent(ty) {
+            if prebindgen_flat::box_inner(referent).is_some()
+                || prebindgen_flat::cow_parts(referent).is_some()
+            {
+                return resolve(referent, tree, stack);
+            }
             if (getter_result || !matches!(tree, OutputNode::Leaf(JniOutputLeafOp::Value)))
                 && !matches!(
                     tree,
@@ -765,7 +796,50 @@ impl JniSourceResolver {
                 return resolve(referent, tree, stack);
             }
         }
+        let wrap = |operation, child| OutputNode::Unary {
+            operation,
+            child: Box::new(child),
+        };
+        let resolve_cow = |ty, child, stack: &mut Vec<String>| {
+            let view = cow_view(ty)?;
+            let inner = prebindgen_declarations::output_referent(&view).unwrap_or(&view);
+            Ok(wrap(JniOutputUnary::CowView, resolve(inner, child, stack)?))
+        };
         match tree {
+            OutputNode::Unary {
+                operation: JniOutputUnary::SourceBox,
+                child,
+            } => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(
+                    JniOutputUnary::SourceBox,
+                    resolve(inner, child, stack)?,
+                ))
+            }
+            OutputNode::Unary {
+                operation: JniOutputUnary::CowView,
+                child,
+            } => resolve_cow(ty, child, stack),
+            OutputNode::Leaf(
+                JniOutputLeafOp::ConfigDefault(_)
+                | JniOutputLeafOp::ConfigValue(_)
+                | JniOutputLeafOp::Value
+                | JniOutputLeafOp::Projected(_),
+            ) if prebindgen_flat::box_inner(ty).is_some() => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(
+                    JniOutputUnary::SourceBox,
+                    resolve(inner, tree, stack)?,
+                ))
+            }
+            OutputNode::Leaf(
+                JniOutputLeafOp::ConfigDefault(_)
+                | JniOutputLeafOp::ConfigValue(_)
+                | JniOutputLeafOp::Value
+                | JniOutputLeafOp::Projected(_),
+            ) if prebindgen_flat::cow_parts(ty).is_some() && !prebindgen_flat::is_cow_bytes(ty) => {
+                resolve_cow(ty, tree, stack)
+            }
             OutputNode::Branch {
                 operation:
                     JniOutputBranch::Result {
@@ -981,6 +1055,16 @@ impl JniSourceResolver {
                     &target
                 };
                 let matched = same_type(ty, target);
+                if !matched && prebindgen_flat::box_inner(ty).is_some() {
+                    let inner = prebindgen_declarations::box_payload(ty)?;
+                    return Ok(wrap(
+                        JniOutputUnary::SourceBox,
+                        resolve(inner, tree, stack)?,
+                    ));
+                }
+                if !matched && prebindgen_flat::cow_parts(ty).is_some() {
+                    return resolve_cow(ty, tree, stack);
+                }
                 prebindgen_declarations::resolve_typed_expansion(
                     ty,
                     matched,

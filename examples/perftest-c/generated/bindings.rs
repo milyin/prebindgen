@@ -12533,6 +12533,80 @@ pub unsafe extern "C" fn perftest_canonical_millis_borrow(p0_w4: i64) -> i64 {
     value.v0
 }
 #[repr(C)]
+pub struct perftest_canonical_millis_boxed_result {
+    pub v0: i32,
+    pub v1: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_canonical_millis_boxed(
+    p0_w2: i32,
+    p0_w7: i64,
+    out1: *mut i64,
+) -> i32 {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_canonical_millis_boxed_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1 = if p0_w2 == 1i32 {
+                {
+                    let p0_w6: i64 = ::core::convert::Into::into(p0_w7);
+                    let p0_w5_repr = p0_w6;
+                    let p0_w5: perftest_flat::CanonMillis = perftest_flat::canonical_millis_new(
+                        p0_w5_repr,
+                    );
+                    let p0_w8 = p0_w5;
+                    let p0_w1_payload = ::std::boxed::Box::new(p0_w8);
+                    Some(p0_w1_payload)
+                }
+            } else {
+                None
+            };
+            let p0_w9 = p0_w1;
+            let __prebindgen_argument_0 = ::std::boxed::Box::new(p0_w9);
+            let source_value = perftest_flat::canonical_millis_boxed(
+                __prebindgen_argument_0,
+            );
+            let (ret_w0, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = *(ret_w1);
+                let ret_w3 = perftest_flat::canonical_millis_value(&ret_w2);
+                let ret_w4 = ret_w3;
+                let ret_w0_values = (ret_w4,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (0,), None)
+            };
+            let result = perftest_canonical_millis_boxed_result {
+                v0: ret_w0,
+                v1: ret_w0_value0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    std::ptr::write(out1, value.v1);
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_canonical_millis_callback_result {
     pub v0: i64,
 }
@@ -23189,6 +23263,56 @@ pub unsafe extern "C" fn perftest_mutable_bytes_address(
             );
             let ret_w0 = source_value;
             let result = perftest_mutable_bytes_address_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct perftest_mutable_bytes_boxed_result {
+    pub v0: __PbBufferMut,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_mutable_bytes_boxed(
+    p0_w1: *mut perftest_flat::MutableBytes,
+) -> __PbBufferMut {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_mutable_bytes_boxed_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::MutableBytes;
+            let p0_w0: &mut perftest_flat::MutableBytes = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::mutable_bytes_boxed(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = *(source_value);
+            let ret_w0 = __PbBufferMut {
+                data: ret_w0.as_mut_ptr().cast::<u8>(),
+                len: ret_w0.len(),
+            };
+            let result = perftest_mutable_bytes_boxed_result {
                 v0: ret_w0,
             };
             std::ptr::write(output, result);

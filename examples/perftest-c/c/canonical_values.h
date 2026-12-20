@@ -23,6 +23,9 @@ static void check_canonical_values(void) {
         int64_t result = 0;
         assert(perftest_canonical_millis_optional(1, values[i], &result) == 1);
         assert(result == values[i]);
+        result = 0;
+        assert(perftest_canonical_millis_boxed(1, values[i], &result) == 1);
+        assert(result == values[i]);
     }
     assert(perftest_seconds_to_micros(-7) == -7000000);
     assert(perftest_seconds_to_micros(INT32_MAX) == INT64_C(2147483647000000));
@@ -30,6 +33,7 @@ static void check_canonical_values(void) {
     assert(perftest_canonical_millis_echo_i32(INT32_MAX) == INT32_MAX);
     int64_t absent = 99;
     assert(perftest_canonical_millis_optional(0, 0, &absent) == 0);
+    assert(perftest_canonical_millis_boxed(0, 0, &absent) == 0);
     assert(perftest_canonical_millis_static() == 31);
     assert(perftest_canonical_millis_local(13) == 13);
     assert(perftest_canonical_celsius(22) == 23);

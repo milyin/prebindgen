@@ -117,6 +117,8 @@ fn main() {
         .panic()
         .function(fun!(canonical_millis_optional))
         .panic()
+        .function(fun!(canonical_millis_boxed))
+        .panic()
         .function(
             fun!(canonical_millis_rows).expand_return(COutputConfig::Unary {
                 operation: COutputUnary::Sequence {
@@ -222,6 +224,8 @@ fn main() {
         .function(fun!(mutable_bytes_new))
         .panic()
         .function(fun!(mutable_bytes_mut))
+        .panic()
+        .function(fun!(mutable_bytes_boxed))
         .panic()
         .function(fun!(mutable_bytes_optional))
         .panic()

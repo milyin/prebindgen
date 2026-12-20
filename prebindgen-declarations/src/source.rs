@@ -791,7 +791,10 @@ fn resolve_callback_choices<M: Schema, I, O, RI, RO, E: Clone>(
         fn subject(ty: &Type) -> &Type {
             match ty {
                 Type::Reference(reference) => subject(&reference.elem),
-                _ => crate::option_inner(ty).map(subject).unwrap_or(ty),
+                _ => crate::option_inner(ty)
+                    .or_else(|| prebindgen_flat::box_inner(ty))
+                    .map(subject)
+                    .unwrap_or(ty),
             }
         }
         let arguments = signature

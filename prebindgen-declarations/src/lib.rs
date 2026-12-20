@@ -82,6 +82,14 @@ pub fn output_referent(ty: &Type) -> Option<&Type> {
         _ => None,
     }
 }
+/// Sized payload that can be moved out of a source Box or built with Box::new.
+pub fn box_payload(ty: &Type) -> Result<&Type> {
+    let inner = prebindgen_flat::box_inner(ty).ok_or("source Box conversion requires Box<T>")?;
+    if matches!(inner, Type::Slice(_)) || matches!(inner, Type::Path(p) if p.path.is_ident("str")) {
+        return Err("unsized Box payload requires an explicit source conversion".into());
+    }
+    Ok(inner)
+}
 // The owned backing value deliberately requested by reconstruct(). A Vec/String
 // descriptor must never be fabricated over memory merely borrowed from C.
 /// Owned backing type reconstructed for an explicitly requested temporary borrow.
@@ -484,7 +492,9 @@ pub type ResolvedInput<C> = InputNode<<C as Codec>::InOps, <C as Codec>::OutOps>
 pub type ResolvedOutput<C> = OutputNode<<C as Codec>::InOps, <C as Codec>::OutOps>;
 fn mutable_reference(ty: &Type) -> bool {
     matches!(ty, Type::Reference(r) if r.mutability.is_some())
-        || option_inner(ty).is_some_and(mutable_reference)
+        || option_inner(ty)
+            .or_else(|| prebindgen_flat::box_inner(ty))
+            .is_some_and(mutable_reference)
 }
 fn validate_nested_output<W: prebindgen_conversions::WireKind, C, N, B, A, T>(
     plan: &OutputPlan<W, C, N, B, A, T>,

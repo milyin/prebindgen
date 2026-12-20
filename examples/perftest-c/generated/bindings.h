@@ -1176,6 +1176,9 @@ bool perftest_canonical_consume(perftest_canonical_token * p0_w3, perftest_canon
 bool perftest_canonical_domain_error(int64_t p0_w3, int64_t *out0, perftest_canonical_error *error);
 int64_t perftest_canonical_live(void);
 int64_t perftest_canonical_millis_borrow(int64_t p0_w4);
+/* Option option0: p0_w2: 0 = None, 1 = Some; other active flags are errors. */
+/* Option option1: return value: 0 = None, 1 = Some; other active flags are errors. */
+int32_t perftest_canonical_millis_boxed(int32_t p0_w2, int64_t p0_w7, int64_t *out1);
 int64_t perftest_canonical_millis_callback(perftest_callback_4f90a51a652b13b2 p0_callback);
 int64_t perftest_canonical_millis_echo(int64_t p0_w3);
 int32_t perftest_canonical_millis_echo_i32(int32_t p0_w3);
@@ -1914,6 +1917,8 @@ bool perftest_getter_owner_try_optional_mut(perftest_getter_owner * p0_w1, int32
 const perftest_getter_child * perftest_getter_static_child(perftest_buffer p0_w2);
 perftest_getter_leaf * perftest_getter_two_clones_new(perftest_getter_leaf * *out1);
 uintptr_t perftest_mutable_bytes_address(const perftest_mutable_bytes * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+perftest_buffer_view_mut perftest_mutable_bytes_boxed(perftest_mutable_bytes * p0_w1);
 uintptr_t perftest_mutable_bytes_capacity(const perftest_mutable_bytes * p0_w1);
 uintptr_t perftest_mutable_bytes_drops(void);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */

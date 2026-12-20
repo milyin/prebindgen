@@ -241,7 +241,7 @@ pub(crate) fn collect(ty: &syn::Type, types: &mut std::collections::BTreeMap<Str
     if let syn::Type::Reference(r) = ty {
         collect(&r.elem, types);
     }
-    if let Some(t) = prebindgen_flat::option_inner(ty) {
+    if let Some(t) = prebindgen_flat::option_inner(ty).or_else(|| prebindgen_flat::box_inner(ty)) {
         collect(t, types);
     }
     if let Some((t, e)) = prebindgen_flat::result_parts(ty) {

@@ -199,7 +199,24 @@ impl CSourceResolver {
         let resolve = |ty: &syn::Type, tree: &CInputConfig, stack: &mut Vec<String>| {
             self.input(flat, codec, ty, tree, extra, stack)
         };
+        let wrap = |operation, child| InputNode::Unary {
+            operation,
+            child: Box::new(child),
+        };
         match tree {
+            InputNode::Unary {
+                operation: CInputUnary::SourceBox,
+                child,
+            } => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(CInputUnary::SourceBox, resolve(inner, child, stack)?))
+            }
+            InputNode::Leaf(
+                CInputLeafOp::ConfigDefault(_) | CInputLeafOp::ConfigValue(_) | CInputLeafOp::Value,
+            ) if prebindgen_flat::box_inner(ty).is_some() => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(CInputUnary::SourceBox, resolve(inner, tree, stack)?))
+            }
             InputNode::None => {
                 if type_key(ty) == "()" {
                     Ok(InputNode::None)
@@ -329,6 +346,10 @@ impl CSourceResolver {
                 let target = prebindgen_declarations::callback::input_type(flat, target)?;
                 let matched =
                     prebindgen_declarations::callback::input_key(flat, ty)? == type_key(&target);
+                if !matched && prebindgen_flat::box_inner(ty).is_some() {
+                    let inner = prebindgen_declarations::box_payload(ty)?;
+                    return Ok(wrap(CInputUnary::SourceBox, resolve(inner, tree, stack)?));
+                }
                 prebindgen_declarations::resolve_typed_expansion(
                     ty,
                     matched,
@@ -609,6 +630,11 @@ impl CSourceResolver {
             self.output(flat, codec, ty, tree, extra, stack, getter_result)
         };
         if let Some(referent) = prebindgen_declarations::output_referent(ty) {
+            if prebindgen_flat::box_inner(referent).is_some()
+                || prebindgen_flat::cow_parts(referent).is_some()
+            {
+                return resolve(referent, tree, stack);
+            }
             if (getter_result || !matches!(tree, OutputNode::Leaf(COutputLeafOp::Value)))
                 && !matches!(
                     tree,
@@ -623,7 +649,27 @@ impl CSourceResolver {
                 return resolve(referent, tree, stack);
             }
         }
+        let wrap = |operation, child| OutputNode::Unary {
+            operation,
+            child: Box::new(child),
+        };
         match tree {
+            OutputNode::Unary {
+                operation: COutputUnary::SourceBox,
+                child,
+            } => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(COutputUnary::SourceBox, resolve(inner, child, stack)?))
+            }
+            OutputNode::Leaf(
+                COutputLeafOp::ConfigDefault(_)
+                | COutputLeafOp::ConfigValue(_)
+                | COutputLeafOp::Value
+                | COutputLeafOp::Projected(_),
+            ) if prebindgen_flat::box_inner(ty).is_some() => {
+                let inner = prebindgen_declarations::box_payload(ty)?;
+                Ok(wrap(COutputUnary::SourceBox, resolve(inner, tree, stack)?))
+            }
             OutputNode::Unary {
                 operation: COutputUnary::ConfigSequenceCallback { structural },
                 child: output,
@@ -806,6 +852,10 @@ impl CSourceResolver {
                     &target
                 };
                 let matched = same_type(ty, target);
+                if !matched && prebindgen_flat::box_inner(ty).is_some() {
+                    let inner = prebindgen_declarations::box_payload(ty)?;
+                    return Ok(wrap(COutputUnary::SourceBox, resolve(inner, tree, stack)?));
+                }
                 prebindgen_declarations::resolve_typed_expansion(
                     ty,
                     matched,

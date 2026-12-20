@@ -23,6 +23,11 @@ pub fn canonical_millis_optional(value: Option<CanonMillis>) -> Option<CanonMill
     value
 }
 #[prebindgen]
+#[allow(clippy::boxed_local)] // Exercise the exact nested source signature.
+pub fn canonical_millis_boxed(value: Box<Option<Box<CanonMillis>>>) -> Option<Box<CanonMillis>> {
+    *value
+}
+#[prebindgen]
 pub fn canonical_millis_rows(value: Vec<CanonMillis>) -> Vec<CanonMillis> {
     value
 }
