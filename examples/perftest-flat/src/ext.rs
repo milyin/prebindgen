@@ -35,20 +35,17 @@
 // each has a **name** every signature can resolve against without declaring
 // its fields a boundary surface. See `lib.rs`'s `handles` for the same shape.
 mod handles {
-    use super::{Lookup, Stamp};
+    use super::{Lookup, Reading, Stamp};
 
-    #[derive(Clone)]
     pub struct Summary {
         pub(super) count: i64,
         pub(super) total: f64,
     }
 
-    #[derive(Default)]
     pub struct Archive {
         pub(super) latest: Option<Summary>,
-        // Unsupported: sum-valued archive fields.
-        // pub(super) reading: Reading,
-        // pub(super) fallback: Option<Reading>,
+        pub(super) reading: Reading,
+        pub(super) fallback: Option<Reading>,
     }
 
     // Disabled: unsupported by the current binding subset
@@ -151,34 +148,21 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 // Reading — a data-carrying enum, i.e. a sum type (→ Kotlin `sealed interface`).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A sensor reading: exactly **one** of these alternatives is live, and it
-// /// carries that alternative's payload. Written as plain Rust — the "exactly
-// /// one of" invariant is in the type, not in a doc comment on a struct of
-// /// optional fields.
-// ///
-// /// All four variant shapes a sum can take are here: a payload-less variant, a
-// /// single-payload tuple variant, a multi-field named variant, and a tuple
-// /// variant whose payloads include a declared `enum_class`. The binding maps it
-// /// to a Kotlin `sealed interface` with the variants nested inside
-// /// (`lang::JniGenBuilder` `sealed_class!`).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub enum Reading {
-//     /// No reading — the empty payload group; only the tag is live.
-//     Missing,
-//     /// An exact value (single-payload tuple variant).
-//     Exact(i64),
-//     /// A bounded interval (multi-field named variant).
-//     Range { low: i64, high: i64 },
-//     /// A described reading: a `String` beside a declared `enum_class` payload.
-//     Labeled(String, Priority),
-//     /// A variant whose name collides with the Kotlin **companion object** the
-//     /// binding emits to hold `fromParts`. The source crate keeps the name it
-//     /// wants: `Companion` is not reserved by Kotlin, it is the generator's own
-//     /// default, so the generator renames *its* companion instead.
-//     Companion(i64),
-// }
+/// A sensor reading exposed as a Kotlin sealed interface.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reading {
+    /// No reading — the empty payload group; only the tag is live.
+    Missing,
+    /// An exact value (single-payload tuple variant).
+    Exact(i64),
+    /// A bounded interval (multi-field named variant).
+    Range { low: i64, high: i64 },
+    /// A described reading: a `String` beside a declared `enum_class` payload.
+    Labeled(String, Priority),
+    /// Exercise a variant named like Kotlin's default companion object.
+    Companion(i64),
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A data class carrying a **sum** as a field — the position where "exactly one
@@ -200,18 +184,16 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 //     pub note: String,
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// The `Reading` alternative selected by `which` (declaration order, so it is
-// /// the same numbering as the generated tag).
-// fn reading_for(which: i32) -> Reading {
-//     match which {
-//         0 => Reading::Missing,
-//         1 => Reading::Exact(42),
-//         2 => Reading::Range { low: 1, high: 9 },
-//         3 => Reading::Labeled("warm".to_string(), Priority::High),
-//         _ => Reading::Companion(5),
-//     }
-// }
+/// Select a reading by variant index.
+fn reading_for(which: i32) -> Reading {
+    match which {
+        0 => Reading::Missing,
+        1 => Reading::Exact(42),
+        2 => Reading::Range { low: 1, high: 9 },
+        3 => Reading::Labeled("warm".to_string(), Priority::High),
+        _ => Reading::Companion(5),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Build an [`Observation`] carrying the selected alternative, optionally with
@@ -542,8 +524,7 @@ pub fn stamp_series(count: i64) -> Vec<Stamp> {
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Failure value for the fallible storage constructor. Never crosses as a
-/// value: the binding routes it through the explicitly selected message mapper.
+/// The label constructor maps this error to a message for its throwing default.
 #[prebindgen]
 pub type StorageError = handles::StorageError;
 
@@ -572,33 +553,29 @@ pub fn storage_try_with_label(label: &str) -> Result<Storage, StorageError> {
     })
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Build a storage stamped with `s`, **failing** on a non-positive `secs` (a
-// /// domain [`StorageError`]).
-// ///
-// /// `tag` is a fixed-size array purely so the two error channels stay separately
-// /// provable: a wrong-length array fails the input DECODE first — the binding
-// /// channel — while a well-formed but rejected `secs` fails in the domain
-// /// channel. It is the covertest exercise for issue #45's two-caller split: one
-// /// wrapper, both `onBindingError` and `onError` provable independently.
-// #[prebindgen]
-// pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StorageError> {
-//     let _ = tag;
-//     if s.secs <= 0 {
-//         return Err(StorageError {
-//             message: "stamp secs must be positive".to_string(),
-//         });
-//     }
-//     Ok(Storage {
-//         payloads: vec![Payload {
-//             id: s.secs,
-//             seq: 0,
-//             value: 0.0,
-//             flag: false,
-//             label: None,
-//         }],
-//     })
-// }
+/// Capture the same Rust error separately so the stamp handler can receive
+/// both its message and a scoped handle.
+#[prebindgen]
+pub type StampError = handles::StorageError;
+
+#[prebindgen]
+pub fn stamp_error_message(e: &StampError) -> &str {
+    &e.message
+}
+
+/// The binding must decode the two-byte tag before we validate the timestamp.
+#[prebindgen]
+pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StampError> {
+    let _ = tag;
+    if s.secs <= 0 {
+        return Err(StampError {
+            message: "stamp secs must be positive".to_string(),
+        });
+    }
+    Ok(Storage {
+        payloads: vec![crate::payload_new(s.secs, 0, 0.0, false)],
+    })
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Summary — an opaque handle whose fields decompose at the boundary.
@@ -613,6 +590,25 @@ pub fn storage_try_with_label(label: &str) -> Result<Storage, StorageError> {
 // into a fresh owned handle.
 #[prebindgen]
 pub type Summary = handles::Summary;
+
+// Observe copies of the opaque value separately from computing a storage summary.
+static SUMMARY_CLONES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+impl Clone for handles::Summary {
+    fn clone(&self) -> Self {
+        SUMMARY_CLONES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Self {
+            count: self.count,
+            total: self.total,
+        }
+    }
+}
+
+/// Number of Summary copies made by the coverage fixture.
+#[prebindgen]
+pub fn summary_clones() -> usize {
+    SUMMARY_CLONES.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 // Construct a [`Summary`] from its parts (declared a **constructor** /
 // companion factory, and the build-from **variant** of the flatten-input).
@@ -1458,7 +1454,7 @@ pub fn unsigned_series() -> Vec<u64> {
 // }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Archive — a borrowed-opaque output (`Option<&Summary>` → cloned owned handle).
+// Archive — borrowed Summary and Reading results.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Holds the most recently stored [`Summary`]. Its accessor returns the summary
@@ -1468,16 +1464,15 @@ pub fn unsigned_series() -> Vec<u64> {
 #[prebindgen]
 pub type Archive = handles::Archive;
 
-// Disabled: unsupported by the current binding subset
-// impl Default for Archive {
-//     fn default() -> Self {
-//         Self {
-//             latest: None,
-//             reading: Reading::Missing,
-//             fallback: None,
-//         }
-//     }
-// }
+impl Default for Archive {
+    fn default() -> Self {
+        Self {
+            latest: None,
+            reading: Reading::Missing,
+            fallback: None,
+        }
+    }
+}
 
 // Create an empty archive.
 #[prebindgen]
@@ -1491,35 +1486,25 @@ pub fn archive_store(a: &mut Archive, s: Summary) {
     a.latest = Some(s);
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Store the `which` alternative as the archive's own reading, and the same one
-// /// as its optional fallback. A **negative** `which` clears the fallback and
-// /// resets the reading to the first alternative, so the two borrow shapes can be
-// /// exercised independently: `&Reading` always has a value, `Option<&Reading>`
-// /// does not.
-// #[prebindgen]
-// pub fn archive_set_reading(a: &mut Archive, which: i32) {
-//     a.reading = reading_for(which.max(0));
-//     a.fallback = (which >= 0).then(|| reading_for(which));
-// }
+/// Store the selected reading in both slots. A negative index resets the
+/// required reading to Missing and clears the optional fallback.
+#[prebindgen]
+pub fn archive_set_reading(a: &mut Archive, which: i32) {
+    a.reading = reading_for(which.max(0));
+    a.fallback = (which >= 0).then(|| reading_for(which));
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A sum returned **borrowed** (`&Reading`). The value stays owned by the
-// /// archive; the binding decomposes it in place — the encoder matches through
-// /// the reference instead of consuming — and the caller gets an ordinary
-// /// Kotlin value with no borrow to track.
-// #[prebindgen]
-// pub fn archive_reading(a: &Archive) -> &Reading {
-//     &a.reading
-// }
+/// Borrow the current reading. Kotlin receives an independent value.
+#[prebindgen]
+pub fn archive_reading(a: &Archive) -> &Reading {
+    &a.reading
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The optional layer over the same borrow (`Option<&Reading>`): `None` nulls
-// /// the whole result, exactly as for an owned `Option<Reading>`.
-// #[prebindgen]
-// pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
-//     a.fallback.as_ref()
-// }
+/// A present Missing reading is distinct from an absent fallback.
+#[prebindgen]
+pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
+    a.fallback.as_ref()
+}
 
 /// The stored summary, borrowed (`Option<&Summary>` **return** — `None` when
 /// empty, otherwise cloned into a fresh owned handle by the JVM binding).
@@ -1898,35 +1883,21 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
 //     Box::new(a.latest.clone())
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// An `Option<data class>` whose data class has a **required handle** field.
-// ///
-// /// The shape that proves an optional node's field decodes stay **inside** its
-// /// presence gate. When the Kotlin object is null every leaf carries an inert
-// /// placeholder, and a handle leaf's placeholder is pointer `0` — which the
-// /// direct-handle decode reads as a closed handle, signals a binding error for,
-// /// and returns from. Hoisting the decodes out of the gate therefore turns
-// /// `null` into an error instead of `None`, and no fixture whose fields all
-// /// decode successfully can tell the difference.
-// ///
-// /// `Summary` is consumed by value here, as a handle field is: the `Some` case
-// /// hands over ownership, and the `None` case must never touch the slot.
-// #[prebindgen]
-// pub struct Holder {
-//     pub tag: i64,
-//     pub summary: Summary,
-// }
+/// A present holder transfers its required Summary to Rust.
+#[prebindgen]
+pub struct Holder {
+    pub tag: i64,
+    pub summary: Summary,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// `tag` when the holder is present, `fallback` when it is absent — so the
-// /// absent arm is observable as a **value** rather than as an error.
-// #[prebindgen]
-// pub fn holder_tag_or(h: Option<Holder>, fallback: i64) -> i64 {
-//     match h {
-//         Some(h) => h.tag + h.summary.count,
-//         None => fallback,
-//     }
-// }
+/// Add the tag and count, or return the fallback without decoding a handle.
+#[prebindgen]
+pub fn holder_tag_or(h: Option<Holder>, fallback: i64) -> i64 {
+    match h {
+        Some(h) => h.tag + h.summary.count,
+        None => fallback,
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A data class whose **fields** carry transparent wrappers.

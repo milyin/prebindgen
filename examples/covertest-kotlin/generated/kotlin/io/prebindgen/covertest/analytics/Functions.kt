@@ -1,6 +1,54 @@
 @file:Suppress("UNUSED_VARIABLE", "UNCHECKED_CAST", "UNNECESSARY_NOT_NULL_ASSERTION")
 package io.prebindgen.covertest.analytics
 
+public fun describeSummary(sVariant: Int, sVariant0Count: Long, sVariant0Total: Double, sVariant1: io.prebindgen.covertest.analytics.SummaryValue?, verbose: Boolean, onError: io.prebindgen.covertest.JniErrorHandler<String> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): String = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { if (sVariant == 1) requireNotNull(sVariant1) { "null handle" } else null } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { sVariant } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { sVariant0Count } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { sVariant0Total } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument4 = try { verbose } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument5 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_summary_describe_b8c225285885a820(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3, nativeArgument4, nativeArgument5) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult as String
+    } finally { returnCapture.release() }
+}
+
+public fun <R> storageSummaryProbe(s: io.prebindgen.covertest.Storage, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (count: Long, total: Double, handle: io.prebindgen.covertest.analytics.SummaryValue?) -> R): R = run {
+    val returnCapture = io.prebindgen.covertest.Return_Long_Double_Long3_ErrorEmpty_bdbdca81223d917a.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_storage_summary_b8a85f7184019211(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) { if (returnCapture.discardSuccess) { val failure = IllegalArgumentException(returnCapture.message);         var outputg2_g0_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+             if (returnCapture.s2 != 0L) {
+            try { val owner = outputg2_g0_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s2) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            }
+ }
+        return@run onError.run(returnCapture.message) }
+
+            var outputg2_g0_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+        try {
+            if (returnCapture.s2 != 0L) {
+            outputg2_g0_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(returnCapture.s2)
+            }
+            build(returnCapture.s0, returnCapture.s1, if (returnCapture.s2 != 0L) requireNotNull(outputg2_g0_g0_0) else null)
+        } catch (failure: Throwable) {
+            if (returnCapture.s2 != 0L) {
+            try { val owner = outputg2_g0_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s2) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            }
+            throw failure
+        }
+    } finally { returnCapture.release() }
+}
+
+public fun summaryClones(onError: io.prebindgen.covertest.JniErrorHandler<ULong> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): ULong = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_summary_clones_d1125bb16ab474f2(nativeArgument0) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    (nativeResult).toULong()
+    } finally { returnCapture.release() }
+}
+
 public fun archiveNew(onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.analytics.SummaryVault> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.analytics.SummaryVault = run {
     val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
@@ -56,6 +104,57 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeH
             }
             throw failure
         }
+    } finally { returnCapture.release() }
+}
+
+public fun archiveSetReading(a: io.prebindgen.covertest.analytics.SummaryVault, which: Int, onError: io.prebindgen.covertest.JniErrorHandler<Unit> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Unit = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { a } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { which } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_archive_set_reading_bcea41118c68ec21(nativeArgument0, nativeArgument1, nativeArgument2) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    return@run
+    } finally { returnCapture.release() }
+}
+
+public fun archiveReading(a: io.prebindgen.covertest.analytics.SummaryVault, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.model.Reading> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.model.Reading = run {
+    val returnCapture = io.prebindgen.covertest.Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { a } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_archive_reading_904386be4382ddb3(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputenumValue: io.prebindgen.covertest.model.Reading? = null
+outputenumValue = when (returnCapture.s0) { 0 -> {  io.prebindgen.covertest.model.Reading.Missing }
+1 -> {  io.prebindgen.covertest.model.Reading.Exact(returnCapture.s1) }
+2 -> {  io.prebindgen.covertest.model.Reading.Range(returnCapture.s2, returnCapture.s3) }
+3 -> {  io.prebindgen.covertest.model.Reading.Labeled(returnCapture.s4 as String, io.prebindgen.covertest.enums.Priority.fromWire(returnCapture.s5)) }
+4 -> {  io.prebindgen.covertest.model.Reading.Companion(returnCapture.s6) }
+ else -> error("invalid native enum tag") }
+
+requireNotNull(outputenumValue)
+    } finally { returnCapture.release() }
+}
+
+public fun archiveReadingMaybe(a: io.prebindgen.covertest.analytics.SummaryVault, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.model.Reading?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.model.Reading? = run {
+    val returnCapture = io.prebindgen.covertest.Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { a } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_archive_reading_maybe_b4b0e2786cb3d0fc(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputenumValue: io.prebindgen.covertest.model.Reading? = null
+            if (returnCapture.s0 != -2) {
+outputenumValue = when (returnCapture.s0) { 0 -> {  io.prebindgen.covertest.model.Reading.Missing }
+1 -> {  io.prebindgen.covertest.model.Reading.Exact(returnCapture.s1) }
+2 -> {  io.prebindgen.covertest.model.Reading.Range(returnCapture.s2, returnCapture.s3) }
+3 -> {  io.prebindgen.covertest.model.Reading.Labeled(returnCapture.s4 as String, io.prebindgen.covertest.enums.Priority.fromWire(returnCapture.s5)) }
+4 -> {  io.prebindgen.covertest.model.Reading.Companion(returnCapture.s6) }
+ else -> error("invalid native enum tag") }
+            }
+
+if (returnCapture.s0 != -2) requireNotNull(outputenumValue) else null
     } finally { returnCapture.release() }
 }
 

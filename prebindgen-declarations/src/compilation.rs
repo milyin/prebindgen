@@ -617,7 +617,7 @@ impl<C: Codec> Compiler<'_, C> {
                 .map_err(|e| format!("getter `{function}` result: {e}"))?;
             self.prefix_output(
                 &mut child.outcomes.success,
-                ComponentSegment::Getter(function.clone()),
+                ComponentSegment::Getter(f.name.to_string()),
             );
             append(&mut out, child)?;
             Ok(out)
@@ -1440,7 +1440,7 @@ impl<C: Codec> Compiler<'_, C> {
                     };
                     self.prefix_output(
                         &mut plan.outcomes.success,
-                        ComponentSegment::Getter(function.to_owned()),
+                        ComponentSegment::Getter(f.name.to_string()),
                     );
                     plan
                 };

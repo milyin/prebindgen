@@ -206,7 +206,7 @@ pub struct EnumVariant<M = ()> {
 pub struct Flat<M: Schema = ()> {
     /// Generator-owned module settings and declarations without a source owner.
     pub metadata: M::Module,
-    /// Free functions indexed by unqualified source name.
+    /// Captured functions indexed by unqualified name and binding-local functions by adapter key.
     #[allow(clippy::type_complexity)] // Keep the schema payloads explicit.
     pub functions: BTreeMap<String, Function<M::Parameter, M::Return, M::Function>>,
     /// Canonical source types and their metadata. Declared names (including opaque
@@ -221,7 +221,7 @@ pub struct Flat<M: Schema = ()> {
     /// Named constants indexed by unqualified source name.
     pub constants: BTreeMap<String, Constant>,
     /// Constants every adapter must emit: captured feature guards and generated
-    /// nonzero-size assertions. Layout assertions run when the bindings compile.
+    /// layout and callable signature assertions.
     pub guards: Vec<syn::ItemConst>,
 }
 

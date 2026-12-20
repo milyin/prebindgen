@@ -242,7 +242,7 @@ pub enum COutputLeafOp<
 }
 /// Single-child output operations.
 #[derive(Clone, Debug)]
-pub enum COutputUnary<TypeScope = Infallible, SequenceSelection = Infallible> {
+pub enum COutputUnary<TypeScope = Infallible, SequenceSelection = Infallible, Accessor = String> {
     /// Apply the child conversion at this source type, including nested occurrences.
     ConfigForType {
         /// Source type at which the child applies.
@@ -285,13 +285,13 @@ pub enum COutputUnary<TypeScope = Infallible, SequenceSelection = Infallible> {
     Optional,
     /// Call a consuming source accessor and convert its result.
     Into {
-        /// Unqualified source function name.
-        function: String,
+        /// Accessor declaration or resolved Flat key.
+        function: Accessor,
     },
     /// Observe through a source getter and convert its result.
     Getter {
-        /// Unqualified source function name.
-        function: String,
+        /// Accessor declaration or resolved Flat key.
+        function: Accessor,
     },
 }
 /// Multiple-child output operations.
@@ -488,7 +488,8 @@ impl From<COutputLeafOp> for COutputConfigLeafOp {
     }
 }
 /// Configuration specialization of [`COutputUnary`].
-pub type COutputConfigUnary = COutputUnary<Box<syn::Type>, bool>;
+pub type COutputConfigUnary =
+    COutputUnary<Box<syn::Type>, bool, prebindgen_declarations::DeclGetter>;
 impl From<COutputUnary> for COutputConfigUnary {
     fn from(operation: COutputUnary) -> Self {
         match operation {
@@ -500,8 +501,12 @@ impl From<COutputUnary> for COutputConfigUnary {
             COutputUnary::Sequence { delivery, mode } => Self::Sequence { delivery, mode },
             COutputUnary::Result { error } => Self::Result { error },
             COutputUnary::Optional => Self::Optional,
-            COutputUnary::Into { function } => Self::Into { function },
-            COutputUnary::Getter { function } => Self::Getter { function },
+            COutputUnary::Into { function } => Self::Into {
+                function: function.into(),
+            },
+            COutputUnary::Getter { function } => Self::Getter {
+                function: function.into(),
+            },
         }
     }
 }

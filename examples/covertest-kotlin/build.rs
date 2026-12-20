@@ -22,7 +22,7 @@
 //! | contextual name-mangle closures      | package-aware class/function hooks + package/class-aware method hook |
 //! | `DeclJniDataClass`                      | `Payload`; `Annotated` (recursive direct + optional nested fields) |
 //! | `DeclJniDataClass::jobject_input()`     | `ObjectBoundary` (127 `Long` leaves plus JNI infrastructure exceed the JVM's 255-slot method limit) |
-//! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StorageError` / `Archive` / handlers |
+//! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StampError` / `Archive` / handlers |
 //! | `DeclJniEnumClass`                      | `Priority` |
 //! | `convert!` + chained source streams   | `secondsToMicros` via `CanonMillis` and `covertest-helpers` |
 //! | `.source_named(dir, "cov_helpers")`   | the helpers dep is RENAMED to `cov_helpers` in Cargo.toml |
@@ -36,12 +36,12 @@
 //! | `DeclJniFunction::split_on_param` (#52)  | single: `archiveStore`/`storageMatchesSummary` (class-default) + `storageExpectSummary` (per-fn); cartesian product: `summaryPrefer` (2 params); manual same-named overload in `ManualOverloads.kt` |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
-//! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StorageError` `message` + self (error handle → `onError`) |
+//! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
 //! | `expand_return!` `.fields_into(fields!(…))` | `Probe` moves its optional `Lookup` into the builder or callback, including any owned `Summary` |
 //! | `DeclJniPackage::fun` / `DeclJniFunction::name`| every free function; `.name` renames `millis_add` → `addMillis` |
 //! | `JniGen::report()` (C7)               | `kotlin/REPORT.md` — the resolved surface, committed next to the regen |
-//! | contextual method names               | method hook strips the `storage` class prefix; `summary_new`→`.name("of")` still overrides |
+//! | contextual method names               | method hook strips the `summary` prefix on `SummaryValue` |
 //! | per-class `.name()`                  | `Summary` → Kotlin `SummaryValue` (literal, bypasses mangles) |
 //! | `.interface()` + `.implements(…)`      | `Storage`/`Payload` emit an Api interface; `CovResource`/`Timestamped` extend it (#54) |
 //! | `.interface_name(…)`                  | `Priority` → generated `PriorityKind` interface (#54) |
@@ -54,9 +54,9 @@
 //! | per-fn `.expand_return(…)` identity-only | `storage_summary_handle` (raw handle return) |
 //! | per-fn `.expand_param(name, …)` variants | `storage_expect_summary` |
 //! | per-fn `.expand_return(…)` fields+self | `storage_summary_full` |
-//! | binding-local field `fun!(crate::…).sig(sig!).name(…)` | `storage_summary_probe` — custom field, here a conditional handle via `crate::summary_if_nonempty` |
+//! | binding-local field `fun!(crate::…).sig(sig!).name(…)` | `storageSummaryProbe` — custom field, here a conditional handle via `crate::summary_if_nonempty` |
 //! | binding-local fn `fun!(crate::…)` `.sig(sig!)` as free fn | `describeSummary` ← `crate::summary_describe` |
-//! | binding-local fn as `.method()` / `.constructor()` | `Summary.mean()` ← `crate::summary_mean` (NO `.name` — derived by the strip hook); `Summary.fromMean` ← `crate::summary_from_mean` (FALLIBLE — sig `Result` → `onError`) |
+//! | binding-local fn as `.method()` / `.constructor()` | `SummaryValue.mean()` ← `crate::summary_mean` (NO `.name` — derived by the strip hook); `SummaryValue.fromMean` ← `crate::summary_from_mean` (FALLIBLE — sig `Result` → `onError`) |
 //! | `Result<_, E>` → typed domain `onError` | `storage_try_with_label` |
 //! | two-caller split (#45): `onBindingError` + `onError` on one fallible wrapper | `storage_try_from_stamp` (wrong-length `tag` → binding; bad `secs` → domain) |
 //! | fixed-width unsigned scalars (#108) | `Unsigned` + direct/optional/callback/collection max-value round trips |
@@ -110,6 +110,13 @@ use prebindgen_jni::{
 use prebindgen_declarations::{convert,expr,from,into,path,sig,try_from,ty};
 use prebindgen_jni::{expand_param,expand_return,fields,fun};
 
+*/
+use prebindgen_declarations::{convert, from, into, try_from, try_into};
+use prebindgen_jni::{
+    callback, constant, data_class, enum_class, package, ptr_class, sealed_class, JniGen,
+};
+use prebindgen_jni::{expand_param, expand_return, fields, fun, param_fields, sig};
+
 fn strip_flat_class_prefix(class: &str, name: &str) -> String {
     if name
         .get(..class.len())
@@ -123,14 +130,6 @@ fn strip_flat_class_prefix(class: &str, name: &str) -> String {
     }
     name.to_string()
 }
-
-
-*/
-use prebindgen_declarations::{convert, from, into, try_from, try_into};
-use prebindgen_jni::{
-    callback, constant, data_class, enum_class, package, ptr_class, sealed_class, JniGen,
-};
-use prebindgen_jni::{expand_param, expand_return, fields, fun, param_fields, sig};
 
 #[path = "build_support/bulk_normalization.rs"]
 mod bulk_normalization;
@@ -1422,6 +1421,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(result_owned))
             .fun(fun!(result_other).on_error(fun!(result_string_message)).expand_return(expand_return!(i64).field_self()))
             .fun(fun!(storage_try_with_label))
+            .fun(fun!(storage_try_from_stamp))
             .fun(fun!(result_error_drops)))
         .package(package!("enums")
             .fun(fun!(enum_boundary_probe)).class(enum_class!(Priority))
@@ -1496,18 +1496,13 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         /* Unsupported: this builder feature is not implemented.
 .set_enum_name_mangle(|_, n| n.to_string())
 */
-        /* Unsupported: this builder feature is not implemented.
-.set_method_name_mangle(|_, class, n| {
-            // #86: force an underscored method name onto ONE harness extern —
-            // the Kotlin `external fun` keeps this verbatim name while the
-            // Rust export symbol needs the JNI `_1` escape
-            // (`…_escape_1probe_1value`) to resolve at runtime.
-            if class == "CovNative" && n == "escapeProbeValue" {
-                return "escape_probe_value".to_string();
+        .set_method_name_mangle(|_, class, name| {
+            if class == "SummaryValue" {
+                strip_flat_class_prefix("Summary", name)
+            } else {
+                name.to_owned()
             }
-            strip_flat_class_prefix(class, n)
         })
-*/
         // `Celsius`: canonical conversion via `From`/`Into` impls in the flat
         // crate — the repr (`i32`) is stated, the impls do the work.
         /* Unsupported: this builder feature is not implemented.
@@ -1568,18 +1563,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             )
 */,
         )
-        // `Option<Holder>` where `Holder` has a REQUIRED handle field: the
-        // absent case passes pointer 0 for it, so the field decodes must stay
-        // inside the presence gate or `null` becomes a binding error instead of
-        // `None` (PR#294 review).
-        .package(package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Holder))
-*/)
-        // #218's last row: a data class that only REACHES a handle, through
-        // another data class. `Dossier`'s cascade is a one-liner that assumes
-        // `Holder` above was independently made `AutoCloseable` — the JVM
-        // harness is what ties the two decisions together, since an emission
-        // test never compiles the inner class.
+        .package(package!().class(data_class!(Holder)))
+        // Dossier's nested handle cleanup is a separate case.
         .package(package!()/* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Dossier))
 */)
@@ -1606,14 +1591,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .implements("io.prebindgen.covertest.Ranked"),
                 )
 */
-                // `Reading` as a Kotlin `sealed interface` — a data-carrying
-                // enum whose alternatives are nested classes, with the
-                // payload-less one a `data object`. `variant!(Labeled)
-                // .name("Tagged")` exercises the per-variant rename (which
-                // also renames its `fromParts` slots).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(sealed_class!(Reading).variant(variant!(Labeled).name("Tagged")))
-*/
+                .class(sealed_class!(Reading))
                 .class(sealed_class!(Lookup))
                 // `Verdict` contains a Lookup as a data-class field.
                 // `Holder` above is the plain-handle field it must match.
@@ -1718,76 +1696,34 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */,
         )
         // ── Subpackage `errors`: the Result error channel ───────────────────
-        .package(package!("errors")/* Unsupported: this class kind or its binding is not available yet.
-.class(
-            // `StorageError` is the `E` of a fallible `Result`; its
-            // boundary shape is declared with `expand_return!` below.
-            ptr_class!(StorageError).method(fun!(storage_error_message)),
-        )
-*/)
-        // `StorageError`'s default return fields make the generated `onError`
-        // handler receive the decomposed error: the `message` string (name
-        // inherited from the class member) plus — via `.field_self()` — the
-        // error handle itself (an owned `StorageError` the handler must
-        // `close()`).
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(
-            expand_return!(StorageError)
-                .field(fun!(storage_error_message))
-                .field_self(),
-        )
-*/
+        .package(package!("errors")
+            .class(ptr_class!(StampError).method(fun!(stamp_error_message).name("message"))))
+        // The handler can keep the error beyond its scope by calling take().
+        .expand(expand_return!(StampError).field(fun!(stamp_error_message).name("message")).field_self())
         // ── Subpackage `analytics`: param-variant / return-field defaults on `Summary`
         .package(
             package!("analytics")
-                // `Summary` is an opaque handle; its default boundary shape —
-                // decomposed `(count, total)` leaves out, rebuilt via the `of`
-                // constructor (or an existing handle) in — is declared with
-                // `expand_param!` / `expand_return!` below. It is also the
-                // `.gc_managed()` exercise: unreachable Summary handles are
-                // freed by the shared Cleaner; close/take/by-value consumption
-                // settle the release ticket first (see the Test.kt section).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(
+                .class(
                     ptr_class!(Summary)
-                        .gc_managed()
-                        .constructor(fun!(summary_new).name("of"))
+                        .name("SummaryValue")
                         .method(fun!(summary_count))
                         .method(fun!(summary_total))
-                        .method(fun!(summary_scaled))
-                        // Binding-local INSTANCE METHOD and COMPANION
-                        // CONSTRUCTOR (`fun!(crate::…).sig(sig!(…))`): fns
-                        // defined in THIS crate (src/lib.rs), no source-crate
-                        // item — same member machinery as registry fns.
-                        // NO .name(): the strip-class-prefix method hook
-                        // derives `mean` from the path's LAST segment
-                        // (`summary_mean` on `Summary` → strip → `mean`) —
-                        // automatic mangling covers binding-local fns too.
                         .method(fun!(crate::summary_mean).sig(sig!((s: &Summary) -> f64)))
-                        // FALLIBLE binding-local constructor: the sig's
-                        // `Result<Summary, String>` return is the error
-                        // channel — a negative count routes the Err message
-                        // to onError, exactly like a registry fn's Result.
                         .constructor(
                             fun!(crate::summary_from_mean)
-                                .sig(sig!((count: i64, mean: f64) -> Result<Summary, String>)),
+                                .sig(sig!((count: i64, mean: f64) -> Result<Summary, String>))
+                                // Keep the new owner instead of projecting its fields.
+                                .expand_return(expand_return!(Summary).field_self()),
                         ),
                 )
-*/
                 // `Archive` holds the latest `Summary` and returns it BORROWED
                 // (`Option<&Summary>`) — the JVM binding clones it into a fresh owned
                 // handle (the zenoh-flat borrowed-accessor shape). Its Kotlin class is
                 // RENAMED via the per-declaration `.name()` override (the type-level
                 // dual of the per-fn `.name`; literal, bypasses the mangle closures).
-                .class(ptr_class!(Archive).name("SummaryVault"))
-                .class(
-                    ptr_class!(Summary)
-                        .name("SummaryValue")
-                        .method(fun!(summary_count).name("count"))
-                        .method(fun!(summary_total).name("total")),
-                ),
+                .class(ptr_class!(Archive).name("SummaryVault")),
         )
-        // `Summary` default input: rebuilt from the `of` constructor's
+        // `Summary` default input: rebuilt from `summary_new`'s
         // ingredients OR passed as an existing handle (runtime-selected). This
         // 2-variant set is verified *splittable* up front (#52): its arms
         // `(count, total)` vs `Summary` surface as distinct JVM signatures, so
@@ -1799,8 +1735,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .variant_self(),
         )
 
-        // `Summary` default output: decomposed `(count, total)` leaves, names
-        // inherited from the class members.
+        // Project count and total by default. The factory overrides this for its owner.
         .expand(
             expand_return!(Summary)
                 .field(fun!(summary_count))
@@ -2057,9 +1992,16 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(wrapped_fields_sum))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(holder_tag_or))
-*/
+                // Only this field requires a live Summary. Consume it when
+                // present, leaving the constructor alternative available elsewhere.
+                .fun(fun!(holder_tag_or).expand_param(
+                    "h",
+                    expand_param!(Option<Holder>).optional(
+                        expand_param!(Holder).variant_record(
+                            param_fields!().field("summary", expand_param!(Summary).variant_self()),
+                        ),
+                    ),
+                ))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_payload_id))
 */
@@ -2095,15 +2037,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(ledger_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_set_reading))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_reading))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_reading_maybe))
 */
                 // A sum payload that is a CONVERTED type (`convert!(Duration)`),
                 // so its boundary conversion is a chain rather than one wire
@@ -2157,20 +2090,19 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // identity-only set is the plain form.
         .package(
             package!("analytics")
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_summary))
-*/
-                // Binding-local FREE FUNCTION: exported like any package fn;
-                // its `&Summary` param resolves through the ordinary borrow
-                // converter, its String return through the ordinary output
-                // converter.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
+                .fun(
                     fun!(crate::summary_describe)
                         .sig(sig!((s: &Summary, verbose: bool) -> String))
-                        .name("describeSummary"),
+                        .name("describeSummary")
+                        .expand_param(
+                            "s",
+                            expand_param!(&Summary)
+                                .variant_with(
+                                    prebindgen_jni::JniInputConfig::call("summary_new").reconstruct(),
+                                )
+                                .variant_self(),
+                        ),
                 )
-*/
                 // Single split (#52) on the CLASS-DEFAULT `Summary` variants:
                 // `storageMatchesSummary(count, total, …)` / `(expected, …)`.
                 /* Unsupported: the signature or function options need unsupported conversions.
@@ -2198,26 +2130,21 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                     ),
                 )
 */
-                // Binding-local CONDITIONAL field (`field!` + `.with(ty, path)`):
-                // the handle leaf is delivered only when the binding-side
-                // predicate (`crate::summary_if_nonempty`, src/lib.rs) says
-                // re-using the value is worth it — nullable identity leaf,
-                // null when the condition fails. The condition is binding
-                // policy, so it lives in THIS crate, not the source crate.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(storage_summary_probe).expand_return(
+                // Clone only a present borrow, overriding Summary's count/total default.
+                .fun(
+                    fun!(storage_summary).name("storageSummaryProbe").expand_return(
                         expand_return!(Summary)
                             .field(fun!(summary_count).name("count"))
                             .field(fun!(summary_total).name("total"))
                             .field(
                                 fun!(crate::summary_if_nonempty)
                                     .sig(sig!((s: &Summary) -> Option<&Summary>))
+                                    .expand_return(expand_return!(Summary).field_self_cloned())
                                     .name("handle"),
                             ),
                     ),
                 )
-*/
+                .fun(fun!(summary_clones))
                 // Per-fn split (#52): a per-fn `.expand_param` variant override
                 // (demoing the override) whose `expected` param is then split
                 // into typed overloads `storageExpectSummary(count, total, …)` /
@@ -2244,6 +2171,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(archive_new))
                 .fun(fun!(archive_store))
                 .fun(fun!(archive_latest).expand_return(expand_return!(Summary).field_self_cloned()))
+                // Kotlin keeps these sealed values across writes and archive closure.
+                .fun(fun!(archive_set_reading))
+                .fun(fun!(archive_reading).expand_return(expand_return!(Reading).field_self_cloned()))
+                .fun(fun!(archive_reading_maybe).expand_return(expand_return!(Reading).field_self_cloned()))
                 // Single split (#52) on the CLASS-DEFAULT variants, consuming arm.
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(archive_store).split_on_param("s"))
@@ -2278,13 +2209,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_callback_vec))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_try_with_label))
-*/
-                // Two-caller error split (#45): both channels on one wrapper.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_try_from_stamp))
 */
                 // Vec<opaque-handle> returns (plain + under the Option niche).
                 /* Unsupported: the signature or function options need unsupported conversions.
