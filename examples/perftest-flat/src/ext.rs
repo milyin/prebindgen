@@ -35,21 +35,17 @@
 // each has a **name** every signature can resolve against without declaring
 // its fields a boundary surface. See `lib.rs`'s `handles` for the same shape.
 mod handles {
-    use super::Stamp;
-    // Disabled: unsupported by the current binding subset
-    // use super::{Lookup, Reading, Stamp, Storage};
+    use super::{Reading, Stamp};
 
     pub struct Summary {
         pub(super) count: i64,
         pub(super) total: f64,
     }
 
-    #[derive(Default)]
     pub struct Archive {
         pub(super) latest: Option<Summary>,
-        // Unsupported: sum-valued archive fields.
-        // pub(super) reading: Reading,
-        // pub(super) fallback: Option<Reading>,
+        pub(super) reading: Reading,
+        pub(super) fallback: Option<Reading>,
     }
 
     // Disabled: unsupported by the current binding subset
@@ -157,34 +153,21 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 // Reading — a data-carrying enum, i.e. a sum type (→ Kotlin `sealed interface`).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A sensor reading: exactly **one** of these alternatives is live, and it
-// /// carries that alternative's payload. Written as plain Rust — the "exactly
-// /// one of" invariant is in the type, not in a doc comment on a struct of
-// /// optional fields.
-// ///
-// /// All four variant shapes a sum can take are here: a payload-less variant, a
-// /// single-payload tuple variant, a multi-field named variant, and a tuple
-// /// variant whose payloads include a declared `enum_class`. The binding maps it
-// /// to a Kotlin `sealed interface` with the variants nested inside
-// /// (`lang::JniGenBuilder` `sealed_class!`).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub enum Reading {
-//     /// No reading — the empty payload group; only the tag is live.
-//     Missing,
-//     /// An exact value (single-payload tuple variant).
-//     Exact(i64),
-//     /// A bounded interval (multi-field named variant).
-//     Range { low: i64, high: i64 },
-//     /// A described reading: a `String` beside a declared `enum_class` payload.
-//     Labeled(String, Priority),
-//     /// A variant whose name collides with the Kotlin **companion object** the
-//     /// binding emits to hold `fromParts`. The source crate keeps the name it
-//     /// wants: `Companion` is not reserved by Kotlin, it is the generator's own
-//     /// default, so the generator renames *its* companion instead.
-//     Companion(i64),
-// }
+/// A sensor reading exposed as a Kotlin sealed interface.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reading {
+    /// No reading — the empty payload group; only the tag is live.
+    Missing,
+    /// An exact value (single-payload tuple variant).
+    Exact(i64),
+    /// A bounded interval (multi-field named variant).
+    Range { low: i64, high: i64 },
+    /// A described reading: a `String` beside a declared `enum_class` payload.
+    Labeled(String, Priority),
+    /// Exercise a variant named like Kotlin's default companion object.
+    Companion(i64),
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A data class carrying a **sum** as a field — the position where "exactly one
@@ -206,18 +189,16 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 //     pub note: String,
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// The `Reading` alternative selected by `which` (declaration order, so it is
-// /// the same numbering as the generated tag).
-// fn reading_for(which: i32) -> Reading {
-//     match which {
-//         0 => Reading::Missing,
-//         1 => Reading::Exact(42),
-//         2 => Reading::Range { low: 1, high: 9 },
-//         3 => Reading::Labeled("warm".to_string(), Priority::High),
-//         _ => Reading::Companion(5),
-//     }
-// }
+/// Select a reading by variant index.
+fn reading_for(which: i32) -> Reading {
+    match which {
+        0 => Reading::Missing,
+        1 => Reading::Exact(42),
+        2 => Reading::Range { low: 1, high: 9 },
+        3 => Reading::Labeled("warm".to_string(), Priority::High),
+        _ => Reading::Companion(5),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Build an [`Observation`] carrying the selected alternative, optionally with
@@ -1490,7 +1471,7 @@ pub fn unsigned_series() -> Vec<u64> {
 // }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Archive — a borrowed-opaque output (`Option<&Summary>` → cloned owned handle).
+// Archive — borrowed Summary and Reading results.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Holds the most recently stored [`Summary`]. Its accessor returns the summary
@@ -1500,16 +1481,15 @@ pub fn unsigned_series() -> Vec<u64> {
 #[prebindgen]
 pub type Archive = handles::Archive;
 
-// Disabled: unsupported by the current binding subset
-// impl Default for Archive {
-//     fn default() -> Self {
-//         Self {
-//             latest: None,
-//             reading: Reading::Missing,
-//             fallback: None,
-//         }
-//     }
-// }
+impl Default for Archive {
+    fn default() -> Self {
+        Self {
+            latest: None,
+            reading: Reading::Missing,
+            fallback: None,
+        }
+    }
+}
 
 // Create an empty archive.
 #[prebindgen]
@@ -1523,35 +1503,25 @@ pub fn archive_store(a: &mut Archive, s: Summary) {
     a.latest = Some(s);
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Store the `which` alternative as the archive's own reading, and the same one
-// /// as its optional fallback. A **negative** `which` clears the fallback and
-// /// resets the reading to the first alternative, so the two borrow shapes can be
-// /// exercised independently: `&Reading` always has a value, `Option<&Reading>`
-// /// does not.
-// #[prebindgen]
-// pub fn archive_set_reading(a: &mut Archive, which: i32) {
-//     a.reading = reading_for(which.max(0));
-//     a.fallback = (which >= 0).then(|| reading_for(which));
-// }
+/// Store the selected reading in both slots. A negative index resets the
+/// required reading to Missing and clears the optional fallback.
+#[prebindgen]
+pub fn archive_set_reading(a: &mut Archive, which: i32) {
+    a.reading = reading_for(which.max(0));
+    a.fallback = (which >= 0).then(|| reading_for(which));
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A sum returned **borrowed** (`&Reading`). The value stays owned by the
-// /// archive; the binding decomposes it in place — the encoder matches through
-// /// the reference instead of consuming — and the caller gets an ordinary
-// /// Kotlin value with no borrow to track.
-// #[prebindgen]
-// pub fn archive_reading(a: &Archive) -> &Reading {
-//     &a.reading
-// }
+/// Borrow the current reading. Kotlin receives an independent value.
+#[prebindgen]
+pub fn archive_reading(a: &Archive) -> &Reading {
+    &a.reading
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The optional layer over the same borrow (`Option<&Reading>`): `None` nulls
-// /// the whole result, exactly as for an owned `Option<Reading>`.
-// #[prebindgen]
-// pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
-//     a.fallback.as_ref()
-// }
+/// A present Missing reading is distinct from an absent fallback.
+#[prebindgen]
+pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
+    a.fallback.as_ref()
+}
 
 /// The stored summary, borrowed (`Option<&Summary>` **return** — `None` when
 /// empty, otherwise cloned into a fresh owned handle by the JVM binding).
