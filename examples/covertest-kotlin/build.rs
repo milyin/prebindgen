@@ -51,10 +51,11 @@
 //! | `constant!(N).fun(fun!(…))`           | `cover_tag_runtime()` → lazy `val COVER_TAG_RUNTIME` |
 //! | `constant!(N).with(type, path)`       | `val COVER_VERSION` from binding-local `crate::cover_version()` |
 //! | `constant!(N).expr(type, expr)`       | `COVER_BANNER` = binding-defined `format!` expression |
-//! | per-fn `.expand_param(name, …)` identity-only | `summary_total_raw` (raw handle param, overrides the type default) |
-//! | per-fn `.expand_return(…)` identity-only | `storage_summary_handle` (raw handle return) |
+//! | default Summary input variants | `summaryTotalRaw` reconstructs from fields (0) or consumes the owner (1) |
+//! | default Summary return | `storageSummary` delivers count and total to the builder |
+//! | per-fn `.field_self()` | `storageSummaryHandle` returns a `SummaryValue` with `count()`, `total()` and `scaled(factor)` |
 //! | per-fn `.expand_param(name, …)` variants | `storage_expect_summary` |
-//! | per-fn `.expand_return(…)` fields+self | `storage_summary_full` |
+//! | per-fn fields + `.field_self()` | `storageSummaryFull` delivers count, total and the original owner, closed on builder failure |
 //! | binding-local field `fun!(crate::…).sig(sig!).name(…)` | `storageSummaryProbe` — custom field, here a conditional handle via `crate::summary_if_nonempty` |
 //! | binding-local fn `fun!(crate::…)` `.sig(sig!)` as free fn | `describeSummary` ← `crate::summary_describe` |
 //! | binding-local fn as `.method()` / `.constructor()` | `SummaryValue.mean()` ← `crate::summary_mean` (NO `.name` — derived by the strip hook); `SummaryValue.fromMean` ← `crate::summary_from_mean` (FALLIBLE — sig `Result` → `onError`) |
@@ -1670,6 +1671,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .name("SummaryValue")
                         .method(fun!(summary_count))
                         .method(fun!(summary_total))
+                        .method(fun!(summary_scaled))
                         .method(fun!(crate::summary_mean).sig(sig!((s: &Summary) -> f64)))
                         .constructor(
                             fun!(crate::summary_from_mean)
@@ -1960,20 +1962,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 )
                 // Split the default Summary input into count/total and consuming handle overloads.
                 .fun(fun!(storage_matches_summary).split_on_param("expected"))
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(storage_summary_handle)
-                        .expand_return(expand_return!(Summary).field_self()),
-                )
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(summary_total_raw)
-                        .expand_param("s", expand_param!(Summary).variant_self()),
-                )
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
+                .fun(fun!(storage_summary))
+                .fun(
                     fun!(storage_summary_full).expand_return(
                         expand_return!(Summary)
                             .field(fun!(summary_count).name("count"))
@@ -1981,7 +1971,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                             .field_self(),
                     ),
                 )
-*/
                 // Clone only a present borrow, overriding Summary's count/total default.
                 .fun(
                     fun!(storage_summary).name("storageSummaryProbe").expand_return(

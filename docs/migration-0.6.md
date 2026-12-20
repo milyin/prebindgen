@@ -269,6 +269,45 @@ those two primitive arguments, which now require values even when inactive.
 The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
 also recovers from a negative count and checks the handle after `use` closes it.
 
+## Kotlin — read Summary fields or keep the owner
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1134-L1159)
+used three views of the same batch. In 0.6.0 the handle class is
+`SummaryValue` and the default binding error handler throws. Given an open
+`Storage` that you own, each call borrows it to compute a fresh summary.
+
+```kotlin
+import io.prebindgen.covertest.*
+import io.prebindgen.covertest.analytics.*
+
+fun checkBatch(storage: Storage) {
+    val full = storage.use { source ->
+        val fields = storageSummary(source) { count, total -> count to total }
+        storageSummaryHandle(source).use { raw ->
+            check(raw.count() == fields.first && raw.scaled(2.0) == fields.second * 2)
+            check(summaryTotalRaw(1, 0L, 0.0, raw) == fields.second)
+        }
+        storageSummaryFull(source) { count, total, owner ->
+            check((count to total) == fields)
+            owner
+        }
+    }
+    full.use { check(it.scaled(2.0) == it.total() * 2) }
+}
+```
+
+The default builder receives only numbers. For the raw return, `.field_self()`
+delivers the owner directly. Selector 1 in `summaryTotalRaw` consumes it and
+ignores the count and total placeholders. Selector 0 constructs a summary
+from those numbers, as in `summaryTotalRaw(0, 2L, 40.0, null)`.
+
+For the full return, append `.field_self()` after the two getters in
+`expand_return!(Summary)`. The builder receives the original owner even for
+empty storage. If the builder throws, the wrapper closes the owner and
+rethrows the exception. On success, close the owner or transfer it to a
+consuming call. The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/SummaryReturns.kt)
+verifies both batches, zero clones, retry after failure and repeated close.
+
 ## Kotlin — compare storage with a Summary
 
 The [0.5.1 comparisons](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1233-L1249)
