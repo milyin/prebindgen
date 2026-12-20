@@ -8,6 +8,7 @@ import io.prebindgen.covertest.localduration.localDurationOverflow
 import io.prebindgen.covertest.model.DurationBoundary
 import io.prebindgen.covertest.model.Hold
 import io.prebindgen.covertest.model.HoldPolicy
+import io.prebindgen.covertest.model.boxedDurationEcho
 import io.prebindgen.covertest.model.durationBoundaryEcho
 import io.prebindgen.covertest.model.durationEmit
 import io.prebindgen.covertest.model.durationOptional
@@ -182,6 +183,8 @@ private fun checkDurationCalls() {
     val received = mutableListOf<ULong>()
     val callback = DurationCallback { received += it }
     for ((index, ms) in values.withIndex()) {
+        val boxed: ULong = boxedDurationEcho(ms)
+        check(boxed == ms)
         check(durationOptional(ms) == ms)
         durationEmit(ms, callback)
         check(received == values.take(index + 1))
@@ -196,6 +199,9 @@ private fun checkDurationCalls() {
     }
 
     for (invalid in listOf(marker, marker + 1uL)) {
+        check(boxedDurationEcho(invalid, onError = JniErrorHandler { errors += it; 17uL }) == 17uL)
+        checkError(rangeError)
+        check(boxedDurationEcho(day) == day)
         check(durationOptional(invalid, onError = recover) == 17uL)
         checkError(if (invalid == marker) "invalid option payload" else rangeError)
         durationEmit(invalid, callback, onError = JniErrorHandler { errors += it })

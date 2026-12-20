@@ -720,18 +720,11 @@ pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
     value
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A transparent wrapper over a **`convert!`-declared** type, both directions.
-// ///
-// /// `Duration` reaches its Rust value through a staged chain
-// /// (`jlong -> u64 -> Duration`), and the transparent bridge used to call the
-// /// inner converter's function directly and leave `pre_stages` empty — so the
-// /// stages were skipped and the rebuild put `Box::new` around a `u64`. Not a
-// /// silent wrong value: `E0308` in the generated crate (#309).
-// #[prebindgen]
-// pub fn boxed_duration_echo(value: Box<Duration>) -> Box<Duration> {
-//     value
-// }
+/// Use the same bounded millisecond conversion inside the box in both directions.
+#[prebindgen]
+pub fn boxed_duration_echo(value: Box<Duration>) -> Box<Duration> {
+    value
+}
 
 /// Deliberately violate the binding's declared output domain so the Kotlin
 /// covertest can verify outbound validation and error routing.
@@ -1627,38 +1620,11 @@ pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A **transparent wrapper**, and its unwrapped control.
-// ///
-// /// The model erases `Box`, so `Box<Box<Option<String>>>` classifies `Optional`
-// /// exactly as a bare `Option<String>` does — one thing to every destination
-// /// language, two spellings to Rust. That gap is the whole of #270: the adapter
-// /// used to decide what a type *was* by rebuilding a pattern from its spelling,
-// /// so a wrapped `Option` reconstructed as `Box<_>`, matched nothing, and got no
-// /// converter at all.
-// ///
-// /// Declared here rather than only in a unit test because this crate's generated
-// /// binding is `include!`d and **compiled**: a converter that named
-// /// `Option<String>` for a `Box<Box<Option<String>>>` value, or bridged it with
-// /// the wrong number of dereferences, fails to build. Nested deliberately — one
-// /// dereference leaves a `Box<Option<String>>`, which still compiles as a
-// /// *type* and would only fail here.
-// ///
-// /// A `Cow` payload is the other half and cannot appear in a compiled fixture:
-// /// it must be REFUSED, which only
-// /// `a_transparent_wrapper_is_bridged_only_where_it_can_be` can assert.
-// ///
-// /// The **parameter** is wrapped too, and that half is #273: nullability was
-// /// decided by asking the spelling whether its last path segment read `Option`,
-// /// so this rendered `note: String` while `plain_note_echo` rendered
-// /// `note: String?`. A non-null Kotlin parameter for an optional value is a
-// /// wrong contract rather than a cosmetic one — Kotlin rejects `null` at the
-// /// call site, so the absent case becomes unexpressible. The two externs must
-// /// come out **identical**.
-// #[prebindgen]
-// pub fn boxed_note_echo(note: Box<Option<String>>) -> Box<Box<Option<String>>> {
-//     Box::new(note)
-// }
+/// Keep the nullable surface of [`plain_note_echo`] through both output boxes.
+#[prebindgen]
+pub fn boxed_note_echo(note: Box<Option<String>>) -> Box<Box<Option<String>>> {
+    Box::new(note)
+}
 
 /// Round-trip an optional string without transparent wrappers.
 #[prebindgen]
@@ -1666,24 +1632,11 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
     note
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A transparent wrapper over a **decomposed** return — the shape `boxed_note_echo`
-// /// does not reach.
-// ///
-// /// `boxed_note_echo`'s return takes an output *converter*, which is selected for
-// /// the spelling and therefore names `Box<Option<String>>` itself. This one has
-// /// no converter at all: `Summary` carries a declared output expansion, so the
-// /// extern **binds the returned value and matches it** to deliver the leaves to a
-// /// builder. Match ergonomics does not see through a `Box`, so the emitter has to
-// /// move the value out of the wrappers the classification erased before it can
-// /// destructure — the defect #292's audit found, and one this crate compiles.
-// ///
-// /// The unwrapped twin is [`archive_latest`], which crosses as the same
-// /// `Summary?`.
-// #[prebindgen]
-// pub fn boxed_latest(a: &Archive) -> Box<Option<Summary>> {
-//     Box::new(a.latest.clone())
-// }
+/// Project an owned snapshot into count and total without taking the stored value.
+#[prebindgen]
+pub fn boxed_latest(a: &Archive) -> Box<Option<Summary>> {
+    Box::new(a.latest.clone())
+}
 
 /// A present holder transfers its required Summary to Rust.
 #[prebindgen]

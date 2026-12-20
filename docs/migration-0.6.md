@@ -574,6 +574,33 @@ results before encoding absence. In the [covertest](../examples/covertest-kotlin
 `durationOutOfRange(onError = JniErrorHandler { 17uL })` recovers with
 `17uL` when Rust returns a duration equal to the marker.
 
+## Kotlin — read boxed values
+
+Import `boxedDurationEcho`, `boxedNoteEcho` and `boxedLatest` from
+`io.prebindgen.covertest.model`. As with `durationOptional`, you can omit
+the 0.5.1 throwing handler. Kotlin never constructs a Rust box.
+`boxedDurationEcho` takes and returns a required `ULong` in milliseconds.
+The one-day limit still applies, so even `86_400_001uL` is a range error.
+`boxedNoteEcho` takes and returns `String?`, just like `plainNoteEcho`.
+An empty string stays distinct from `null`.
+
+Import `archiveNew`, `archiveStore` and `archiveLatest` from
+`io.prebindgen.covertest.analytics`. Selector 0 constructs a Summary from
+the two fields. The final `null` leaves the handle alternative unused.
+
+```kotlin
+archiveNew().use { archive ->
+    archiveStore(archive, 0, 5L, 100.0, null)
+    val fields = boxedLatest(archive) { count, total -> count to total }
+    check(fields == (5L to 100.0))
+}
+```
+
+The projection reads an owned snapshot and leaves the stored Summary in
+place. Only the archive needs closing here. If you need a separate owner,
+`archiveLatest(archive)` still clones the borrowed value into a
+`SummaryValue?`. Close each returned owner with `use`.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.
