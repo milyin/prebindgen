@@ -52,6 +52,7 @@ and ran external cbindgen to produce [the header](https://github.com/milyin/preb
 Use the [current builder](../examples/example-cbindgen/build.rs) to write both files directly.
 Here is a minimal build script for [Foo](../examples/example-flat/src/lib.rs).
 
+<!-- migration: foo-build -->
 ```rust
 use prebindgen_c::{fun, Cbindgen};
 use syn::parse_quote as pq;
@@ -73,6 +74,7 @@ fn main() {
 Replace `foo_get_id(foo_new(UINT64_MAX))` with the [smoke client's](../examples/example-cbindgen/c/smoke.c)
 prefixed calls. Compile against this build's `bindings.h` and link `example_cbindgen`.
 
+<!-- migration: foo-client -->
 ```c
 #include "bindings.h"
 #include <assert.h>
@@ -104,6 +106,7 @@ can keep calling `storagePutByTake` and reading a nullable `Payload`. Move the
 build script selects just those functions and the constructor from the
 [current Rust source](../examples/perftest-flat/src/lib.rs).
 
+<!-- migration: storage-build -->
 ```rust
 use prebindgen_jni::{data_class, fun, package, ptr_class, JniGen};
 
@@ -141,6 +144,7 @@ Use `.name("...")` on a declaration for a specific override. For named calls,
 use the Rust parameter names in camelCase. The current source omits `Payload.label`, so remove the fifth argument for an unlabeled
 payload. A caller that needs labels cannot use this reduced example as-is.
 
+<!-- migration: storage-client -->
 ```kotlin
 import io.prebindgen.perftest.*
 import io.prebindgen.perftest.storage.*
@@ -193,6 +197,18 @@ SummaryValue.fromMean(4L, 2.5) { error(it) }.use { summary ->
     check(summary.mean() == 2.5)
 }
 ```
+
+To retain the [0.5.1 cleanup behavior](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1832-L1884),
+declare `ptr_class!(Summary).gc_managed().name("SummaryValue")`. Use `use` as
+above or call `close()` for immediate release. Repeated closes are harmless.
+The JVM Cleaner runs asynchronously if a live owner becomes unreachable.
+There is no deadline for that fallback.
+
+Read `isClosed` as a property. After `take()`, only the returned wrapper owns
+the value. Passing a live owner to `summaryTotalRaw(1, 0L, 0.0, summary)`
+moves it into Rust. Both operations close the source wrapper. The
+[cleanup checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/GcHandles.kt)
+verify that collecting those wrappers causes no further native release.
 
 The factory uses `.field_self()` to return an owner. For `describeSummary`,
 declare the two alternatives on `&Summary` explicitly. Selector 0 reconstructs
@@ -260,6 +276,7 @@ Replace the outer `close()` with a `use` scope for each handle. Put the work
 inside all three scopes so even an exception on the first read releases all
 three. This helper belongs to the caller.
 
+<!-- migration: cleanup -->
 ```kotlin
 import io.prebindgen.covertest.resources.*
 
@@ -292,6 +309,25 @@ IDs 1, 2 and 3, all three closed states through the copy, and exactly three
 native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
+
+### Keep a Summary from a Lookup
+
+Use `lookupOf(count, total).use { … }` for a direct result. Closing
+`Lookup.Found` releases its Summary. Closing `Failed` or `Absent` does
+nothing. Where 0.5.1 used `verdict.close()` or `dossier.close()`, scope
+the same work inside `verdict.outcome.use { … }` or
+`dossier.holder.summary.use { … }`. A shallow copy shares that owner.
+
+For each direct `lookupEach` callback, the proxy closes the supplied
+`Lookup` when the callback returns or throws. Saving `found.v0` leaves
+you with a closed Summary. Call `found.v0.take()` inside the callback
+and close the returned owner after its last use. The expanded `probeEach`
+and `ledgerEach` callbacks transfer their outcomes to you, so you must
+arrange cleanup even if you throw.
+
+[Lookups.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Lookups.kt)
+checks both records through copies and reads a taken Summary after delivery
+continues past a callback exception.
 
 ### Read optional Ledger reports and close their outcomes
 
@@ -404,8 +440,9 @@ KT
 </details>
 
 For the new callers, run the following from the checkout containing this guide.
-It checks the cleanup helper against the stock test, then extracts the C and
-storage snippets into a fresh copy of
+The [extractor](extract_migration.py) reads only examples marked with a
+`migration` comment. It checks the cleanup helper against the stock test,
+then writes the C and storage examples into a fresh copy of
 [the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
 Both runs should return zero. C checks `UINT64_MAX` and Kotlin checks absence,
 then IDs 42 and 7 with the other fields unchanged.
@@ -417,18 +454,7 @@ then IDs 42 and 7 with the other fields unchanged.
 set -eu
 new=$(mktemp -d)
 git archive da931f3dbf041cfa6f9765da19aa9863a4a55323 | tar -x -C "$new"
-python3 - "$new" <<'PYTHON'
-import pathlib, re, sys
-guide = pathlib.Path("docs/migration-0.6.md").read_text()
-files = ["examples/example-cbindgen/build.rs", "read.c",
-         "examples/perftest-kotlin/build.rs", "Read.kt"]
-*blocks, cleanup = re.findall(r"^```(?:rust|c|kotlin)\n(.*?)^```", guide, re.M | re.S)
-test = pathlib.Path("examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt")
-assert cleanup in test.read_text()
-assert len(blocks) == len(files)
-for name, code in zip(files, blocks):
-    pathlib.Path(sys.argv[1], name).write_text(code)
-PYTHON
+python3 docs/extract_migration.py "$new"
 (
   cd "$new"
   cargo build -p example-cbindgen -p perftest-kotlin

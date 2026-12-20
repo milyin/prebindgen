@@ -5,10 +5,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import statistics
 import subprocess
 import tempfile
+
+from prepare import prepare
 
 FIXTURE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -24,53 +25,7 @@ if min(args.jvms, args.iterations, args.warmup, args.batches) < 1:
 checkout = args.checkout.resolve()
 output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="callback-bench-"))
 output.mkdir(parents=True, exist_ok=True)
-project = output / "fixture"
-(project / "flat/src").mkdir(parents=True, exist_ok=True)
-(project / "src").mkdir(exist_ok=True)
-declarations = "prebindgen-declarations" if (checkout / "prebindgen-declarations").is_dir() else "prebindgen-registry"
-
-def dependencies(names):
-    return "\n".join(f"{name}={{path={json.dumps(str(checkout / name))}}}" for name in names)
-
-manifest = '''[package]
-name="callback-bench"
-version="0.1.0"
-edition="2021"
-[lib]
-name="callback_bench"
-crate-type=["cdylib"]
-[dependencies]
-bench-flat={path="flat"}
-jni="0.21.1"
-konst="0.3.0"
-tracing="0.1"
-'''
-manifest += dependencies(["prebindgen", "prebindgen-jni-runtime"])
-if (checkout / "prebindgen-runtime").is_dir():
-    manifest += "\n" + dependencies(["prebindgen-runtime"])
-manifest += '\n[build-dependencies]\nsyn={version="2.0",features=["full"]}\nbench-flat={path="flat"}\n'
-manifest += dependencies(["prebindgen-jni", declarations]) + "\n[workspace]\n"
-(project / "Cargo.toml").write_text(manifest)
-(project / "flat/Cargo.toml").write_text('''[package]
-name="bench-flat"
-version="0.1.0"
-edition="2021"
-[dependencies]
-''' + dependencies(["prebindgen-proc-macro"]) + "\n[build-dependencies]\n" + dependencies(["prebindgen"]) + "\n")
-shutil.copyfile(FIXTURE / "flat.rs", project / "flat/src/lib.rs")
-(project / "flat/build.rs").write_text("fn main(){prebindgen::init_prebindgen_out_dir();}\n")
-(project / "src/lib.rs").write_text('include!(concat!(env!("OUT_DIR"),"/bindings.rs"));\n')
-# Develop needs the JNI-specific function options. 0.5.1 exposes fun! in the registry.
-fun_crate = "prebindgen_jni" if declarations == "prebindgen-declarations" else "prebindgen_registry"
-(project / "build.rs").write_text((FIXTURE / "bindings.rs").read_text().replace("FUN_CRATE", fun_crate))
-env = dict(os.environ, CARGO_TARGET_DIR=str(output / "target"))
-print(f"Building {checkout}; results in {output}", flush=True)
-with (output / "cargo.jsonl").open("w") as log:
-    subprocess.run(["cargo", "build", "--offline", "--release", "--message-format=json"], cwd=project, env=env, stdout=log, check=True)
-messages = [json.loads(line) for line in (output / "cargo.jsonl").read_text().splitlines()]
-out = next(Path(m["out_dir"]) for m in messages if m.get("reason") == "build-script-executed" and m["package_id"].endswith("#callback-bench@0.1.0"))
-jar = output / "bench.jar"
-subprocess.run([os.environ.get("KOTLINC", "kotlinc"), *map(str, sorted((out / "kotlin").rglob("*.kt"))), str(FIXTURE / "CallbackBench.kt"), "-include-runtime", "-d", str(jar)], check=True)
+out, jar = prepare(checkout, output, FIXTURE, "CallbackBench.kt")
 validation = subprocess.run([
     "java", "-Xcheck:jni", "-Xms256m", "-Xmx256m", f"-Djava.library.path={output / 'target/release'}",
     "-jar", str(jar), "check",
@@ -101,7 +56,7 @@ report = {
     "checkout": str(checkout),
     "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
     "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=checkout)),
-    "cargo_lock_sha256": hashlib.sha256((project / "Cargo.lock").read_bytes()).hexdigest(),
+    "cargo_lock_sha256": hashlib.sha256((output / "fixture/Cargo.lock").read_bytes()).hexdigest(),
     "fixture_sha256": hashlib.sha256(b"".join(
         (FIXTURE / name).read_bytes() for name in ("flat.rs", "bindings.rs", "CallbackBench.kt")
     )).hexdigest(),

@@ -835,6 +835,7 @@ fn main() {
         .package(package!("gc")
             .class(ptr_class!(GcResource).gc_managed())
             .class(ptr_class!(PlainResource))
+            .fun(fun!(summary_track_drop).expand_param("s", expand_param!(&mut Summary).variant_self()))
             .fun(fun!(gc_resource_new)).fun(fun!(gc_resource_value))
             .fun(fun!(gc_resource_consume)).fun(fun!(gc_resource_fail))
             .fun(fun!(gc_resource_pair)).fun(fun!(gc_resource_drops))
@@ -1570,11 +1571,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             )
 */,
         )
-        .package(package!().class(data_class!(Holder)))
-        // Dossier's nested handle cleanup is a separate case.
-        .package(package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Dossier))
-*/)
+        .package(package!().class(data_class!(Holder)).class(data_class!(Dossier)))
         // A data class whose FIELDS carry transparent wrappers (#289 + #292):
         // `boxed: Box<Option<i64>>` must cross exactly as `plain: Option<i64>`
         // does — the decoupled `(present, value)` pair — with the `Box` put back
@@ -1600,11 +1597,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 .class(sealed_class!(Reading))
                 .class(sealed_class!(Lookup))
-                // `Verdict` contains a Lookup as a data-class field.
-                // `Holder` above is the plain-handle field it must match.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Verdict))
-*/
+                .class(data_class!(Verdict))
                 .class(ptr_class!(Report))
                 .class(ptr_class!(ReportStruct))
                 // #142: two bounded-`convert!` leaves — one with a niche of its
@@ -1709,6 +1702,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!("analytics")
                 .class(
                     ptr_class!(Summary)
+                        .gc_managed()
                         .name("SummaryValue")
                         .method(fun!(summary_count))
                         .method(fun!(summary_total))
@@ -1925,25 +1919,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(reading_each))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(lookup_of))
-*/
-                // #161: the two positions the four above do not reach — a
-                // handle-carrying sum arriving through a CALLBACK, and a sum
-                // returned BORROWED (`&E` / `Option<&E>`).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(lookup_each))
-*/
-                // #218: the same handle reached through a data-class FIELD, so
-                // the JVM harness can assert the container's cascade closes it.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(verdict_new))
-*/
-                // …and reached one level deeper still, through a nested data
-                // class rather than a sum.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(dossier_new))
-*/
+                .fun(fun!(lookup_of))
+                .fun(fun!(lookup_each))
+                .fun(fun!(verdict_new))
+                .fun(fun!(dossier_new))
                 .fun(fun!(report_each))
                 .fun(fun!(probe_new))
                 .fun(fun!(probe_each))
