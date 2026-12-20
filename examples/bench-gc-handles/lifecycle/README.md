@@ -151,10 +151,10 @@ retain all measured batches.
 | Typed native drop from pointer array | 11.52 | 10.92 | 0 | 0 |
 | Plain public create into array | 31.88 | 31.38 | 32 | 32 |
 | Plain explicit close from array | 14.70 | 13.30 | 0 | 0 |
-| Managed public create into array | 99.83 | 78.58 | 136 | 112 |
+| Managed public create into array | 99.83 | 78.57 | 136 | 112 |
 | Managed explicit close including cancellation | 38.76 | 35.80 | 0 | 0 |
 | Immediate plain pair | 36.02 | 18.25 | 32 | 0 |
-| Immediate managed pair | 127.01 | 107.47 | 136 | 112 |
+| Immediate managed pair | 127.01 | 107.46 | 136 | 112 |
 
 An escaping plain owner still costs 32 bytes. Only the immediate pair
 eliminates that allocation. The managed pair saves 24 bytes even when

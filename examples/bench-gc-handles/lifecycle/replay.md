@@ -21,6 +21,15 @@ java -Xcheck:jni -Djava.library.path=target/debug \
   -jar target/boundary-tests/covertest-kotlin.jar handle-lifecycle
 ```
 
+The bulk benchmark checks a separate set of generated Rust and Kotlin
+files. Run its checked-JNI smoke test from a clean commit with a fresh
+output directory. These runs are for correctness only.
+
+```sh
+python3 examples/bench-bulk/run.py --output target/bulk-verify --fetch \
+  --check-generated --check-jni --jvms 2 --warmup 1 --batches 1 --target-ms 2
+```
+
 ## Replay and clean comparison
 
 Use fresh output directories. Run the comparisons serially with other
