@@ -626,15 +626,12 @@ pub fn storage_summary(s: &Storage) -> Summary {
     )
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Whether `expected` matches the storage's live summary (takes a `Summary`
-// /// **parameter**; the binding's **default flatten-input** rebuilds it from
-// /// `(count, total)` or accepts a handle).
-// #[prebindgen]
-// pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Compare with the live storage using the default Summary input variants.
+#[prebindgen]
+pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
+    let live = storage_summary(s);
+    live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
+}
 
 /// Combine two summaries (#87 regression: BOTH parameters are splittable under
 /// the `Summary` flatten-input default AND the `Summary` return is delivered
@@ -680,15 +677,12 @@ pub fn summary_total_raw(s: Summary) -> f64 {
 //     storage_summary(s)
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Set the storage's "expected" summary, accepting a `Summary` built via an
-// /// explicit per-fn **flatten-input-with** variant list. Returns whether it
-// /// matched the live summary before being consumed.
-// #[prebindgen]
-// pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Exercise the same comparison with an exclusive storage borrow and an
+/// explicit input expansion for `expected`. The stored payloads stay intact.
+#[prebindgen]
+pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
+    storage_matches_summary(s, expected)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Storage scalar members — accessor / method / constructor on the existing
