@@ -13,6 +13,7 @@ private fun expectInvalid(action: () -> Unit) {
 
 // Exercises the active subset of the migrated source and build declarations.
 fun main(args: Array<String>) {
+    if (args.contentEquals(arrayOf("handle-lifecycle"))) { checkGcHandles(); return }
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
     if (args.contentEquals(arrayOf("selector-allocations"))) { checkSelectorAllocations(); return }

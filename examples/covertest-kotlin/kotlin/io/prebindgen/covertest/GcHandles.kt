@@ -39,7 +39,58 @@ private fun settledGcResources(): List<WeakReference<GcResource>> {
 private fun temporaryBorrowedRows(): ULong =
     gcResourceReadRows(List(256) { gcResourceNew(20uL, it.toULong()) })
 
+private fun checkPlainHandles() {
+    val old = plainResourceNew(22uL, 42uL)
+    val owner = old.take()
+    old.close()
+    check(old.isClosed && gcResourceDrops(22uL) == 0uL)
+    var errors = 0
+    val stale = JniErrorHandler<ULong> { check(!it.isNullOrEmpty()); errors++; 0uL }
+    check(plainResourceValue(old, stale) == 0uL)
+
+    // Validation fails before transfer. Recovery may reenter the same capture
+    // pool and return a live owner. The outer call must not wrap or drop zero.
+    val recovered = plainResourceKeep(owner, owner) {
+        check(it == "conflicting input aliases")
+        plainResourceNew(23uL, 43uL)
+    }
+    check(plainResourceValue(owner) == 42uL && plainResourceValue(recovered) == 43uL)
+    val expected = IllegalStateException("handler failure")
+    val failure = runCatching { plainResourceKeep(owner, owner) { throw expected } }
+    check(failure.exceptionOrNull() === expected)
+    check(gcResourceDrops(22uL) == 0uL && gcResourceDrops(23uL) == 0uL)
+
+    val next = plainResourceKeep(owner, recovered)
+    check(owner.isClosed && recovered.isClosed && !next.isClosed)
+    owner.close()
+    recovered.close()
+    check(gcResourceDrops(22uL) == 0uL && gcResourceDrops(23uL) == 1uL)
+    check(plainResourceValue(owner, stale) == 0uL && plainResourceValue(next) == 42uL)
+    next.close()
+    next.close()
+    check(plainResourceValue(next, stale) == 0uL && errors == 3)
+    check(runCatching { next.take() }.exceptionOrNull() is IllegalStateException)
+    check(gcResourceDrops(22uL) == 1uL)
+
+    val racing = plainResourceNew(24uL, 44uL)
+    val start = CountDownLatch(1)
+    val workers = List(8) {
+        java.util.concurrent.FutureTask {
+            start.await()
+            repeat(100) {
+                val value = plainResourceValue(racing) { 0uL }
+                check(value == 44uL || value == 0uL)
+                racing.close()
+            }
+        }.also { Thread(it).start() }
+    }
+    start.countDown()
+    workers.forEach { it.get() }
+    check(racing.isClosed && gcResourceDrops(24uL) == 1uL)
+}
+
 fun checkGcHandles() {
+    checkPlainHandles()
     val a = gcResourceNew(id = 0uL, value = 42uL)
     check(gcResourceValue(value = a) == 42uL)
     a.close()
