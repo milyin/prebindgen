@@ -293,6 +293,25 @@ native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
 
+### Keep a Summary from a Lookup
+
+Use `lookupOf(count, total).use { … }` for a direct result. Closing
+`Lookup.Found` releases its Summary. Closing `Failed` or `Absent` does
+nothing. Where 0.5.1 used `verdict.close()` or `dossier.close()`, scope
+the same work inside `verdict.outcome.use { … }` or
+`dossier.holder.summary.use { … }`. A shallow copy shares that owner.
+
+For each direct `lookupEach` callback, the proxy closes the supplied
+`Lookup` when the callback returns or throws. Saving `found.v0` leaves
+you with a closed Summary. Call `found.v0.take()` inside the callback
+and close the returned owner after its last use. The expanded `probeEach`
+and `ledgerEach` callbacks transfer their outcomes to you, so you must
+arrange cleanup even if you throw.
+
+[Lookups.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Lookups.kt)
+checks both records through copies and reads a taken Summary after delivery
+continues past a callback exception.
+
 ### Read optional Ledger reports and close their outcomes
 
 In 0.5.1 the `ledgerNew` builder inspected nullable tags. Now both the builder
