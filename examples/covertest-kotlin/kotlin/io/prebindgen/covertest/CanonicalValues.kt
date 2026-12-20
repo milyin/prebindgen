@@ -6,7 +6,11 @@ import io.prebindgen.covertest.localduration.localDurationInvalid
 import io.prebindgen.covertest.localduration.localDurationOptional
 import io.prebindgen.covertest.localduration.localDurationOverflow
 import io.prebindgen.covertest.model.DurationBoundary
+import io.prebindgen.covertest.model.Hold
+import io.prebindgen.covertest.model.HoldPolicy
 import io.prebindgen.covertest.model.durationBoundaryEcho
+import io.prebindgen.covertest.model.holdEcho
+import io.prebindgen.covertest.model.holdPolicyEcho
 import io.prebindgen.covertest.model.spanHolderNew
 
 fun checkCanonicalValues() {
@@ -126,6 +130,7 @@ fun checkCanonicalValues() {
 
 internal fun checkBoundedDuration() {
     checkDurationFields()
+    checkHoldDurations()
     checkLocalBoundedDuration()
     checkBoundedDurationAllocations()
     val largest = ULong.MAX_VALUE - 1uL
@@ -213,6 +218,43 @@ private fun checkDurationFields() {
         rejectInput(DurationBoundary(7uL, invalid), if (invalid == day + 1uL) "invalid option payload" else rangeError)
         rejectOutput(invalid, 1L)
         rejectOutput(7uL, invalid.toLong())
+    }
+}
+
+private fun checkHoldDurations() {
+    val day = 86_400_000uL
+    val holds = listOf(
+        Hold.Indefinite, Hold.For(0uL), Hold.For(7uL), Hold.For(99uL), Hold.For(12_345uL), Hold.For(day),
+    )
+    val gracePeriods = holds + null
+    for (hold in holds) {
+        check(holdEcho(hold) == hold) { "Hold changed on round trip: $hold" }
+        for (grace in gracePeriods) {
+            val policy = HoldPolicy(hold, grace)
+            check(holdPolicyEcho(policy) == policy) { "Hold policy changed on round trip: $policy" }
+        }
+    }
+
+    fun <T> reject(fallback: T, call: (JniErrorHandler<T>) -> T) {
+        var errors = 0
+        val recovered = call(JniErrorHandler {
+            check(it == "conversion representation outside valid_range")
+            errors++
+            fallback
+        })
+        check(errors == 1 && recovered == fallback)
+    }
+
+    val invalid = Hold.For(day + 1uL)
+    val limit = Hold.For(day)
+    reject<Hold>(Hold.Indefinite) { holdEcho(invalid, onError = it) }
+    check(holdEcho(limit) == limit)
+
+    val valid = HoldPolicy(Hold.For(7uL), Hold.For(99uL))
+    val fallback = HoldPolicy(Hold.Indefinite, null)
+    for (policy in listOf(valid.copy(hold = invalid), valid.copy(grace = invalid))) {
+        reject(fallback) { holdPolicyEcho(policy, onError = it) }
+        check(holdPolicyEcho(valid) == valid)
     }
 }
 

@@ -29,7 +29,7 @@
 //! | `convert!` `.input(from!)`/`.output(into!)` | `Celsius` ⇄ `Int` via `From`/`Into` impls |
 //! | fallible conversion stages under `Option` | `Option<Percent>` ⇄ `Int?`; raw `TryFrom::Error` input and binding-local `String` output errors normalize to `JniErrorHandler` |
 //! | `convert!` sources `fun!(crate::…).sig(sig!)` | `Label` ⇄ `String` via binding-local fns (`crate::label_in`/`label_out`); the sig's `Result` = error channel, empty label → `onError` |
-//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a reconstructed input and `SpanHolder` projects both fields under an optional parent |
+//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a reconstructed input and `SpanHolder` projects both fields under an optional parent. `Hold` and `HoldPolicy` exercise converted variant payloads |
 //! | `.method()` / `.constructor()`       | `Storage` + `Summary` members |
 //! | `expand_param!` `.variant()` (+`_self`)| `Summary` default input (splittable, checked #52) |
 //! | Optional borrow with explicit variants | `summary_total_opt(Option<&Summary>)` — presence flag, then constructed or live borrow |
@@ -1635,15 +1635,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 .class(ptr_class!(Span))
                 .class(ptr_class!(SpanHolder))
-                // `Hold`'s payload is a CONVERTED type, so its leaf crosses
-                // through the `convert!(Duration)` chain; `HoldPolicy` puts
-                // that same payload in the data-class-field position.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(sealed_class!(Hold))
-*/
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(HoldPolicy))
-*/
+                .class(sealed_class!(Hold))
+                .class(data_class!(HoldPolicy))
                 // `Observation` carries that sum as a data-class FIELD —
                 // required (`reading`) and optional (`fallback`) — beside
                 // ordinary flattened leaves, so the tag-gated groups must
@@ -2094,16 +2087,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(archive_reading_maybe))
 */
-                // A sum payload that is a CONVERTED type (`convert!(Duration)`),
-                // so its boundary conversion is a chain rather than one wire
-                // converter — exercised as the function's own return and as a
-                // (required + optional) data-class field, the two encoders.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(hold_echo))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(hold_policy_echo))
-*/
+                // Exercise the one-day Duration conversion directly in a variant
+                // and inside both the required and optional policy fields.
+                .fun(fun!(hold_echo))
+                .fun(fun!(hold_policy_echo))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(object_boundary_value))
 */

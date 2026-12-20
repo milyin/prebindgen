@@ -868,7 +868,7 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_payloadEnumSchema(
     _env: ::prebindgen_jni_runtime::jni::JNIEnv,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass,
 ) -> i64 {
-    -2708743262932704142i64
+    3916586365558641659i64
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
@@ -117215,6 +117215,419 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1plain
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1hold_1echo_107978a47dfc23797<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_tag: i32,
+    p0_w1_a1_f0: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: perftest_flat::Hold = match p0_w1_tag {
+                0i32 => perftest_flat::Hold::Indefinite,
+                1i32 => {
+                    let p0_w2_a1_f0_value_repr_decoded: u64 = ::core::convert::Into::into(
+                        p0_w1_a1_f0 as u64,
+                    );
+                    let p0_w2_a1_f0_value_repr = p0_w2_a1_f0_value_repr_decoded;
+                    if !(0i128..=86400000i128)
+                        .contains(
+                            &<i128 as ::core::convert::From<
+                                _,
+                            >>::from(p0_w2_a1_f0_value_repr),
+                        )
+                    {
+                        return Err(
+                            "conversion representation outside valid_range".into(),
+                        );
+                    }
+                    let p0_w2_a1_f0_value: perftest_flat::Duration = {
+                        const _: fn(u64) -> perftest_flat::Duration = crate::from_millis;
+                        crate::from_millis(p0_w2_a1_f0_value_repr)
+                    };
+                    let p0_w2_a1_f0 = p0_w2_a1_f0_value;
+                    perftest_flat::Hold::For(p0_w2_a1_f0)
+                }
+                _ => return Err("invalid enum tag".into()),
+            };
+            let __prebindgen_argument_0 = p0_w2;
+            let source_value = perftest_flat::hold_echo(__prebindgen_argument_0);
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1> {
+                A0(F0),
+                A1(F1),
+            }
+            let (ret_w1_tag, (__ret_w1_a1_value0,), __ret_w1_commit) = match source_value {
+                perftest_flat::Hold::Indefinite => {
+                    let values = (0,);
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                perftest_flat::Hold::For(__ret_w1_a1_b0) => {
+                    let ret_w2 = __ret_w1_a1_b0;
+                    let ret_w3 = ({
+                        const _: fn(
+                            &perftest_flat::Duration,
+                        ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                        crate::to_millis(&ret_w2)
+                    })
+                        .map_err(|error| ::std::string::ToString::to_string(&error))?;
+                    if !(0i128..=86400000i128)
+                        .contains(&<i128 as ::core::convert::From<_>>::from(ret_w3))
+                    {
+                        return Err(
+                            "conversion representation outside valid_range".into(),
+                        );
+                    }
+                    let ret_w4 = (ret_w3) as i64;
+                    let values = (ret_w4,);
+                    (1i32, values, __PbEnumCommit_ret_w1::A1(move || {}))
+                }
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w1_tag,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w1_a1_value0,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1hold_1policy_1echo_1085c82d4fb2701f0<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_f0_tag: i32,
+    p0_w1_f0_a1_f0: i64,
+    p0_w1_f1_some_tag: i32,
+    p0_w1_f1_some_a1_f0: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0_f0: perftest_flat::Hold = match p0_w1_f0_tag {
+                0i32 => perftest_flat::Hold::Indefinite,
+                1i32 => {
+                    let p0_w0_f0_a1_f0_value_repr_decoded: u64 = ::core::convert::Into::into(
+                        p0_w1_f0_a1_f0 as u64,
+                    );
+                    let p0_w0_f0_a1_f0_value_repr = p0_w0_f0_a1_f0_value_repr_decoded;
+                    if !(0i128..=86400000i128)
+                        .contains(
+                            &<i128 as ::core::convert::From<
+                                _,
+                            >>::from(p0_w0_f0_a1_f0_value_repr),
+                        )
+                    {
+                        return Err(
+                            "conversion representation outside valid_range".into(),
+                        );
+                    }
+                    let p0_w0_f0_a1_f0_value: perftest_flat::Duration = {
+                        const _: fn(u64) -> perftest_flat::Duration = crate::from_millis;
+                        crate::from_millis(p0_w0_f0_a1_f0_value_repr)
+                    };
+                    let p0_w0_f0_a1_f0 = p0_w0_f0_a1_f0_value;
+                    perftest_flat::Hold::For(p0_w0_f0_a1_f0)
+                }
+                _ => return Err("invalid enum tag".into()),
+            };
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w1_f1_present: i32 = i32::from(p0_w1_f1_some_tag != -2);
+            let p0_w0_f1 = if p0_w1_f1_present == 1i32 {
+                {
+                    let p0_w0_f1_some: perftest_flat::Hold = match p0_w1_f1_some_tag {
+                        0i32 => perftest_flat::Hold::Indefinite,
+                        1i32 => {
+                            let p0_w0_f1_some_a1_f0_value_repr_decoded: u64 = ::core::convert::Into::into(
+                                p0_w1_f1_some_a1_f0 as u64,
+                            );
+                            let p0_w0_f1_some_a1_f0_value_repr = p0_w0_f1_some_a1_f0_value_repr_decoded;
+                            if !(0i128..=86400000i128)
+                                .contains(
+                                    &<i128 as ::core::convert::From<
+                                        _,
+                                    >>::from(p0_w0_f1_some_a1_f0_value_repr),
+                                )
+                            {
+                                return Err(
+                                    "conversion representation outside valid_range".into(),
+                                );
+                            }
+                            let p0_w0_f1_some_a1_f0_value: perftest_flat::Duration = {
+                                const _: fn(u64) -> perftest_flat::Duration = crate::from_millis;
+                                crate::from_millis(p0_w0_f1_some_a1_f0_value_repr)
+                            };
+                            let p0_w0_f1_some_a1_f0 = p0_w0_f1_some_a1_f0_value;
+                            perftest_flat::Hold::For(p0_w0_f1_some_a1_f0)
+                        }
+                        _ => return Err("invalid enum tag".into()),
+                    };
+                    let p0_w0_f1_payload = p0_w0_f1_some;
+                    Some(p0_w0_f1_payload)
+                }
+            } else {
+                None
+            };
+            let p0_w0_field_1 = p0_w0_f1;
+            let p0_w0: perftest_flat::HoldPolicy = perftest_flat::HoldPolicy {
+                hold: p0_w0_field_0,
+                grace: p0_w0_field_1,
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::hold_policy_echo(__prebindgen_argument_0);
+            let ret_w0_record = source_value;
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w0_f0<F0, F1> {
+                A0(F0),
+                A1(F1),
+            }
+            let (ret_w0_f0_tag, (__ret_w0_f0_a1_value0,), __ret_w0_f0_commit) = match ret_w0_record
+                .hold
+            {
+                perftest_flat::Hold::Indefinite => {
+                    let values = (0,);
+                    (0i32, values, __PbEnumCommit_ret_w0_f0::A0(move || {}))
+                }
+                perftest_flat::Hold::For(__ret_w0_f0_a1_b0) => {
+                    let ret_w1 = __ret_w0_f0_a1_b0;
+                    let ret_w2 = ({
+                        const _: fn(
+                            &perftest_flat::Duration,
+                        ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                        crate::to_millis(&ret_w1)
+                    })
+                        .map_err(|error| ::std::string::ToString::to_string(&error))?;
+                    if !(0i128..=86400000i128)
+                        .contains(&<i128 as ::core::convert::From<_>>::from(ret_w2))
+                    {
+                        return Err(
+                            "conversion representation outside valid_range".into(),
+                        );
+                    }
+                    let ret_w3 = (ret_w2) as i64;
+                    let values = (ret_w3,);
+                    (1i32, values, __PbEnumCommit_ret_w0_f0::A1(move || {}))
+                }
+            };
+            let (
+                _,
+                (ret_w0_f1_present_value0, ret_w0_f1_present_value1),
+                ret_w0_f1_present_commit,
+            ) = if let Some(ret_w0_f1_payload) = ret_w0_record.grace {
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w0_f1_some<F0, F1> {
+                    A0(F0),
+                    A1(F1),
+                }
+                let (
+                    ret_w0_f1_some_tag,
+                    (__ret_w0_f1_some_a1_value0,),
+                    __ret_w0_f1_some_commit,
+                ) = match ret_w0_f1_payload {
+                    perftest_flat::Hold::Indefinite => {
+                        let values = (0,);
+                        (0i32, values, __PbEnumCommit_ret_w0_f1_some::A0(move || {}))
+                    }
+                    perftest_flat::Hold::For(__ret_w0_f1_some_a1_b0) => {
+                        let ret_w4 = __ret_w0_f1_some_a1_b0;
+                        let ret_w5 = ({
+                            const _: fn(
+                                &perftest_flat::Duration,
+                            ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                            crate::to_millis(&ret_w4)
+                        })
+                            .map_err(|error| ::std::string::ToString::to_string(
+                                &error,
+                            ))?;
+                        if !(0i128..=86400000i128)
+                            .contains(&<i128 as ::core::convert::From<_>>::from(ret_w5))
+                        {
+                            return Err(
+                                "conversion representation outside valid_range".into(),
+                            );
+                        }
+                        let ret_w6 = (ret_w5) as i64;
+                        let values = (ret_w6,);
+                        (1i32, values, __PbEnumCommit_ret_w0_f1_some::A1(move || {}))
+                    }
+                };
+                let ret_w0_f1_present_values = (
+                    ret_w0_f1_some_tag,
+                    __ret_w0_f1_some_a1_value0,
+                );
+                (
+                    1i32,
+                    ret_w0_f1_present_values,
+                    Some(move || {
+                        match __ret_w0_f1_some_commit {
+                            __PbEnumCommit_ret_w0_f1_some::A0(action) => action(),
+                            __PbEnumCommit_ret_w0_f1_some::A1(action) => action(),
+                        }
+                    }),
+                )
+            } else {
+                (0i32, (-2, 0), None)
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJIJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f0_tag,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w0_f0_a1_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f1_present_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f1_present_value1,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                match __ret_w0_f0_commit {
+                    __PbEnumCommit_ret_w0_f0::A0(action) => action(),
+                    __PbEnumCommit_ret_w0_f0::A1(action) => action(),
+                }
+                if let Some(ret_w0_f1_present_action) = ret_w0_f1_present_commit {
+                    ret_w0_f1_present_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1unsigned_1round_1trip_1b59be7bd92f5b575<
     'local,
 >(
@@ -137457,6 +137870,14 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::GetterOwner > () != 0,
     "flat object `GetterOwner` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Hold > () != 0,
+    "flat object `Hold` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::HoldPolicy > () != 0,
+    "flat object `HoldPolicy` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::JniBufferResourceRow > () != 0,
