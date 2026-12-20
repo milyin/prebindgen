@@ -2536,11 +2536,16 @@ the representations in the table above. Foreign-language predicate rendering and
 transport stability remain adapter responsibilities.
 
 Kotlin exposes a single converted value as `T?`, including nullable data classes
-and their optional fields. Expanded payloads with multiple parameters retain an
-explicit Boolean presence parameter; nested options and unit similarly retain
-explicit presence where Kotlin nullability alone would lose states. Multiple
-output views use the existing builder lambda, with nullable payload values and
-an outer Boolean for nested options. For example, `Option<Option<i64>>` returns
+and their optional fields. Expanded optional inputs with multiple parameters
+retain an explicit Boolean presence parameter. For an optional return whose
+payload expands to multiple Kotlin values, the wrapper returns `R?`. It skips
+the builder for `None` and calls it once for `Some` with each field's own type.
+For example, [`storageGet(s, build = ::Payload)`](examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OptionalBuilder.kt)
+returns `Payload?` and the constructor takes four required arguments.
+Required results keep returning `R`.
+
+Nested options and unit retain explicit presence where Kotlin nullability
+alone would lose states. For example, `Option<Option<i64>>` returns
 `(present: Boolean, value: Long?)`: `(false, null)`, `(true, null)` and `(true, n)`
 are distinct. Data-class declarations reject directly nested options; expose
 those through explicit field expansions instead. Recursive records and

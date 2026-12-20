@@ -3,21 +3,21 @@ package io.prebindgen.covertest
 import io.prebindgen.covertest.collections.Payload
 import io.prebindgen.covertest.collections.storagePutSlice
 import io.prebindgen.covertest.storage.storageGet
-import io.prebindgen.covertest.storage.storageGetIfPresent
 import io.prebindgen.covertest.storage.storageNew
 
 internal fun checkOptionalBuilder() {
-    storageNew().use { storage ->
-        // The default builder runs even for empty storage, so it can supply a fallback.
-        val label: String = storageGet(storage) { id, _, _, _ -> id?.toString() ?: "empty" }
+    val storage = storageNew()
+    storage.use {
+        // Choose the fallback after the call. Empty storage skips the builder.
+        val label: String = storageGet(storage) { id, _, _, _ -> id.toString() } ?: "empty"
         check(label == "empty")
 
         // The constructor requires all four fields. Only the result can be null.
-        val first: Payload? = storageGetIfPresent(storage, build = ::Payload)
+        val first: Payload? = storageGet(storage, build = ::Payload)
         check(first == null)
 
         var calls = 0
-        fun read(): Payload? = storageGetIfPresent(storage) { id, seq, value, flag ->
+        fun read(): Payload? = storageGet(storage) { id, seq, value, flag ->
             calls++
             Payload(id, seq, value, flag)
         }
@@ -29,6 +29,21 @@ internal fun checkOptionalBuilder() {
         val next = Payload(42L, 7, 1.5, true)
         storagePutSlice(storage, listOf(next))
         check(read() == next && calls == 2)
-        check(storageGetIfPresent(storage, build = ::Payload) == next)
+        val failure = IllegalStateException("builder failed")
+        val thrown = runCatching {
+            storageGet<Unit>(storage) { _, _, _, _ ->
+                check(storageGet(storage, build = ::Payload) == next)
+                throw failure
+            }
+        }.exceptionOrNull()
+        check(thrown === failure)
+        check(storageGet(storage, build = ::Payload) == next)
     }
+
+    var errors = 0
+    val recovered = storageGet<Unit>(storage, onError = JniErrorHandler {
+        errors++
+        null
+    }) { _, _, _, _ -> error("closed storage reached the builder") }
+    check(recovered == null && errors == 1)
 }

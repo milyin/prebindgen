@@ -307,24 +307,21 @@ fn output_payload(
     Ok((p, c))
 }
 
-pub(crate) fn builder_payload(
-    node: &JniOutputWireNode,
+/// Only the outer successful return can skip a builder. A nested Option
+/// still describes fields of its parent, including any presence argument
+/// needed to distinguish None from Some(None).
+pub(crate) fn return_kotlin(
+    nodes: &JniOutputWireNode,
+    presence: &JniPresence,
     context: &KotlinContext<'_>,
 ) -> Result<KotlinOutput> {
-    let prebindgen_conversions::WireNode::Chain {
-        meta: JniOutputWireChain::ROption { presence },
-        child,
-        ..
-    } = node
-    else {
-        return Err("build_if_present requires an outer Option on the successful return".into());
-    };
-    let (present, mut payload) = output_payload(child, presence, context, None)?;
-    payload.materialize = format!(
-        "    if (!({present})) return@run null\n{}",
-        payload.materialize
-    );
-    Ok(payload)
+    let (present, mut payload) = output_payload(nodes, presence, context, None)?;
+    if payload.delivered.len() > 1 {
+        payload.builder_presence = Some(present);
+        Ok(payload)
+    } else {
+        Ok(nullable_fields(nodes, present, payload))
+    }
 }
 
 pub(crate) fn output_kotlin(
@@ -333,7 +330,11 @@ pub(crate) fn output_kotlin(
     context: &KotlinContext<'_>,
     owners: Option<&str>,
 ) -> Result<KotlinOutput> {
-    let (p, mut c) = output_payload(nodes, o, context, owners)?;
+    let (p, c) = output_payload(nodes, o, context, owners)?;
+    Ok(nullable_fields(nodes, p, c))
+}
+
+fn nullable_fields(nodes: &JniOutputWireNode, p: String, mut c: KotlinOutput) -> KotlinOutput {
     let mut out = KotlinOutput {
         output_locals: c.output_locals,
         cleanup: c.cleanup,
@@ -352,7 +353,7 @@ pub(crate) fn output_kotlin(
         out.result_types
             .push(format!("{}?", t.trim_end_matches('?')));
     }
-    Ok(out)
+    out
 }
 
 /// A wire value excluded from the representation of a present value.

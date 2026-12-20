@@ -29,8 +29,6 @@ pub struct KotlinReturnContext<'a> {
     pub values: &'a [String],
     /// Prepared row projection for a callback-sequence return, if applicable.
     pub sequence: Option<&'a KotlinOutput>,
-    /// Project the outer Option's payload for a builder and return null on absence.
-    pub build_if_present: bool,
 }
 impl KotlinReturnContext<'_> {
     /// Place a canonical Kotlin projection in the selected function-return ABI.
@@ -188,6 +186,10 @@ impl KotlinInput {
 /// Kotlin result conversion and rollback code owned by the result slot.
 #[derive(Default, Clone)]
 pub struct KotlinOutput {
+    /// Optional Kotlin condition for a multi-value function return. A false
+    /// condition returns null before materializing the payload. Omit it for
+    /// required builders and single values.
+    pub builder_presence: Option<String>,
     /// Expressions delivered to the caller, in result order.
     pub delivered: Vec<String>,
     /// Public Kotlin result types.
@@ -202,6 +204,18 @@ pub struct KotlinOutput {
     pub cleanup: String,
 }
 impl KotlinOutput {
+    /// All code fragments that may refer to a wire during transport remapping.
+    pub(crate) fn code_mut(&mut self) -> impl Iterator<Item = &mut String> {
+        self.delivered
+            .iter_mut()
+            .chain(&mut self.builder_presence)
+            .chain([
+                &mut self.output_locals,
+                &mut self.materialize,
+                &mut self.cleanup,
+            ])
+    }
+
     fn checked_names(&self) -> Result<Vec<String>> {
         if self.result_names.len() > self.result_types.len() {
             return Err("more output names than result values".into());
@@ -348,9 +362,6 @@ pub trait KotlinOutputConversion:
     /// Reconstruct an ordinary function result in its selected native transport.
     /// Callback-sequence return captures supply their prepared row projection.
     fn kotlin_return(&self, context: &KotlinReturnContext<'_>) -> Result<KotlinOutput> {
-        if context.build_if_present {
-            return Err("this converter does not support build_if_present".into());
-        }
         let output = match context.sequence {
             Some(output) => output.clone(),
             None => self.kotlin(context.kotlin)?,
@@ -606,11 +617,16 @@ impl KotlinOutputConversion for PlanOutput {
     }
     fn kotlin_return(&self, context: &KotlinReturnContext<'_>) -> Result<KotlinOutput> {
         let outcomes = self.output_outcomes();
-        let output = if context.build_if_present {
-            validate_layout_in(&outcomes.success, context.kotlin.bulk)?;
-            optional::builder_payload(&outcomes.success, context.kotlin)?
-        } else if let Some(sequence) = context.sequence {
+        let output = if let Some(sequence) = context.sequence {
             sequence.clone()
+        } else if let prebindgen_conversions::WireNode::Chain {
+            meta: JniOutputWireChain::ROption { presence },
+            child,
+            ..
+        } = &outcomes.success
+        {
+            validate_layout_in(&outcomes.success, context.kotlin.bulk)?;
+            optional::return_kotlin(child, presence, context.kotlin)?
         } else {
             self.kotlin(context.kotlin)?
         };
@@ -714,6 +730,7 @@ pub(crate) fn output_leaves(
         }
     }
     Ok(KotlinOutput {
+        builder_presence: None,
         result_names: vec![None; result_types.len()],
         delivered,
         result_types,
@@ -955,11 +972,7 @@ pub(crate) fn remap_output(
     offset: usize,
     count: usize,
 ) {
-    for text in
-        c.delivered
-            .iter_mut()
-            .chain([&mut c.output_locals, &mut c.materialize, &mut c.cleanup])
-    {
+    for text in c.code_mut() {
         for i in (0..count).rev() {
             *text = text.replace(
                 &format!("{local}[{i}]"),

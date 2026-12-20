@@ -168,8 +168,21 @@ For explicit lifecycle checks, change `s.isClosed()` to `s.isClosed`.
 
 The [repository build script](../examples/perftest-kotlin/build.rs) uses a
 different configuration for [Smoke.kt](../examples/perftest-kotlin/kotlin/io/prebindgen/perftest/Smoke.kt).
-It expands `Payload` with `payload_new` and `payload_to_struct`, so
-`storageGet(s) { id, seq, value, flag -> ... }` receives four nullable fields.
+It expands `Payload` with `payload_new` and `payload_to_struct`. The
+[generated wrapper](../examples/perftest-kotlin/generated/kotlin/io/prebindgen/perftest/storage/Functions.kt)
+takes `build: (Long, Int, Double, Boolean) -> R` and returns `R?`. Empty storage
+returns null without invoking the builder. Pass the constructor directly and
+move any fallback outside the lambda, as in the
+[checked example](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OptionalBuilder.kt).
+
+```kotlin
+val first: Payload? = storageGet(s, build = ::Payload)
+val label = storageGet(s) { id, _, _, _ -> id.toString() } ?: "empty"
+```
+
+A present payload with all zeros and a false flag still invokes the builder
+once. If a payload field is optional in Rust, its Kotlin argument stays nullable.
+
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 

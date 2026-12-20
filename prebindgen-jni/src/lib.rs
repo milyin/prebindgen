@@ -301,10 +301,9 @@ pub fn __type(s: &str) -> syn::Type {
 /// placement are resolved before wrapper emission. Data classes map supported
 /// record fields to Kotlin properties, including owning handle members in returns.
 /// Handle classes own native allocations.
-/// Selectors keep all alternatives
-/// in one native signature; multiple outputs use a Kotlin builder callback.
-/// For optional results, [`JniReturnBuilder::build_if_present`] lets the
-/// wrapper return `null` before invoking that builder.
+/// Selectors keep all alternatives in one native signature. Multiple outputs
+/// use a Kotlin builder callback. See [`expand_return!`] for a worked example
+/// of required and optional results.
 ///
 /// ```
 /// use prebindgen_jni::{JniInput, JniOutput, JniGen, package, ptr_class, fun};
@@ -2513,11 +2512,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             delivery: context.return_delivery,
             values: &return_values,
             sequence: fold.as_ref().map(|fold| &fold.output),
-            build_if_present: placement.build_if_present,
         })?;
-        if placement.build_if_present && (callback || kotlin_output.delivered.len() < 2) {
-            return Err(format!("`{pkg}.{name}`: build_if_present requires a multi-value payload for a return builder"));
-        }
         if placement.constant
             && (kotlin_output.delivered.len() != 1 || kotlin_output.result_types == ["Unit"])
         {
@@ -2525,8 +2520,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 "constant `{pkg}.{name}` must return one Kotlin value"
             ));
         }
+        if kotlin_output.builder_presence.is_some() && kotlin_output.delivered.len() < 2 {
+            return Err("builder presence requires multiple Kotlin results".into());
+        }
         let build_parameters = kotlin_output.callback_type_parameters()?;
         let KotlinOutput {
+            builder_presence,
             delivered,
             result_types,
             output_locals,
@@ -2681,7 +2680,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 kt_params.push(format!("build: ({build_parameters}) -> R"));
                 (
                     "<R> ",
-                    if placement.build_if_present {
+                    if builder_presence.is_some() {
                         "R?"
                     } else {
                         "R"
@@ -2710,6 +2709,10 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
         } else {
             format!("{output_locals}        try {{\n{materialize}            {end}\n        }} catch ({failure}: Throwable) {{\n{cleanup}            throw {failure}\n        }}")
+        };
+        let end = match builder_presence {
+            Some(present) => format!("if (!({present})) return@run null\n    {end}"),
+            None => end,
         };
         let argument_locals = kt_args.iter().enumerate().map(|(i, arg)| format!("val nativeArgument{i} = try {{ {arg} }} catch (failure: IllegalArgumentException) {{ throw {prefix}.HandleValidationFailure(failure.message ?: \"invalid input\") }}")).collect::<Vec<_>>().join("; ");
         let argument_names = (0..kt_args.len())
@@ -2974,7 +2977,7 @@ macro_rules! fun {
 pub mod prelude {
     pub use crate::{
         JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
-        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt, JniReturnBuilder,
+        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
     };
 }
 

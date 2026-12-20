@@ -1026,11 +1026,7 @@ fn remap<
         let from = format!("{token}[{i}]");
         let expression =
             unpack_expression(w, reader, &format!("({base}) + {schema}.offsets[{i}]"))?;
-        for text in output.delivered.iter_mut().chain([
-            &mut output.output_locals,
-            &mut output.materialize,
-            &mut output.cleanup,
-        ]) {
+        for text in output.code_mut() {
             *text = text.replace(&from, &format!("({expression})"));
         }
     }
@@ -1051,11 +1047,7 @@ pub(crate) fn output_kotlin(
     };
     let mut output = crate::kotlin::output_kotlin_scoped(child, &ctx, owners)?;
     remap(&mut output, child, &token, &reader, "0", context)?;
-    for text in output.delivered.iter_mut().chain([
-        &mut output.output_locals,
-        &mut output.materialize,
-        &mut output.cleanup,
-    ]) {
+    for text in output.code_mut() {
         *text = text.replace("__PB_BULK_READER__", &reader);
     }
     let initialize = format!(
@@ -1123,6 +1115,7 @@ pub(crate) fn output_list(
         String::new()
     };
     Ok(KotlinOutput {
+        builder_presence: None,
         result_names: vec![None],
         result_types: vec![format!("kotlin.collections.List<{ty}>")],
         delivered: vec![format!("requireNotNull({list})")],

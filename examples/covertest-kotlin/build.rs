@@ -37,7 +37,7 @@
 //! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — factory, read and release through `esc_pkg.JNINative` |
-//! | `.build_if_present()` | `storageGetIfPresent` skips the builder on empty storage. `storageGet` calls it with four nulls. |
+//! | `Option<Payload>` | `storageGet` skips the builder on empty storage and passes four required fields on success. |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
 //! | `expand_return!` `.fields_into(fields!(…))` | `Probe` moves its optional `Lookup` into the builder or callback, including any owned `Summary` |
@@ -1980,9 +1980,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .package(
             package!("storage")
                 .fun(fun!(storage_new))
-                // Expose the same Option<Payload> with both builder conventions.
                 .fun(fun!(storage_get))
-                .fun(fun!(storage_get).name("storageGetIfPresent").build_if_present())
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_put_by_take))
 */

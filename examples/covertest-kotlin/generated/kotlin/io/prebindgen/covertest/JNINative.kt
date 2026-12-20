@@ -704,8 +704,7 @@ internal object JNINative {
     @JvmStatic external fun call_archive_reading_904386be4382ddb3(p0_w1: Long, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
     @JvmStatic external fun call_archive_reading_maybe_b4b0e2786cb3d0fc(p0_w1: Long, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
     @JvmStatic external fun call_storage_new_a15b46920214a065(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_binding_storage_get_41bad9d748153fcf_0b29d03824d3285d(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
-    @JvmStatic external fun call_binding_storage_get_7c3993c6efbbd43c_ba5727b88b42aed1(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
+    @JvmStatic external fun call_storage_get_b38090762950a015(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
     @JvmStatic external fun call_storage_put_opt_179bf292b0cec6bb(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Int, p1_w8: Double, p1_w10: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_string_new_e13dcae0deb5ba72(p0_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_string_len_0599f1bfcc1a4ae6(p0_w2: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

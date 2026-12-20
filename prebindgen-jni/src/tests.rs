@@ -1090,13 +1090,13 @@ fn explicit_projection_checks_fields_and_never_moves_from_a_borrow() {
 }
 
 #[test]
-fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
+fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
     let source = "
         pub struct Summary { pub count: i64, pub total: f64 }
         pub fn count(s: &Summary) -> i64 {}
         pub fn total(s: &Summary) -> f64 {}
         pub fn latest() -> Box<Option<Summary>> {}
-        pub fn other() -> Option<Summary> {}
+        pub fn other() -> Summary {}
     ";
     let mut model = JniGen::builder()
         .flat(flat(source))
@@ -1106,11 +1106,7 @@ fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
                 .field(fun!(count))
                 .field(fun!(total)),
         )
-        .package(
-            package!()
-                .fun(fun!(latest).build_if_present())
-                .fun(fun!(other)),
-        )
+        .package(package!().fun(fun!(latest)).fun(fun!(other)))
         .prepare()
         .unwrap();
     let generated = generate(&model).unwrap();
@@ -1129,7 +1125,7 @@ fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
             .starts_with("build(returnCapture.s1, returnCapture.s2)"),
         "{kt}"
     );
-    assert!(kt.contains("build: (Long?, Double?) -> R): R "), "{kt}");
+    assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
 
     let output = &mut model.function_mut("latest").unwrap().metadata[0]
         .call_mut()
@@ -1149,7 +1145,7 @@ fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
 }
 
 #[test]
-fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
+fn optional_builder_keeps_inner_nullability_and_guards_owner_cleanup() {
     let source = "
         pub struct Summary { pub total: Option<f64> }
         pub fn total(s: &Summary) -> Option<f64> {}
@@ -1160,7 +1156,7 @@ fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
         .set_package_prefix("test")
         .package(
             package!().class(ptr_class!(Summary)).fun(
-                fun!(read).build_if_present().expand_return(
+                fun!(read).expand_return(
                     expand_return!(Summary)
                         .field(fun!(total).name("total"))
                         .field_self(),
@@ -1191,25 +1187,6 @@ fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
         "{kt}"
     );
     assert_eq!(kt.matches("owner.close()").count(), 2, "{kt}");
-}
-
-#[test]
-fn build_if_present_requires_an_optional_builder_result() {
-    for (ty, message) in [
-        ("i64", "outer Option"),
-        ("Option<i64>", "multi-value payload"),
-    ] {
-        let error = fail(
-            JniGen::builder()
-                .flat(flat(&format!("pub fn read() -> {ty} {{}}")))
-                .set_package_prefix("test")
-                .package(package!().fun(fun!(read).build_if_present())),
-        );
-        assert!(
-            error.contains("build_if_present") && error.contains(message),
-            "{error}"
-        );
-    }
 }
 
 #[test]
