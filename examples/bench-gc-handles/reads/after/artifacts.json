@@ -1,0 +1,86 @@
+{
+  "builds": {
+    "A": {
+      "commit": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+      "lock_sha256": "3d72fcd8f5a639cd5dcc7afe998d0d3a3f9a43fcb758942e3cee1e8bfaa1ac30",
+      "checked_jni": {
+        "traced": {
+          "sha256": {
+            "jar": "447a360bd11a2324c24f0724e7eeaca130d040bb019508441ddcea8baf9b6251",
+            "native": "5697819144f00e890ea570803896a62858439bb4cabb086d6eb7b52ad62ef512"
+          },
+          "stdout": "CHECK OK\n",
+          "stderr": "plain drop -4294967297\nplain closed 0\nplain closed 1\nmanaged drop 4294967297\nmanaged closed 0\nmanaged closed 1\n"
+        },
+        "timed": {
+          "sha256": {
+            "jar": "447a360bd11a2324c24f0724e7eeaca130d040bb019508441ddcea8baf9b6251",
+            "native": "10581e4de5c5a1dd70267e13bceba97a1c92a9abc3205be16adce2d3bc3b6ed2"
+          },
+          "stdout": "CHECK OK\n",
+          "stderr": "plain closed 0\nplain closed 1\nmanaged closed 0\nmanaged closed 1\n"
+        }
+      },
+      "generated_sha256": {
+        "bindings.rs": "a790d9f429fb86bbf7db556038fdfdadab3b2d167c676d29f85c63b0178f716e",
+        "kotlin/bench.kt": "634a2593f86cc74cf0593de0ab0eb88b2f859668bb3761fbd6ded230097257ba"
+      }
+    },
+    "B": {
+      "commit": "a7ff2d4885bf9cb723ad5aba06d86d947a3b0fa3",
+      "lock_sha256": "7be8f67dfdcd58f58cfe582300532c5847d46786d77d233de2c325ae6a410ecd",
+      "checked_jni": {
+        "traced": {
+          "sha256": {
+            "jar": "8c5d5ed4de4f5f1312cc9482189158bc720dda9a2a4daf9fb78dfc93634b1f29",
+            "native": "a0cfde4d0bf0185d3633659942e48555ae9ff106b0399f9410ebcc0b7b0693b1"
+          },
+          "stdout": "CHECK OK\n",
+          "stderr": "plain drop -4294967297\nplain closed 0\nplain closed 1\nmanaged drop 4294967297\nmanaged closed 0\nmanaged closed 1\n"
+        },
+        "timed": {
+          "sha256": {
+            "jar": "8c5d5ed4de4f5f1312cc9482189158bc720dda9a2a4daf9fb78dfc93634b1f29",
+            "native": "c889a9fa0548a7a0ade432c580341fea540982a0e8dc302b46926feab0540d87"
+          },
+          "stdout": "CHECK OK\n",
+          "stderr": "plain closed 0\nplain closed 1\nmanaged closed 0\nmanaged closed 1\n"
+        }
+      },
+      "generated_sha256": {
+        "bindings.rs": "64ffda78c00f68e43fd98e87e14c4654c4af15a13001adb46ee27253c666ab5a",
+        "kotlin/bench/GcNativeHandle.kt": "ad86ff0722f4c2fdd01ba1932f67b0137baee1275d5378b4b3a60b1e9bcb9a57",
+        "kotlin/bench/JNINative.kt": "dc759d8709af799e34b36e867be4c65bbd5640265d8b62d9b47597aecf419969",
+        "kotlin/bench/JniErrorHandler.kt": "c2df588c220ee3f543c92e14f26244da36a8fb455255af82bd6ce6730b620bb2",
+        "kotlin/bench/NativeHandle.kt": "eb3bd8c42564c322e39de71f818860cbefe76241aaa9d6c3c740304d328170b5",
+        "kotlin/bench/Return_Empty_ErrorEmpty_a7ee757e32992e01.kt": "97df84e727685c24d14e91f3cfaf108fb6395d92183da0f6f4dfcb60cf207ff8",
+        "kotlin/bench/Token.kt": "a608685e270cd695cd64b8aa68fdfda76f14e1b47fec8a50e5082bd522ee3898",
+        "kotlin/bench/TokenGc.kt": "c08cf455681b68e2928efa384ab0692dc3c6344c29c980d4331d651fd7ab8445"
+      }
+    }
+  },
+  "profile": "release",
+  "flags": [
+    "-Xms256m",
+    "-Xmx256m",
+    "-XX:+UseG1GC",
+    "-Xbatch"
+  ],
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+  "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+  "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "fixture_sha256": {
+    "bindings.rs": "65d4eb5ffe9ad862c33d96335804929f3bde4b85aa6860eae72b8e63688c64ad",
+    "drop.rs": "afc86fe82e2917b37472f80a8390a33790d03ec21528d7795ed2808ee657328e",
+    "flat.rs": "f93d37712115ca573dc64fa6ea4e7efb77160929f785d5c483531c7502aaca78",
+    "Bench.kt": "c02019ec487f2e5e5a87be23bab6fb817a1107e38e51b3da0eb4cdfcbd6c75ae",
+    "protocol.md": "b7d0124ff5c641089b35d0f46b17c16e22fcaaf687b834baf3f007aa6ad368b3",
+    "run.py": "4ddbb503cbfb8692a07a4f4b23534062bf366b5a11ad8ea9875d7f14be4940e2",
+    "prepare.py": "0f5d3a7bc63c265e475e1070f8df2eece52dfc9f1812a134eb5ec630ae857c7e"
+  },
+  "logical_cpu": 0
+}
