@@ -12,6 +12,12 @@ pub struct LabelledPayload {
     pub label: Option<Box<String>>,
 }
 
+/// UTF-8 byte length, or None when the label is absent.
+#[prebindgen]
+pub fn labelled_payload_label_len(p: &LabelledPayload) -> Option<i64> {
+    p.label.as_ref().map(|s| s.len() as i64)
+}
+
 #[prebindgen]
 pub type LabelledStorage = Vec<LabelledPayload>;
 

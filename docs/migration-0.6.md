@@ -194,6 +194,15 @@ strings and duplicates in order. After `storagePutSlice(s, emptyList())`,
 both `storageGet(s)` and `storageGetVec(s)` return null and `storageLabels(s)`
 returns an empty list.
 
+The [0.5.1 length call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1034-L1038)
+still works as `row.labelLen(boom)` with a `JniErrorHandler<Long?>`, or
+`val bytes: Long? = row.labelLen()` with the default handler. Declare
+`.method(fun!(labelled_payload_label_len).name("labelLen"))` on
+`data_class!(LabelledPayload)`. Rust borrows the reconstructed receiver
+for the call. You can reuse the same row, including one from `storageGet`.
+An absent label returns null without invoking the handler. Empty text
+returns `0L` and `"é"` returns `2L` because Rust counts UTF-8 bytes.
+
 For the [0.5.1 per-item callback](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1811-L1829),
 register once with `payloadHandlerNew({ row -> received.add(row) })` in the
 same labelled package. Each `storageCallback(s, handler)` borrows the stored
