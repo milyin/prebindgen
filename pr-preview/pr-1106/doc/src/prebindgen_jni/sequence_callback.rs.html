@@ -251,49 +251,50 @@
 <a href=#251 id=251 data-nosnippet>251</a>        parameter: <span class="macro">format!</span>(<span class="string">"fold: (A, {types}) -&gt; A"</span>),
 <a href=#252 id=252 data-nosnippet>252</a>        discard,
 <a href=#253 id=253 data-nosnippet>253</a>        output: KotlinOutput {
-<a href=#254 id=254 data-nosnippet>254</a>            result_names: <span class="macro">vec!</span>[<span class="prelude-val">None</span>],
-<a href=#255 id=255 data-nosnippet>255</a>            delivered: <span class="macro">vec!</span>[<span class="kw">if </span>optional { <span class="string">"__pb_accumulator"</span>.into() } <span class="kw">else </span>{ <span class="string">"__pb_accumulator as A"</span>.into() }],
-<a href=#256 id=256 data-nosnippet>256</a>            result_types: <span class="macro">vec!</span>[<span class="kw">if </span>optional { <span class="string">"A?"</span>.into() } <span class="kw">else </span>{ <span class="string">"A"</span>.into() }],
-<a href=#257 id=257 data-nosnippet>257</a>            output_locals: locals,
-<a href=#258 id=258 data-nosnippet>258</a>            materialize: <span class="macro">format!</span>(<span class="string">"if ({present}) {{\n{initialize}var current = initial\nfor (__pb_rowIndex in 0 until {raw}.size) {{\nval __pb_fold_row = {raw}[__pb_rowIndex]\n{}\n{row}}}\n__pb_accumulator = current\n}}\n"</span>, child.output_locals),
-<a href=#259 id=259 data-nosnippet>259</a>            cleanup,
-<a href=#260 id=260 data-nosnippet>260</a>        },
-<a href=#261 id=261 data-nosnippet>261</a>    })
-<a href=#262 id=262 data-nosnippet>262</a>}
-<a href=#263 id=263 data-nosnippet>263</a>
-<a href=#264 id=264 data-nosnippet>264</a><span class="doccomment">/// One reservation method shared by every generated collector. Register the
-<a href=#265 id=265 data-nosnippet>265</a>/// actual interface class once, avoiding application-class lookups on workers
-<a href=#266 id=266 data-nosnippet>266</a>/// and method-name/signature allocations on each large return.
-<a href=#267 id=267 data-nosnippet>267</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>emit_capacity(
-<a href=#268 id=268 data-nosnippet>268</a>    prefix: <span class="kw-2">&amp;</span>str,
-<a href=#269 id=269 data-nosnippet>269</a>    rust: <span class="kw-2">&amp;mut </span>TokenStream,
-<a href=#270 id=270 data-nosnippet>270</a>    native: <span class="kw-2">&amp;mut </span>String,
-<a href=#271 id=271 data-nosnippet>271</a>    names: <span class="kw-2">&amp;mut </span>names::Names,
-<a href=#272 id=272 data-nosnippet>272</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#273 id=273 data-nosnippet>273</a>    <span class="kw">let </span>method = names.name(<span class="string">"init"</span>, <span class="string">"SequenceCapacity"</span>, <span class="kw-2">&amp;</span>[<span class="string">"collection capacity hint"</span>])<span class="question-mark">?</span>;
-<a href=#274 id=274 data-nosnippet>274</a>    <span class="kw">let </span>symbol = symbol(prefix, <span class="kw-2">&amp;</span>method);
-<a href=#275 id=275 data-nosnippet>275</a>    rust.extend(<span class="macro">quote!</span> {
-<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw">static </span>__PB_SEQUENCE_CAPACITY: ::std::sync::OnceLock&lt;(
-<a href=#277 id=277 data-nosnippet>277</a>            ::prebindgen_jni_runtime::jni::objects::GlobalRef,
-<a href=#278 id=278 data-nosnippet>278</a>            ::prebindgen_jni_runtime::jni::objects::JMethodID,
-<a href=#279 id=279 data-nosnippet>279</a>        )&gt; = ::std::sync::OnceLock::new();
-<a href=#280 id=280 data-nosnippet>280</a>        <span class="attr">#[no_mangle]
-<a href=#281 id=281 data-nosnippet>281</a>        </span><span class="kw">pub extern </span><span class="string">"system" </span><span class="kw">fn </span>#symbol(<span class="kw-2">mut </span>env: ::prebindgen_jni_runtime::jni::JNIEnv&lt;<span class="lifetime">'_</span>&gt;, _class: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;, capacity: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;) {
-<a href=#282 id=282 data-nosnippet>282</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error)=::prebindgen_runtime::boundary(|| {
-<a href=#283 id=283 data-nosnippet>283</a>                <span class="kw">if </span>__PB_SEQUENCE_CAPACITY.get().is_none() {
-<a href=#284 id=284 data-nosnippet>284</a>                    <span class="kw">let </span>reserve=env.get_method_id(<span class="kw-2">&amp;</span>capacity,<span class="string">"reserve"</span>,<span class="string">"(I)V"</span>).map_err(|e|e.to_string())<span class="question-mark">?</span>;
-<a href=#285 id=285 data-nosnippet>285</a>                    <span class="kw">let </span>class=env.new_global_ref(<span class="kw-2">&amp;</span>capacity).map_err(|e|e.to_string())<span class="question-mark">?</span>;
-<a href=#286 id=286 data-nosnippet>286</a>                    <span class="kw">let _</span>=__PB_SEQUENCE_CAPACITY.set((class,reserve));
-<a href=#287 id=287 data-nosnippet>287</a>                }
-<a href=#288 id=288 data-nosnippet>288</a>                <span class="kw">let </span>(class,<span class="kw">_</span>)=__PB_SEQUENCE_CAPACITY.get().expect(<span class="string">"capacity method initialized"</span>);
-<a href=#289 id=289 data-nosnippet>289</a>                <span class="kw">if </span>!env.is_same_object(class.as_obj(),<span class="kw-2">&amp;</span>capacity).map_err(|e|e.to_string())<span class="question-mark">? </span>{
-<a href=#290 id=290 data-nosnippet>290</a>                    <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"collection capacity interface registered with a different class"</span>.into());
-<a href=#291 id=291 data-nosnippet>291</a>                }
-<a href=#292 id=292 data-nosnippet>292</a>                <span class="prelude-val">Ok</span>(())
-<a href=#293 id=293 data-nosnippet>293</a>            }) { ::prebindgen_jni_runtime::fail(<span class="kw-2">&amp;mut </span>env,<span class="kw-2">&amp;</span>error); }
-<a href=#294 id=294 data-nosnippet>294</a>        }
-<a href=#295 id=295 data-nosnippet>295</a>    });
-<a href=#296 id=296 data-nosnippet>296</a>    native.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"    internal interface SequenceCapacity {{ fun reserve(capacity: Int) }}\n    @JvmStatic private external fun {method}(capacity: Class&lt;*&gt;)\n    init {{ {method}(SequenceCapacity::class.java) }}\n"</span>));
-<a href=#297 id=297 data-nosnippet>297</a>    <span class="prelude-val">Ok</span>(())
-<a href=#298 id=298 data-nosnippet>298</a>}
+<a href=#254 id=254 data-nosnippet>254</a>            builder_presence: <span class="prelude-val">None</span>,
+<a href=#255 id=255 data-nosnippet>255</a>            result_names: <span class="macro">vec!</span>[<span class="prelude-val">None</span>],
+<a href=#256 id=256 data-nosnippet>256</a>            delivered: <span class="macro">vec!</span>[<span class="kw">if </span>optional { <span class="string">"__pb_accumulator"</span>.into() } <span class="kw">else </span>{ <span class="string">"__pb_accumulator as A"</span>.into() }],
+<a href=#257 id=257 data-nosnippet>257</a>            result_types: <span class="macro">vec!</span>[<span class="kw">if </span>optional { <span class="string">"A?"</span>.into() } <span class="kw">else </span>{ <span class="string">"A"</span>.into() }],
+<a href=#258 id=258 data-nosnippet>258</a>            output_locals: locals,
+<a href=#259 id=259 data-nosnippet>259</a>            materialize: <span class="macro">format!</span>(<span class="string">"if ({present}) {{\n{initialize}var current = initial\nfor (__pb_rowIndex in 0 until {raw}.size) {{\nval __pb_fold_row = {raw}[__pb_rowIndex]\n{}\n{row}}}\n__pb_accumulator = current\n}}\n"</span>, child.output_locals),
+<a href=#260 id=260 data-nosnippet>260</a>            cleanup,
+<a href=#261 id=261 data-nosnippet>261</a>        },
+<a href=#262 id=262 data-nosnippet>262</a>    })
+<a href=#263 id=263 data-nosnippet>263</a>}
+<a href=#264 id=264 data-nosnippet>264</a>
+<a href=#265 id=265 data-nosnippet>265</a><span class="doccomment">/// One reservation method shared by every generated collector. Register the
+<a href=#266 id=266 data-nosnippet>266</a>/// actual interface class once, avoiding application-class lookups on workers
+<a href=#267 id=267 data-nosnippet>267</a>/// and method-name/signature allocations on each large return.
+<a href=#268 id=268 data-nosnippet>268</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>emit_capacity(
+<a href=#269 id=269 data-nosnippet>269</a>    prefix: <span class="kw-2">&amp;</span>str,
+<a href=#270 id=270 data-nosnippet>270</a>    rust: <span class="kw-2">&amp;mut </span>TokenStream,
+<a href=#271 id=271 data-nosnippet>271</a>    native: <span class="kw-2">&amp;mut </span>String,
+<a href=#272 id=272 data-nosnippet>272</a>    names: <span class="kw-2">&amp;mut </span>names::Names,
+<a href=#273 id=273 data-nosnippet>273</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#274 id=274 data-nosnippet>274</a>    <span class="kw">let </span>method = names.name(<span class="string">"init"</span>, <span class="string">"SequenceCapacity"</span>, <span class="kw-2">&amp;</span>[<span class="string">"collection capacity hint"</span>])<span class="question-mark">?</span>;
+<a href=#275 id=275 data-nosnippet>275</a>    <span class="kw">let </span>symbol = symbol(prefix, <span class="kw-2">&amp;</span>method);
+<a href=#276 id=276 data-nosnippet>276</a>    rust.extend(<span class="macro">quote!</span> {
+<a href=#277 id=277 data-nosnippet>277</a>        <span class="kw">static </span>__PB_SEQUENCE_CAPACITY: ::std::sync::OnceLock&lt;(
+<a href=#278 id=278 data-nosnippet>278</a>            ::prebindgen_jni_runtime::jni::objects::GlobalRef,
+<a href=#279 id=279 data-nosnippet>279</a>            ::prebindgen_jni_runtime::jni::objects::JMethodID,
+<a href=#280 id=280 data-nosnippet>280</a>        )&gt; = ::std::sync::OnceLock::new();
+<a href=#281 id=281 data-nosnippet>281</a>        <span class="attr">#[no_mangle]
+<a href=#282 id=282 data-nosnippet>282</a>        </span><span class="kw">pub extern </span><span class="string">"system" </span><span class="kw">fn </span>#symbol(<span class="kw-2">mut </span>env: ::prebindgen_jni_runtime::jni::JNIEnv&lt;<span class="lifetime">'_</span>&gt;, _class: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;, capacity: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;) {
+<a href=#283 id=283 data-nosnippet>283</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error)=::prebindgen_runtime::boundary(|| {
+<a href=#284 id=284 data-nosnippet>284</a>                <span class="kw">if </span>__PB_SEQUENCE_CAPACITY.get().is_none() {
+<a href=#285 id=285 data-nosnippet>285</a>                    <span class="kw">let </span>reserve=env.get_method_id(<span class="kw-2">&amp;</span>capacity,<span class="string">"reserve"</span>,<span class="string">"(I)V"</span>).map_err(|e|e.to_string())<span class="question-mark">?</span>;
+<a href=#286 id=286 data-nosnippet>286</a>                    <span class="kw">let </span>class=env.new_global_ref(<span class="kw-2">&amp;</span>capacity).map_err(|e|e.to_string())<span class="question-mark">?</span>;
+<a href=#287 id=287 data-nosnippet>287</a>                    <span class="kw">let _</span>=__PB_SEQUENCE_CAPACITY.set((class,reserve));
+<a href=#288 id=288 data-nosnippet>288</a>                }
+<a href=#289 id=289 data-nosnippet>289</a>                <span class="kw">let </span>(class,<span class="kw">_</span>)=__PB_SEQUENCE_CAPACITY.get().expect(<span class="string">"capacity method initialized"</span>);
+<a href=#290 id=290 data-nosnippet>290</a>                <span class="kw">if </span>!env.is_same_object(class.as_obj(),<span class="kw-2">&amp;</span>capacity).map_err(|e|e.to_string())<span class="question-mark">? </span>{
+<a href=#291 id=291 data-nosnippet>291</a>                    <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"collection capacity interface registered with a different class"</span>.into());
+<a href=#292 id=292 data-nosnippet>292</a>                }
+<a href=#293 id=293 data-nosnippet>293</a>                <span class="prelude-val">Ok</span>(())
+<a href=#294 id=294 data-nosnippet>294</a>            }) { ::prebindgen_jni_runtime::fail(<span class="kw-2">&amp;mut </span>env,<span class="kw-2">&amp;</span>error); }
+<a href=#295 id=295 data-nosnippet>295</a>        }
+<a href=#296 id=296 data-nosnippet>296</a>    });
+<a href=#297 id=297 data-nosnippet>297</a>    native.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"    internal interface SequenceCapacity {{ fun reserve(capacity: Int) }}\n    @JvmStatic private external fun {method}(capacity: Class&lt;*&gt;)\n    init {{ {method}(SequenceCapacity::class.java) }}\n"</span>));
+<a href=#298 id=298 data-nosnippet>298</a>    <span class="prelude-val">Ok</span>(())
+<a href=#299 id=299 data-nosnippet>299</a>}
 </code></pre></div></section></main></body></html>
