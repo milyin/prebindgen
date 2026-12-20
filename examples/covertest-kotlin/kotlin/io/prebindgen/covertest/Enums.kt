@@ -66,4 +66,10 @@ fun checkEnums() {
     check(EnumNames.Entries._wireValue == 22)
     check(EnumNames.value._wireValue == 24)
     check(EnumNames.Kotlin._wireValue == 25)
+
+    // Only the cache is optional. A present cache can have all zero fields.
+    check(cacheConfigWeight(CacheConfig(RepliesConfig(Priority.High, 4L), 7L)) == 17)
+    check(cacheConfigWeight(null) == -1)
+    check(cacheConfigWeight(CacheConfig(RepliesConfig(Priority.Low, 0L), 3L)) == 4)
+    check(cacheConfigWeight(CacheConfig(RepliesConfig(Priority.Low, 0L), 0L)) == 1)
 }

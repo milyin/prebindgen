@@ -108726,6 +108726,120 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1enum_
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1cache_1config_1weight_166cf49c758df7c19<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    p0_w3_f0_f0: i32,
+    p0_w3_f0_f1: i64,
+    p0_w3_f1: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i32 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i32 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            if p0_w1 != 0 && p0_w1 != 1 {
+                return Err("invalid option presence".into());
+            }
+            let p0_w0 = if p0_w1 == 1i32 {
+                {
+                    let p0_w2_f0_f0 = match p0_w3_f0_f0 {
+                        0i32 => perftest_flat::Priority::Low,
+                        1i32 => perftest_flat::Priority::Normal,
+                        2i32 => perftest_flat::Priority::High,
+                        _ => return Err("invalid enum discriminant".into()),
+                    };
+                    let p0_w2_f0_field_0 = p0_w2_f0_f0;
+                    let p0_w2_f0_f1: i64 = ::core::convert::Into::into(p0_w3_f0_f1);
+                    let p0_w2_f0_field_1 = p0_w2_f0_f1;
+                    let p0_w2_f0: perftest_flat::RepliesConfig = perftest_flat::RepliesConfig {
+                        priority: p0_w2_f0_field_0,
+                        max_samples: p0_w2_f0_field_1,
+                    };
+                    let p0_w2_field_0 = p0_w2_f0;
+                    let p0_w2_f1: i64 = ::core::convert::Into::into(p0_w3_f1);
+                    let p0_w2_field_1 = p0_w2_f1;
+                    let p0_w2: perftest_flat::CacheConfig = perftest_flat::CacheConfig {
+                        replies: p0_w2_field_0,
+                        ttl: p0_w2_field_1,
+                    };
+                    let p0_w0_payload = p0_w2;
+                    Some(p0_w0_payload)
+                }
+            } else {
+                None
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::cache_config_weight(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    i: ret_w0,
+                })
+                    .i
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1enum_1payload_1new_19a992a3f2e4e9d40<
     'local,
 >(
@@ -136329,6 +136443,10 @@ const _: () = assert!(
     "flat object `CRichError` must have nonzero size"
 );
 const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::CacheConfig > () != 0,
+    "flat object `CacheConfig` must have nonzero size"
+);
+const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::CallbackBoundaryError > () != 0,
     "flat object `CallbackBoundaryError` must have nonzero size"
 );
@@ -136679,6 +136797,10 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::ProjectionPair > () != 0,
     "flat object `ProjectionPair` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::RepliesConfig > () != 0,
+    "flat object `RepliesConfig` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::Report > () != 0,
