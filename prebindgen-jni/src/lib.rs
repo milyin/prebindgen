@@ -2136,7 +2136,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             format!("{prefix}.NativeHandle(raw)")
         };
-        let base = c.interfaces.supertypes(Some(&base));
+        let base = c.supertypes(Some(&base));
         let modifier = c.interfaces.modifier();
         let text=format!("public class {} internal constructor(raw: Long){base} {{\n    override val handleType: Long get() = {handle_type}\n    public {modifier}fun take(): {} = synchronized(this) {{ check(!isClosed) {{ \"closed or consumed handle\" }}; val owner = {}(raw); markConsumed(); owner }}\n    override fun freeNative(raw: Long) {{ {prefix}.JNINative.{method}(raw) }}\n",c.name,c.name,c.name);
         handle_files.push((c, text));
@@ -2907,6 +2907,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             return Err("Kotlin file collision".into());
         }
     }
+    interfaces::validate_facades(flat, &files, class_members.keys().copied())?;
     let guards = &flat.guards;
     let getters = &flat.metadata.constant_getters;
     rust.extend(quote!(#(#getters)* #(#guards)*));

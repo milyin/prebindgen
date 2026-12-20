@@ -758,7 +758,7 @@ pub(crate) fn render_record_fields<'a>(
         .join(",\n");
     contract.push_str(methods);
     let interface = class.interfaces.render(false, &contract);
-    let supertypes = class.interfaces.supertypes(None);
+    let supertypes = class.supertypes(None);
     let lifecycle = if class.has_handles() {
         "/** Close each handle member explicitly. Copies share the same handle objects. */\n"
     } else {

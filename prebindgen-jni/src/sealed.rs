@@ -569,13 +569,11 @@ pub(crate) fn render<I: KotlinInputConversion, O: KotlinOutputConversion>(
     let source = flat.payload_enum(ty)?;
     validate_variants(class, source)?;
     let interface = class.interfaces.render(class.has_handles(), "");
-    let base =
-        (class.has_handles() && class.interfaces.generated.is_none()).then_some("AutoCloseable");
     let mut out = format!(
         "package {}\n\n{interface}public sealed interface {}{} {{\n",
         class.pkg,
         class.name,
-        class.interfaces.supertypes(base)
+        class.supertypes(None)
     );
     for arm in &source.variants {
         let name = variant_name(class, &arm.name);

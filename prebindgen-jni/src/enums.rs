@@ -178,7 +178,7 @@ impl JniEnum {
             .interfaces
             .render(false, &format!("    public {property}\n"));
         let modifier = class.interfaces.modifier();
-        let supertypes = class.interfaces.supertypes(None);
+        let supertypes = class.supertypes(None);
         Ok(format!("package {}\n\n{interface}public enum class {}(public {modifier}{property}){supertypes} {{\n{};\n\n    public companion object {companion} {{\n        public fun {decode}({parameter}: kotlin.Int): {} = when ({parameter}) {{\n{}\n            else -> throw kotlin.IllegalArgumentException(\"invalid enum discriminant: ${{{parameter}}}\")\n        }}\n    }}\n}}\n",class.pkg,class.name,entries.join(",\n"),class.name,cases.join("\n")))
     }
 }

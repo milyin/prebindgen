@@ -267,7 +267,8 @@ fn main() {
             .fun(fun!(wire_checked_new))
             .fun(fun!(wire_checked_callback))
             .fun(fun!(wire_reply_emit))
-            .class(sealed_class!(WireOwnedEvent))
+            // The owned variant already supplies AutoCloseable. Emit it once.
+            .class(sealed_class!(WireOwnedEvent).implements("java.lang.AutoCloseable"))
             .class(sealed_class!(WireCompositeOwnedEvent))
             .fun(fun!(wire_composite_owned_new))
             .class(data_class!(WireOptionalOwner))

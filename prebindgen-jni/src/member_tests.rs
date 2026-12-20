@@ -250,6 +250,12 @@ fn interface_names_and_supertypes_are_checked_before_emission() {
         ),
         (ptr_class!(Key).implements("test.Key"), "self"),
         (
+            ptr_class!(Key)
+                .implements("AutoCloseable")
+                .implements("java.lang.AutoCloseable"),
+            "duplicate",
+        ),
+        (
             ptr_class!(Key).implements("Local").implements("test.Local"),
             "duplicate",
         ),
@@ -315,4 +321,61 @@ fn interface_default_dispatch_counts_converted_jvm_slots() {
             );
         }
     }
+}
+
+#[test]
+fn interface_names_cannot_shadow_close_or_generated_file_facades() {
+    for name in [
+        "AutoCloseable",
+        "KeyKt",
+        "NativeHandleKt",
+        "GcNativeHandleKt",
+        "FunctionsKt",
+    ] {
+        let error = builder()
+            .package(
+                package!()
+                    .class(
+                        ptr_class!(Key)
+                            .gc_managed()
+                            .interface_name(name)
+                            .method(fun!(key_consume).name("size")),
+                    )
+                    .fun(fun!(wrong_return)),
+            )
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(name), "{error}");
+        let expected = if name == "AutoCloseable" {
+            "shadow"
+        } else {
+            "file facade"
+        };
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn interface_facade_checks_follow_actual_wrappers_and_packages() {
+    // A companion factory also needs a private file-level wrapper. Kotlin
+    // capitalizes the first letter of the filename when naming its facade.
+    let key = ptr_class!(Key).name("token").constructor(fun!(key_new));
+    let row = data_class!(Row).interface_name("TokenKt");
+    let error = builder()
+        .package(package!().class(row.clone()).class(key.clone()))
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("test.TokenKt"), "{error}");
+
+    builder()
+        .package(package!().class(key))
+        .package(package!("other").class(row))
+        .build()
+        .unwrap();
+    builder()
+        .package(package!().class(ptr_class!(Key).interface_name("KeyKt")))
+        .build()
+        .unwrap();
 }

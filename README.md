@@ -546,6 +546,12 @@ literal short name. The contract contains the converted instance methods and
 properties. Companion factories and variant-specific fields stay on their
 declaring types. Overrides inherit default arguments from the interface.
 
+Choose an interface name that leaves `AutoCloseable` and generated JVM file
+facades available. For example, a method on `Key` adds file-level helpers to
+`Key.kt`, so Kotlin uses `KeyKt` in that package. A sealed type with handle
+owners already inherits `AutoCloseable`. Declaring it explicitly still emits
+the close obligation once.
+
 Add `.implements("CovResource")` for a same-package SDK interface or use a
 fully qualified name. Repeat for multiple interfaces. This also works alone
 for markers and independent defaults. To call generated members from SDK
