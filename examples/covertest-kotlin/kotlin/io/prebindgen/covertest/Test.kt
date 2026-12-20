@@ -137,6 +137,7 @@ fun main(args: Array<String>) {
     checkPrimitives()
     checkReturnTransport()
     checkDataClasses()
+    checkBoxedInputs()
     checkOwnedRecords()
     checkRuntimeCosts()
     payloadNew(Long.MIN_VALUE, Int.MAX_VALUE, -0.0, true) { id, seq, value, flag ->

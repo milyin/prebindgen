@@ -211,6 +211,29 @@ close the taken owner separately after its last read, even if the handler
 has already closed. [RetainedStorage.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/RetainedStorage.kt)
 checks both lifetimes and uses `finally` for cleanup.
 
+## Kotlin — pass values to boxed Rust inputs
+
+Keep the [0.5.1 boxed calls](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1610-L1656)
+in `io.prebindgen.covertest.model` and `WrappedFields` in the base package.
+Import `collections.Payload` and `enums.Priority` under `io.prebindgen.covertest`.
+The [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/BoxedInputs.kt)
+uses the default throwing handler, so it omits the final `boom` argument.
+
+- Pass `Payload(7L, 1, 2.0, true)` without the old label to `boxedPayloadId`
+  or `boxedOptPayloadId`. The latter also accepts `null`. Use `Priority.High`
+  in place of `Priority.HIGH` for `boxedOptPriorityWeight`. Both optional
+  calls return `-1L` for `null`.
+- In `WrappedFields`, both `boxed` and `plain` accept `Long?`. Read the two
+  required `Priority` properties as `boxed_enum` and `plain_enum` (formerly
+  `boxedEnum` and `plainEnum`). For example,
+  `wrappedFieldsSum(WrappedFields(1L, null, 4L, Priority.Low, Priority.Low))`
+  returns `7L`.
+- Pass the same `List<Payload>` to `boxedElemIdSum` and `boxedRunIdSum`.
+  The [binding declarations](../examples/covertest-kotlin/build.rs) select
+  `expand_param!(Payload).variant_self()` to accept records directly.
+  JNI constructs a Rust box for each element of `Vec<Box<Payload>>` or one
+  around the vector for `Box<Vec<Payload>>`, even when it is empty.
+
 ## Kotlin — borrow the same list as a slice and a vector
 
 For the [0.5.1 ID sums](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1632-L1639),
