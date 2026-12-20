@@ -168,6 +168,23 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+## Kotlin — read optional fields in Annotated
+
+To migrate the [0.5.1 Annotated caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1514-L1535),
+import `io.prebindgen.covertest.collections.Payload`,
+`io.prebindgen.covertest.enums.Priority` and `io.prebindgen.covertest.model.*`.
+The [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/DataClasses.kt)
+uses the four-field payload and the default throwing error handler.
+
+For a primary payload `p`, call
+`annotatedNew(p.id, p.seq, p.value, p.flag, 30L, Priority.High)`.
+This returns an `Annotated` with a null alternate. To supply a second payload,
+construct the record directly with `Annotated(p, alternate, 0L, Priority.Low)`.
+Pass either record to `annotatedPayloadValue`, `annotatedAlternateValue`,
+`annotatedTtl` and `annotatedPriority` as often as needed. Each optional field
+uses `null` independently. An all-zero alternate returns `0.0`, and both
+`0L` and `Priority.Low` remain present.
+
 ## Kotlin — construct and borrow a Summary
 
 Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the

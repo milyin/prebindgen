@@ -117562,6 +117562,1019 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1stamp
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1annotated_1new_19a28e5487ffe5649<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2: i64,
+    p0_w4: i32,
+    p0_w6: f64,
+    p0_w8: u8,
+    p1_w1: i32,
+    p1_w3: i64,
+    p2_w3: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1: i64 = ::core::convert::Into::into(p0_w2);
+            let p0_w0_argument_0 = p0_w1;
+            let p0_w3: i32 = ::core::convert::Into::into(p0_w4);
+            let p0_w0_argument_1 = p0_w3;
+            let p0_w5: f64 = ::core::convert::Into::into(p0_w6);
+            let p0_w0_argument_2 = p0_w5;
+            let p0_w7: bool = ::core::convert::Into::into(p0_w8 != 0);
+            let p0_w0_argument_3 = p0_w7;
+            let p0_w0: perftest_flat::Payload = perftest_flat::payload_new(
+                p0_w0_argument_0,
+                p0_w0_argument_1,
+                p0_w0_argument_2,
+                p0_w0_argument_3,
+            );
+            let __prebindgen_argument_0 = p0_w0;
+            if p1_w1 != 0 && p1_w1 != 1 {
+                return Err("invalid option presence".into());
+            }
+            let p1_w0 = if p1_w1 == 1i32 {
+                {
+                    let p1_w2: i64 = ::core::convert::Into::into(p1_w3);
+                    let p1_w0_payload = p1_w2;
+                    Some(p1_w0_payload)
+                }
+            } else {
+                None
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let p2_w1: i32 = i32::from(p2_w3 != -1);
+            let p2_w0 = if p2_w1 == 1i32 {
+                {
+                    let p2_w2 = match p2_w3 {
+                        0i32 => perftest_flat::Priority::Low,
+                        1i32 => perftest_flat::Priority::Normal,
+                        2i32 => perftest_flat::Priority::High,
+                        _ => return Err("invalid enum discriminant".into()),
+                    };
+                    let p2_w0_payload = p2_w2;
+                    Some(p2_w0_payload)
+                }
+            } else {
+                None
+            };
+            let __prebindgen_argument_2 = p2_w0;
+            let source_value = perftest_flat::annotated_new(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+            );
+            let ret_w0_record = source_value;
+            let ret_w0_f0_record = ret_w0_record.payload;
+            let ret_w0_f0_f0 = ret_w0_f0_record.id;
+            let ret_w0_f0_f1 = ret_w0_f0_record.seq;
+            let ret_w0_f0_f2 = ret_w0_f0_record.value;
+            let ret_w0_f0_f3 = u8::from(ret_w0_f0_record.flag);
+            let (
+                ret_w0_f1_present,
+                (
+                    ret_w0_f1_present_value0,
+                    ret_w0_f1_present_value1,
+                    ret_w0_f1_present_value2,
+                    ret_w0_f1_present_value3,
+                ),
+                ret_w0_f1_present_commit,
+            ) = if let Some(ret_w0_f1_payload) = ret_w0_record.alternate {
+                let ret_w0_f1_some_record = ret_w0_f1_payload;
+                let ret_w0_f1_some_f0 = ret_w0_f1_some_record.id;
+                let ret_w0_f1_some_f1 = ret_w0_f1_some_record.seq;
+                let ret_w0_f1_some_f2 = ret_w0_f1_some_record.value;
+                let ret_w0_f1_some_f3 = u8::from(ret_w0_f1_some_record.flag);
+                let ret_w0_f1_present_values = (
+                    ret_w0_f1_some_f0,
+                    ret_w0_f1_some_f1,
+                    ret_w0_f1_some_f2,
+                    ret_w0_f1_some_f3,
+                );
+                (1i32, ret_w0_f1_present_values, Some(move || {}))
+            } else {
+                (0i32, (0, 0, 0.0, 0), None)
+            };
+            let (
+                ret_w0_f2_present,
+                (ret_w0_f2_present_value0,),
+                ret_w0_f2_present_commit,
+            ) = if let Some(ret_w0_f2_payload) = ret_w0_record.ttl {
+                let ret_w0_f2_some = ret_w0_f2_payload;
+                let ret_w0_f2_present_values = (ret_w0_f2_some,);
+                (1i32, ret_w0_f2_present_values, Some(move || {}))
+            } else {
+                (0i32, (0,), None)
+            };
+            let (_, (ret_w0_f3_present_value0,), ret_w0_f3_present_commit) = if let Some(
+                ret_w0_f3_payload,
+            ) = ret_w0_record.priority
+            {
+                let ret_w0_f3_some: i32 = match &(ret_w0_f3_payload) {
+                    perftest_flat::Priority::Low => 0i32,
+                    perftest_flat::Priority::Normal => 1i32,
+                    perftest_flat::Priority::High => 2i32,
+                };
+                let ret_w0_f3_present_values = (ret_w0_f3_some,);
+                (1i32, ret_w0_f3_present_values, Some(move || {}))
+            } else {
+                (0i32, (-1,), None)
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(JIDZIJIDZIJI)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f0_f0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f0_f1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w0_f0_f2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                z: ret_w0_f0_f3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f1_present,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f1_present_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f1_present_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w0_f1_present_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                z: ret_w0_f1_present_value3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f2_present,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f2_present_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f3_present_value0,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_f1_present_action) = ret_w0_f1_present_commit {
+                    ret_w0_f1_present_action();
+                }
+                if let Some(ret_w0_f2_present_action) = ret_w0_f2_present_commit {
+                    ret_w0_f2_present_action();
+                }
+                if let Some(ret_w0_f3_present_action) = ret_w0_f3_present_commit {
+                    ret_w0_f3_present_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1annotated_1alternate_1value_19cf36b37e025c5ba<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0: i64,
+    p0_w2_f0_f1: i32,
+    p0_w2_f0_f2: f64,
+    p0_w2_f0_f3: u8,
+    p0_w2_f1_present: i32,
+    p0_w2_f1_some_f0: i64,
+    p0_w2_f1_some_f1: i32,
+    p0_w2_f1_some_f2: f64,
+    p0_w2_f1_some_f3: u8,
+    p0_w2_f2_present: i32,
+    p0_w2_f2_some: i64,
+    p0_w2_f3_some: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Annotated> = None;
+            {
+                let p0_w1_f0_f0: i64 = ::core::convert::Into::into(p0_w2_f0_f0);
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1: i32 = ::core::convert::Into::into(p0_w2_f0_f1);
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0_f2: f64 = ::core::convert::Into::into(p0_w2_f0_f2);
+                let p0_w1_f0_field_2 = p0_w1_f0_f2;
+                let p0_w1_f0_f3: bool = ::core::convert::Into::into(p0_w2_f0_f3 != 0);
+                let p0_w1_f0_field_3 = p0_w1_f0_f3;
+                let p0_w1_f0: perftest_flat::Payload = perftest_flat::Payload {
+                    id: p0_w1_f0_field_0,
+                    seq: p0_w1_f0_field_1,
+                    value: p0_w1_f0_field_2,
+                    flag: p0_w1_f0_field_3,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                if p0_w2_f1_present != 0 && p0_w2_f1_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f1 = if p0_w2_f1_present == 1i32 {
+                    {
+                        let p0_w1_f1_some_f0: i64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f0,
+                        );
+                        let p0_w1_f1_some_field_0 = p0_w1_f1_some_f0;
+                        let p0_w1_f1_some_f1: i32 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f1,
+                        );
+                        let p0_w1_f1_some_field_1 = p0_w1_f1_some_f1;
+                        let p0_w1_f1_some_f2: f64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f2,
+                        );
+                        let p0_w1_f1_some_field_2 = p0_w1_f1_some_f2;
+                        let p0_w1_f1_some_f3: bool = ::core::convert::Into::into(
+                            p0_w2_f1_some_f3 != 0,
+                        );
+                        let p0_w1_f1_some_field_3 = p0_w1_f1_some_f3;
+                        let p0_w1_f1_some: perftest_flat::Payload = perftest_flat::Payload {
+                            id: p0_w1_f1_some_field_0,
+                            seq: p0_w1_f1_some_field_1,
+                            value: p0_w1_f1_some_field_2,
+                            flag: p0_w1_f1_some_field_3,
+                        };
+                        let p0_w1_f1_payload = p0_w1_f1_some;
+                        Some(p0_w1_f1_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                if p0_w2_f2_present != 0 && p0_w2_f2_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f2 = if p0_w2_f2_present == 1i32 {
+                    {
+                        let p0_w1_f2_some: i64 = ::core::convert::Into::into(
+                            p0_w2_f2_some,
+                        );
+                        let p0_w1_f2_payload = p0_w1_f2_some;
+                        Some(p0_w1_f2_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_2 = p0_w1_f2;
+                let p0_w2_f3_present: i32 = i32::from(p0_w2_f3_some != -1);
+                let p0_w1_f3 = if p0_w2_f3_present == 1i32 {
+                    {
+                        let p0_w1_f3_some = match p0_w2_f3_some {
+                            0i32 => perftest_flat::Priority::Low,
+                            1i32 => perftest_flat::Priority::Normal,
+                            2i32 => perftest_flat::Priority::High,
+                            _ => return Err("invalid enum discriminant".into()),
+                        };
+                        let p0_w1_f3_payload = p0_w1_f3_some;
+                        Some(p0_w1_f3_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_3 = p0_w1_f3;
+                let p0_w1: perftest_flat::Annotated = perftest_flat::Annotated {
+                    payload: p0_w1_field_0,
+                    alternate: p0_w1_field_1,
+                    ttl: p0_w1_field_2,
+                    priority: p0_w1_field_3,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::annotated_alternate_value(
+                __prebindgen_argument_0,
+            );
+            let (ret_w0, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = ret_w1;
+                let ret_w0_values = (ret_w2,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (0.0,), None)
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(ID)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w0_value0,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1annotated_1ttl_1c9f6bd191d7d9111<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0: i64,
+    p0_w2_f0_f1: i32,
+    p0_w2_f0_f2: f64,
+    p0_w2_f0_f3: u8,
+    p0_w2_f1_present: i32,
+    p0_w2_f1_some_f0: i64,
+    p0_w2_f1_some_f1: i32,
+    p0_w2_f1_some_f2: f64,
+    p0_w2_f1_some_f3: u8,
+    p0_w2_f2_present: i32,
+    p0_w2_f2_some: i64,
+    p0_w2_f3_some: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Annotated> = None;
+            {
+                let p0_w1_f0_f0: i64 = ::core::convert::Into::into(p0_w2_f0_f0);
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1: i32 = ::core::convert::Into::into(p0_w2_f0_f1);
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0_f2: f64 = ::core::convert::Into::into(p0_w2_f0_f2);
+                let p0_w1_f0_field_2 = p0_w1_f0_f2;
+                let p0_w1_f0_f3: bool = ::core::convert::Into::into(p0_w2_f0_f3 != 0);
+                let p0_w1_f0_field_3 = p0_w1_f0_f3;
+                let p0_w1_f0: perftest_flat::Payload = perftest_flat::Payload {
+                    id: p0_w1_f0_field_0,
+                    seq: p0_w1_f0_field_1,
+                    value: p0_w1_f0_field_2,
+                    flag: p0_w1_f0_field_3,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                if p0_w2_f1_present != 0 && p0_w2_f1_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f1 = if p0_w2_f1_present == 1i32 {
+                    {
+                        let p0_w1_f1_some_f0: i64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f0,
+                        );
+                        let p0_w1_f1_some_field_0 = p0_w1_f1_some_f0;
+                        let p0_w1_f1_some_f1: i32 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f1,
+                        );
+                        let p0_w1_f1_some_field_1 = p0_w1_f1_some_f1;
+                        let p0_w1_f1_some_f2: f64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f2,
+                        );
+                        let p0_w1_f1_some_field_2 = p0_w1_f1_some_f2;
+                        let p0_w1_f1_some_f3: bool = ::core::convert::Into::into(
+                            p0_w2_f1_some_f3 != 0,
+                        );
+                        let p0_w1_f1_some_field_3 = p0_w1_f1_some_f3;
+                        let p0_w1_f1_some: perftest_flat::Payload = perftest_flat::Payload {
+                            id: p0_w1_f1_some_field_0,
+                            seq: p0_w1_f1_some_field_1,
+                            value: p0_w1_f1_some_field_2,
+                            flag: p0_w1_f1_some_field_3,
+                        };
+                        let p0_w1_f1_payload = p0_w1_f1_some;
+                        Some(p0_w1_f1_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                if p0_w2_f2_present != 0 && p0_w2_f2_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f2 = if p0_w2_f2_present == 1i32 {
+                    {
+                        let p0_w1_f2_some: i64 = ::core::convert::Into::into(
+                            p0_w2_f2_some,
+                        );
+                        let p0_w1_f2_payload = p0_w1_f2_some;
+                        Some(p0_w1_f2_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_2 = p0_w1_f2;
+                let p0_w2_f3_present: i32 = i32::from(p0_w2_f3_some != -1);
+                let p0_w1_f3 = if p0_w2_f3_present == 1i32 {
+                    {
+                        let p0_w1_f3_some = match p0_w2_f3_some {
+                            0i32 => perftest_flat::Priority::Low,
+                            1i32 => perftest_flat::Priority::Normal,
+                            2i32 => perftest_flat::Priority::High,
+                            _ => return Err("invalid enum discriminant".into()),
+                        };
+                        let p0_w1_f3_payload = p0_w1_f3_some;
+                        Some(p0_w1_f3_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_3 = p0_w1_f3;
+                let p0_w1: perftest_flat::Annotated = perftest_flat::Annotated {
+                    payload: p0_w1_field_0,
+                    alternate: p0_w1_field_1,
+                    ttl: p0_w1_field_2,
+                    priority: p0_w1_field_3,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::annotated_ttl(__prebindgen_argument_0);
+            let (ret_w0, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = ret_w1;
+                let ret_w0_values = (ret_w2,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (0,), None)
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value0,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1annotated_1priority_1086281d7c94cf8a2<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0: i64,
+    p0_w2_f0_f1: i32,
+    p0_w2_f0_f2: f64,
+    p0_w2_f0_f3: u8,
+    p0_w2_f1_present: i32,
+    p0_w2_f1_some_f0: i64,
+    p0_w2_f1_some_f1: i32,
+    p0_w2_f1_some_f2: f64,
+    p0_w2_f1_some_f3: u8,
+    p0_w2_f2_present: i32,
+    p0_w2_f2_some: i64,
+    p0_w2_f3_some: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i32 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i32 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Annotated> = None;
+            {
+                let p0_w1_f0_f0: i64 = ::core::convert::Into::into(p0_w2_f0_f0);
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1: i32 = ::core::convert::Into::into(p0_w2_f0_f1);
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0_f2: f64 = ::core::convert::Into::into(p0_w2_f0_f2);
+                let p0_w1_f0_field_2 = p0_w1_f0_f2;
+                let p0_w1_f0_f3: bool = ::core::convert::Into::into(p0_w2_f0_f3 != 0);
+                let p0_w1_f0_field_3 = p0_w1_f0_f3;
+                let p0_w1_f0: perftest_flat::Payload = perftest_flat::Payload {
+                    id: p0_w1_f0_field_0,
+                    seq: p0_w1_f0_field_1,
+                    value: p0_w1_f0_field_2,
+                    flag: p0_w1_f0_field_3,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                if p0_w2_f1_present != 0 && p0_w2_f1_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f1 = if p0_w2_f1_present == 1i32 {
+                    {
+                        let p0_w1_f1_some_f0: i64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f0,
+                        );
+                        let p0_w1_f1_some_field_0 = p0_w1_f1_some_f0;
+                        let p0_w1_f1_some_f1: i32 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f1,
+                        );
+                        let p0_w1_f1_some_field_1 = p0_w1_f1_some_f1;
+                        let p0_w1_f1_some_f2: f64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f2,
+                        );
+                        let p0_w1_f1_some_field_2 = p0_w1_f1_some_f2;
+                        let p0_w1_f1_some_f3: bool = ::core::convert::Into::into(
+                            p0_w2_f1_some_f3 != 0,
+                        );
+                        let p0_w1_f1_some_field_3 = p0_w1_f1_some_f3;
+                        let p0_w1_f1_some: perftest_flat::Payload = perftest_flat::Payload {
+                            id: p0_w1_f1_some_field_0,
+                            seq: p0_w1_f1_some_field_1,
+                            value: p0_w1_f1_some_field_2,
+                            flag: p0_w1_f1_some_field_3,
+                        };
+                        let p0_w1_f1_payload = p0_w1_f1_some;
+                        Some(p0_w1_f1_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                if p0_w2_f2_present != 0 && p0_w2_f2_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f2 = if p0_w2_f2_present == 1i32 {
+                    {
+                        let p0_w1_f2_some: i64 = ::core::convert::Into::into(
+                            p0_w2_f2_some,
+                        );
+                        let p0_w1_f2_payload = p0_w1_f2_some;
+                        Some(p0_w1_f2_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_2 = p0_w1_f2;
+                let p0_w2_f3_present: i32 = i32::from(p0_w2_f3_some != -1);
+                let p0_w1_f3 = if p0_w2_f3_present == 1i32 {
+                    {
+                        let p0_w1_f3_some = match p0_w2_f3_some {
+                            0i32 => perftest_flat::Priority::Low,
+                            1i32 => perftest_flat::Priority::Normal,
+                            2i32 => perftest_flat::Priority::High,
+                            _ => return Err("invalid enum discriminant".into()),
+                        };
+                        let p0_w1_f3_payload = p0_w1_f3_some;
+                        Some(p0_w1_f3_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_3 = p0_w1_f3;
+                let p0_w1: perftest_flat::Annotated = perftest_flat::Annotated {
+                    payload: p0_w1_field_0,
+                    alternate: p0_w1_field_1,
+                    ttl: p0_w1_field_2,
+                    priority: p0_w1_field_3,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::annotated_priority(
+                __prebindgen_argument_0,
+            );
+            let (_, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2: i32 = match &(ret_w1) {
+                    perftest_flat::Priority::Low => 0i32,
+                    perftest_flat::Priority::Normal => 1i32,
+                    perftest_flat::Priority::High => 2i32,
+                };
+                let ret_w0_values = (ret_w2,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (-1,), None)
+            };
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    i: ret_w0_value0,
+                })
+                    .i
+            };
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1annotated_1payload_1value_153ebc4b00fdd19a0<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w2_f0_f0: i64,
+    p0_w2_f0_f1: i32,
+    p0_w2_f0_f2: f64,
+    p0_w2_f0_f3: u8,
+    p0_w2_f1_present: i32,
+    p0_w2_f1_some_f0: i64,
+    p0_w2_f1_some_f1: i32,
+    p0_w2_f1_some_f2: f64,
+    p0_w2_f1_some_f3: u8,
+    p0_w2_f2_present: i32,
+    p0_w2_f2_some: i64,
+    p0_w2_f3_some: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> f64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: f64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w3: Option<perftest_flat::Annotated> = None;
+            {
+                let p0_w1_f0_f0: i64 = ::core::convert::Into::into(p0_w2_f0_f0);
+                let p0_w1_f0_field_0 = p0_w1_f0_f0;
+                let p0_w1_f0_f1: i32 = ::core::convert::Into::into(p0_w2_f0_f1);
+                let p0_w1_f0_field_1 = p0_w1_f0_f1;
+                let p0_w1_f0_f2: f64 = ::core::convert::Into::into(p0_w2_f0_f2);
+                let p0_w1_f0_field_2 = p0_w1_f0_f2;
+                let p0_w1_f0_f3: bool = ::core::convert::Into::into(p0_w2_f0_f3 != 0);
+                let p0_w1_f0_field_3 = p0_w1_f0_f3;
+                let p0_w1_f0: perftest_flat::Payload = perftest_flat::Payload {
+                    id: p0_w1_f0_field_0,
+                    seq: p0_w1_f0_field_1,
+                    value: p0_w1_f0_field_2,
+                    flag: p0_w1_f0_field_3,
+                };
+                let p0_w1_field_0 = p0_w1_f0;
+                if p0_w2_f1_present != 0 && p0_w2_f1_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f1 = if p0_w2_f1_present == 1i32 {
+                    {
+                        let p0_w1_f1_some_f0: i64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f0,
+                        );
+                        let p0_w1_f1_some_field_0 = p0_w1_f1_some_f0;
+                        let p0_w1_f1_some_f1: i32 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f1,
+                        );
+                        let p0_w1_f1_some_field_1 = p0_w1_f1_some_f1;
+                        let p0_w1_f1_some_f2: f64 = ::core::convert::Into::into(
+                            p0_w2_f1_some_f2,
+                        );
+                        let p0_w1_f1_some_field_2 = p0_w1_f1_some_f2;
+                        let p0_w1_f1_some_f3: bool = ::core::convert::Into::into(
+                            p0_w2_f1_some_f3 != 0,
+                        );
+                        let p0_w1_f1_some_field_3 = p0_w1_f1_some_f3;
+                        let p0_w1_f1_some: perftest_flat::Payload = perftest_flat::Payload {
+                            id: p0_w1_f1_some_field_0,
+                            seq: p0_w1_f1_some_field_1,
+                            value: p0_w1_f1_some_field_2,
+                            flag: p0_w1_f1_some_field_3,
+                        };
+                        let p0_w1_f1_payload = p0_w1_f1_some;
+                        Some(p0_w1_f1_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_1 = p0_w1_f1;
+                if p0_w2_f2_present != 0 && p0_w2_f2_present != 1 {
+                    return Err("invalid option presence".into());
+                }
+                let p0_w1_f2 = if p0_w2_f2_present == 1i32 {
+                    {
+                        let p0_w1_f2_some: i64 = ::core::convert::Into::into(
+                            p0_w2_f2_some,
+                        );
+                        let p0_w1_f2_payload = p0_w1_f2_some;
+                        Some(p0_w1_f2_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_2 = p0_w1_f2;
+                let p0_w2_f3_present: i32 = i32::from(p0_w2_f3_some != -1);
+                let p0_w1_f3 = if p0_w2_f3_present == 1i32 {
+                    {
+                        let p0_w1_f3_some = match p0_w2_f3_some {
+                            0i32 => perftest_flat::Priority::Low,
+                            1i32 => perftest_flat::Priority::Normal,
+                            2i32 => perftest_flat::Priority::High,
+                            _ => return Err("invalid enum discriminant".into()),
+                        };
+                        let p0_w1_f3_payload = p0_w1_f3_some;
+                        Some(p0_w1_f3_payload)
+                    }
+                } else {
+                    None
+                };
+                let p0_w1_field_3 = p0_w1_f3;
+                let p0_w1: perftest_flat::Annotated = perftest_flat::Annotated {
+                    payload: p0_w1_field_0,
+                    alternate: p0_w1_field_1,
+                    ttl: p0_w1_field_2,
+                    priority: p0_w1_field_3,
+                };
+                let p0_w3_owned = p0_w1;
+                p0_w3 = Some(p0_w3_owned);
+            };
+            let __prebindgen_argument_0 = p0_w3.as_ref().expect("active temporary");
+            let source_value = perftest_flat::annotated_payload_value(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    d: ret_w0,
+                })
+                    .d
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1report_1each_1f2ccfcfe6a16e55d<
     'local,
 >(
@@ -140029,6 +141042,10 @@ const _: () = {
                         the necessary features."
     );
 };
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Annotated > () != 0,
+    "flat object `Annotated` must have nonzero size"
+);
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::ApiRecord > () != 0,
     "flat object `ApiRecord` must have nonzero size"

@@ -1080,65 +1080,45 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 // Option<enum> fields.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A [`Payload`] with optional delivery metadata. As a `data_class` it
-// /// exercises the shapes flat `Payload` cannot: a **nested** data-class field
-// /// (`payload`, recursive `fromParts` on output / recursive leaf decode on
-// /// input) and `Option<primitive>` / `Option<enum>` **fields** (each crossing
-// /// as a decoupled `(present, value)` leaf pair).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Annotated {
-//     pub payload: Payload,
-//     pub alternate: Option<Payload>,
-//     pub ttl: Option<i64>,
-//     pub priority: Option<Priority>,
-// }
+/// A required payload with an independent alternate, TTL and priority.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Annotated {
+    pub payload: Payload,
+    pub alternate: Option<Payload>,
+    pub ttl: Option<i64>,
+    pub priority: Option<Priority>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Assemble an [`Annotated`] (nested data-class **output** + bare
-// /// `Option<scalar>` / `Option<enum>` inputs).
-// #[prebindgen]
-// pub fn annotated_new(payload: Payload, ttl: Option<i64>, priority: Option<Priority>) -> Annotated {
-//     Annotated {
-//         payload,
-//         alternate: None,
-//         ttl,
-//         priority,
-//     }
-// }
+#[prebindgen]
+pub fn annotated_new(payload: Payload, ttl: Option<i64>, priority: Option<Priority>) -> Annotated {
+    Annotated {
+        payload,
+        alternate: None,
+        ttl,
+        priority,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The optional nested payload's value. Its `Option<data_class>` input leaves
-// /// are guarded by one presence bit and recursively reconstructed only when
-// /// present.
-// #[prebindgen]
-// pub fn annotated_alternate_value(a: &Annotated) -> Option<f64> {
-//     a.alternate.as_ref().map(|payload| payload.value)
-// }
+#[prebindgen]
+pub fn annotated_alternate_value(a: &Annotated) -> Option<f64> {
+    a.alternate.as_ref().map(|payload| payload.value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The metadata TTL (`Option<prim>` field read back through a data-class
-// /// **input**).
-// #[prebindgen]
-// pub fn annotated_ttl(a: &Annotated) -> Option<i64> {
-//     a.ttl
-// }
+#[prebindgen]
+pub fn annotated_ttl(a: &Annotated) -> Option<i64> {
+    a.ttl
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The metadata priority (`Option<enum>` **return**).
-// #[prebindgen]
-// pub fn annotated_priority(a: &Annotated) -> Option<Priority> {
-//     a.priority
-// }
+#[prebindgen]
+pub fn annotated_priority(a: &Annotated) -> Option<Priority> {
+    a.priority
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The nested payload's `value` (proves the nested field survived the
-// /// input decode).
-// #[prebindgen]
-// pub fn annotated_payload_value(a: &Annotated) -> f64 {
-//     a.payload.value
-// }
+#[prebindgen]
+pub fn annotated_payload_value(a: &Annotated) -> f64 {
+    a.payload.value
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CacheConfig / RepliesConfig — a non-null enum field reached through an outer
