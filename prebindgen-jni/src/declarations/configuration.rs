@@ -293,7 +293,7 @@ macro_rules! impl_jni_output_helpers {
             fn getter(name: impl Into<String>, output: Self) -> Self {
                 Self::Unary {
                     operation: JniOutputUnary::Getter {
-                        function: name.into(),
+                        function: name.into().into(),
                     },
                     child: Box::new(output),
                 }

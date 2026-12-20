@@ -31,10 +31,10 @@ pub(crate) fn install(
 ) -> Result<()> {
     let source = decl.name.clone();
     let mode = decl.callback_return.take();
-    let base = source.clone();
+    let base = flat.function(&source)?.name.to_string();
     let mut metadata = metadata.unwrap_or_else(|| JniFunction {
         package: flat.metadata.package.clone(),
-        name: decl.foreign.clone().unwrap_or_else(|| camel(&source)),
+        name: decl.foreign.clone().unwrap_or_else(|| camel(&base)),
         order: 0,
         ..Default::default()
     });

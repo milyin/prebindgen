@@ -1183,7 +1183,7 @@ impl JniSourceResolver {
                 let output = Box::new(prebindgen_declarations::resolve_getter(
                     flat,
                     ty,
-                    function,
+                    function.key(),
                     matches!(
                         tree,
                         OutputNode::Unary {
@@ -1204,14 +1204,14 @@ impl JniSourceResolver {
                     ) {
                         OutputNode::Unary {
                             operation: JniOutputUnary::Into {
-                                function: function.clone(),
+                                function: function.key().to_owned(),
                             },
                             child: output,
                         }
                     } else {
                         OutputNode::Unary {
                             operation: JniOutputUnary::Getter {
-                                function: function.clone(),
+                                function: function.key().to_owned(),
                             },
                             child: output,
                         }

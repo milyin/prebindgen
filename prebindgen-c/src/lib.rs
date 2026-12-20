@@ -1540,26 +1540,27 @@ impl Cbindgen {
             (None, data) => data,
         };
         let mut layout_sources = self.layout_sources;
+        let mut references = crate::declarations::source_items(
+            &self.inputs,
+            &self.outputs,
+            &self.error_mappers,
+            &self.functions,
+        );
         let mut flat = match (self.flat, self.sources.is_empty()) {
             (Some(flat), true) => flat,
             (None, false) => {
                 let sources = self.sources.load(Some(&target))?;
+                references
+                    .names
+                    .extend(self.conversions.iter().flat_map(|c| c.functions()));
+                references.names.extend(
+                    self.owned
+                        .iter()
+                        .filter_map(|(_, _, _, empty)| empty.clone()),
+                );
                 let flat = Flat::parse_selected_with_constants(
                     sources.iter().flat_map(prebindgen::Source::items_all),
-                    &crate::declarations::source_items(
-                        &self.inputs,
-                        &self.outputs,
-                        &self.error_mappers,
-                        &self.functions,
-                    )
-                    .into_iter()
-                    .chain(self.conversions.iter().flat_map(|c| c.functions()))
-                    .chain(
-                        self.owned
-                            .iter()
-                            .filter_map(|(_, _, _, empty)| empty.clone()),
-                    )
-                    .collect::<Vec<_>>(),
+                    &references.names,
                     &self
                         .pointers
                         .iter()
@@ -1570,6 +1571,7 @@ impl Cbindgen {
                         .chain(self.conversions.iter().flat_map(|c| {
                             std::iter::once(c.ty.clone()).chain(c.representation_types())
                         }))
+                        .chain(references.getter_types())
                         .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
                         .chain(self.owned.iter().map(|(_, ty, _, _)| ty.clone()))
                         .collect::<Vec<_>>(),
@@ -1580,6 +1582,7 @@ impl Cbindgen {
             }
             _ => return Err("choose one input: capture directories or a flat model".into()),
         };
+        references.prepare_getters(&mut flat)?;
         flat.metadata.prefix = self.prefix;
         flat.metadata.naming = self.naming;
         flat.metadata.target = Some((target.clone(), pointer_width, target_info.to_cfg_tokens()));

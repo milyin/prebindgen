@@ -102,8 +102,9 @@ pub fn expand_return(ty: Type) -> DeclJniExpandReturn {
         |function| {
             prebindgen_declarations::getter_view(
                 function,
-                |name, result| {
-                    JniOutputConfig::getter(name, result.unwrap_or_else(JniOutputConfig::auto))
+                |function, result| JniOutputConfig::Unary {
+                    operation: JniOutputUnary::Getter { function },
+                    child: Box::new(result.unwrap_or_else(JniOutputConfig::auto)),
                 },
                 |name, child| JniOutputConfig::Unary {
                     operation: JniOutputUnary::Named { name },

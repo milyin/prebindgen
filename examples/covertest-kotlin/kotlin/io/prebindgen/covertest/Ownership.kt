@@ -1,5 +1,6 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.storage.storageNew
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicReference
 
@@ -8,7 +9,56 @@ private fun rejected(action: () -> Unit) {
     error("expected input rejection")
 }
 
+private fun checkLiveStorageWrites() {
+    val a = storageWithPayload(41, 0, 0.0, false)
+    val b = storageWithPayload(42, 0, 0.0, false)
+    val c = storageNew()
+    val iterations = 2_000
+    val start = CountDownLatch(4)
+    val failure = AtomicReference<Throwable?>()
+    fun worker(body: (Int) -> Unit) = Thread {
+        try {
+            start.countDown()
+            start.await()
+            repeat(iterations, body)
+        } catch (e: Throwable) {
+            failure.compareAndSet(null, e)
+        }
+    }.apply { isDaemon = true }
+
+    val workers = listOf(
+        worker { storagePutByTake(c, it + 1L, 0, 0.0, false) },
+        worker { check(storageTotalLen(a, b, c) in 2L..3L) },
+        worker { check(storageTotalLen(c, b, a) in 2L..3L) },
+        worker {
+            // All three borrows must see the same batch, including on the first put.
+            val total = storageTotalLen(c, c, c)
+            check(total == 0L || total == 3L) { "inconsistent repeated Storage length: $total" }
+        },
+    )
+    try {
+        // Check both endpoints even if the writer runs before every reader.
+        check(storageTotalLen(a, b, c) == 2L && storageTotalLen(c, b, a) == 2L)
+        check(storageTotalLen(c, c, c) == 0L)
+        workers.forEach { it.start() }
+        workers.forEach { it.join(10_000) }
+        check(workers.none { it.isAlive }) { "live Storage read/write deadlock" }
+        failure.get()?.let { throw it }
+
+        check(storageLen(c) == 1L && storageContains(c, iterations.toLong()))
+        check(storageContains(a, 41) && storageContains(b, 42))
+        check(storageTotalLen(a, b, c) == 3L && storageTotalLen(c, b, a) == 3L)
+        check(storageTotalLen(c, c, c) == 3L)
+    } finally {
+        // Closing also takes the monitors, so never block cleanup on a deadlocked worker.
+        if (workers.none { it.isAlive }) {
+            a.close(); b.close(); c.close()
+        }
+    }
+}
+
 fun checkOwnership() {
+    checkLiveStorageWrites()
     val invalidReport = reportNew(1, 2.0, "original") { _, _, _, _, handle -> handle }
     rejectNullPrecondition { reportRelabel(invalidReport, invalidJavaNull()) { _, _, _, _, handle -> handle.close() } }
     check(!invalidReport.isClosed)
@@ -21,7 +71,7 @@ fun checkOwnership() {
     report.close()
     val a = storageWithPayload(42, 1, 2.5, false)
     val b = storageWithPayload(7, 2, 4.0, true)
-    val c = io.prebindgen.covertest.storage.storageNew()
+    val c = storageNew()
     check(storageLen(a) == 1L && storageContains(a, 42))
     storagePutByTake(c, 9, 3, 1.5, false)
     check(storageContains(c, 9) && !c.isClosed)

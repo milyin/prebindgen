@@ -168,6 +168,85 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+## Kotlin — construct and borrow a Summary
+
+Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the
+binding crate. In the [JNI builder](../examples/covertest-kotlin/build.rs),
+use `fun!(crate::summary_mean).sig(sig!((s: &Summary) -> f64))` as a method.
+The same syntax works for package functions and companion factories.
+The signature can use captured type names such as `Summary`. The generator
+resolves them during preparation and rustc checks the actual function path
+and signature when compiling the binding crate. The member naming hook gets
+the camel-cased final path segment, such as `summaryMean`.
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1194-L1223)
+used `Summary.fromMean` and passed a shared error handler. Import
+`SummaryValue` and `describeSummary` from `io.prebindgen.covertest.analytics`.
+The trailing lambda handles the factory's Rust `String` error. Binding failures
+use the default throwing handler unless you pass `onBindingError`.
+
+```kotlin
+SummaryValue.fromMean(4L, 2.5) { error(it) }.use { summary ->
+    check(summary.count() == 4L && summary.total() == 10.0)
+    check(describeSummary(0, 2L, 8.0, null, false) == "2/8")
+    check(describeSummary(1, 0L, 0.0, summary, true) == "summary of 4 payloads totalling 10")
+    check(summary.mean() == 2.5)
+}
+```
+
+The factory uses `.field_self()` to return an owner. For `describeSummary`,
+declare the two alternatives on `&Summary` explicitly. Selector 0 reconstructs
+a temporary from count and total. Selector 1 borrows the live owner and ignores
+those two primitive arguments, which now require values even when inactive.
+The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
+also recovers from a negative count and checks the handle after `use` closes it.
+
+## Kotlin — keep a Summary only for nonempty storage
+
+The [0.5.1 probe](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1162-L1193)
+now uses the captured `storage_summary` with a per-function projection. Keep
+the predicate in the binding crate. After the captured count and total fields,
+add this getter to `expand_return!(Summary)`.
+
+```rust
+.field(
+    fun!(crate::summary_if_nonempty)
+        .sig(sig!((s: &Summary) -> Option<&Summary>))
+        .expand_return(expand_return!(Summary).field_self_cloned())
+        .name("handle"),
+)
+```
+
+The override replaces the usual count and total projection for this field
+alone. On `None`, the native wrapper skips both the clone and the owner
+allocation. On `Some`, it clones the borrowed value while the temporary
+Summary is alive. Kotlin receives an independent `SummaryValue?`.
+
+Import `storageSummaryProbe` from `io.prebindgen.covertest.analytics`.
+The default handler throws on a binding failure. For example, given an open
+`storage` that this caller owns, the copy can outlive it.
+
+```kotlin
+val snapshot = storage.use { source ->
+    storageSummaryProbe(source) { count, total, handle ->
+        Triple(count, total, handle)
+    }
+}
+snapshot.third.use { owner ->
+    if (owner == null) {
+        check(snapshot.first == 0L && snapshot.second == 0.0)
+    } else {
+        check(owner.count() == snapshot.first && owner.total() == snapshot.second)
+    }
+}
+```
+
+After a successful builder call, the caller must close the delivered handle
+even if it only uses the two numbers. If the builder throws, the generated
+wrapper closes the handle and rethrows the original exception. The
+[client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/ConditionalSummary.kt)
+checks rollback, retry and repeated close.
+
 ## Kotlin — close nested handles
 
 In the [0.5.1 client](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L637-L681),
@@ -240,6 +319,21 @@ rethrows the same exception. A throwing `ledgerEach` callback must still
 release its outcomes because JNI reports and clears the exception and
 delivery continues.
 
+## Kotlin — pass a nullable Holder
+
+The [0.5.1 call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1658-L1666)
+still takes a `Holder?`. The default record input rejects handle fields.
+In the [covertest builder](../examples/covertest-kotlin/build.rs), wrap
+`variant_record` in `optional` for `h` and select `variant_self()` only for
+`Holder.summary`. This passes the existing `SummaryValue` by value while
+other Summary inputs keep their constructor and handle alternatives.
+
+`holderTagOr(null, -9L)` returns the fallback without reading a handle.
+For a present holder, scope the handle with `use` as in
+[InputContracts.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/InputContracts.kt).
+A successful call consumes it. Passing the same holder again invokes
+`onError`. Supply a fresh handle for the next call.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.
@@ -248,6 +342,16 @@ For [Rust Result returns](../README.md#result-returns), distinguish Kotlin
 `onError` (domain error) from `onBindingError` (binding failure). In C, check
 the generated success indicator and error output. For consuming `Result`
 calls, the ownership count tells you which inputs Rust took even on failure.
+
+For concurrent `storageTotalLen` calls, remove the 0.5.1 check for
+`"closed native handle"`. A stale owner can fail native pointer validation,
+or Kotlin can reject it before JNI when it shares an address with the owner
+returned by `take()`. Both paths call `onError`. Treat the message as a
+diagnostic. For example, `storageTotalLen(a, b, c) { -1L }` reserves a
+negative result for any binding failure. It does not identify the cause.
+Use the owner returned by `take()` for subsequent reads and
+close it when finished. The [concurrent covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/StorageRaces.kt)
+checks both paths and reuse of the live owners.
 
 ## Run both checks
 

@@ -247,6 +247,7 @@ pub enum JniOutputUnary<
     TypeScope = Infallible,
     SequenceSelection = Infallible,
     ErrorSelection = Infallible,
+    Accessor = String,
 > {
     /// Apply the child conversion at this source type, including nested occurrences.
     ConfigForType {
@@ -292,13 +293,13 @@ pub enum JniOutputUnary<
     Optional,
     /// Call a consuming source accessor and convert its result.
     Into {
-        /// Unqualified source function name.
-        function: String,
+        /// Accessor declaration or resolved Flat key.
+        function: Accessor,
     },
     /// Observe through a source getter and convert its result.
     Getter {
-        /// Unqualified source function name.
-        function: String,
+        /// Accessor declaration or resolved Flat key.
+        function: Accessor,
     },
 }
 /// Multiple-child output operations.
@@ -885,7 +886,8 @@ impl From<JniOutputLeafOp> for JniOutputConfigLeafOp {
     }
 }
 /// Configuration specialization of [`JniOutputUnary`].
-pub type JniOutputConfigUnary = JniOutputUnary<Box<syn::Type>, bool, Option<String>>;
+pub type JniOutputConfigUnary =
+    JniOutputUnary<Box<syn::Type>, bool, Option<String>, prebindgen_declarations::DeclGetter>;
 impl From<JniOutputUnary> for JniOutputConfigUnary {
     fn from(operation: JniOutputUnary) -> Self {
         match operation {
@@ -898,8 +900,12 @@ impl From<JniOutputUnary> for JniOutputConfigUnary {
             JniOutputUnary::Sequence { delivery, mode } => Self::Sequence { delivery, mode },
             JniOutputUnary::ConfigResult { error: never } => match never {},
             JniOutputUnary::Optional => Self::Optional,
-            JniOutputUnary::Into { function } => Self::Into { function },
-            JniOutputUnary::Getter { function } => Self::Getter { function },
+            JniOutputUnary::Into { function } => Self::Into {
+                function: function.into(),
+            },
+            JniOutputUnary::Getter { function } => Self::Getter {
+                function: function.into(),
+            },
         }
     }
 }

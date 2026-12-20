@@ -79,6 +79,17 @@ for helper in ["summary_total_opt", "summary_prefer"]:
     if f"cov_helpers::{helper}(" not in kotlin_rust:
         raise RuntimeError(f"covertest-kotlin missing call to cov_helpers::{helper}")
 
+# The Kotlin clone counter checks the live calls. Check the actual owner allocation
+# too, including the absence of a transfer action on the empty path.
+probe = next((body for body in kotlin_rust.split("\n}") if "crate::summary_if_nonempty(" in body), "")
+before, _, branch = probe.partition("if let Some(")
+present, _, absent = branch.partition("} else {")
+if ("perftest_flat::storage_summary(" not in before
+        or probe.count("Box::new(") != 1 or "Box::new(" not in present
+        or "Clone::clone(" not in present or "Box::into_raw(" not in present
+        or "std::ptr::null_mut()" not in absent or "None" not in absent.partition("};")[0]):
+    raise RuntimeError("storageSummaryProbe must allocate and transfer only a present Summary")
+
 # This independent workspace is outside the root build and has its own dependencies.
 adapter = ROOT / "examples/adapter-minimal"
 subprocess.run(["cargo", "fetch"], cwd=adapter, check=True)

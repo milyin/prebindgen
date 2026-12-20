@@ -256,6 +256,38 @@ onError.run(returnCapture.d0 as String) }
     } finally { returnCapture.release() }
 }
 
+public fun storageTryFromStamp(s: io.prebindgen.covertest.model.Stamp, tag: ByteArray, onBindingError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.Storage> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, onError: io.prebindgen.covertest.errors.StampErrorHandler<io.prebindgen.covertest.Storage>): io.prebindgen.covertest.Storage = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorString_Long2_fc8cbb43266d2684.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { s.secs } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { s.nanos } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { tag } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_storage_try_from_stamp_fbc1732df46cabfd(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onBindingError.run(failure.message) }
+    if (returnCapture.status == 2) { if (returnCapture.discardSuccess) { val failure = IllegalArgumentException(returnCapture.message);         var output0: io.prebindgen.covertest.Storage? = null
+             try { val owner = output0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Storage_9651261943550368(nativeResult) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+        return@run onBindingError.run(returnCapture.message) }
+    if (returnCapture.status == 3) return@run run {         var outputg1_0: io.prebindgen.covertest.errors.StampError? = null
+
+var cleanupFailure: Throwable? = null
+var callbackFailed = false
+try {
+            outputg1_0 = io.prebindgen.covertest.errors.StampError(returnCapture.d1)
+
+onError.run(returnCapture.d0 as String, requireNotNull(outputg1_0))
+} catch (failure: Throwable) { callbackFailed = true; cleanupFailure = failure; throw failure } finally {
+            try { val owner = outputg1_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_StampError_4edd1235a2f3e04c(returnCapture.d1) } catch (cleanup: Throwable) { if (cleanupFailure == null) cleanupFailure = cleanup else if (cleanupFailure !== cleanup) cleanupFailure!!.addSuppressed(cleanup) }
+
+if (!callbackFailed) cleanupFailure?.let { throw it }
+} }
+            var output0: io.prebindgen.covertest.Storage? = null
+        try {
+            output0 = io.prebindgen.covertest.Storage(nativeResult)
+            requireNotNull(output0)
+        } catch (failure: Throwable) {
+            try { val owner = output0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Storage_9651261943550368(nativeResult) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            throw failure
+        }
+    } finally { returnCapture.release() }
+}
+
 public fun resultErrorDrops(onError: io.prebindgen.covertest.JniErrorHandler<ULong> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): ULong = run {
     val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
