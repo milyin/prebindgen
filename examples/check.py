@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
+subprocess.run([sys.executable, "-B", "docs/test_migration.py"], check=True)
 metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--offline", "--no-deps", "--format-version=1"]))
 ids = {p["id"]: p["name"] for p in metadata["packages"]}
 build = Path(metadata["target_directory"]) / "boundary-tests"
