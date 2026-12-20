@@ -61,8 +61,9 @@ pub fn expand_return(ty: Type) -> DeclCExpandReturn {
         |function| {
             prebindgen_declarations::getter_view(
                 function,
-                |name, result| {
-                    COutputConfig::getter(name, result.unwrap_or_else(COutputConfig::auto))
+                |function, result| COutputConfig::Unary {
+                    operation: COutputUnary::Getter { function },
+                    child: Box::new(result.unwrap_or_else(COutputConfig::auto)),
                 },
                 |name, child| COutputConfig::Unary {
                     operation: COutputUnary::Named { name },

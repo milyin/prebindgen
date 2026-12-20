@@ -264,7 +264,7 @@ macro_rules! impl_c_output_helpers {
             fn getter(name: impl Into<String>, output: Self) -> Self {
                 Self::Unary {
                     operation: COutputUnary::Getter {
-                        function: name.into(),
+                        function: name.into().into(),
                     },
                     child: Box::new(output),
                 }

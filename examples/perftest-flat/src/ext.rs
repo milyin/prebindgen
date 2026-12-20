@@ -33,48 +33,33 @@ pub type Duration = std::time::Duration;
 // each has a **name** every signature can resolve against without declaring
 // its fields a boundary surface. See `lib.rs`'s `handles` for the same shape.
 mod handles {
-    use super::Stamp;
-    // Disabled: unsupported by the current binding subset
-    // use super::{Lookup, Reading, Stamp, Storage};
+    use super::{Lookup, Reading};
 
-    #[derive(Clone)]
     pub struct Summary {
+        pub(super) drop_probe: Option<crate::GcResource>,
         pub(super) count: i64,
         pub(super) total: f64,
     }
 
-    #[derive(Default)]
     pub struct Archive {
         pub(super) latest: Option<Summary>,
-        // Unsupported: sum-valued archive fields.
-        // pub(super) reading: Reading,
-        // pub(super) fallback: Option<Reading>,
+        pub(super) reading: Reading,
+        pub(super) fallback: Option<Reading>,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct Ledger {
-    //         pub(super) filed: Option<Report>,
-    //         pub(super) archived: Option<i64>,
-    //     }
+    pub struct Ledger {
+        pub(super) filed: Option<Report>,
+        pub(super) archived: Option<i64>,
+    }
 
-    #[derive(Clone)]
     pub struct Report {
-        pub(super) summary: Summary,
-        // Unsupported field/value:         pub(super) taken: Option<Stamp>,
-        pub(super) origin: Stamp,
-        // Unsupported field/value:         pub(super) outcome: Lookup,
-        pub(super) label: String,
+        pub(super) fields: super::ReportFields,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // /// The `Option<sum>` value-form field (#220), kept apart from [`Report`]
-    //     /// on purpose: `Report` is embedded twice in [`Ledger`], so a field there
-    //     /// would add three positional slots to `report_each` and six to
-    //     /// `ledger_each` and bury the shape under signature churn.
-    //     pub struct Probe {
-    //         pub(super) seq: i64,
-    //         pub(super) outcome: Option<Lookup>,
-    //     }
+    pub struct Probe {
+        pub(super) seq: i64,
+        pub(super) outcome: Option<Lookup>,
+    }
 
     pub struct Span {
         pub(super) required: super::Duration,
@@ -101,7 +86,7 @@ mod handles {
 
 use prebindgen_proc_macro::prebindgen;
 
-use crate::{Payload, Storage};
+use crate::{GcResource, Payload, Storage};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Priority — a primitive-repr enum (→ Kotlin `enum class`, jint wire).
@@ -152,34 +137,21 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 // Reading — a data-carrying enum, i.e. a sum type (→ Kotlin `sealed interface`).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A sensor reading: exactly **one** of these alternatives is live, and it
-// /// carries that alternative's payload. Written as plain Rust — the "exactly
-// /// one of" invariant is in the type, not in a doc comment on a struct of
-// /// optional fields.
-// ///
-// /// All four variant shapes a sum can take are here: a payload-less variant, a
-// /// single-payload tuple variant, a multi-field named variant, and a tuple
-// /// variant whose payloads include a declared `enum_class`. The binding maps it
-// /// to a Kotlin `sealed interface` with the variants nested inside
-// /// (`lang::JniGenBuilder` `sealed_class!`).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub enum Reading {
-//     /// No reading — the empty payload group; only the tag is live.
-//     Missing,
-//     /// An exact value (single-payload tuple variant).
-//     Exact(i64),
-//     /// A bounded interval (multi-field named variant).
-//     Range { low: i64, high: i64 },
-//     /// A described reading: a `String` beside a declared `enum_class` payload.
-//     Labeled(String, Priority),
-//     /// A variant whose name collides with the Kotlin **companion object** the
-//     /// binding emits to hold `fromParts`. The source crate keeps the name it
-//     /// wants: `Companion` is not reserved by Kotlin, it is the generator's own
-//     /// default, so the generator renames *its* companion instead.
-//     Companion(i64),
-// }
+/// A sensor reading exposed as a Kotlin sealed interface.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reading {
+    /// No reading — the empty payload group; only the tag is live.
+    Missing,
+    /// An exact value (single-payload tuple variant).
+    Exact(i64),
+    /// A bounded interval (multi-field named variant).
+    Range { low: i64, high: i64 },
+    /// A described reading: a `String` beside a declared `enum_class` payload.
+    Labeled(String, Priority),
+    /// Exercise a variant named like Kotlin's default companion object.
+    Companion(i64),
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A data class carrying a **sum** as a field — the position where "exactly one
@@ -201,18 +173,16 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 //     pub note: String,
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// The `Reading` alternative selected by `which` (declaration order, so it is
-// /// the same numbering as the generated tag).
-// fn reading_for(which: i32) -> Reading {
-//     match which {
-//         0 => Reading::Missing,
-//         1 => Reading::Exact(42),
-//         2 => Reading::Range { low: 1, high: 9 },
-//         3 => Reading::Labeled("warm".to_string(), Priority::High),
-//         _ => Reading::Companion(5),
-//     }
-// }
+/// Select a reading by variant index.
+fn reading_for(which: i32) -> Reading {
+    match which {
+        0 => Reading::Missing,
+        1 => Reading::Exact(42),
+        2 => Reading::Range { low: 1, high: 9 },
+        3 => Reading::Labeled("warm".to_string(), Priority::High),
+        _ => Reading::Companion(5),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Build an [`Observation`] carrying the selected alternative, optionally with
@@ -306,108 +276,65 @@ pub fn tagged_rank(t: Tagged) -> i32 {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A sum whose alternatives are a **payload-less** variant and one carrying an
-// /// opaque **handle** — the shape a real lookup/reply result takes, and the one
-// /// that proves a tag-gated group can own a native resource: the live group
-// /// hands over a fresh handle, the inert group's slot stays a null pointer that
-// /// is never wrapped.
-// #[prebindgen]
-// #[derive(Clone)]
-// pub enum Lookup {
-//     /// Nothing matched — only the tag is live.
-//     Absent,
-//     /// What matched, as a handle the caller owns (and must close).
-//     Found(Summary),
-//     /// Why the lookup could not run — a `String` beside the handle group, so an
-//     /// inert object slot is exercised alongside an inert primitive one.
-//     Failed(String),
-// }
+/// A completed lookup. Only a match carries a handle the caller must close.
+#[prebindgen]
+#[derive(Clone)]
+pub enum Lookup {
+    Absent,
+    Found(Summary),
+    Failed(String),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Lookup`]: `count < 0` is a failure, `count == 0` is absent,
-// /// anything else is found.
-// #[prebindgen]
-// pub fn lookup_of(count: i64, total: f64) -> Lookup {
-//     match count {
-//         c if c < 0 => Lookup::Failed("negative count".to_string()),
-//         0 => Lookup::Absent,
-//         c => Lookup::Found(summary_new(c, total)),
-//     }
-// }
+#[prebindgen]
+pub fn lookup_of(count: i64, total: f64) -> Lookup {
+    match count {
+        c if c < 0 => Lookup::Failed("negative count".to_string()),
+        0 => Lookup::Absent,
+        c => Lookup::Found(summary_new(c, total)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A handle-carrying sum as a **callback argument** — the same `Lookup` that
-// /// [`lookup_of`] returns, arriving through `impl Fn` instead. Alternatives are
-// /// delivered in `count` order starting at `-1`, so `n >= 3` covers all three:
-// /// `Failed` (`i = 0`), `Absent` (`i = 1`), then `Found` with an increasing
-// /// count. A live group hands a native resource to the callback while the inert
-// /// groups' slots stay defaulted. The proxy closes the reassembled value after
-// /// `run` returns — close-unless-taken, exactly as for a handle passed directly
-// /// to a callback (#218), so a body that means to outlive the call must `take()`
-// /// the payload.
-// #[prebindgen]
-// pub fn lookup_each(n: i64, total: f64, sink: impl Fn(Lookup) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(lookup_of(i - 1, total));
-//     }
-// }
+/// Deliver counts starting at -1. The Kotlin callback must take a Summary
+/// to keep it beyond the current invocation.
+#[prebindgen]
+pub fn lookup_each(n: i64, total: f64, sink: impl Fn(Lookup) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(lookup_of(i - 1, total));
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The **third** position a handle can be reached through: a `data_class` field
-// /// whose type is a handle-carrying sum. `Holder` covers the plain-handle field
-// /// beside it, and the point of this one is that the two behave alike — the
-// /// container is `AutoCloseable` and its `close()` cascades either way, because
-// /// the field's type is an implementation detail and must not decide who frees
-// /// the handle (#218).
-// #[prebindgen]
-// pub struct Verdict {
-//     pub id: i64,
-//     /// One alternative carries a `Summary` handle; closing the `Verdict`
-//     /// closes it, through `Lookup`'s own `close()`.
-//     pub outcome: Lookup,
-// }
+/// Kotlin callers close the outcome, which owns a Summary only for Found.
+#[prebindgen]
+pub struct Verdict {
+    pub id: i64,
+    pub outcome: Lookup,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Verdict`] whose outcome comes from [`lookup_of`].
-// #[prebindgen]
-// pub fn verdict_new(id: i64, count: i64, total: f64) -> Verdict {
-//     Verdict {
-//         id,
-//         outcome: lookup_of(count, total),
-//     }
-// }
+#[prebindgen]
+pub fn verdict_new(id: i64, count: i64, total: f64) -> Verdict {
+    Verdict {
+        id,
+        outcome: lookup_of(count, total),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The **fourth** position, and the last row of the same table: a `data_class`
-// /// field whose type is another `data_class` that carries the handle. Nothing
-// /// here is a handle and nothing here is a sum — `Dossier` only *reaches* one,
-// /// two levels down, and must still close it (#218).
-// ///
-// /// The cascade this emits is one line, `holder.close()`, which is correct only
-// /// because [`Holder`] was independently rendered `AutoCloseable` by its own
-// /// pass. An emission test cannot tell: it never compiles the inner class. This
-// /// one is exercised from the JVM harness, where a `Dossier` that closed
-// /// nothing, or an inner class without a `close()` to call, does not build.
-// #[prebindgen]
-// pub struct Dossier {
-//     pub note: i64,
-//     /// A plain data class whose own field is the `Summary` handle.
-//     pub holder: Holder,
-// }
+/// Kotlin callers close the Summary inside the nested Holder.
+#[prebindgen]
+pub struct Dossier {
+    pub note: i64,
+    pub holder: Holder,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Dossier`] over a fresh [`Summary`] — the two-level container.
-// #[prebindgen]
-// pub fn dossier_new(note: i64, tag: i64, count: i64, total: f64) -> Dossier {
-//     Dossier {
-//         note,
-//         holder: Holder {
-//             tag,
-//             summary: Summary { count, total },
-//         },
-//     }
-// }
+#[prebindgen]
+pub fn dossier_new(note: i64, tag: i64, count: i64, total: f64) -> Dossier {
+    Dossier {
+        note,
+        holder: Holder {
+            tag,
+            summary: summary_new(count, total),
+        },
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Which alternative an [`Observation`]'s `reading` holds, by declaration
@@ -555,8 +482,7 @@ pub fn stamp_series(count: i64) -> Vec<Stamp> {
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Failure value for the fallible storage constructor. Never crosses as a
-/// value: the binding routes it through the explicitly selected message mapper.
+/// The label constructor maps this error to a message for its throwing default.
 #[prebindgen]
 pub type StorageError = handles::StorageError;
 
@@ -585,33 +511,29 @@ pub fn storage_try_with_label(label: &str) -> Result<Storage, StorageError> {
     })
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Build a storage stamped with `s`, **failing** on a non-positive `secs` (a
-// /// domain [`StorageError`]).
-// ///
-// /// `tag` is a fixed-size array purely so the two error channels stay separately
-// /// provable: a wrong-length array fails the input DECODE first — the binding
-// /// channel — while a well-formed but rejected `secs` fails in the domain
-// /// channel. It is the covertest exercise for issue #45's two-caller split: one
-// /// wrapper, both `onBindingError` and `onError` provable independently.
-// #[prebindgen]
-// pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StorageError> {
-//     let _ = tag;
-//     if s.secs <= 0 {
-//         return Err(StorageError {
-//             message: "stamp secs must be positive".to_string(),
-//         });
-//     }
-//     Ok(Storage {
-//         payloads: vec![Payload {
-//             id: s.secs,
-//             seq: 0,
-//             value: 0.0,
-//             flag: false,
-//             label: None,
-//         }],
-//     })
-// }
+/// Capture the same Rust error separately so the stamp handler can receive
+/// both its message and a scoped handle.
+#[prebindgen]
+pub type StampError = handles::StorageError;
+
+#[prebindgen]
+pub fn stamp_error_message(e: &StampError) -> &str {
+    &e.message
+}
+
+/// The binding must decode the two-byte tag before we validate the timestamp.
+#[prebindgen]
+pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StampError> {
+    let _ = tag;
+    if s.secs <= 0 {
+        return Err(StampError {
+            message: "stamp secs must be positive".to_string(),
+        });
+    }
+    Ok(Storage {
+        payloads: vec![crate::payload_new(s.secs, 0, 0.0, false)],
+    })
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Summary — an opaque handle whose fields decompose at the boundary.
@@ -627,11 +549,38 @@ pub fn storage_try_with_label(label: &str) -> Result<Storage, StorageError> {
 #[prebindgen]
 pub type Summary = handles::Summary;
 
+// Observe copies of the opaque value separately from computing a storage summary.
+static SUMMARY_CLONES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+impl Clone for handles::Summary {
+    fn clone(&self) -> Self {
+        SUMMARY_CLONES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        summary_new(self.count, self.total)
+    }
+}
+
+/// Number of Summary copies made by the coverage fixture.
+#[prebindgen]
+pub fn summary_clones() -> usize {
+    SUMMARY_CLONES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 // Construct a [`Summary`] from its parts (declared a **constructor** /
 // companion factory, and the build-from **variant** of the flatten-input).
 #[prebindgen]
 pub fn summary_new(count: i64, total: f64) -> Summary {
-    Summary { count, total }
+    Summary {
+        count,
+        total,
+        drop_probe: None,
+    }
+}
+
+/// Move a destruction probe into just this owner. Ordinary summaries and
+/// their clones do no counter work when dropped.
+#[prebindgen]
+pub fn summary_track_drop(s: &mut Summary, probe: GcResource) {
+    s.drop_probe = Some(probe);
 }
 
 // Number of payloads (flatten-output **field** / **accessor**).
@@ -671,21 +620,18 @@ pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
 /// flatten-output** turns it into `(count, total)` leaves).
 #[prebindgen]
 pub fn storage_summary(s: &Storage) -> Summary {
-    Summary {
-        count: s.payloads.len() as i64,
-        total: s.payloads.iter().map(|p| p.value).sum(),
-    }
+    summary_new(
+        s.payloads.len() as i64,
+        s.payloads.iter().map(|p| p.value).sum(),
+    )
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Whether `expected` matches the storage's live summary (takes a `Summary`
-// /// **parameter**; the binding's **default flatten-input** rebuilds it from
-// /// `(count, total)` or accepts a handle).
-// #[prebindgen]
-// pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Compare with the live storage using the default Summary input variants.
+#[prebindgen]
+pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
+    let live = storage_summary(s);
+    live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
+}
 
 /// Combine two summaries (#87 regression: BOTH parameters are splittable under
 /// the `Summary` flatten-input default AND the `Summary` return is delivered
@@ -693,10 +639,10 @@ pub fn storage_summary(s: &Storage) -> Summary {
 /// every split overload must re-declare it).
 #[prebindgen]
 pub fn summary_merge(primary: Summary, fallback: Summary) -> Summary {
-    Summary {
-        count: primary.count + fallback.count,
-        total: primary.total + fallback.total,
-    }
+    summary_new(
+        primary.count + fallback.count,
+        primary.total + fallback.total,
+    )
 }
 
 /// Like [`storage_summary`] but the binding keeps the result as a raw opaque
@@ -731,15 +677,12 @@ pub fn summary_total_raw(s: Summary) -> f64 {
 //     storage_summary(s)
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Set the storage's "expected" summary, accepting a `Summary` built via an
-// /// explicit per-fn **flatten-input-with** variant list. Returns whether it
-// /// matched the live summary before being consumed.
-// #[prebindgen]
-// pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Exercise the same comparison with an exclusive storage borrow and an
+/// explicit input expansion for `expected`. The stored payloads stay intact.
+#[prebindgen]
+pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
+    storage_matches_summary(s, expected)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Storage scalar members — accessor / method / constructor on the existing
@@ -1425,7 +1368,7 @@ pub fn unsigned_series() -> Vec<u64> {
 // }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Archive — a borrowed-opaque output (`Option<&Summary>` → cloned owned handle).
+// Archive — borrowed Summary and Reading results.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Holds the most recently stored [`Summary`]. Its accessor returns the summary
@@ -1435,16 +1378,15 @@ pub fn unsigned_series() -> Vec<u64> {
 #[prebindgen]
 pub type Archive = handles::Archive;
 
-// Disabled: unsupported by the current binding subset
-// impl Default for Archive {
-//     fn default() -> Self {
-//         Self {
-//             latest: None,
-//             reading: Reading::Missing,
-//             fallback: None,
-//         }
-//     }
-// }
+impl Default for Archive {
+    fn default() -> Self {
+        Self {
+            latest: None,
+            reading: Reading::Missing,
+            fallback: None,
+        }
+    }
+}
 
 // Create an empty archive.
 #[prebindgen]
@@ -1458,35 +1400,25 @@ pub fn archive_store(a: &mut Archive, s: Summary) {
     a.latest = Some(s);
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Store the `which` alternative as the archive's own reading, and the same one
-// /// as its optional fallback. A **negative** `which` clears the fallback and
-// /// resets the reading to the first alternative, so the two borrow shapes can be
-// /// exercised independently: `&Reading` always has a value, `Option<&Reading>`
-// /// does not.
-// #[prebindgen]
-// pub fn archive_set_reading(a: &mut Archive, which: i32) {
-//     a.reading = reading_for(which.max(0));
-//     a.fallback = (which >= 0).then(|| reading_for(which));
-// }
+/// Store the selected reading in both slots. A negative index resets the
+/// required reading to Missing and clears the optional fallback.
+#[prebindgen]
+pub fn archive_set_reading(a: &mut Archive, which: i32) {
+    a.reading = reading_for(which.max(0));
+    a.fallback = (which >= 0).then(|| reading_for(which));
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A sum returned **borrowed** (`&Reading`). The value stays owned by the
-// /// archive; the binding decomposes it in place — the encoder matches through
-// /// the reference instead of consuming — and the caller gets an ordinary
-// /// Kotlin value with no borrow to track.
-// #[prebindgen]
-// pub fn archive_reading(a: &Archive) -> &Reading {
-//     &a.reading
-// }
+/// Borrow the current reading. Kotlin receives an independent value.
+#[prebindgen]
+pub fn archive_reading(a: &Archive) -> &Reading {
+    &a.reading
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The optional layer over the same borrow (`Option<&Reading>`): `None` nulls
-// /// the whole result, exactly as for an owned `Option<Reading>`.
-// #[prebindgen]
-// pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
-//     a.fallback.as_ref()
-// }
+/// A present Missing reading is distinct from an absent fallback.
+#[prebindgen]
+pub fn archive_reading_maybe(a: &Archive) -> Option<&Reading> {
+    a.fallback.as_ref()
+}
 
 /// The stored summary, borrowed (`Option<&Summary>` **return** — `None` when
 /// empty, otherwise cloned into a fresh owned handle by the JVM binding).
@@ -1613,220 +1545,158 @@ pub fn cover_tag_runtime() -> String {
 
 // ── Value form: a type's own accessors gathered into one struct (#213) ──────
 
-// An opaque handle whose output boundary is declared from its **value form**
-// ([`report_to_struct`]) instead of a restated field list — the
-// `expand_return!(Report).fields(fields!(report_to_struct))` exercise.
-//
-// Its fields are chosen so each one lands on a different rule of the
-// expansion, and so the derived boundary is the same one a hand-written
-// `.field()` list would have produced:
-//
-// | field | rule |
-// |---|---|
-// | `summary` | its type has its own `expand_return!` ⇒ spliced into `(count, total)`, NOT handed over as a handle |
-// | `taken` | `Option<data class>` ⇒ stays ONE leaf, its converter builds the object |
-// | `origin` | a non-optional declared `data class` ⇒ INLINES into its own fields |
-// | `outcome` | a `sealed_class!` ⇒ its selector plus one group per alternative, with a handle payload |
-// | `label` | a plain leaf |
-//
-// `Clone` because a CONSUMING value form reached through a BORROW has nothing
-// to take and must clone first — see [`ledger_filed`]. Only the borrowed
-// position needs it; an owned payload is moved. The derive lives on the
-// definition in `handles`, since this is only its name in the flat API.
 #[prebindgen]
 pub type Report = handles::Report;
 
-// The value form of [`Report`]: its fields as data, handles staying handles.
+/// Full callback and ledger view. A filed report lends these fields, while
+/// an owned report can give them up without copying its label or outcome.
 #[prebindgen]
-pub struct ReportStruct {
-    // Decomposed by `Summary`'s own boundary decl, not delivered as a handle.
+pub struct ReportFields {
     pub summary: Summary,
-    // Absent when the report was never stamped.
-    // Unsupported field/value:     pub taken: Option<Stamp>,
-    // Always present, so it inlines into `origin_secs` / `origin_nanos`.
+    pub taken: Option<Stamp>,
     pub origin: Stamp,
-    // A tag-gated group set, one alternative live, carrying a handle.
-    // Unsupported field/value:     pub outcome: Lookup,
-    // A plain string leaf beside the rest.
+    pub outcome: Lookup,
     pub label: String,
 }
 
-// Build a [`Report`]. `count < 0` makes the outcome a failure, `0` absent.
 #[prebindgen]
-pub fn report_new(count: i64, total: f64, /* taken: bool, */ label: String) -> Report {
+pub fn report_fields(report: &Report) -> &ReportFields {
+    &report.fields
+}
+
+#[prebindgen]
+pub fn report_into_fields(report: Report) -> ReportFields {
+    report.fields
+}
+
+/// The compact projection used alongside the original handle in both clients.
+#[prebindgen]
+pub struct ReportStruct {
+    pub summary: Summary,
+    pub origin: Stamp,
+    pub label: String,
+}
+
+#[prebindgen]
+pub fn report_new(count: i64, total: f64, label: String) -> Report {
     Report {
-        summary: summary_new(count.max(0), total),
-        // Unsupported field/value:         taken: taken.then(|| stamp_new(7, 8)),
-        origin: stamp_new(1, 2),
-        // Unsupported field/value:         outcome: lookup_of(count, total),
-        label,
+        fields: ReportFields {
+            summary: summary_new(count.max(0), total),
+            taken: None,
+            origin: stamp_new(1, 2),
+            outcome: lookup_of(count, total),
+            label,
+        },
     }
 }
 
-// Decompose a [`Report`] into its value form — the accessor
-// `expand_return!(Report).fields(fields!(...))` names. Cloning the fields is
-// what makes this a *value* form; the generated code calls it ONCE per
-// delivery and reads every leaf off that one result.
 #[prebindgen]
 pub fn report_to_struct(r: &Report) -> ReportStruct {
     ReportStruct {
-        summary: r.summary.clone(),
-        // Unsupported field/value:         taken: r.taken,
-        origin: r.origin,
-        // Unsupported field/value:         outcome: r.outcome.clone(),
-        label: r.label.clone(),
+        summary: r.fields.summary.clone(),
+        origin: r.fields.origin,
+        label: r.fields.label.clone(),
     }
 }
 
-// The **consuming** value form of [`Report`] — the same fields, reached by
-// destroying the report instead of cloning out of a borrow.
-//
-// This is the shape a hot receive path wants. Every callback hands its value
-// over **owned** (`impl Fn(Report)`), so there is nothing to preserve: moving
-// the fields out costs nothing, while [`report_to_struct`] pays a clone per
-// handle field for a value it is about to drop. The binding picks whichever
-// form it declares; `expand_return!(Report).fields(fields!(report_into_struct))`
-// selects this one and the generated code then **moves** each field into its
-// leaf rather than cloning it.
 #[prebindgen]
 pub fn report_into_struct(r: Report) -> ReportStruct {
     ReportStruct {
-        summary: r.summary,
-        // Unsupported field/value:         taken: r.taken,
-        origin: r.origin,
-        // Unsupported field/value:         outcome: r.outcome,
-        label: r.label,
+        summary: r.fields.summary,
+        origin: r.fields.origin,
+        label: r.fields.label,
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a [`Report`] to a callback — the decomposed value form arriving in
-// /// ONE crossing, which is the whole point of deriving the boundary rather than
-// /// handing over a handle the receiver must then query field by field.
-// #[prebindgen]
-// pub fn report_each(n: i64, sink: impl Fn(Report) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(report_new(
-//             i - 1,
-//             10.0 * i as f64,
-//             i % 2 == 0,
-//             format!("r{i}"),
-//         ));
-//     }
-// }
+fn stamped_report(index: i64, count: i64, label: String) -> Report {
+    let mut report = report_new(count, 10.0 * index as f64, label);
+    report.fields.taken = (index % 2 == 0).then(|| stamp_new(7, 8));
+    report
+}
+
+#[prebindgen]
+pub fn report_each(n: i64, sink: impl Fn(Report) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(stamped_report(i, i - 1, format!("r{i}")));
+    }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Probe — a value form with an `Option<sum>` FIELD (#220).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// The handle whose boundary is derived from [`ProbeStruct`].
-// #[prebindgen]
-// pub type Probe = handles::Probe;
+/// The handle whose boundary is derived from [`ProbeStruct`].
+#[prebindgen]
+pub type Probe = handles::Probe;
 
-// Disabled: unsupported by the current binding subset
-// /// [`Probe`]'s value form. `outcome` is the shape this exists for: a sum behind
-// /// an `Option`, which used to be refused here while the very same field was
-// /// accepted on a `data_class`.
-// ///
-// /// Absence rides the **selector's own nullability**, not a present flag beside
-// /// it — `Lookup::Absent` is tag `0`, so a raw `jint` has no spelling left for
-// /// "no sum at all" and the tag boxes. That is the same rule a sum under a
-// /// conditional value form already crosses by, which is why this needed no new
-// /// leaf kind.
-// #[prebindgen]
-// pub struct ProbeStruct {
-//     /// A plain leaf beside the gated segment: gating is the segment's, not the
-//     /// whole form's.
-//     pub seq: i64,
-//     /// Absent, or one of `Lookup`'s alternatives — including the one carrying
-//     /// an opaque handle.
-//     pub outcome: Option<Lookup>,
-// }
+/// The sequence is present even when no lookup was attempted.
+#[prebindgen]
+pub struct ProbeStruct {
+    pub seq: i64,
+    pub outcome: Option<Lookup>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Probe`]. `count < -1` leaves the outcome absent; anything else
-// /// takes it from [`lookup_of`], so all four cases (absent, failed, empty,
-// /// found-with-a-handle) are reachable from one argument.
-// #[prebindgen]
-// pub fn probe_new(seq: i64, count: i64, total: f64) -> Probe {
-//     Probe {
-//         seq,
-//         outcome: (count >= -1).then(|| lookup_of(count, total)),
-//     }
-// }
+/// Counts below -1 skip the lookup. A count of zero gives `Some(Lookup::Absent)`.
+#[prebindgen]
+pub fn probe_new(seq: i64, count: i64, total: f64) -> Probe {
+    Probe {
+        seq,
+        outcome: (count >= -1).then(|| lookup_of(count, total)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The value form accessor `expand_return!(Probe).fields(fields!(..))` names.
-// #[prebindgen]
-// pub fn probe_to_struct(p: &Probe) -> ProbeStruct {
-//     ProbeStruct {
-//         seq: p.seq,
-//         outcome: p.outcome.clone(),
-//     }
-// }
+#[prebindgen]
+pub fn probe_to_struct(p: Probe) -> ProbeStruct {
+    ProbeStruct {
+        seq: p.seq,
+        outcome: p.outcome,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver [`Probe`]s to a callback, one per `i` starting at `-2`, so the first
-// /// is the ABSENT case and the rest walk `Lookup`'s alternatives.
-// #[prebindgen]
-// pub fn probe_each(n: i64, total: f64, sink: impl Fn(Probe) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(probe_new(i, i - 2, total));
-//     }
-// }
+/// Deliver counts starting at -2 with consecutive sequence numbers starting at zero.
+#[prebindgen]
+pub fn probe_each(n: i64, total: f64, sink: impl Fn(Probe) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(probe_new(i, i - 2, total));
+    }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ledger — a value form reached through an `Option` (the CONDITIONAL hoist).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// Holds reports a binding reaches **optionally**, so [`Report`]'s derived
-// /// boundary is spliced in below an `Option` step rather than at a return of its
-// /// own. That makes its value form conditional: the accessor runs only where the
-// /// report is present, and every leaf under it is null otherwise.
-// ///
-// /// Both payload shapes are here because they need opposite treatment at the
-// /// value-form call — the borrowed one is passed through (and cloned by a
-// /// by-value accessor), the owned one is moved into it — and only one of the two
-// /// is exercised by any single accessor.
-// #[prebindgen]
-// pub type Ledger = handles::Ledger;
+#[prebindgen]
+pub type Ledger = handles::Ledger;
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Ledger`]; `n` selects which of the two slots are filled (bit 0 =
-// /// `filed`, bit 1 = `archived`), so a caller can drive every arm of the
-// /// conditional decomposition, both-present through both-absent.
-// #[prebindgen]
-// pub fn ledger_new(n: i64) -> Ledger {
-//     Ledger {
-//         filed: (n & 1 != 0).then(|| ledger_report(1)),
-//         archived: (n & 2 != 0).then_some(2),
-//     }
-// }
+/// Bit 0 selects a stored report, bit 1 a report built on demand.
+#[prebindgen]
+pub fn ledger_new(n: i64) -> Ledger {
+    Ledger {
+        filed: (n & 1 != 0).then(|| ledger_report(1)),
+        archived: (n & 2 != 0).then_some(2),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// fn ledger_report(seed: i64) -> Report {
-//     report_new(seed, 10.0 * seed as f64, seed % 2 == 0, format!("l{seed}"))
-// }
+fn ledger_report(seed: i64) -> Report {
+    stamped_report(seed, seed, format!("l{seed}"))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The filed report, **borrowed** (`Option<&Report>`) — the shape a `z_*`-style
-// /// accessor hands back, where a by-value value form has nothing to take and
-// /// clones first.
-// #[prebindgen]
-// pub fn ledger_filed(l: &Ledger) -> Option<&Report> {
-//     l.filed.as_ref()
-// }
+#[prebindgen]
+pub fn ledger_filed(l: &Ledger) -> Option<&Report> {
+    l.filed.as_ref()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The archived report, **owned** (`Option<Report>`) — the equally ordinary
-// /// shape whose payload is the caller's to move, so a by-value value form takes
-// /// it directly. Built on demand precisely because `Report` is not `Clone`.
-// #[prebindgen]
-// pub fn ledger_archived(l: &Ledger) -> Option<Report> {
-//     l.archived.map(ledger_report)
-// }
+#[prebindgen]
+pub fn ledger_archived(l: &Ledger) -> Option<Report> {
+    l.archived.map(ledger_report)
+}
+
+#[prebindgen]
+pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(ledger_new(i));
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A **transparent wrapper**, and its unwrapped control.
@@ -1886,35 +1756,21 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
 //     Box::new(a.latest.clone())
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// An `Option<data class>` whose data class has a **required handle** field.
-// ///
-// /// The shape that proves an optional node's field decodes stay **inside** its
-// /// presence gate. When the Kotlin object is null every leaf carries an inert
-// /// placeholder, and a handle leaf's placeholder is pointer `0` — which the
-// /// direct-handle decode reads as a closed handle, signals a binding error for,
-// /// and returns from. Hoisting the decodes out of the gate therefore turns
-// /// `null` into an error instead of `None`, and no fixture whose fields all
-// /// decode successfully can tell the difference.
-// ///
-// /// `Summary` is consumed by value here, as a handle field is: the `Some` case
-// /// hands over ownership, and the `None` case must never touch the slot.
-// #[prebindgen]
-// pub struct Holder {
-//     pub tag: i64,
-//     pub summary: Summary,
-// }
+/// A present holder transfers its required Summary to Rust.
+#[prebindgen]
+pub struct Holder {
+    pub tag: i64,
+    pub summary: Summary,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// `tag` when the holder is present, `fallback` when it is absent — so the
-// /// absent arm is observable as a **value** rather than as an error.
-// #[prebindgen]
-// pub fn holder_tag_or(h: Option<Holder>, fallback: i64) -> i64 {
-//     match h {
-//         Some(h) => h.tag + h.summary.count,
-//         None => fallback,
-//     }
-// }
+/// Add the tag and count, or return the fallback without decoding a handle.
+#[prebindgen]
+pub fn holder_tag_or(h: Option<Holder>, fallback: i64) -> i64 {
+    match h {
+        Some(h) => h.tag + h.summary.count,
+        None => fallback,
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A data class whose **fields** carry transparent wrappers.
@@ -2077,17 +1933,6 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
 // #[allow(clippy::ptr_arg)]
 // pub fn ref_vec_id_sum(ps: &Vec<Payload>) -> i64 {
 //     ps.iter().map(|p| p.id).sum()
-// }
-
-// Disabled: unsupported by the current binding subset
-// /// Deliver a [`Ledger`] to a callback, so both conditional decompositions cross
-// /// in ONE call — including the sum (`Report::outcome`) each one carries, whose
-// /// `match` belongs inside the arm that binds the report.
-// #[prebindgen]
-// pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(ledger_new(i));
-//     }
 // }
 
 // Disabled: unsupported by the current binding subset
@@ -2338,7 +2183,7 @@ pub fn primitive_unit() {}
 // leave the report owned by the caller, before any source function executes.
 #[prebindgen]
 pub fn report_relabel(mut report: Report, label: &str) -> Report {
-    report.label = label.to_owned();
+    report.fields.label = label.to_owned();
     report
 }
 
@@ -2346,14 +2191,18 @@ pub fn report_relabel(mut report: Report, label: &str) -> Report {
 #[prebindgen]
 pub fn report_from_summary(summary: Summary, label: &str) -> Report {
     Report {
-        summary,
-        origin: stamp_new(1, 2),
-        label: label.to_owned(),
+        fields: ReportFields {
+            taken: None,
+            origin: stamp_new(1, 2),
+            outcome: lookup_of(summary.count, summary.total),
+            summary,
+            label: label.to_owned(),
+        },
     }
 }
 #[prebindgen]
 pub fn report_label(report: Report) -> String {
-    report.label
+    report.fields.label
 }
 
 // A value-only record for the replacement engine's data-class boundary coverage.

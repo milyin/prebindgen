@@ -210,15 +210,6 @@ impl<M: Schema> Flat<M> {
     }
 
     pub(crate) fn register_results(&mut self) {
-        struct Results(Vec<Type>);
-        impl VisitMut for Results {
-            fn visit_type_mut(&mut self, ty: &mut Type) {
-                if result_parts(ty).is_some() {
-                    self.0.push(ty.clone());
-                }
-                syn::visit_mut::visit_type_mut(self, ty);
-            }
-        }
         let mut roots = self
             .functions
             .values()
@@ -238,6 +229,20 @@ impl<M: Schema> Flat<M> {
                 .iter()
                 .flat_map(|v| v.fields.iter().map(|f| f.ty.clone()))
         }));
+        self.register_results_in(roots);
+    }
+
+    /// Register standard Result payloads in additional binding-local signatures.
+    pub fn register_results_in(&mut self, roots: impl IntoIterator<Item = Type>) {
+        struct Results(Vec<Type>);
+        impl VisitMut for Results {
+            fn visit_type_mut(&mut self, ty: &mut Type) {
+                if result_parts(ty).is_some() {
+                    self.0.push(ty.clone());
+                }
+                syn::visit_mut::visit_type_mut(self, ty);
+            }
+        }
         let mut results = Results(vec![]);
         for mut ty in roots {
             results.visit_type_mut(&mut ty);

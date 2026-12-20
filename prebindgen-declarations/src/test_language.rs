@@ -761,7 +761,10 @@ pub fn expand_return(ty: Type) -> TestExpandReturn {
             crate::getter_view(
                 function,
                 |name, result| {
-                    TestOutputConfig::getter(name, result.unwrap_or_else(TestOutputConfig::auto))
+                    TestOutputConfig::getter(
+                        name.key(),
+                        result.unwrap_or_else(TestOutputConfig::auto),
+                    )
                 },
                 |name, child| OutputNode::Unary {
                     operation: TestOutputUnary::Named { name },
@@ -2178,7 +2181,8 @@ pub fn source_items<'a>(
     errors: &[(syn::Type, String)],
     functions: impl IntoIterator<Item = &'a TestFunction>,
 ) -> Vec<String> {
-    fn input(tree: &TestInputConfig, names: &mut Vec<String>) {
+    fn input(tree: &TestInputConfig, items: &mut crate::SourceItems) {
+        let names = &mut items.names;
         match tree {
             TestInputConfig::Leaf(TestInputLeafOp::ConfigConversion(declaration)) => {
                 crate::conversion_source_items(declaration, names)
@@ -2203,9 +2207,10 @@ pub fn source_items<'a>(
             } => names.push(function.clone()),
             _ => {}
         }
-        crate::input_children(tree, names, &mut input, &mut output);
+        crate::input_children(tree, items, &mut input, &mut output);
     }
-    fn output(tree: &TestOutputConfig, names: &mut Vec<String>) {
+    fn output(tree: &TestOutputConfig, items: &mut crate::SourceItems) {
+        let names = &mut items.names;
         if let TestOutputConfig::Leaf(TestOutputLeafOp::ConfigConversion(declaration)) = tree {
             crate::conversion_source_items(declaration, names)
         }
@@ -2228,9 +2233,9 @@ pub fn source_items<'a>(
             } => names.push(name.clone()),
             _ => {}
         }
-        crate::output_children(tree, names, &mut input, &mut output);
+        crate::output_children(tree, items, &mut input, &mut output);
     }
-    crate::collect_source_items(inputs, outputs, errors, functions, &mut input, &mut output)
+    crate::collect_source_items(inputs, outputs, errors, functions, &mut input, &mut output).names
 }
 
 fn owned_field_view(view: TestOutputConfig) -> TestOutputConfig {

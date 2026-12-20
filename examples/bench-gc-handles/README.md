@@ -1,5 +1,8 @@
 # Opt-in Kotlin Cleaner costs
 
+For the [comparison with 0.5.1](comparison/README.md), see the separate
+one-field token fixture and its paired release measurements.
+
 This fixture compares explicitly managed handles with `.gc_managed()` handles.
 Both aliases contain the same Rust value, run the same destructor, and expose
 matching JNI signatures. The difference is the generated Kotlin ownership policy.
