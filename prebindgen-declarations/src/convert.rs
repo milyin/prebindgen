@@ -1,4 +1,5 @@
 //! Single-value conversion declarations and preparation into Flat.
+use crate::callable::{signature_return, LocalCallable};
 use crate::DeclFunction;
 use prebindgen_conversions::{LocalValueFunction, ScalarRange, ValueConversion, ValueSource};
 use prebindgen_flat::{same_type, type_key, Flat, Primitive, Result, Schema};
@@ -103,31 +104,12 @@ impl DeclConvertSource {
                 "conversion `{name}` requires exactly one parameter"
             ));
         }
-        if signature.unsafety.is_some()
-            || signature.abi.is_some()
-            || signature.variadic.is_some()
-            || signature.lifetimes.is_some()
-        {
-            return Err(format!("conversion `{name}` requires a safe Rust signature without explicit lifetime binders"));
-        }
-        let param = &signature.inputs[0].ty;
-        let ret = signature_return(signature);
-        let resolve_type = |ty: &Type| {
-            flat.resolve_type(ty)
-                .map_err(|error| format!("conversion `{name}` signature: {error}"))
-        };
+        let mut helper = LocalCallable::resolve(flat, name, signature)?;
         Ok(ValueSource::LocalFunction(Box::new(LocalValueFunction {
-            path: syn::parse_str(name).map_err(|e| format!("conversion path `{name}`: {e}"))?,
-            param: resolve_type(param)?,
-            ret: resolve_type(&ret)?,
+            path: helper.path,
+            param: helper.params.pop().unwrap().1,
+            ret: helper.ret,
         })))
-    }
-}
-
-fn signature_return(signature: &syn::TypeBareFn) -> Type {
-    match &signature.output {
-        syn::ReturnType::Type(_, ty) => *ty.clone(),
-        syn::ReturnType::Default => syn::parse_quote!(()),
     }
 }
 

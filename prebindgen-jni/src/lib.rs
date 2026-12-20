@@ -579,17 +579,18 @@ impl JniGenBuilder {
                 }
             }
         }
+        let functions = self.packages.iter().flat_map(|p| {
+            p.functions.iter().chain(
+                p.classes
+                    .iter()
+                    .flat_map(|c| c.members().iter().map(|(_, f)| f)),
+            )
+        });
         let mut references = crate::declarations::source_items(
             &self.inputs,
             &self.outputs,
             &self.error_mappers,
-            self.packages.iter().flat_map(|p| {
-                p.functions.iter().chain(
-                    p.classes
-                        .iter()
-                        .flat_map(|c| c.members().iter().map(|(_, f)| f)),
-                )
-            }),
+            functions.clone(),
         );
         references.extend(self.conversions.iter().flat_map(|c| c.functions()));
         let constants = self.packages.iter().flat_map(|p| &p.constants);
@@ -611,6 +612,7 @@ impl JniGenBuilder {
                     .iter()
                     .flat_map(|c| std::iter::once(c.ty.clone()).chain(c.representation_types())),
             )
+            .chain(functions.flat_map(DeclJniFunction::signature_types))
             .chain(constants.filter_map(DeclJniConstant::explicit_type))
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
@@ -716,9 +718,10 @@ impl JniGenBuilder {
                     name,
                     representation,
                 };
-                for (kind, f) in members {
+                for (kind, mut f) in members {
+                    let rust_name = f.prepare_callable(&mut flat)?;
                     let name = f.foreign.clone().unwrap_or_else(|| {
-                        let default = camel(&f.name);
+                        let default = camel(&rust_name);
                         match &self.method_name_mangle {
                             Some(mangle) => mangle(&pkg, &class.name, &default),
                             None => default,
@@ -743,8 +746,9 @@ impl JniGenBuilder {
                 }
                 flat.type_metadata_mut(&ty)?.class = Some(std::rc::Rc::new(class));
             }
-            for f in p.functions {
-                let name = f.foreign.clone().unwrap_or_else(|| camel(&f.name));
+            for mut f in p.functions {
+                let rust_name = f.prepare_callable(&mut flat)?;
+                let name = f.foreign.clone().unwrap_or_else(|| camel(&rust_name));
                 validate_name(&name)?;
                 bindings::install(
                     &mut flat,

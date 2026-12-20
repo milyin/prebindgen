@@ -63,3 +63,29 @@ fn bounded_scalar_preserves_trusted_c_code_and_abi() {
     assert_eq!(bounded.rust, plain.rust);
     assert_eq!(bounded.header, plain.header);
 }
+
+#[test]
+fn binding_local_conversion_paths_preserve_the_c_boundary() {
+    let source = "pub struct Value { pub n: u64 }
+                  pub fn make(n: u64) -> Value {}
+                  pub fn read(v: &Value) -> u64 {}
+                  pub fn echo(v: Value) -> Value {}";
+    let generate = |conversion| {
+        Cbindgen::new(model(source))
+            .convert(conversion)
+            .function(fun!(echo))
+            .panic()
+            .build()
+            .unwrap()
+    };
+    let captured = generate(convert!(Value).input(fun!(make)).output(fun!(read)));
+    let local = generate(
+        convert!(Value)
+            .input(fun!(crate::helpers::make).sig(sig!((n: u64) -> Value)))
+            .output(fun!(crate::helpers::read).sig(sig!((v: &Value) -> u64))),
+    );
+    assert_eq!(local.header, captured.header);
+    assert!(local.rust.contains("crate::helpers::make("));
+    assert!(local.rust.contains("crate::helpers::read(&"));
+    assert!(local.rust.contains("crate::echo("));
+}
