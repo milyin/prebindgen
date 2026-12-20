@@ -29,11 +29,12 @@
 //! | `convert!` `.input(from!)`/`.output(into!)` | `Celsius` ⇄ `Int` via `From`/`Into` impls |
 //! | fallible conversion stages under `Option` | `Option<Percent>` ⇄ `Int?`; raw `TryFrom::Error` input and binding-local `String` output errors normalize to `JniErrorHandler` |
 //! | `convert!` sources `fun!(crate::…).sig(sig!)` | `Label` ⇄ `String` via binding-local fns (`crate::label_in`/`label_out`); the sig's `Result` = error channel, empty label → `onError` |
-//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a data-class field and whole-object decode |
+//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a reconstructed input and `SpanHolder` projects both fields under an optional parent. `Hold` and `HoldPolicy` exercise converted variant payloads |
 //! | `.method()` / `.constructor()`       | `Storage` + `Summary` members |
 //! | `expand_param!` `.variant()` (+`_self`)| `Summary` default input (splittable, checked #52) |
 //! | Optional borrow with explicit variants | `summary_total_opt(Option<&Summary>)` — presence flag, then constructed or live borrow |
-//! | `DeclJniFunction::split_on_param` (#52)  | single: `archiveStore`/`storageMatchesSummary` (class-default) + `storageExpectSummary` (per-fn); cartesian product: `summaryPrefer` (2 params); manual same-named overload in `ManualOverloads.kt` |
+//! | `DeclJniFunction::split_on_param` (#52)  | `storageMatchesSummary` (type default), `storageExpectSummary` (per-function override) and `summaryPrefer` (two parameters) |
+//! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
@@ -835,6 +836,7 @@ fn main() {
         .package(package!("gc")
             .class(ptr_class!(GcResource).gc_managed())
             .class(ptr_class!(PlainResource))
+            .fun(fun!(summary_track_drop).expand_param("s", expand_param!(&mut Summary).variant_self()))
             .fun(fun!(gc_resource_new)).fun(fun!(gc_resource_value))
             .fun(fun!(gc_resource_consume)).fun(fun!(gc_resource_fail))
             .fun(fun!(gc_resource_pair)).fun(fun!(gc_resource_drops))
@@ -847,7 +849,8 @@ fn main() {
                 callback!(impl Fn(GcResource)).name("GcOwnedCallback")
                     .expand_param(0, expand_return!(GcResource).field_self_into())))
             .fun(fun!(gc_resource_rows).callback_return())
-            .fun(fun!(plain_resource_new)).fun(fun!(plain_resource_value)))
+            .fun(fun!(plain_resource_new)).fun(fun!(plain_resource_value))
+            .fun(fun!(plain_resource_keep)))
         .package(package!("runtimecosts")
             .fun(fun!(buffer_views_optional_text).expand_return(expand_return!(Option<String>).field_self().field(fun!(buffer_views_optional_text_len))))
             .fun(fun!(buffer_views_optional_bytes).expand_return(expand_return!(Option<Vec<u8>>).field_self().field(fun!(buffer_views_optional_bytes_len))))
@@ -1408,6 +1411,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(sequence_scalars).callback_return_only().expand_return(expand_return!(SequenceScalars).fields_into(fields!(sequence_scalars_into)).bulk()))
             .fun(fun!(sequence_parts).callback_return_only().expand_return(expand_return!(SequencePart).fields_into(fields!(sequence_part_into))))
 
+            .fun(fun!(slice_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
+            .fun(fun!(ref_vec_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
             .fun(fun!(storage_put_slice).expand_param("payloads",expand_param!(Payload).variant_self()))
             .fun(fun!(storage_get_vec).callback_return().expand_return(expand_return!(Payload).field_self_into())))
         .package(package!("results")
@@ -1536,21 +1541,14 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .output(fun!(crate::label_out).sig(sig!((l: Label) -> String))),
         )
 */
-        // Keep Rust's standard `Duration` as the semantic type while exposing
-        // bounded u64 milliseconds. Values above one day are invalid; one of
-        // those representations becomes the `Option<Duration>` None marker,
-        // so nullable Kotlin `ULong?` crosses JNI as a raw primitive `Long`
-        // without JObject/boxed-Long allocation.
-        /* Unsupported: this builder feature is not implemented.
-.convert(
+        // The Span projection borrows its fields, so to_millis takes &Duration.
+        // Keep the one-day domain separate from the wide BoundedDuration checks.
+        .convert(
             convert!(Duration)
-                .input(fun!(crate::duration_from_millis).sig(sig!((ms: u64) -> Duration)))
-                .output(
-                    fun!(crate::duration_to_millis).sig(sig!((d: Duration) -> Result<u64, String>)),
-                )
+                .input(fun!(crate::from_millis).sig(sig!((ms: u64) -> Duration)))
+                .output(fun!(crate::to_millis).sig(sig!((value: &Duration) -> Result<u64, String>)))
                 .valid_range(0u64..=86_400_000u64),
         )
-*/
         // ── Base-package types ──────────────────────────────────────────────
         // `Payload` as a Kotlin `data class` (fields cross as decoupled leaves,
         // reassembled via a generated `fromParts`). A data class can carry
@@ -1569,11 +1567,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             )
 */,
         )
-        .package(package!().class(data_class!(Holder)))
-        // Dossier's nested handle cleanup is a separate case.
-        .package(package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Dossier))
-*/)
+        .package(package!().class(data_class!(Holder)).class(data_class!(Dossier)))
         // A data class whose FIELDS carry transparent wrappers (#289 + #292):
         // `boxed: Box<Option<i64>>` must cross exactly as `plain: Option<i64>`
         // does — the decoupled `(present, value)` pair — with the `Box` put back
@@ -1598,40 +1592,15 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 )
 */
                 .class(sealed_class!(Reading))
+                .class(data_class!(Observation))
                 .class(sealed_class!(Lookup))
-                // `Verdict` contains a Lookup as a data-class field.
-                // `Holder` above is the plain-handle field it must match.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Verdict))
-*/
+                .class(data_class!(Verdict))
                 .class(ptr_class!(Report))
                 .class(ptr_class!(ReportStruct))
-                // #142: two bounded-`convert!` leaves — one with a niche of its
-                // own, one without — reached through a CONDITIONAL hoist, so both
-                // are nullable. Only the niche-carrying one keeps a sentinel in
-                // its wrap; the other's absence is the ancestor's `?.`.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(Span))
-*/
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(SpanHolder))
-*/
-                // `Hold`'s payload is a CONVERTED type, so its leaf crosses
-                // through the `convert!(Duration)` chain; `HoldPolicy` puts
-                // that same payload in the data-class-field position.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(sealed_class!(Hold))
-*/
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(HoldPolicy))
-*/
-                // `Observation` carries that sum as a data-class FIELD —
-                // required (`reading`) and optional (`fallback`) — beside
-                // ordinary flattened leaves, so the tag-gated groups must
-                // interleave with them on one `fromParts` call.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Observation))
-*/
+                .class(ptr_class!(Span))
+                .class(ptr_class!(SpanHolder))
+                .class(sealed_class!(Hold))
+                .class(data_class!(HoldPolicy))
                 // `Marker`'s `Option<enum>` payload is not leaf-shaped, so the
                 // sum degrades to a whole-object crossing instead of failing —
                 // and that path is what reads an enum property back.
@@ -1642,13 +1611,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 .class(data_class!(Tagged))
 */
                 .class(data_class!(Annotated))
-                // Compose the bounded `Option<Duration>` niche through a
-                // data-class field. Explicit JObject input makes the runtime
-                // execute the whole-object decoder as well as the primitive-
-                // niche `fromParts` encoder (#138).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(DurationBoundary).jobject_input())
-*/
+                .class(data_class!(DurationBoundary))
                 // These small nested classes form a 127-Long-leaf tree. Its
                 // constructor is legal, but flattening the root function input
                 // would consume 256 JVM slots, so it keeps one JObject input.
@@ -1703,6 +1666,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!("analytics")
                 .class(
                     ptr_class!(Summary)
+                        .gc_managed()
                         .name("SummaryValue")
                         .method(fun!(summary_count))
                         .method(fun!(summary_total))
@@ -1726,7 +1690,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // 2-variant set is verified *splittable* up front (#52): its arms
         // `(count, total)` vs `Summary` surface as distinct JVM signatures, so
         // functions may `.split_on_param(...)` it into typed overloads (see
-        // `archive_store` / `storage_matches_summary` / `summary_prefer`).
+        // `storage_matches_summary` / `summary_prefer`).
         .expand(
             expand_param!(Summary)
                 .variant(fun!(summary_new))
@@ -1743,16 +1707,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // report_each and ledger_archived own their reports. Move all fields,
         // keeping Summary's count/total and Stamp's secs/nanos projections.
         .expand(expand_return!(Report).fields_into(fields!(report_into_fields)))
-        // #142: `Span`'s value form is two bounded leaves; `SpanHolder` reaches
-        // it through an `Option`, so both become nullable. `delay` keeps its own
-        // niche sentinel, `required` takes none — a sentinel is the leaf's own
-        // `None`, never an ancestor's.
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(Span).fields(fields!(span_to_struct)))
-*/
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(SpanHolder).field(fun!(span_holder_span)))
-*/
+        .expand(expand_return!(Span).fields(fields!(span_to_struct)))
+        .expand(expand_return!(SpanHolder).field(fun!(span_holder_span)))
         // Both probe_new and the probe_each sink own their Probe. Consume it
         // so Lookup::Found moves its Summary into Kotlin without a clone.
         .expand(expand_return!(Probe).fields_into(fields!(probe_to_struct)))
@@ -1810,12 +1766,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(ptr_class!(PayloadHandler))
 */
-                // `StorageHandler`'s callback receives an OWNED opaque handle
-                // (`Fn(Storage)`): the raw pointer crosses and the generated Kotlin
-                // proxy wraps it into a typed `Storage` and closes it after `run`.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(StorageHandler))
-*/
+                .class(ptr_class!(StorageHandler))
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(ptr_class!(PayloadVecHandler))
 */,
@@ -1872,14 +1823,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(annotated_ttl).expand_param("a", expand_param!(&Annotated).reconstruct()))
                 .fun(fun!(annotated_priority).expand_param("a", expand_param!(&Annotated).reconstruct()))
                 .fun(fun!(annotated_payload_value).expand_param("a", expand_param!(&Annotated).reconstruct()))
-                // A sum as a data-class field, crossing OUT: the tag plus every
-                // variant's group ride the parent's single `fromParts`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(observation_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(observation_which))
-*/
+                .fun(fun!(observation_new))
+                .fun(fun!(observation_which))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(tagged_new))
 */
@@ -1892,51 +1837,20 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(marker_of))
 */
-                // A sum as the function's OWN return (and callback argument):
-                // the tag + groups ride the hoisted builder / folder singleton
-                // instead of a parent's `fromParts`. All four positions —
-                // bare, `Option`, `Vec`, callback — plus a group owning a
-                // native handle.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_of))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_maybe))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_series))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_each))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(lookup_of))
-*/
-                // #161: the two positions the four above do not reach — a
-                // handle-carrying sum arriving through a CALLBACK, and a sum
-                // returned BORROWED (`&E` / `Option<&E>`).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(lookup_each))
-*/
-                // #218: the same handle reached through a data-class FIELD, so
-                // the JVM harness can assert the container's cascade closes it.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(verdict_new))
-*/
-                // …and reached one level deeper still, through a nested data
-                // class rather than a sum.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(dossier_new))
-*/
+                .fun(fun!(reading_of))
+                .fun(fun!(reading_maybe))
+                .fun(fun!(reading_series))
+                .fun(fun!(reading_each))
+                .fun(fun!(lookup_of))
+                .fun(fun!(lookup_each))
+                .fun(fun!(verdict_new))
+                .fun(fun!(dossier_new))
                 .fun(fun!(report_each))
                 .fun(fun!(probe_new))
                 .fun(fun!(probe_each))
                 .fun(fun!(ledger_new))
                 .fun(fun!(ledger_each))
-                // #142: the holder whose span is optional.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(span_holder_new))
-*/
+                .fun(fun!(span_holder_new))
                 // A transparent wrapper (`Box<Option<String>>`) in and out. The
                 // model erases the `Box`, so this must cross exactly as a
                 // `String?` — and because this crate compiles its generated
@@ -1982,16 +1896,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_run_id_sum))
 */
-                // The two spellings of a borrowed run (#384). One type to the
-                // model, so both take the Vec-build path — and the compiled
-                // binding is what proves the emitter serves both, since the
-                // failure was an `E0308` rather than a wrong answer.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(slice_id_sum))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(ref_vec_id_sum))
-*/
                 // The same wrapper over a DECOMPOSED return (#292). `Summary`
                 // has an output expansion, so this return takes no converter to
                 // name the spelling for it — the extern binds the value and
@@ -2000,16 +1904,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_latest))
 */
-                // A sum payload that is a CONVERTED type (`convert!(Duration)`),
-                // so its boundary conversion is a chain rather than one wire
-                // converter — exercised as the function's own return and as a
-                // (required + optional) data-class field, the two encoders.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(hold_echo))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(hold_policy_echo))
-*/
+                // Exercise the one-day Duration conversion directly in a variant
+                // and inside both the required and optional policy fields.
+                .fun(fun!(hold_echo))
+                .fun(fun!(hold_policy_echo))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(object_boundary_value))
 */
@@ -2027,24 +1925,19 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(arrays_echo))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_optional))
-*/
+                .fun(fun!(duration_optional))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_duration_echo))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_boundary_echo))
-*/
+                .fun(
+                    fun!(duration_boundary_echo)
+                        .expand_param("value", expand_param!(&DurationBoundary).reconstruct()),
+                )
                 // The converted analogue of `unsigned_emit`: a whole-value
                 // callback argument, which encodes on its own path rather than
                 // through the data-class or sum emitters.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_emit))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_out_of_range))
-*/,
+                .fun(fun!(duration_emit))
+                .fun(fun!(duration_out_of_range)),
         )
         // analytics: the param-variant / return-field matrix (type default /
         // per-fn override, in + out). Per-fn overrides reuse the SAME
@@ -2065,11 +1958,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                                 .variant_self(),
                         ),
                 )
-                // Single split (#52) on the CLASS-DEFAULT `Summary` variants:
-                // `storageMatchesSummary(count, total, …)` / `(expected, …)`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_matches_summary).split_on_param("expected"))
-*/
+                // Split the default Summary input into count/total and consuming handle overloads.
+                .fun(fun!(storage_matches_summary).split_on_param("expected"))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(
                     fun!(storage_summary_handle)
@@ -2107,13 +1997,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                     ),
                 )
                 .fun(fun!(summary_clones))
-                // Per-fn split (#52): a per-fn `.expand_param` variant override
-                // (demoing the override) whose `expected` param is then split
-                // into typed overloads `storageExpectSummary(count, total, …)` /
-                // `(expected, …)` on top of the selector form (which Test.kt
-                // still calls directly).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
+                // Override the variants locally before splitting. ManualOverloads.kt
+                // adds an Int count alongside the generated Long overload.
+                .fun(
                     fun!(storage_expect_summary)
                         .expand_param(
                             "expected",
@@ -2123,7 +2009,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         )
                         .split_on_param("expected"),
                 )
-*/
                 // Reuse the Summary output fields for each row. The optional
                 // fold returns null for None and the initial value for Some(empty).
                 .fun(fun!(summary_series).callback_return_only())
@@ -2178,13 +2063,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_shards_opt))
-*/
-                // Owned-handle-in-callback pair.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_handler_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_emit))
 */
                 // A 3-opaque-handle call (sorted N-ary handle locking).
                 /* Unsupported: the signature or function options need unsupported conversions.
@@ -2251,6 +2129,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .package(package!()
             .fun(fun!(report_label).expand_param("report", expand_param!(Report).variant(fun!(report_from_summary))))
             .fun(fun!(report_relabel).expand_return(report_with_handle()).expand_param("report", expand_param!(Report).variant_self()))
+            .fun(fun!(storage_handler_new))
+            .fun(fun!(storage_emit))
             .fun(fun!(storage_len)).fun(fun!(storage_contains)).fun(fun!(storage_total_len)).fun(fun!(storage_accumulate_lengths))
             .fun(fun!(storage_put_by_take))
             // The owned Summary variants do not apply to &Summary. A separate

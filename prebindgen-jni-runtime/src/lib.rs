@@ -13,7 +13,7 @@ use jni::{
 use prebindgen_runtime::Result;
 
 mod return_callback;
-pub use return_callback::{invoke_error_callback, ReturnCallback};
+pub use return_callback::{invoke_error_callback, report_binding_error, ReturnCallback};
 
 mod output_row;
 pub use output_row::{OutputRowConstructor, OutputRowType};
@@ -188,10 +188,37 @@ pub struct Allocation<T> {
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub unsafe fn drop_pointer<T: Send>(raw: i64) -> Result<()> {
-    let pointer = raw as *mut Allocation<T>;
-    prebindgen_runtime::validate_pointer(pointer)?;
-    drop(Box::from_raw(pointer));
+    drop(unsafe { take_allocation::<T>(raw) }?);
     Ok(())
+}
+
+// The caller must uphold drop_pointer's exclusive ownership contract.
+unsafe fn take_allocation<T: Send>(
+    raw: i64,
+) -> std::result::Result<Box<Allocation<T>>, &'static str> {
+    let pointer = raw as *mut Allocation<T>;
+    prebindgen_runtime::check_pointer(pointer)?;
+    Ok(unsafe { Box::from_raw(pointer) })
+}
+
+/// Drop an explicitly released or abandoned JNI owner.
+///
+/// # Safety
+/// The same requirements as [drop_pointer] apply.
+#[doc(hidden)]
+#[inline]
+pub unsafe fn drop_handle<T: Send>(mut env: JNIEnv<'_>, raw: i64) {
+    // Report encoding errors directly. Only destruction needs panic containment.
+    let owner = match unsafe { take_allocation::<T>(raw) } {
+        Ok(owner) => owner,
+        Err(message) => return fail(&mut env, message),
+    };
+    if let Err(message) = prebindgen_runtime::boundary(|| {
+        drop(owner);
+        Ok(())
+    }) {
+        fail(&mut env, &message);
+    }
 }
 
 /// Write input ownership accounting, preserving an existing Java exception on failure.
@@ -239,6 +266,20 @@ mod tests {
         unsafe {
             assert!(drop_pointer::<u8>(pointer as i64 | 1).is_err());
             assert!(drop_pointer::<u8>(pointer as i64).is_ok());
+        }
+    }
+    #[test]
+    fn typed_drop_rejects_bad_encodings_before_taking_ownership() {
+        assert!(std::mem::align_of::<Allocation<u64>>() > 2);
+        let raw = Box::into_raw(Box::new(Allocation { value: 42u64 })) as i64;
+        unsafe {
+            for invalid in [0, raw | 1, raw | 2] {
+                assert_eq!(
+                    drop_pointer::<u64>(invalid).unwrap_err(),
+                    "null or misaligned allocation pointer"
+                );
+            }
+            drop_pointer::<u64>(raw).unwrap();
         }
     }
     #[test]

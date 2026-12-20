@@ -11,6 +11,18 @@ private fun collectionInvalid(action: () -> Unit) {
     error("expected collection validation failure")
 }
 
+private fun checkBorrowedPayloads(ids: List<Long>, expected: Long) {
+    val rows = ids.mapIndexed { index, id -> Payload(id, index, index + 0.5, index % 2 == 0) }
+    val before = rows.map { it.copy() }
+    val slice = sliceIdSum(rows)
+    check(rows == before)
+    val vector = refVecIdSum(rows)
+    check(rows == before)
+    check(slice == expected && vector == expected && slice == vector) {
+        "IDs $ids expected $expected, got slice=$slice and vector=$vector"
+    }
+}
+
 fun checkCollections() {
     // Compare automatic packing with the explicit object-row binding below.
     val wideMin = java.math.BigInteger.ONE.shiftLeft(127).negate()
@@ -88,6 +100,11 @@ fun checkCollections() {
     collectionInvalid { collectionProbe(listOf(65, 0xd800), "") }
     check(collectionResult(numbers, true, onError = throwResult) == numbers)
     try { collectionResult(numbers, false, onError = throwResult); error("expected domain error") } catch (_: java.io.IOException) {}
+    checkBorrowedPayloads(listOf(1, 2), 3)
+    checkBorrowedPayloads(emptyList(), 0)
+    checkBorrowedPayloads(listOf(-7, 7, 7), 7)
+    checkBorrowedPayloads(listOf(4_294_967_297L), 4_294_967_297L)
+
     val storage = io.prebindgen.covertest.storage.storageNew()
     check(storageGetVec(storage) == null)
     val payloads = listOf(Payload(5, 2, 1.5, true), Payload(9, -1, -2.0, false))
