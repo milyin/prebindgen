@@ -214,6 +214,44 @@ native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
 
+## Kotlin — distinguish a missing span from a missing delay
+
+Keep the one-day range on the captured `Duration` alias in the
+[covertest binding](../examples/covertest-kotlin/build.rs). Change the
+millisecond output helper from taking `Duration` by value to
+`fn to_millis(value: &Duration) -> Result<u64, String>` and update its
+`sig!` to match. The `span_holder_span` accessor returns `Option<&Span>`,
+and the generated projection borrows the fields of `span_to_struct`.
+The same helper can read the owned echo result.
+
+Replace the 0.5.1 `.jobject_input()` declaration with
+`data_class!(DurationBoundary)` and apply
+`.expand_param("value", expand_param!(&DurationBoundary).reconstruct())`
+to the echo. Kotlin callers still pass a record with `ULong` and `ULong?`
+properties. JNI passes two primitive longs and Rust borrows the reconstructed
+record for the call. Both the echo and the span projection return two primitive
+longs through the generated success callback, replacing the old record
+`fromParts` factory.
+
+The [span builder](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/model/Functions.kt)
+now takes a presence Boolean before the two nullable values. For example,
+the [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt)
+checks a present span with no delay like this.
+
+```kotlin
+spanHolderNew(0L, 5uL, -1L) { present, required, delay ->
+    check(present && required == 5uL && delay == null)
+}
+```
+
+A negative sequence yields `(false, null, null)`. Zero milliseconds is valid
+in both fields. Kotlin derives presence from the first result slot. The marker
+`86_400_001` there means the span is absent. In a present span the same marker
+in the second slot means only the delay is absent. Pass `null` for a missing
+record delay. An explicit millisecond value above `86_400_000` in either
+record field or either projected field reaches `onError`, even when it equals
+the marker.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.

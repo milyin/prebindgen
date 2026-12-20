@@ -29,7 +29,7 @@
 //! | `convert!` `.input(from!)`/`.output(into!)` | `Celsius` ⇄ `Int` via `From`/`Into` impls |
 //! | fallible conversion stages under `Option` | `Option<Percent>` ⇄ `Int?`; raw `TryFrom::Error` input and binding-local `String` output errors normalize to `JniErrorHandler` |
 //! | `convert!` sources `fun!(crate::…).sig(sig!)` | `Label` ⇄ `String` via binding-local fns (`crate::label_in`/`label_out`); the sig's `Result` = error channel, empty label → `onError` |
-//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a data-class field and whole-object decode |
+//! | bounded conversion domains + niches | `Option<Duration>` ⇄ bounded millisecond `ULong?`; raw JNI remains primitive `Long`, `None` uses an invalid `u64`, invalid input/output routes to `onError`; `DurationBoundary` composes the niche through a reconstructed input and `SpanHolder` projects both fields under an optional parent |
 //! | `.method()` / `.constructor()`       | `Storage` + `Summary` members |
 //! | `expand_param!` `.variant()` (+`_self`)| `Summary` default input (splittable, checked #52) |
 //! | Optional borrow with explicit variants | `summary_total_opt(Option<&Summary>)` — presence flag, then constructed or live borrow |
@@ -1535,21 +1535,14 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .output(fun!(crate::label_out).sig(sig!((l: Label) -> String))),
         )
 */
-        // Keep Rust's standard `Duration` as the semantic type while exposing
-        // bounded u64 milliseconds. Values above one day are invalid; one of
-        // those representations becomes the `Option<Duration>` None marker,
-        // so nullable Kotlin `ULong?` crosses JNI as a raw primitive `Long`
-        // without JObject/boxed-Long allocation.
-        /* Unsupported: this builder feature is not implemented.
-.convert(
+        // The Span projection borrows its fields, so to_millis takes &Duration.
+        // Keep the one-day domain separate from the wide BoundedDuration checks.
+        .convert(
             convert!(Duration)
-                .input(fun!(crate::duration_from_millis).sig(sig!((ms: u64) -> Duration)))
-                .output(
-                    fun!(crate::duration_to_millis).sig(sig!((d: Duration) -> Result<u64, String>)),
-                )
+                .input(fun!(crate::from_millis).sig(sig!((ms: u64) -> Duration)))
+                .output(fun!(crate::to_millis).sig(sig!((value: &Duration) -> Result<u64, String>)))
                 .valid_range(0u64..=86_400_000u64),
         )
-*/
         // ── Base-package types ──────────────────────────────────────────────
         // `Payload` as a Kotlin `data class` (fields cross as decoupled leaves,
         // reassembled via a generated `fromParts`). A data class can carry
@@ -1640,16 +1633,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(ptr_class!(Probe))
 */
-                // #142: two bounded-`convert!` leaves — one with a niche of its
-                // own, one without — reached through a CONDITIONAL hoist, so both
-                // are nullable. Only the niche-carrying one keeps a sentinel in
-                // its wrap; the other's absence is the ancestor's `?.`.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(Span))
-*/
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(SpanHolder))
-*/
+                .class(ptr_class!(Span))
+                .class(ptr_class!(SpanHolder))
                 // `Hold`'s payload is a CONVERTED type, so its leaf crosses
                 // through the `convert!(Duration)` chain; `HoldPolicy` puts
                 // that same payload in the data-class-field position.
@@ -1681,13 +1666,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Annotated))
 */
-                // Compose the bounded `Option<Duration>` niche through a
-                // data-class field. Explicit JObject input makes the runtime
-                // execute the whole-object decoder as well as the primitive-
-                // niche `fromParts` encoder (#138).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(DurationBoundary).jobject_input())
-*/
+                .class(data_class!(DurationBoundary))
                 // These small nested classes form a 127-Long-leaf tree. Its
                 // constructor is legal, but flattening the root function input
                 // would consume 256 JVM slots, so it keeps one JObject input.
@@ -1827,16 +1806,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         /* Unsupported: this expansion needs unsupported conversions.
 .expand(expand_return!(Report).fields_into(fields!(report_into_struct)))
 */
-        // #142: `Span`'s value form is two bounded leaves; `SpanHolder` reaches
-        // it through an `Option`, so both become nullable. `delay` keeps its own
-        // niche sentinel, `required` takes none — a sentinel is the leaf's own
-        // `None`, never an ancestor's.
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(Span).fields(fields!(span_to_struct)))
-*/
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(SpanHolder).field(fun!(span_holder_span)))
-*/
+        .expand(expand_return!(Span).fields(fields!(span_to_struct)))
+        .expand(expand_return!(SpanHolder).field(fun!(span_holder_span)))
         // #220: `ProbeStruct.outcome` is `Option<Lookup>`. Its whole segment
         // gates together — one tuple bind whose absent arm defaults every slot
         // — because a sum's leaves are not independent. The selector boxes, so
@@ -2054,10 +2025,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(ledger_each))
 */
-                // #142: the holder whose span is optional.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(span_holder_new))
-*/
+                .fun(fun!(span_holder_new))
                 // A transparent wrapper (`Box<Option<String>>`) in and out. The
                 // model erases the `Box`, so this must cross exactly as a
                 // `String?` — and because this crate compiles its generated
@@ -2159,9 +2127,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_duration_echo))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_boundary_echo))
-*/
+                .fun(
+                    fun!(duration_boundary_echo)
+                        .expand_param("value", expand_param!(&DurationBoundary).reconstruct()),
+                )
                 // The converted analogue of `unsigned_emit`: a whole-value
                 // callback argument, which encodes on its own path rather than
                 // through the data-class or sum emitters.

@@ -36,6 +36,8 @@ internal object JNINative {
     @JvmStatic external fun drop_ProjectionHandle_46b41135284839d8(id: Long)
     @JvmStatic external fun drop_Report_965f7809bbde41dd(id: Long)
     @JvmStatic external fun drop_ReportStruct_2659d7dec79ecce0(id: Long)
+    @JvmStatic external fun drop_Span_87a5a7459b1c5dcb(id: Long)
+    @JvmStatic external fun drop_SpanHolder_13e110354295c319(id: Long)
     @JvmStatic external fun drop_Storage_9651261943550368(id: Long)
     @JvmStatic external fun drop_Summary_caa4a50522c6b815(id: Long)
     @JvmStatic external fun drop_TypeInputA_ac61bf30bfd3c448(id: Long)
@@ -629,6 +631,7 @@ internal object JNINative {
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_stamp_new_e7d8c1d49f7ad8b1(p0_w1: Long, p1_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_stamp_series_6e20dc2f23531ae8(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_span_holder_new_5cc90ca1a4c082ad(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_unsigned_round_trip_b59be7bd92f5b575(p0_w1: Int, p1_w1: Int, p2_w1: Long, p3_w1: Long, p4_w1: Int, p4_w3: Long, returns: Return_Int_Int_Long6_ErrorEmpty_b3ecce38dd00826e): Unit
     @JvmStatic external fun call_unsigned_optional_7f17c540c43bf08f(p0_w1: Int, p0_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
@@ -638,6 +641,7 @@ internal object JNINative {
     @JvmStatic external fun call_blob_value_with_chunks_750d617ee6269075(p0_w1: Long, p1_w1: ByteArray?, p2_w1: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
     @JvmStatic external fun call_chunk_list_echo_5e33acc4984ddacd(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_blob_value_echo_711e78e87dab6447(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, p0_w2: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
+    @JvmStatic external fun call_duration_boundary_echo_1f8fcd49aa634be5(p0_w2_f0: Long, p0_w2_f1_some: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_archive_new_e55a20288bf01013(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_archive_store_aee2ebbb250b7a73(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_archive_latest_c7923acc8a7d647a(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
