@@ -7,6 +7,9 @@ import io.prebindgen.covertest.localduration.localDurationOptional
 import io.prebindgen.covertest.localduration.localDurationOverflow
 import io.prebindgen.covertest.model.DurationBoundary
 import io.prebindgen.covertest.model.durationBoundaryEcho
+import io.prebindgen.covertest.model.durationEmit
+import io.prebindgen.covertest.model.durationOptional
+import io.prebindgen.covertest.model.durationOutOfRange
 import io.prebindgen.covertest.model.spanHolderNew
 
 fun checkCanonicalValues() {
@@ -125,6 +128,7 @@ fun checkCanonicalValues() {
 }
 
 internal fun checkBoundedDuration() {
+    checkDurationCalls()
     checkDurationFields()
     checkLocalBoundedDuration()
     checkBoundedDurationAllocations()
@@ -156,6 +160,50 @@ internal fun checkBoundedDuration() {
     check(boundedDurationInvalid(true, onError = JniErrorHandler {
         check(it == "Duration milliseconds exceed u64"); 44uL
     }) == 44uL)
+}
+
+private fun checkDurationCalls() {
+    val day = 86_400_000uL
+    val native = JNINative::class.java.declaredMethods.single {
+        it.name.startsWith("call_duration_optional_")
+    }
+    check(native.parameterCount == 2 && native.parameterTypes.first() == java.lang.Long.TYPE)
+    check(native.returnType == java.lang.Long.TYPE)
+    val marker = day + 1uL
+    check(native.invokePacket(marker.toLong()).contentEquals(arrayOf(null, marker.toLong())))
+    check(durationOptional(null) == null)
+
+    val values = listOf(0uL, 12_345uL, day)
+    val received = mutableListOf<ULong>()
+    val callback = DurationCallback { received += it }
+    for ((index, ms) in values.withIndex()) {
+        check(durationOptional(ms) == ms)
+        durationEmit(ms, callback)
+        check(received == values.take(index + 1))
+    }
+
+    val rangeError = "conversion representation outside valid_range"
+    val errors = mutableListOf<String?>()
+    val recover = JniErrorHandler<ULong?> { errors += it; 17uL }
+    fun checkError(expected: String) {
+        check(errors.single() == expected)
+        errors.clear()
+    }
+
+    for (invalid in listOf(marker, marker + 1uL)) {
+        check(durationOptional(invalid, onError = recover) == 17uL)
+        checkError(if (invalid == marker) "invalid option payload" else rangeError)
+        durationEmit(invalid, callback, onError = JniErrorHandler { errors += it })
+        checkError(rangeError)
+        check(received == values)
+    }
+
+    // Some(marker) must report an output error before Kotlin can decode it as null.
+    check(durationOutOfRange(onError = recover) == 17uL)
+    checkError(rangeError)
+    check(durationOptional(day) == day)
+    durationEmit(day, callback)
+    check(received == values + day)
 }
 
 private fun checkDurationFields() {

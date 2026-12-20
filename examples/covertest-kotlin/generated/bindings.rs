@@ -118475,6 +118475,128 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1blob_
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1duration_1optional_150d68bb7891d1c4d<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w5: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1: i32 = i32::from(p0_w5 != 86400001);
+            let p0_w0 = if p0_w1 == 1i32 {
+                {
+                    let p0_w4: u64 = ::core::convert::Into::into(p0_w5 as u64);
+                    let p0_w3_repr = p0_w4;
+                    if !(0i128..=86400000i128)
+                        .contains(&<i128 as ::core::convert::From<_>>::from(p0_w3_repr))
+                    {
+                        return Err(
+                            "conversion representation outside valid_range".into(),
+                        );
+                    }
+                    let p0_w3: perftest_flat::Duration = {
+                        const _: fn(u64) -> perftest_flat::Duration = crate::from_millis;
+                        crate::from_millis(p0_w3_repr)
+                    };
+                    let p0_w0_payload = p0_w3;
+                    Some(p0_w0_payload)
+                }
+            } else {
+                None
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::duration_optional(__prebindgen_argument_0);
+            let (_, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = ret_w1;
+                let ret_w3 = ({
+                    const _: fn(
+                        &perftest_flat::Duration,
+                    ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                    crate::to_millis(&ret_w2)
+                })
+                    .map_err(|error| ::std::string::ToString::to_string(&error))?;
+                if !(0i128..=86400000i128)
+                    .contains(&<i128 as ::core::convert::From<_>>::from(ret_w3))
+                {
+                    return Err("conversion representation outside valid_range".into());
+                }
+                let ret_w4 = (ret_w3) as i64;
+                let ret_w0_values = (ret_w4,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (86400001,), None)
+            };
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w0_value0,
+                })
+                    .j
+            };
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1duration_1boundary_1echo_11f8fcd49aa634be5<
     'local,
 >(
@@ -118644,6 +118766,234 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1durat
                     ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
                 }
             }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1duration_1emit_1024b9a6b1b27b65b<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w3: i64,
+    p1_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: u64 = ::core::convert::Into::into(p0_w3 as u64);
+            let p0_w1_repr = p0_w2;
+            if !(0i128..=86400000i128)
+                .contains(&<i128 as ::core::convert::From<_>>::from(p0_w1_repr))
+            {
+                return Err("conversion representation outside valid_range".into());
+            }
+            let p0_w1: perftest_flat::Duration = {
+                const _: fn(u64) -> perftest_flat::Duration = crate::from_millis;
+                crate::from_millis(p0_w1_repr)
+            };
+            let __prebindgen_argument_0 = p0_w1;
+            let p1_callback_retained = ::prebindgen_jni_runtime::Callback::new_named(
+                &mut jni_environment,
+                &p1_callback,
+                "(J)V",
+                "io.prebindgen.covertest.DurationCallback",
+            )?;
+            #[allow(unused_mut, clippy::collapsible_if)]
+            let p1_callback_value = move |callback_source_0: perftest_flat::Duration| {
+                p1_callback_retained
+                    .with_primitive_args(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0 = callback_value_0;
+                            let callback_arg_0_w1 = ({
+                                const _: fn(
+                                    &perftest_flat::Duration,
+                                ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                                crate::to_millis(&callback_arg_0_w0)
+                            })
+                                .map_err(|error| ::std::string::ToString::to_string(
+                                    &error,
+                                ))?;
+                            if !(0i128..=86400000i128)
+                                .contains(
+                                    &<i128 as ::core::convert::From<_>>::from(callback_arg_0_w1),
+                                )
+                            {
+                                return Err(
+                                    "conversion representation outside valid_range".into(),
+                                );
+                            }
+                            let callback_arg_0_w2 = (callback_arg_0_w1) as i64;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w2,
+                                },
+                            ];
+                            {}
+                            unsafe {
+                                p1_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let source_value = perftest_flat::duration_emit(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1duration_1out_1of_1range_193e8327625245d1e<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let source_value = perftest_flat::duration_out_of_range();
+            let (_, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = ret_w1;
+                let ret_w3 = ({
+                    const _: fn(
+                        &perftest_flat::Duration,
+                    ) -> ::core::result::Result<u64, String> = crate::to_millis;
+                    crate::to_millis(&ret_w2)
+                })
+                    .map_err(|error| ::std::string::ToString::to_string(&error))?;
+                if !(0i128..=86400000i128)
+                    .contains(&<i128 as ::core::convert::From<_>>::from(ret_w3))
+                {
+                    return Err("conversion representation outside valid_range".into());
+                }
+                let ret_w4 = (ret_w3) as i64;
+                let ret_w0_values = (ret_w4,);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (86400001,), None)
+            };
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w0_value0,
+                })
+                    .j
+            };
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+            direct_output
         }
     }
 }

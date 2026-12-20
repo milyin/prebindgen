@@ -800,14 +800,13 @@ const MILLIS_PER_SECOND: u64 = 1_000;
 #[prebindgen]
 pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip an optional standard-library duration. The source API remains
-// /// semantic (`Option<Duration>`); only the binding declares its millisecond
-// /// representation and range.
-// #[prebindgen]
-// pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
-//     value
-// }
+/// Round-trip an optional standard-library duration. The source API remains
+/// semantic (`Option<Duration>`); only the binding declares its millisecond
+/// representation and range.
+#[prebindgen]
+pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
+    value
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A transparent wrapper over a **`convert!`-declared** type, both directions.
@@ -822,13 +821,12 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 //     value
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliberately violate the binding's declared output domain so the Kotlin
-// /// covertest can verify outbound validation and error routing.
-// #[prebindgen]
-// pub fn duration_out_of_range() -> Option<Duration> {
-//     Some(Duration::from_millis(DURATION_MAX_MILLIS + 1))
-// }
+/// Deliberately violate the binding's declared output domain so the Kotlin
+/// covertest can verify outbound validation and error routing.
+#[prebindgen]
+pub fn duration_out_of_range() -> Option<Duration> {
+    Some(Duration::from_millis(DURATION_MAX_MILLIS + 1))
+}
 
 /// Required and optional milliseconds cross the same borrowed record boundary.
 #[prebindgen]
@@ -885,17 +883,11 @@ pub fn span_holder_span(h: &SpanHolder) -> Option<&Span> {
     h.span.as_ref()
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a converted value through the generated typed/raw callback twin —
-// /// the converted analogue of [`unsigned_emit`].
-// ///
-// /// A callback argument that crosses WHOLE (no deconstructor, so no leaf plan)
-// /// is its own encoder path, independent of the data-class and sum emitters, so
-// /// a converted type has to reach its representation here too.
-// #[prebindgen]
-// pub fn duration_emit(value: Duration, f: impl Fn(Duration) + Send + Sync + 'static) {
-//     f(value)
-// }
+/// The callback encodes a whole Duration independently of the record fields.
+#[prebindgen]
+pub fn duration_emit(value: Duration, f: impl Fn(Duration) + Send + Sync + 'static) {
+    f(value)
+}
 
 // Disabled: unsupported by the current binding subset
 // /// How long something is held: for an explicit period, or indefinitely.
