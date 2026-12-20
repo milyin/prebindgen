@@ -1,5 +1,26 @@
 package io.prebindgen.perftest.labelled
 
+import io.prebindgen.perftest.JniErrorHandler
+
+internal fun checkLabelLengths() {
+    val boom = JniErrorHandler<Long?> { message -> error("Unexpected labelLen failure: $message") }
+    val cases = listOf(null to null, "" to 0L, "abcd" to 4L, "é" to 2L)
+    storageNew().use { s ->
+        for ((label, expected) in cases) {
+            val source = LabelledPayload(42, 1, 1.0, false, label)
+            val original = source.copy()
+            repeat(2) { check(source.labelLen(boom) == expected) }
+
+            storagePutByRead(s, source)
+            val stored = checkNotNull(storageGet(s))
+            check(stored == original)
+            repeat(2) { check(stored.labelLen(boom) == expected) }
+            check(source == original)
+            check(source.labelLen() == expected)
+        }
+    }
+}
+
 internal fun checkLabelledStorage() {
     val taken = LabelledPayload(42, 1, 1.0, false, "a")
     val source = LabelledPayload(43, 2, 2.0, true, null)

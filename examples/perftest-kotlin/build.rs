@@ -83,7 +83,10 @@ fn main() {
         // nullable record results coexist with the four-field projections.
         .package(
             package!("labelled")
-                .class(data_class!(LabelledPayload))
+                .class(
+                    data_class!(LabelledPayload)
+                        .method(fun!(labelled_payload_label_len).name("labelLen")),
+                )
                 .class(ptr_class!(LabelledStorage))
                 .class(ptr_class!(LabelledPayloadHandler))
                 .fun(fun!(labelled_storage_new).name("storageNew"))

@@ -8,6 +8,7 @@ internal object JNINative {
     @JvmStatic external fun drop_PayloadVecHandler_f1e2cc74851fd7f9(id: Long)
     @JvmStatic external fun drop_Storage_9651261943550368(id: Long)
     @JvmStatic external fun bulkLayouts(): LongArray
+    @JvmStatic external fun call_labelled_payload_label_len_833a8ddd6778f33d(p0_w2_f0: Long, p0_w2_f1: Int, p0_w2_f2: Double, p0_w2_f3: Boolean, p0_w2_f4_some: String?, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_labelled_storage_new_c52c85b24869dc43(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_labelled_storage_put_by_take_6addd7c6a396ddbb(p0_w1: Long, p1_w1_f0: Long, p1_w1_f1: Int, p1_w1_f2: Double, p1_w1_f3: Boolean, p1_w1_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_labelled_storage_put_by_read_081e4f43a32d306f(p0_w1: Long, p1_w2_f0: Long, p1_w2_f1: Int, p1_w2_f2: Double, p1_w2_f3: Boolean, p1_w2_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
