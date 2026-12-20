@@ -205,15 +205,17 @@ subprocess.run(["javac", "-encoding", "UTF-8", "-cp", classpath, "-d", str(build
 run_java(["-Djava.library.path=" + str(lib), "-cp", classpath + os.pathsep + str(build), "ResultJava"])
 
 # Required Kotlin inputs reject null in source, including nested collection
-# elements. Option containers/values and inactive slots run in the positive suite.
-negative = ROOT / "examples/covertest-kotlin/compile-fail/RequiredInputs.kt"
+# elements. SDK contracts must also reject the old or unconverted signatures.
+negative = ROOT / "examples/covertest-kotlin/compile-fail"
+fixtures = {"RequiredInputs.kt": "REQUIRED_NULL", "Contracts.kt": "INVALID_CONTRACT"}
 rejected = subprocess.run([os.environ.get("KOTLINC", "kotlinc"), "-cp", classpath,
-                           str(negative), "-d", str(build / "required-inputs-invalid.jar")],
+                           *(str(negative / name) for name in fixtures), "-d", str(build / "invalid.jar")],
                           capture_output=True, text=True)
-expected = {i for i, line in enumerate(negative.read_text().splitlines(), 1) if "REQUIRED_NULL" in line}
-errors = {int(i) for i in re.findall(r"RequiredInputs\.kt:(\d+):\d+: error:", rejected.stdout + rejected.stderr)}
-if rejected.returncode == 0 or not expected.issubset(errors):
-    raise RuntimeError("Kotlin did not reject each required null input:\n" + rejected.stdout + rejected.stderr)
+for name, marker in fixtures.items():
+    expected = {i for i, line in enumerate((negative / name).read_text().splitlines(), 1) if marker in line}
+    errors = {int(i) for i in re.findall(re.escape(name) + r":(\d+):\d+: error:", rejected.stdout + rejected.stderr)}
+    if rejected.returncode == 0 or not expected or not expected.issubset(errors):
+        raise RuntimeError(f"Kotlin did not reject each marked call in {name}:\n" + rejected.stdout + rejected.stderr)
 java_nullability = ROOT / "examples/covertest-kotlin/java/InputNullabilityJava.java"
 subprocess.run(["javac", "-encoding", "UTF-8", "-cp", classpath, "-d", str(build), str(java_nullability)], check=True)
 run_java(["-Djava.library.path=" + str(lib), "-cp", classpath + os.pathsep + str(build), "InputNullabilityJava"])

@@ -1,6 +1,10 @@
 package io.prebindgen.covertest.enums
 
-public enum class Priority(public val wireValue: kotlin.Int) {
+public interface PriorityKind {
+    public val wireValue: kotlin.Int
+}
+
+public enum class Priority(public override val wireValue: kotlin.Int) : PriorityKind, io.prebindgen.covertest.Ranked {
     Low(0),
     Normal(1),
     High(2);

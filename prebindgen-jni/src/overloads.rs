@@ -372,7 +372,7 @@ fn parameter_name(parameter: &str) -> &str {
         .0
 }
 
-fn parameter_type(parameter: &str) -> &str {
+pub(crate) fn parameter_type(parameter: &str) -> &str {
     let ty = parameter
         .split_once(": ")
         .expect("rendered Kotlin parameter")

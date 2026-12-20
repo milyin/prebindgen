@@ -77,7 +77,7 @@
 //! | `variant_self()` / `field_self()` on `String` and `Vec<u8>` → text/bytes | `text_echo` / `bytes_echo` |
 //! | binding-error channel (`JniErrorHandler`) | wrong-length `[u8; 2]` (fixed-size array length guard) |
 //! | callback no-throw contract           | a throwing `PayloadCallback` (described + cleared per upcall) |
-//! | `data_class` instance member          | `Payload.labelLen()` (receiver crosses as `this` field leaves) |
+//! | `data_class` instance member          | `RowApi.offset()` (shared receiver follows the offset parameter) |
 //! | `JniGenBuilder::ignore` (exact)              | `storage_put_by_read_and_update` (acknowledged-unbound, no skip warnings) |
 //! | `JniGenBuilder::ignore` + `matching(…)`      | the `storage_get_into_*` group (one name predicate, any item kind) |
 //!
@@ -1380,7 +1380,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .expand(expand_return!(CResultPair).fields_into(fields!(c_result_pair_into)))
         .expand(expand_return!(CResourceError).fields_into(fields!(result_resource_error_into)))
         .expand(expand_return!(CRichError).fields_into(fields!(result_rich_error_into)))
-        .package(package!("collections").class(data_class!(Payload))
+        .package(package!("collections")
+            .class(data_class!(Payload).interface().implements("io.prebindgen.covertest.Timestamped"))
             .class(data_class!(SequenceScalars))
             .fun(fun!(collection_scalars).callback_return())
             // Keep the raw object-row validation probes on an explicit ordinary binding.
@@ -1439,7 +1440,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(storage_try_from_stamp))
             .fun(fun!(result_error_drops)))
         .package(package!("enums")
-            .fun(fun!(enum_boundary_probe)).class(enum_class!(Priority))
+            .fun(fun!(enum_boundary_probe))
+            .class(enum_class!(Priority).interface_name("PriorityKind").implements("io.prebindgen.covertest.Ranked"))
             .class(data_class!(RepliesConfig))
             .class(data_class!(CacheConfig))
             .fun(fun!(cache_config_weight))
@@ -1553,43 +1555,13 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .output(fun!(crate::to_millis).sig(sig!((value: &Duration) -> Result<u64, String>)))
                 .valid_range(0u64..=86_400_000u64),
         )
-        // ── Base-package types ──────────────────────────────────────────────
-        // `Payload` as a Kotlin `data class` (fields cross as decoupled leaves,
-        // reassembled via a generated `fromParts`). A data class can carry
-        // members like any re-enterable kind: the instance method's receiver
-        // crosses as `this`'s field leaves (I5).
-        // `Payload` also demos the `.interface()` hatch on a DATA class:
-        // `PayloadApi` exposes its fields + `labelLen()`, and the
-        // hand-written `Timestamped` interface extends it (#54).
-        .package(
-            package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(
-                data_class!(Payload)
-                    .interface()
-                    .implements("io.prebindgen.covertest.Timestamped")
-                    .method(fun!(payload_label_len)),
-            )
-*/,
-        )
         .package(package!().class(data_class!(Holder)).class(data_class!(Dossier)).class(data_class!(WrappedFields)))
         // ── Subpackage `model`: enum + value class + nested data class ──────
         .package(
             package!("model")
-                // `Priority` as a Kotlin `enum class` (jint wire, `fromInt`
-                // companion); `.interface_name("PriorityKind")` demos the
-                // generated interface on an ENUM with a per-decl name, and the
-                // hand-written `Ranked` (which extends `PriorityKind`) is
-                // attached via `.implements` (#54).
-                /* Unsupported: enum interface/implements customization.
-.class(
-                    enum_class!(Priority)
-                        .interface_name("PriorityKind")
-                        .implements("io.prebindgen.covertest.Ranked"),
-                )
-*/
                 .class(sealed_class!(Reading))
                 .class(data_class!(Observation))
-                .class(sealed_class!(Lookup))
+                .class(sealed_class!(Lookup).interface())
                 .class(data_class!(Verdict))
                 .class(ptr_class!(Report))
                 .class(ptr_class!(ReportStruct))
@@ -1719,8 +1691,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .field(fun!(ledger_archived)),
         )
         // ── Base-package handle type: `Storage` + scalar members ────────────
-        // Back in the base package so the typed handle classes live alongside
-        // `Payload`.
         .package(
             package!()
                 .constant(constant!(COVER_MAGIC))
@@ -1736,27 +1706,11 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 )
                 .class(
                     ptr_class!(Storage)
-                        // #54: emit the generated `StorageApi` interface (the
-                        // class implements it, members get `override`) AND
-                        // attach the hand-written `CovResource` which EXTENDS
-                        // `StorageApi` — so its defaults call `len()`/`peek()`
-                        // with full compiler checking, no hand-editing of
-                        // generated code.
-                        /* Unsupported: this builder feature is not implemented.
-.interface()
-*/
-                        /* Unsupported: this builder feature is not implemented.
-.implements("io.prebindgen.covertest.CovResource")
-*/
-                        /* Unsupported: this builder feature is not implemented.
-.method(fun!(storage_len))
-*/
-                        /* Unsupported: this builder feature is not implemented.
-.method(fun!(storage_contains))
-*/
-                        /* Unsupported: this builder feature is not implemented.
-.constructor(fun!(storage_with_payload))
-*/,
+                        .interface()
+                        .implements("CovResource")
+                        .method(fun!(storage_len).name("len"))
+                        .method(fun!(storage_summary).name("summary"))
+                        .method(fun!(storage_matches_summary).name("matches").split_on_param("expected")),
                 )
                 // The callback-handler handles (single payload / whole batch / owned
                 // storage handle).

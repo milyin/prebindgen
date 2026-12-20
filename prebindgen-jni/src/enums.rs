@@ -5,6 +5,7 @@ use prebindgen_declarations::{Condition, EnumMapping};
 /// A Kotlin enum class preserving a fieldless Rust enum's integer discriminants.
 #[derive(Clone)]
 pub struct DeclJniEnumClass {
+    pub(crate) interfaces: interfaces::Declaration,
     /// Source enum type, resolved against the selected source.
     pub ty: syn::Type,
     /// Literal Kotlin class name, or the source type's last path segment.
@@ -16,6 +17,7 @@ impl DeclJniEnumClass {
     /// Declare a fieldless enum class from its source type syntax.
     pub fn new(ty: syn::Type) -> Self {
         Self {
+            interfaces: Default::default(),
             ty,
             name: None,
             variant_names: Vec::new(),
@@ -171,7 +173,13 @@ impl JniEnum {
         let decode = kotlin_identifier(&self.decode_member());
         let companion = kotlin_identifier(&self.member("Companion"));
         let parameter = kotlin_identifier(&self.member("value"));
-        Ok(format!("package {}\n\npublic enum class {}(public val {member}: kotlin.Int) {{\n{};\n\n    public companion object {companion} {{\n        public fun {decode}({parameter}: kotlin.Int): {} = when ({parameter}) {{\n{}\n            else -> throw kotlin.IllegalArgumentException(\"invalid enum discriminant: ${{{parameter}}}\")\n        }}\n    }}\n}}\n",class.pkg,class.name,entries.join(",\n"),class.name,cases.join("\n")))
+        let property = format!("val {member}: kotlin.Int");
+        let interface = class
+            .interfaces
+            .render(false, &format!("    public {property}\n"));
+        let modifier = class.interfaces.modifier();
+        let supertypes = class.interfaces.supertypes(None);
+        Ok(format!("package {}\n\n{interface}public enum class {}(public {modifier}{property}){supertypes} {{\n{};\n\n    public companion object {companion} {{\n        public fun {decode}({parameter}: kotlin.Int): {} = when ({parameter}) {{\n{}\n            else -> throw kotlin.IllegalArgumentException(\"invalid enum discriminant: ${{{parameter}}}\")\n        }}\n    }}\n}}\n",class.pkg,class.name,entries.join(",\n"),class.name,cases.join("\n")))
     }
 }
 

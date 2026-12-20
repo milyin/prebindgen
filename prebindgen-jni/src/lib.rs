@@ -35,6 +35,7 @@ pub use prebindgen_declarations::{
 };
 mod bindings;
 mod bulk;
+mod interfaces;
 mod metadata;
 pub use metadata::{JniBinding, JniFunction, JniModule, JniPlacement, JniSchema, JniType};
 mod data;
@@ -173,6 +174,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// an explicit owning-copy projection or a field expansion.
 #[derive(Clone)]
 pub struct DeclJniPtrClass {
+    pub(crate) interfaces: interfaces::Declaration,
     /// Source type, resolved against the selected flat model.
     pub ty: syn::Type,
     /// Literal Kotlin class name; absent means the last segment of the source type.
@@ -187,6 +189,7 @@ impl DeclJniPtrClass {
     /// `ty` is the source type the class owns, as written in the source crate.
     pub fn new(ty: syn::Type) -> Self {
         Self {
+            interfaces: Default::default(),
             ty,
             name: None,
             gc_managed: false,
@@ -699,29 +702,35 @@ impl JniGenBuilder {
                 if !class_types.insert(type_key(&ty)) {
                     return Err("duplicate class for source type".into());
                 }
-                let (representation, members) = match c {
+                let (representation, members, interfaces) = match c {
                     DeclJniClass::Ptr(c) => (
                         ClassRepresentation::Handle {
                             gc_managed: c.gc_managed,
                         },
                         c.members,
+                        c.interfaces,
                     ),
-                    DeclJniClass::Data(c) => (ClassRepresentation::ConfiguredData, c.members),
+                    DeclJniClass::Data(c) => {
+                        (ClassRepresentation::ConfiguredData, c.members, c.interfaces)
+                    }
                     DeclJniClass::Enum(c) => (
                         ClassRepresentation::ConfiguredEnum {
                             variant_names: c.variant_names,
                         },
                         Vec::new(),
+                        c.interfaces,
                     ),
                     DeclJniClass::Sealed(c) => (
                         ClassRepresentation::ConfiguredSealed {
                             variant_names: c.variant_names,
                         },
                         Vec::new(),
+                        c.interfaces,
                     ),
                     DeclJniClass::Callback(_) => unreachable!(),
                 };
                 let class = Class {
+                    interfaces: interfaces.resolve(&pkg, &name)?,
                     pkg: pkg.clone(),
                     name,
                     representation,
@@ -877,6 +886,7 @@ pub(crate) enum ClassRepresentation {
 }
 #[derive(Clone, Debug)]
 pub(crate) struct Class {
+    interfaces: interfaces::Interfaces,
     pkg: String,
     name: String,
     representation: ClassRepresentation,
@@ -898,6 +908,14 @@ impl Class {
                 }
         )
     }
+    fn foreign_names(&self) -> impl Iterator<Item = String> + '_ {
+        std::iter::once(self.fqn()).chain(
+            self.interfaces
+                .generated
+                .iter()
+                .map(|name| format!("{}.{name}", self.pkg)),
+        )
+    }
     fn fqn(&self) -> String {
         format!("{}.{}", self.pkg, self.name)
     }
@@ -910,9 +928,10 @@ fn validate_declaration_names(flat: &JniBindings) -> Result<()> {
         if let Some(class) = &ty.metadata.class {
             validate_package(&class.pkg)?;
             validate_name(&class.name)?;
-            let name = class.fqn();
-            if !names.insert(name.clone()) {
-                return Err(format!("duplicate foreign name `{name}`"));
+            for name in class.foreign_names() {
+                if !names.insert(name.clone()) {
+                    return Err(format!("duplicate foreign name `{name}`"));
+                }
             }
         }
     }
@@ -923,7 +942,7 @@ fn validate_declaration_names(flat: &JniBindings) -> Result<()> {
             validate_package(&m.package)?;
             validate_name(&m.name)?;
             if let Some(class) = m.placement.class() {
-                let ty = member_classes
+                let &(ty, _) = member_classes
                     .get(&(m.package.as_str(), class))
                     .ok_or_else(|| {
                         format!(
@@ -959,15 +978,17 @@ fn validate_declaration_names(flat: &JniBindings) -> Result<()> {
 }
 /// Check a prospective generated declaration against canonical class, function and handler names.
 fn foreign_name_exists(flat: &JniBindings, name: &str) -> bool {
-    flat.types
-        .values()
-        .any(|t| t.metadata.class.as_ref().is_some_and(|c| c.fqn() == name))
-        || flat.functions.values().any(|f| {
-            f.metadata.iter().any(|binding| {
-                binding.metadata.placement == JniPlacement::Package
-                    && format!("{}.{}", binding.metadata.package, binding.metadata.name) == name
-            })
+    flat.types.values().any(|t| {
+        t.metadata
+            .class
+            .as_ref()
+            .is_some_and(|c| c.foreign_names().any(|n| n == name))
+    }) || flat.functions.values().any(|f| {
+        f.metadata.iter().any(|binding| {
+            binding.metadata.placement == JniPlacement::Package
+                && format!("{}.{}", binding.metadata.package, binding.metadata.name) == name
         })
+    })
 }
 /// Conversions and slot glue used by [`JniGen`].
 /// Prepared code explicitly references the emission context's JNI environment
@@ -2115,7 +2136,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             format!("{prefix}.NativeHandle(raw)")
         };
-        let text=format!("package {}\n\npublic class {} internal constructor(raw: Long) : {base} {{\n    override val handleType: Long get() = {handle_type}\n    public fun take(): {} = synchronized(this) {{ check(!isClosed) {{ \"closed or consumed handle\" }}; val owner = {}(raw); markConsumed(); owner }}\n    override fun freeNative(raw: Long) {{ {prefix}.JNINative.{method}(raw) }}\n",c.pkg,c.name,c.name,c.name);
+        let base = c.interfaces.supertypes(Some(&base));
+        let modifier = c.interfaces.modifier();
+        let text=format!("public class {} internal constructor(raw: Long){base} {{\n    override val handleType: Long get() = {handle_type}\n    public {modifier}fun take(): {} = synchronized(this) {{ check(!isClosed) {{ \"closed or consumed handle\" }}; val owner = {}(raw); markConsumed(); owner }}\n    override fun freeNative(raw: Long) {{ {prefix}.JNINative.{method}(raw) }}\n",c.name,c.name,c.name);
         handle_files.push((c, text));
     }
     typed_rows::emit(flat, &mut rust, &mut native, &mut names, &mut row_captures)?;
@@ -2298,7 +2321,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                     .get(&(pkg.as_str(), class.as_str()))
                     .ok_or_else(|| {
                         format!("missing pointer or data class for `{pkg}.{class}.{name}`")
-                    })?,
+                    })?
+                    .0,
                 f.params.iter().map(|p| p.ty.ty),
                 name,
             )?;
@@ -2794,12 +2818,13 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .join("\n");
         let overloads = overload_inputs.render(&kt_params, receiver_param, generic)?;
         if let Some(class) = placement.placement.class() {
-            if !member_classes.contains_key(&(pkg.as_str(), class)) {
+            let Some(&(_, owner)) = member_classes.get(&(pkg.as_str(), class)) else {
                 return Err(format!(
                     "missing pointer or data class for `{pkg}.{class}.{name}`"
                 ));
-            }
+            };
             class_members.entry((pkg, class)).or_default().push(
+                owner,
                 members::KotlinFunction {
                     throws: &throws,
                     generic,
@@ -2811,7 +2836,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 &format!("__pb_{method}"),
                 receiver_param,
                 &overloads,
-            );
+            )?;
         } else {
             let text = packages.entry(pkg.clone()).or_default();
             let identifier = kotlin_identifier(name);
@@ -2844,6 +2869,14 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let members = class_members
             .get(&(class.pkg.as_str(), class.name.as_str()))
             .unwrap_or(&empty);
+        let contract = class.interfaces.render(
+            true,
+            &format!(
+                "    public val isClosed: kotlin.Boolean\n    public fun take(): {}\n{}",
+                class.name, members.contract
+            ),
+        );
+        text = format!("package {}\n\n{contract}{text}", class.pkg);
         text.push_str(&members.body());
         text.push_str("}\n");
         members.write_class(&mut files, class, text)?;
@@ -2854,7 +2887,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 let members = class_members
                     .get(&(class.pkg.as_str(), class.name.as_str()))
                     .unwrap_or(&empty);
-                let text = data::render_record(flat, class, &ty.ty, &members.body())?;
+                let text = data::render_record(flat, class, &ty.ty, members)?;
                 members.write_class(&mut files, class, text)?;
             }
         }

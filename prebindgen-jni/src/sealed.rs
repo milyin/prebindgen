@@ -8,6 +8,7 @@ use prebindgen_flat::{PayloadEnum, PayloadField, PayloadVariant, TypeRef};
 /// Declare a Kotlin sealed interface for a Rust payload enum or concrete Result.
 #[derive(Clone)]
 pub struct DeclJniSealedClass {
+    pub(crate) interfaces: interfaces::Declaration,
     /// Source enum type.
     pub ty: syn::Type,
     /// Literal Kotlin short name; required for concrete generic types.
@@ -19,6 +20,7 @@ impl DeclJniSealedClass {
     /// Declare the ordinary value representation of a source enum.
     pub fn new(ty: syn::Type) -> Self {
         Self {
+            interfaces: Default::default(),
             ty,
             name: None,
             variant_names: vec![],
@@ -566,15 +568,14 @@ pub(crate) fn render<I: KotlinInputConversion, O: KotlinOutputConversion>(
 ) -> Result<String> {
     let source = flat.payload_enum(ty)?;
     validate_variants(class, source)?;
+    let interface = class.interfaces.render(class.has_handles(), "");
+    let base =
+        (class.has_handles() && class.interfaces.generated.is_none()).then_some("AutoCloseable");
     let mut out = format!(
-        "package {}\n\npublic sealed interface {}{} {{\n",
+        "package {}\n\n{interface}public sealed interface {}{} {{\n",
         class.pkg,
         class.name,
-        if class.has_handles() {
-            " : AutoCloseable"
-        } else {
-            ""
-        }
+        class.interfaces.supertypes(base)
     );
     for arm in &source.variants {
         let name = variant_name(class, &arm.name);
@@ -591,6 +592,7 @@ pub(crate) fn render<I: KotlinInputConversion, O: KotlinOutputConversion>(
             continue;
         }
         let nested = Class {
+            interfaces: Default::default(),
             name: name.clone(),
             pkg: class.pkg.clone(),
             representation: ClassRepresentation::Data { has_handles: false },
@@ -598,6 +600,7 @@ pub(crate) fn render<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let rendered = data::render_record_fields(
             &nested,
             arm.fields.iter().map(|f| (f.property(), &f.metadata)),
+            "",
             "",
         )?;
         let text = rendered
