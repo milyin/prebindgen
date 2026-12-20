@@ -1,0 +1,76 @@
+{
+  "builds": {
+    "A": {
+      "commit": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+      "lock_sha256": "3d72fcd8f5a639cd5dcc7afe998d0d3a3f9a43fcb758942e3cee1e8bfaa1ac30",
+      "sha256": {
+        "jar": "2332f0c0a4a770c53c5a6ae6b983051ab6ed0c6284c225802c8da906832f73dd",
+        "native": "7038531363bae5ab22a3d74989239305d482917977cd543a5a34967bf2ae45a3"
+      },
+      "generated_sha256": {
+        "bindings.rs": "104982e5f4dcc0e7eefc409c271565c2463048f05968d1eef86846144659eaa6",
+        "kotlin/bench.kt": "e773a592a3468bef8889ee7d877b18e21604aeb22f75c1cbbac902c0553cefde"
+      },
+      "native_class": "Compiled from \"bench.kt\"\npublic final class bench.JNINative {\n  public static final bench.JNINative INSTANCE;\n    descriptor: Lbench/JNINative;\n  private bench.JNINative();\n    descriptor: ()V\n\n  public final native long largeFlatInputSum(long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, java.lang.Object);\n    descriptor: (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLjava/lang/Object;)J\n\n  public final native long largeObjectInputSum(bench.ObjectBoundary64Object, java.lang.Object);\n    descriptor: (Lbench/ObjectBoundary64Object;Ljava/lang/Object;)J\n\n  static {};\n    descriptor: ()V\n}",
+      "checked_jni": {
+        "flat": "ones=64 distinct=274877908960\nones=64 distinct=274877908960\nsingle=64 OK\n",
+        "object": "ones=64 distinct=274877908960\nones=64 distinct=274877908960\nsingle=64 OK\n"
+      }
+    },
+    "B": {
+      "commit": "e4f6d5f15863bfb7afd783a1aa34ee5dc3b572cf",
+      "lock_sha256": "7be8f67dfdcd58f58cfe582300532c5847d46786d77d233de2c325ae6a410ecd",
+      "sha256": {
+        "jar": "d53f19da0fa6e918e1b609bd56138aad84ab80aa2437b84c58046f443d2cb652",
+        "native": "a4753c0e394f7213ad3309126f214c1e0fa6ce28c9116cf2ee26a96ba52f99c3"
+      },
+      "generated_sha256": {
+        "bindings.rs": "02012356cc7d347a1c2c1289726481794b2be1d5ace9ea6c821c9f6c967c8dc5",
+        "kotlin/bench/Functions.kt": "8c05e10c8ed4e3b3ec98c3e4b3fbb5a022def25c91737daf00cac4347c4b8229",
+        "kotlin/bench/JNINative.kt": "7936698f992cb843806cadc4c53c0c229bf3c4e95148819493c6a3c35fbe1f67",
+        "kotlin/bench/JniErrorHandler.kt": "c2df588c220ee3f543c92e14f26244da36a8fb455255af82bd6ce6730b620bb2",
+        "kotlin/bench/NativeHandle.kt": "2008d8fd5c4225853f91a513d4d278ab82f05f4ad977581dcd998117f8069c12",
+        "kotlin/bench/ObjectBoundary16.kt": "c27745f4ec6ec248a688542e77a15103ed5c746e8a6b33e03517b1338e7113bb",
+        "kotlin/bench/ObjectBoundary2.kt": "077aa5d6a82b228a63f0513e9e696b35c537ed5df60a4562d3303f77505b1991",
+        "kotlin/bench/ObjectBoundary32.kt": "6c522aa08c01c7df056318691de00d54aceee4ea105b28ced42d03b7063dd7e1",
+        "kotlin/bench/ObjectBoundary4.kt": "966dc61194be0934bb9d3761abe06ecb07494f64ff7cc41c0ab0babaf8b55b6f",
+        "kotlin/bench/ObjectBoundary64.kt": "0d8941c9f4551aadb8e34a11f84efaa8ae064c03ac1623596e14bb93f76602cf",
+        "kotlin/bench/ObjectBoundary8.kt": "4e5ad2893d0f336bf689c4e02f1a0403eb2e035334fadf7d404b545bca960a3c",
+        "kotlin/bench/ObjectBoundaryLeaf.kt": "ea669d10e5ab7b528b85843da93f2808a927722ab8bf67609a83ced5fa2a4a45",
+        "kotlin/bench/Return_Empty_ErrorEmpty_a7ee757e32992e01.kt": "97df84e727685c24d14e91f3cfaf108fb6395d92183da0f6f4dfcb60cf207ff8"
+      },
+      "native_class": "Compiled from \"JNINative.kt\"\npublic final class bench.JNINative {\n  public static final bench.JNINative INSTANCE;\n    descriptor: Lbench/JNINative;\n  private bench.JNINative();\n    descriptor: ()V\n\n  public static final native long call_large_flat_input_sum_5af139ce4013c7d2(long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, bench.Return_Empty_ErrorEmpty_a7ee757e32992e01);\n    descriptor: (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLbench/Return_Empty_ErrorEmpty_a7ee757e32992e01;)J\n\n  static {};\n    descriptor: ()V\n}",
+      "checked_jni": {
+        "flat": "ones=64 distinct=274877908960\nones=64 distinct=274877908960\nsingle=64 OK\n"
+      }
+    }
+  },
+  "profile": "release",
+  "flags": [
+    "-Xms256m",
+    "-Xmx256m",
+    "-XX:+UseG1GC",
+    "-Xbatch"
+  ],
+  "logical_cpu": 0,
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+  "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+  "java": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+  "kotlin": "info: kotlinc-jvm 2.1.0 (JRE 17.0.21.1+2)",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "fixture_sha256": {
+    "A.rs": "271d2fec48313abdd2fb5c3c306a63c100b7f832ef5949d5ca70fad29a8d7014",
+    "B.rs": "5488cb8028a86ae05959cdce4ea96dae1225f2076678baca112ddd08072a21f1",
+    "flat.rs": "54e8eeb393f008b212c1f5c1feaae4c83b0ddcb7feaff1722acf2b72ca9d612d",
+    "A.kt": "ab0e0857c4970bef0704343a13fe5831a6ca6a3a9e42e089dfd148a4f27070cf",
+    "B.kt": "7e99ed824c2b82c3beeed452a0336422e5991ac7192937742bf04cf3248bd833",
+    "Bench.kt": "8725177a262c3e853d1f725b106349ffaee15c8dc3b8a55c5be8bfd0b58ac7d8",
+    "protocol.md": "9fe30406612beffe6c7a29af4b808c5b277b8ecf201f8f2d5655c94508544fe4",
+    "compare.py": "d79ddc094cdf044d92f896cea99ddc303a61421ecf39e3fcae074aec15f073b0",
+    "prepare.py": "0f5d3a7bc63c265e475e1070f8df2eece52dfc9f1812a134eb5ec630ae857c7e",
+    "run.py": "168d9417e996f21052d5c022292bdb899ea9e876ccbbb41b9d41641c5a7bfc77",
+    "analyze.py": "8910b60c6303c44ac8b1b96cc6e6304882266f1fbd12fc7b7e1d050e677181e5"
+  }
+}
