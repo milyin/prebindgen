@@ -65,6 +65,7 @@ fun main(args: Array<String>) {
     checkResults()
     checkOptions()
     checkEnums()
+    checkReadings()
     checkPayloadEnums()
     checkProbe()
     checkReports()

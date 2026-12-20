@@ -1598,6 +1598,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 )
 */
                 .class(sealed_class!(Reading))
+                .class(data_class!(Observation))
                 .class(sealed_class!(Lookup))
                 // `Verdict` contains a Lookup as a data-class field.
                 // `Holder` above is the plain-handle field it must match.
@@ -1624,13 +1625,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(HoldPolicy))
-*/
-                // `Observation` carries that sum as a data-class FIELD —
-                // required (`reading`) and optional (`fallback`) — beside
-                // ordinary flattened leaves, so the tag-gated groups must
-                // interleave with them on one `fromParts` call.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Observation))
 */
                 // `Marker`'s `Option<enum>` payload is not leaf-shaped, so the
                 // sum degrades to a whole-object crossing instead of failing —
@@ -1887,14 +1881,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(annotated_payload_value))
 */
-                // A sum as a data-class field, crossing OUT: the tag plus every
-                // variant's group ride the parent's single `fromParts`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(observation_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(observation_which))
-*/
+                .fun(fun!(observation_new))
+                .fun(fun!(observation_which))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(tagged_new))
 */
@@ -1907,23 +1895,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(marker_of))
 */
-                // A sum as the function's OWN return (and callback argument):
-                // the tag + groups ride the hoisted builder / folder singleton
-                // instead of a parent's `fromParts`. All four positions —
-                // bare, `Option`, `Vec`, callback — plus a group owning a
-                // native handle.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_of))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_maybe))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_series))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(reading_each))
-*/
+                .fun(fun!(reading_of))
+                .fun(fun!(reading_maybe))
+                .fun(fun!(reading_series))
+                .fun(fun!(reading_each))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(lookup_of))
 */

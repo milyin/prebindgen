@@ -636,6 +636,12 @@ internal object JNINative {
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_stamp_new_e7d8c1d49f7ad8b1(p0_w1: Long, p1_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_stamp_series_6e20dc2f23531ae8(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_observation_new_b2a21401bf6aa2c7(p0_w1: Int, p1_w1: Boolean, returns: Return_Long_Int_Long16_ErrorEmpty_226817d77281f7c8): Unit
+    @JvmStatic external fun call_observation_which_b08abf3b83734d9b(p0_w1_f0: Long, p0_w1_f1_tag: Int, p0_w1_f1_a1_f0: Long, p0_w1_f1_a2_f0: Long, p0_w1_f1_a2_f1: Long, p0_w1_f1_a3_f0: String?, p0_w1_f1_a3_f1: Int, p0_w1_f1_a4_f0: Long, p0_w1_f2_some_tag: Int, p0_w1_f2_some_a1_f0: Long, p0_w1_f2_some_a2_f0: Long, p0_w1_f2_some_a2_f1: Long, p0_w1_f2_some_a3_f0: String?, p0_w1_f2_some_a3_f1: Int, p0_w1_f2_some_a4_f0: Long, p0_w1_f3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_reading_of_90ad7c40f921a5ce(p0_w1: Int, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
+    @JvmStatic external fun call_reading_maybe_f3affe39ff3389d5(p0_w1: Int, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
+    @JvmStatic external fun call_reading_series_5ae8c11cd807a4de(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_reading_each_c813ebe26021451c(p0_w1: Int, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_report_each_f2ccfcfe6a16e55d(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_probe_new_7f165e0cf77b62e7(p0_w1: Long, p1_w1: Long, p2_w1: Double, returns: Return_Long_Int_Long4_ErrorEmpty_5caa3ab8ab4e85ad): Unit
     @JvmStatic external fun call_probe_each_56eb6bdb1469c8de(p0_w1: Long, p1_w1: Double, p2_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
