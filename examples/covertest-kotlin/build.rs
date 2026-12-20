@@ -1606,14 +1606,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .implements("io.prebindgen.covertest.Ranked"),
                 )
 */
-                // `Reading` as a Kotlin `sealed interface` — a data-carrying
-                // enum whose alternatives are nested classes, with the
-                // payload-less one a `data object`. `variant!(Labeled)
-                // .name("Tagged")` exercises the per-variant rename (which
-                // also renames its `fromParts` slots).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(sealed_class!(Reading).variant(variant!(Labeled).name("Tagged")))
-*/
+                .class(sealed_class!(Reading))
                 // `Lookup` is the sum in RETURN position whose groups own
                 // resources: one alternative carries an opaque handle, one
                 // carries nothing at all. Because it reaches an owned handle it
@@ -2117,15 +2110,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(ledger_new))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_set_reading))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_reading))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(archive_reading_maybe))
-*/
                 // A sum payload that is a CONVERTED type (`convert!(Duration)`),
                 // so its boundary conversion is a chain rather than one wire
                 // converter — exercised as the function's own return and as a
@@ -2265,6 +2249,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(archive_new))
                 .fun(fun!(archive_store))
                 .fun(fun!(archive_latest).expand_return(expand_return!(Summary).field_self_cloned()))
+                // Kotlin keeps these sealed values across writes and archive closure.
+                .fun(fun!(archive_set_reading))
+                .fun(fun!(archive_reading).expand_return(expand_return!(Reading).field_self_cloned()))
+                .fun(fun!(archive_reading_maybe).expand_return(expand_return!(Reading).field_self_cloned()))
                 // Single split (#52) on the CLASS-DEFAULT variants, consuming arm.
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(archive_store).split_on_param("s"))
