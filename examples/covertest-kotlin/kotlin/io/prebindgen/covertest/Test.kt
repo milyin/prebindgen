@@ -123,6 +123,7 @@ fun main(args: Array<String>) {
     summaryNew(Long.MAX_VALUE, -1.25) { count, total -> check(count == Long.MAX_VALUE && total == -1.25) }
     check(summaryTotalRaw(0, 42, -1.25, null) == -1.25)
     checkOwnership()
+    checkStorageRaces()
     checkPrimitives()
     checkReturnTransport()
     checkDataClasses()
