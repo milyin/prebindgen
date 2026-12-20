@@ -79,8 +79,14 @@ pub fn boundary<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
 /// It never dereferences the pointer. Success does not establish that dereferencing
 /// or freeing it is safe; zero-sized pointees are not rejected by this check.
 pub fn validate_pointer<T>(pointer: *const T) -> Result<()> {
+    check_pointer(pointer).map_err(String::from)
+}
+
+/// Borrow the diagnostic for adapters that report it directly to the caller.
+#[doc(hidden)]
+pub fn check_pointer<T>(pointer: *const T) -> std::result::Result<(), &'static str> {
     if pointer.is_null() || !pointer.is_aligned() {
-        return Err("null or misaligned allocation pointer".into());
+        return Err("null or misaligned allocation pointer");
     }
     Ok(())
 }
