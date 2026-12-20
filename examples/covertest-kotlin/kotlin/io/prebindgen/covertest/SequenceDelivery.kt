@@ -1,11 +1,38 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.analytics.summarySeriesFold
+import io.prebindgen.covertest.analytics.summarySeriesOptFold
 import io.prebindgen.covertest.collections.*
 import io.prebindgen.covertest.enums.Code
 import io.prebindgen.covertest.resources.ownedResourceDrops
 import io.prebindgen.covertest.resources.ownedResourceId
 
+private fun checkSummarySeriesFolds() {
+    val pairs = summarySeriesFold(3L, 10L, emptyList<Pair<Long, Double>>()) { acc, count, total ->
+        acc + (count to total)
+    }
+    check(pairs == listOf(10L to 100.0, 11L to 110.0, 12L to 120.0))
+
+    val initial = Any()
+    check(summarySeriesFold(0L, 5L, initial) { _, _, _ -> error("fold on empty series") } === initial)
+    check(summarySeriesOptFold(-1L, 0L, initial) { _, _, _ -> error("fold on absent series") } == null)
+    check(summarySeriesOptFold(0L, 0L, initial) { _, _, _ -> error("fold on present empty series") } === initial)
+
+    val original = IllegalStateException("second summary")
+    val seen = mutableListOf<Long>()
+    val failure = runCatching {
+        summarySeriesOptFold(3L, 10L, Unit) { _, count, _ ->
+            seen.add(count)
+            if (seen.size == 2) throw original
+        }
+    }
+    check(failure.exceptionOrNull() === original)
+    check(seen == listOf(10L, 11L))
+    check(summarySeriesOptFold(2L, 1L, 0.0) { acc, _, total -> acc + total } == 30.0)
+}
+
 fun checkSequenceDelivery() {
+    checkSummarySeriesFolds()
     val fail = ResultFailureHandler<Nothing> { error("unexpected source error $it") }
     check(collectionI64Fold(listOf(1L, 2L, 3L), 10L) { a, v -> a + v } == 16L)
     val initial = mutableListOf<Long>()

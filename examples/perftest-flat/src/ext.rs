@@ -576,15 +576,13 @@ pub fn stamp_nanos(s: &Stamp) -> i64 {
     s.nanos
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A monotonically increasing run of stamps (`Vec<data-class>` →
-// /// `List<Stamp>`).
-// #[prebindgen]
-// pub fn stamp_series(count: i64) -> Vec<Stamp> {
-//     (0..count.max(0))
-//         .map(|i| Stamp { secs: i, nanos: 0 })
-//         .collect()
-// }
+/// A monotonically increasing run of stamps (`Vec<Stamp>` → `List<Stamp>`).
+#[prebindgen]
+pub fn stamp_series(count: i64) -> Vec<Stamp> {
+    (0..count.max(0))
+        .map(|i| Stamp { secs: i, nanos: 0 })
+        .collect()
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
@@ -688,26 +686,19 @@ pub fn summary_total(s: &Summary) -> f64 {
 //     s.total * factor
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A series of `count` summaries starting at `start`: element `i` is
-// /// `(start + i, (start + i) * 10.0)`. A **record-built iterable fold** at the
-// /// boundary: the caller supplies the accumulator and a per-element `fold`
-// /// lambda receiving the decomposed `(count, total)` leaves.
-// #[prebindgen]
-// pub fn summary_series(count: i64, start: i64) -> Vec<Summary> {
-//     (0..count)
-//         .map(|i| summary_new(start + i, ((start + i) * 10) as f64))
-//         .collect()
-// }
+/// Each row supplies the count and total to the Kotlin fold.
+#[prebindgen]
+pub fn summary_series(count: i64, start: i64) -> Vec<Summary> {
+    (0..count)
+        .map(|i| summary_new(start + i, ((start + i) * 10) as f64))
+        .collect()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Like [`summary_series`] but `None` when `count < 0` — the record-built
-// /// `Optional(Iterable)` shape (#105): `None` skips the fold and the JVM
-// /// wrapper returns null; `Some(vec![])` returns the untouched accumulator.
-// #[prebindgen]
-// pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
-//     (count >= 0).then(|| summary_series(count, start))
-// }
+/// Negative counts return no series. Zero returns a present, empty series.
+#[prebindgen]
+pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
+    (count >= 0).then(|| summary_series(count, start))
+}
 
 /// Summarize a storage (returns a `Summary`; the binding's **default
 /// flatten-output** turns it into `(count, total)` leaves).
@@ -1436,27 +1427,23 @@ pub fn unsigned_optional(value: Option<u64>) -> Option<u64> {
     value
 }
 
-/// Read the optional `u64` field through a borrowed opaque handle in C.
-/// JNI binding remains disabled until borrowed data-class inputs are supported.
+/// C borrows an opaque handle. JNI borrows a record reconstructed from Kotlin fields.
 #[prebindgen]
 pub fn unsigned_data_maybe(value: &Unsigned) -> Option<u64> {
     value.maybe_long
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a `u64` through the generated typed/raw callback twin.
-// #[prebindgen]
-// pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
-//     f(value)
-// }
+/// Deliver a full-width unsigned value through a callback.
+#[prebindgen]
+pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
+    f(value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Output collection fold whose raw `jlong` leaves become `ULong` values on
-// /// the Kotlin side.
-// #[prebindgen]
-// pub fn unsigned_series() -> Vec<u64> {
-//     vec![0, u64::MAX]
-// }
+/// Return both unsigned extremes in order as Kotlin `ULong` values.
+#[prebindgen]
+pub fn unsigned_series() -> Vec<u64> {
+    vec![0, u64::MAX]
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Vec<opaque-handle> outputs — the Kotlin-side handle fold.
