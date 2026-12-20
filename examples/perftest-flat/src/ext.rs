@@ -1436,27 +1436,23 @@ pub fn unsigned_optional(value: Option<u64>) -> Option<u64> {
     value
 }
 
-/// Read the optional `u64` field through a borrowed opaque handle in C.
-/// JNI binding remains disabled until borrowed data-class inputs are supported.
+/// C borrows an opaque handle. JNI borrows a record reconstructed from Kotlin fields.
 #[prebindgen]
 pub fn unsigned_data_maybe(value: &Unsigned) -> Option<u64> {
     value.maybe_long
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a `u64` through the generated typed/raw callback twin.
-// #[prebindgen]
-// pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
-//     f(value)
-// }
+/// Deliver a full-width unsigned value through a callback.
+#[prebindgen]
+pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
+    f(value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Output collection fold whose raw `jlong` leaves become `ULong` values on
-// /// the Kotlin side.
-// #[prebindgen]
-// pub fn unsigned_series() -> Vec<u64> {
-//     vec![0, u64::MAX]
-// }
+/// Return both unsigned extremes in order as Kotlin `ULong` values.
+#[prebindgen]
+pub fn unsigned_series() -> Vec<u64> {
+    vec![0, u64::MAX]
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Vec<opaque-handle> outputs — the Kotlin-side handle fold.
