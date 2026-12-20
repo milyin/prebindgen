@@ -12,6 +12,43 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeH
     } finally { returnCapture.release() }
 }
 
+public fun <R> storageSummaryProbe(s: io.prebindgen.covertest.Storage, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (count: Long, total: Double, handle: io.prebindgen.covertest.analytics.SummaryValue?) -> R): R = run {
+    val returnCapture = io.prebindgen.covertest.Return_Long_Double_Long3_ErrorEmpty_bdbdca81223d917a.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_storage_summary_b8a85f7184019211(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) { if (returnCapture.discardSuccess) { val failure = IllegalArgumentException(returnCapture.message);         var outputg2_g0_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+             if (returnCapture.s2 != 0L) {
+            try { val owner = outputg2_g0_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s2) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            }
+ }
+        return@run onError.run(returnCapture.message) }
+
+            var outputg2_g0_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+        try {
+            if (returnCapture.s2 != 0L) {
+            outputg2_g0_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(returnCapture.s2)
+            }
+            build(returnCapture.s0, returnCapture.s1, if (returnCapture.s2 != 0L) requireNotNull(outputg2_g0_g0_0) else null)
+        } catch (failure: Throwable) {
+            if (returnCapture.s2 != 0L) {
+            try { val owner = outputg2_g0_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s2) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            }
+            throw failure
+        }
+    } finally { returnCapture.release() }
+}
+
+public fun summaryClones(onError: io.prebindgen.covertest.JniErrorHandler<ULong> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): ULong = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_summary_clones_d1125bb16ab474f2(nativeArgument0) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    (nativeResult).toULong()
+    } finally { returnCapture.release() }
+}
+
 public fun archiveNew(onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.analytics.SummaryVault> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.analytics.SummaryVault = run {
     val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {

@@ -934,38 +934,72 @@ pub fn conversion_source_items<E>(decl: &crate::DeclConvert<E>, names: &mut Vec<
         syn::visit_mut::VisitMut::visit_type_mut(&mut References(names), &mut ty);
     }
 }
+/// Captured names and binding-local getters found in configuration trees.
+#[derive(Default)]
+pub struct SourceItems {
+    /// Source items to select from the captures.
+    pub names: Vec<String>,
+    getters: Vec<DeclFunction<(), ()>>,
+}
+
+impl SourceItems {
+    /// Record the getter without selecting a captured namesake for a local path.
+    pub fn getter(&mut self, getter: &crate::DeclGetter) {
+        if let Some(local) = &getter.local {
+            self.getters.push((**local).clone());
+        } else {
+            self.names.push(getter.key().to_owned());
+        }
+    }
+
+    /// Include types referenced only by getter signatures in source selection.
+    pub fn getter_types(&self) -> impl Iterator<Item = Type> + '_ {
+        self.getters.iter().flat_map(DeclFunction::signature_types)
+    }
+
+    /// Install local getters alongside captured functions before resolving views.
+    pub fn prepare_getters<S: Schema>(&mut self, flat: &mut Flat<S>) -> Result<()> {
+        for mut getter in self.getters.drain(..) {
+            getter.prepare_callable(flat)?;
+        }
+        Ok(())
+    }
+}
+
 /// Collect selected source references using the caller's tree walkers.
 pub fn collect_source_items<'a, I: 'a, O: 'a, E: 'a>(
     inputs: &[I],
     outputs: &[O],
     errors: &[(Type, String)],
     functions: impl IntoIterator<Item = &'a DeclFunction<I, O, E>>,
-    mut input: impl FnMut(&I, &mut Vec<String>),
-    mut output: impl FnMut(&O, &mut Vec<String>),
-) -> Vec<String> {
-    let mut names = Vec::new();
+    mut input: impl FnMut(&I, &mut SourceItems),
+    mut output: impl FnMut(&O, &mut SourceItems),
+) -> SourceItems {
+    let mut items = SourceItems::default();
     for tree in inputs {
-        input(tree, &mut names)
+        input(tree, &mut items)
     }
     for tree in outputs {
-        output(tree, &mut names)
+        output(tree, &mut items)
     }
-    names.extend(errors.iter().map(|(_, name)| name.clone()));
+    items
+        .names
+        .extend(errors.iter().map(|(_, name)| name.clone()));
     for f in functions {
         if f.signature.is_none() {
-            names.push(f.name.clone());
+            items.names.push(f.name.clone());
         }
         for tree in f.params.values() {
-            input(tree, &mut names)
+            input(tree, &mut items)
         }
         if let Some(tree) = &f.ret {
-            output(tree, &mut names)
+            output(tree, &mut items)
         }
         if let Some(name) = &f.error {
-            names.push(name.clone())
+            items.names.push(name.clone())
         }
     }
-    names
+    items
 }
 
 /// Choose a function's result recipe, including its explicit or type-wide source-error mapper.

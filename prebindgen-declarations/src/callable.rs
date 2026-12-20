@@ -63,6 +63,50 @@ impl LocalCallable {
     }
 }
 
+fn local_key(path: &syn::Path) -> String {
+    format!("local:{}", path.to_token_stream())
+}
+
+/// An accessor in a configuration tree. Only its Flat key survives resolution.
+#[derive(Clone, Debug)]
+pub struct DeclGetter {
+    key: String,
+    pub(crate) local: Option<Box<DeclFunction<(), ()>>>,
+}
+
+impl DeclGetter {
+    pub(crate) fn new(name: String, signature: Option<Box<TypeBareFn>>) -> Self {
+        if signature.is_some() || syn::parse_str::<Ident>(&name).is_err() {
+            let path = syn::parse_str(&name).expect("binding-local getter path");
+            let mut local = DeclFunction::from_name(name);
+            local.signature = signature;
+            Self {
+                key: local_key(&path),
+                local: Some(Box::new(local)),
+            }
+        } else {
+            Self::from(name)
+        }
+    }
+
+    /// The function key to use for receiver validation and compilation.
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+}
+
+impl From<String> for DeclGetter {
+    fn from(key: String) -> Self {
+        Self { key, local: None }
+    }
+}
+
+impl From<&str> for DeclGetter {
+    fn from(name: &str) -> Self {
+        Self::from(name.to_owned())
+    }
+}
+
 impl<I, O, E> DeclFunction<I, O, E> {
     /// Include types mentioned only in a local signature when selecting captured items.
     pub fn signature_types(&self) -> impl Iterator<Item = Type> + '_ {
@@ -90,7 +134,7 @@ impl<I, O, E> DeclFunction<I, O, E> {
         let LocalCallable { path, params, ret } =
             LocalCallable::resolve(flat, &self.name, signature)?;
         let name = path.segments.last().unwrap().ident.clone();
-        let key = format!("local:{}", path.to_token_stream());
+        let key = local_key(&path);
         if let Some(existing) = flat.functions.get(&key) {
             if existing.ret.ty != ret
                 || !existing
@@ -148,6 +192,29 @@ mod tests {
     use super::*;
     use crate::{fun, sig};
     use quote::quote;
+
+    #[test]
+    fn binding_local_getter_shares_an_export_guard_and_keeps_its_own_override() {
+        let mut flat = Flat::<()>::parse([]).unwrap();
+        let mut exported: DeclFunction<(), String> =
+            fun!(crate::read).sig(sig!((s: &String) -> i64));
+        let mut items = crate::SourceItems::default();
+        let view = crate::getter_view(
+            exported.clone().name("size").expand_return("custom"),
+            |getter, result| {
+                items.getter(&getter);
+                result.unwrap()
+            },
+            |label, output| format!("{label}={output}"),
+        );
+        assert_eq!(view, "size=custom");
+        assert!(items.names.is_empty());
+        items.prepare_getters(&mut flat).unwrap();
+        assert_eq!(flat.guards.len(), 1);
+        exported.prepare_callable(&mut flat).unwrap();
+        assert_eq!(flat.guards.len(), 1);
+        assert!(exported.ret.is_none());
+    }
 
     #[test]
     fn binding_local_guard_rejects_wrong_arguments_and_return_types() {

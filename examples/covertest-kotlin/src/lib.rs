@@ -16,6 +16,10 @@ mod independent_input_contracts {
 mod output_rows;
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
+pub(crate) fn summary_if_nonempty(s: &perftest_flat::Summary) -> Option<&perftest_flat::Summary> {
+    (perftest_flat::summary_count(s) > 0).then_some(s)
+}
+
 pub(crate) fn summary_describe(s: &perftest_flat::Summary, verbose: bool) -> String {
     let count = perftest_flat::summary_count(s);
     let total = perftest_flat::summary_total(s);

@@ -39,7 +39,6 @@ mod handles {
     // Disabled: unsupported by the current binding subset
     // use super::{Lookup, Reading, Stamp, Storage};
 
-    #[derive(Clone)]
     pub struct Summary {
         pub(super) count: i64,
         pub(super) total: f64,
@@ -627,6 +626,25 @@ pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StampEr
 // into a fresh owned handle.
 #[prebindgen]
 pub type Summary = handles::Summary;
+
+// Observe copies of the opaque value separately from computing a storage summary.
+static SUMMARY_CLONES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+impl Clone for handles::Summary {
+    fn clone(&self) -> Self {
+        SUMMARY_CLONES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Self {
+            count: self.count,
+            total: self.total,
+        }
+    }
+}
+
+/// Number of Summary copies made by the coverage fixture.
+#[prebindgen]
+pub fn summary_clones() -> usize {
+    SUMMARY_CLONES.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 // Construct a [`Summary`] from its parts (declared a **constructor** /
 // companion factory, and the build-from **variant** of the flatten-input).

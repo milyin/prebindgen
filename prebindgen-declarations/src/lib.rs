@@ -16,6 +16,7 @@ pub use builders::{
     DeclFields, DeclInputAlternatives,
 };
 mod callable;
+pub use callable::DeclGetter;
 mod convert;
 pub use convert::{
     conversion_borrows, conversion_consumes, prepare_value_conversions, validate_conversion,
