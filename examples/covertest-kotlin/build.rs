@@ -323,6 +323,11 @@ fn main() {
             .fun(fun!(wire_result_echo).result_as_value())
             .fun(fun!(wire_result_callback).result_as_value()))
         .convert(
+            convert!(Millis)
+                .input(fun!(millis_from_long))
+                .output(fun!(millis_value)),
+        )
+        .convert(
             convert!(CanonMillis)
                 .input(fun!(canonical_millis_new))
                 .output(fun!(canonical_millis_value)),
@@ -352,6 +357,8 @@ fn main() {
         .expand(expand_return!(CanonError).field(fun!(canonical_error_code)))
         .package(
             package!("canonical")
+                .class(data_class!(MillisPair))
+                .fun(fun!(millis_accumulate))
                 .class(data_class!(CanonSettings))
                 .class(data_class!(CanonOutput))
                 .class(data_class!(CanonView))
@@ -2024,9 +2031,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // `.name(...)`: per-function Kotlin rename override. The default name
                 // would be `millisAdd`; force it to `addMillis` to exercise the
                 // override path (the Rust symbol/extern is unaffected).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(millis_add).name("addMillis"))
-*/,
+                .fun(fun!(millis_add).name("addMillis")),
         )
         // Plain String return, declared in the BASE package (mirroring the
         // base-package classes).

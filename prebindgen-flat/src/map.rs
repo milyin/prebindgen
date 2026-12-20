@@ -34,7 +34,7 @@ pub trait MapAttachments<A: Schema, B: Schema> {
     fn enumeration(&mut self, ty: &Type, data: A::Enum) -> Result<B::Enum>;
     /// Transform data specific to a source payload enum definition.
     fn payload_enum(&mut self, ty: &Type, data: A::PayloadEnum) -> Result<B::PayloadEnum>;
-    /// Transform source field data, including positional enum members.
+    /// Transform source field data, including positional record and enum members.
     fn field(
         &mut self,
         owner: &Type,
@@ -109,14 +109,9 @@ impl<A: Schema> Flat<A> {
                             .into_iter()
                             .map(|f| {
                                 Ok(Field {
-                                    metadata: map.field(
-                                        &t.ty,
-                                        None,
-                                        &syn::Member::Named(f.name.clone()),
-                                        &f.ty,
-                                        f.metadata,
-                                    )?,
-                                    name: f.name,
+                                    metadata: map
+                                        .field(&t.ty, None, &f.member, &f.ty, f.metadata)?,
+                                    member: f.member,
                                     ty: f.ty,
                                 })
                             })
@@ -364,7 +359,7 @@ mod tests {
     }
     #[test]
     fn transforms_every_source_position_without_clone_or_optional_data() {
-        let items=syn::parse_file("pub struct R{pub x:i64}pub enum E{A,B}pub enum P{A(i64),B{r:R}}pub type H=hidden::Handle;pub fn f(r:R)->P{}pub fn g()->Result<R,E>{}").unwrap().items;
+        let items=syn::parse_file("pub struct Pair(pub R,pub i64);pub struct R{pub x:i64}pub enum E{A,B}pub enum P{A(i64),B{r:R}}pub type H=hidden::Handle;pub fn f(r:R)->P{}pub fn g()->Result<R,E>{}").unwrap().items;
         let mut flat =
             Flat::<Before>::parse(items.into_iter().map(|i| (i, Default::default()))).unwrap();
         flat.metadata = Owned("module".into());
@@ -421,6 +416,10 @@ mod tests {
             mapped.enum_by_key("crate :: E").unwrap().variants[1].metadata,
             "variant:B:"
         );
+        let pair = mapped.record(&syn::parse_quote!(crate::Pair)).unwrap();
+        assert_eq!(pair.fields[0].metadata, "field::0:");
+        assert_eq!(pair.fields[1].metadata, "field::1:");
+        assert_eq!(pair.fields[1].member, syn::Member::from(1));
         let p = mapped.payload_enum(&syn::parse_quote!(crate::P)).unwrap();
         assert_eq!(p.variants[0].fields[0].metadata, "field:A:0:");
         assert_eq!(p.variants[1].fields[0].metadata, "field:B:r:");

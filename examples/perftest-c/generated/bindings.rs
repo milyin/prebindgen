@@ -23232,6 +23232,117 @@ pub unsafe extern "C" fn perftest_getter_two_clones_new(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_millis_accumulate_result {
+    pub v0: i64,
+    pub v1: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_millis_accumulate(
+    p0_w4: i64,
+    p0_w8: i64,
+    out1: *mut i64,
+) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_millis_accumulate_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w3: i64 = ::core::convert::Into::into(p0_w4);
+            let p0_w2_repr = p0_w3;
+            let p0_w2: perftest_flat::Millis = cov_helpers::millis_from_long(p0_w2_repr);
+            let p0_w0_field_0 = p0_w2;
+            let p0_w7: i64 = ::core::convert::Into::into(p0_w8);
+            let p0_w6_repr = p0_w7;
+            let p0_w6: perftest_flat::Millis = cov_helpers::millis_from_long(p0_w6_repr);
+            let p0_w0_field_1 = p0_w6;
+            let p0_w0: perftest_flat::MillisPair = perftest_flat::MillisPair(
+                p0_w0_field_0,
+                p0_w0_field_1,
+            );
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::millis_accumulate(__prebindgen_argument_0);
+            let ret_w0 = &(source_value);
+            let ret_w1 = &ret_w0.0;
+            let ret_w2 = cov_helpers::millis_value(ret_w1);
+            let ret_w3 = ret_w2;
+            let ret_w4 = &ret_w0.1;
+            let ret_w5 = cov_helpers::millis_value(ret_w4);
+            let ret_w6 = ret_w5;
+            let result = perftest_millis_accumulate_result {
+                v0: ret_w3,
+                v1: ret_w6,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    std::ptr::write(out1, value.v1);
+    value.v0
+}
+#[repr(C)]
+pub struct perftest_millis_add_result {
+    pub v0: i64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_millis_add(p0_w3: i64, p1_w3: i64) -> i64 {
+    let mut storage = std::mem::MaybeUninit::<perftest_millis_add_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: i64 = ::core::convert::Into::into(p0_w3);
+            let p0_w1_repr = p0_w2;
+            let p0_w1: perftest_flat::Millis = cov_helpers::millis_from_long(p0_w1_repr);
+            let __prebindgen_argument_0 = p0_w1;
+            let p1_w2: i64 = ::core::convert::Into::into(p1_w3);
+            let p1_w1_repr = p1_w2;
+            let p1_w1: perftest_flat::Millis = cov_helpers::millis_from_long(p1_w1_repr);
+            let __prebindgen_argument_1 = p1_w1;
+            let source_value = perftest_flat::millis_add(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = source_value;
+            let ret_w1 = cov_helpers::millis_value(&ret_w0);
+            let ret_w2 = ret_w1;
+            let result = perftest_millis_add_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_mutable_bytes_address_result {
     pub v0: usize,
 }
@@ -38599,6 +38710,14 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::InputTag > () != 0,
     "flat object `InputTag` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Millis > () != 0,
+    "flat object `Millis` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::MillisPair > () != 0,
+    "flat object `MillisPair` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::MutableBytes > () != 0,

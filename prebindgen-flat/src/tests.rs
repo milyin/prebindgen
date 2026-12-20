@@ -48,6 +48,23 @@ fn qualifies_names_without_merging_occurrences() {
     assert_eq!(f.path.to_token_stream().to_string(), "source_crate :: f");
 }
 #[test]
+fn tuple_fields_retain_indices_and_qualified_types() {
+    let flat = parse("pub struct Pair(pub Millis, pub i32); pub struct Millis(pub u64);").unwrap();
+    let pair = flat.record_by_key("source_crate :: Pair").unwrap();
+    assert_eq!(pair.fields.len(), 2);
+    for (index, field) in pair.fields.iter().enumerate() {
+        assert_eq!(field.member, syn::Member::from(index));
+        assert_eq!(field.key(), index.to_string());
+        assert_eq!(field.property(), format!("v{index}"));
+    }
+    assert_eq!(type_key(&pair.fields[0].ty), "source_crate :: Millis");
+    assert_eq!(type_key(&pair.fields[1].ty), "i32");
+    let millis = flat.record(&pair.fields[0].ty).unwrap();
+    assert_eq!(millis.fields[0].member, syn::Member::from(0));
+    assert_eq!(type_key(&millis.fields[0].ty), "u64");
+}
+
+#[test]
 fn rejects_duplicates_and_unknown_types() {
     assert!(parse("pub type Key=String; pub fn Key(){}").is_err());
     assert!(parse("pub fn f(x:Undeclared){}").is_err());
@@ -62,6 +79,7 @@ fn static_references_are_allowed_only_in_source_returns() {
         "pub fn keep(callback:impl Fn(&'static str)){}",
         "pub fn keep(callback:impl Fn()->&'static str){}",
         "pub struct Row{pub value:&'static str}",
+        "pub struct Row(pub &'static str);",
     ] {
         let error = parse(source).unwrap_err();
         assert!(
@@ -156,6 +174,11 @@ fn refuses_unsupported_syntax_without_dropping_it() {
         "pub fn f<T>(x:T){}",
         "pub fn f(x:Option<Unknown>){}",
         "pub struct X{field:String}",
+        "pub struct X(pub i64, String);",
+        "pub struct X<T>(pub T);",
+        "pub struct X(#[cfg(unix)] pub i64, pub String);",
+        "pub struct X(pub Unknown);",
+        "pub struct X;",
         "fn f(){}",
         "pub enum E<T>{A(T)}",
     ] {
@@ -184,7 +207,7 @@ fn mapping_visits_only_boundary_slots_and_preserves_source_structure() {
     assert_eq!(inputs, ["source_crate :: Payload"]);
     assert_eq!(outputs, ["source_crate :: Payload"]);
     let field = &mapped.records().next().unwrap().fields[0];
-    assert_eq!(field.name, "data");
+    assert_eq!(field.key(), "data");
     assert_eq!(type_key(&field.ty), "Vec < u8 >");
     let f = mapped.function("f").unwrap();
     assert_eq!(f.params[0].ty.slot, Some(TestInput(7)));
