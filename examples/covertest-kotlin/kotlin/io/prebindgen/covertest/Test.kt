@@ -51,6 +51,7 @@ fun main(args: Array<String>) {
     checkCallbackReturns()
     checkCallbackDiagnostics()
     checkSourceCallbacks()
+    checkRetainedStorageHandler()
     checkCallbackHandleCollections()
     checkSharedCallbackReentry()
     checkCallbackBoundaryFailures()

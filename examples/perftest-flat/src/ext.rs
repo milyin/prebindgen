@@ -85,8 +85,7 @@ mod handles {
         pub(super) message: String,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct StorageHandler(pub(super) Box<dyn Fn(Storage) + Send + Sync>);
+    pub struct StorageHandler(pub(super) Box<dyn Fn(super::Storage) + Send + Sync>);
 }
 
 use prebindgen_proc_macro::prebindgen;
@@ -1381,20 +1380,18 @@ pub fn unsigned_series() -> Vec<u64> {
 // Vec<opaque-handle> outputs — the Kotlin-side handle fold.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// fn synthetic_storage(shard: i64, each: i64) -> Storage {
-//     Storage {
-//         payloads: (0..each.max(0))
-//             .map(|k| Payload {
-//                 id: shard * 1000 + k,
-//                 seq: k as i32,
-//                 value: k as f64,
-//                 flag: false,
-//                 label: None,
-//             })
-//             .collect(),
-//     }
-// }
+fn synthetic_storage(shard: i64, each: i64) -> Storage {
+    Storage {
+        payloads: (0..each.max(0))
+            .map(|k| Payload {
+                id: shard * 1000 + k,
+                seq: k as i32,
+                value: k as f64,
+                flag: false,
+            })
+            .collect(),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Build `count` independent storages of `each` payloads (a
@@ -1423,29 +1420,19 @@ pub fn unsigned_series() -> Vec<u64> {
 // StorageHandler — a callback receiving an OWNED opaque handle.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A prepared callback receiving an **owned [`Storage`] handle** (`Fn(Storage)`,
-// /// by value). Unlike [`PayloadHandler`](crate::PayloadHandler) (whose arg is a
-// /// flattened data class),
-// /// the handle crosses as a raw pointer and the generated Kotlin proxy wraps it
-// /// into a typed `Storage` and `close()`s it after `run` (close-unless-taken).
-// #[prebindgen]
-// pub type StorageHandler = handles::StorageHandler;
+/// A reusable callback that receives ownership of each new storage.
+#[prebindgen]
+pub type StorageHandler = handles::StorageHandler;
 
-// Disabled: unsupported by the current binding subset
-// /// Wrap a `Fn(Storage)` closure into a reusable [`StorageHandler`].
-// #[prebindgen]
-// pub fn storage_handler_new(f: impl Fn(Storage) + Send + Sync + 'static) -> StorageHandler {
-//     handles::StorageHandler(Box::new(f))
-// }
+#[prebindgen]
+pub fn storage_handler_new(f: impl Fn(Storage) + Send + Sync + 'static) -> StorageHandler {
+    handles::StorageHandler(Box::new(f))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a synthetic storage of `n` payloads and hand **ownership** of it to
-// /// the handler's callback.
-// #[prebindgen]
-// pub fn storage_emit(n: i64, h: &StorageHandler) {
-//     (h.0)(synthetic_storage(0, n));
-// }
+#[prebindgen]
+pub fn storage_emit(n: i64, h: &StorageHandler) {
+    (h.0)(synthetic_storage(0, n));
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Archive — borrowed Summary and Reading results.

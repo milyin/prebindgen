@@ -168,6 +168,23 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+### Retain a Storage callback and keep a delivered owner
+
+In the [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1493-L1511),
+replace `st.len(boom)` with `storageLen(st)` and `st.isClosed()` with
+`st.isClosed`. The [covertest declarations](../examples/covertest-kotlin/build.rs)
+put `storageHandlerNew`, `storageEmit` and `storageLen` in the base package.
+Register once with `storageHandlerNew({ st -> … })` and reuse the handler
+across calls to `storageEmit(n, handler)`.
+
+The proxy closes each original when the callback returns or throws. JNI
+reports and clears the exception, so the handler can receive another call.
+To keep a delivery, save the owner returned by `st.take()` inside the callback.
+This closes the original immediately. Scope the handler with `use` and
+close the taken owner separately after its last read, even if the handler
+has already closed. [RetainedStorage.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/RetainedStorage.kt)
+checks both lifetimes and uses `finally` for cleanup.
+
 ## Kotlin — construct and borrow a Summary
 
 Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the

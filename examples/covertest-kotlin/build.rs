@@ -1815,12 +1815,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(ptr_class!(PayloadHandler))
 */
-                // `StorageHandler`'s callback receives an OWNED opaque handle
-                // (`Fn(Storage)`): the raw pointer crosses and the generated Kotlin
-                // proxy wraps it into a typed `Storage` and closes it after `run`.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(StorageHandler))
-*/
+                .class(ptr_class!(StorageHandler))
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(ptr_class!(PayloadVecHandler))
 */,
@@ -2194,13 +2189,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_shards_opt))
 */
-                // Owned-handle-in-callback pair.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_handler_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_emit))
-*/
                 // A 3-opaque-handle call (sorted N-ary handle locking).
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_total_len))
@@ -2266,6 +2254,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .package(package!()
             .fun(fun!(report_label).expand_param("report", expand_param!(Report).variant(fun!(report_from_summary))))
             .fun(fun!(report_relabel).expand_return(report_with_handle()).expand_param("report", expand_param!(Report).variant_self()))
+            .fun(fun!(storage_handler_new))
+            .fun(fun!(storage_emit))
             .fun(fun!(storage_len)).fun(fun!(storage_contains)).fun(fun!(storage_total_len)).fun(fun!(storage_accumulate_lengths))
             .fun(fun!(storage_put_by_take))
             // The owned Summary variants do not apply to &Summary. A separate

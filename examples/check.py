@@ -159,6 +159,8 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
+        if "java.lang.IllegalStateException: expected retained Storage callback failure" not in result:
+            raise RuntimeError("The retained Storage callback exception was not reported")
         if "java.lang.IllegalStateException: expected Ledger callback failure" not in result:
             raise RuntimeError("The Ledger callback exception was not reported")
         # Kotlin emits distinct JVM names even when primitive carriers match.
