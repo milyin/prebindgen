@@ -16,6 +16,33 @@ mod independent_input_contracts {
 mod output_rows;
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
+pub(crate) fn summary_describe(s: &perftest_flat::Summary, verbose: bool) -> String {
+    let count = perftest_flat::summary_count(s);
+    let total = perftest_flat::summary_total(s);
+    if verbose {
+        format!("summary of {count} payloads totalling {total}")
+    } else {
+        format!("{count}/{total}")
+    }
+}
+
+pub(crate) fn summary_mean(s: &perftest_flat::Summary) -> f64 {
+    let count = perftest_flat::summary_count(s);
+    if count == 0 {
+        0.0
+    } else {
+        perftest_flat::summary_total(s) / count as f64
+    }
+}
+
+pub(crate) fn summary_from_mean(count: i64, mean: f64) -> Result<perftest_flat::Summary, String> {
+    if count < 0 {
+        Err(format!("summary count must be non-negative, got {count}"))
+    } else {
+        Ok(perftest_flat::summary_new(count, mean * count as f64))
+    }
+}
+
 fn from_millis(ms: u64) -> std::time::Duration {
     std::time::Duration::from_millis(ms)
 }

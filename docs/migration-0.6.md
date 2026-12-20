@@ -168,6 +168,39 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+## Kotlin — construct and borrow a Summary
+
+Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the
+binding crate. In the [JNI builder](../examples/covertest-kotlin/build.rs),
+use `fun!(crate::summary_mean).sig(sig!((s: &Summary) -> f64))` as a method.
+The same syntax works for package functions and companion factories.
+The signature can use captured type names such as `Summary`. The generator
+resolves them during preparation and rustc checks the actual function path
+and signature when compiling the binding crate. The member naming hook gets
+the camel-cased final path segment, such as `summaryMean`.
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1194-L1223)
+used `Summary.fromMean` and passed a shared error handler. Import
+`SummaryValue` and `describeSummary` from `io.prebindgen.covertest.analytics`.
+The trailing lambda handles the factory's Rust `String` error. Binding failures
+use the default throwing handler unless you pass `onBindingError`.
+
+```kotlin
+SummaryValue.fromMean(4L, 2.5) { error(it) }.use { summary ->
+    check(summary.count() == 4L && summary.total() == 10.0)
+    check(describeSummary(0, 2L, 8.0, null, false) == "2/8")
+    check(describeSummary(1, 0L, 0.0, summary, true) == "summary of 4 payloads totalling 10")
+    check(summary.mean() == 2.5)
+}
+```
+
+The factory uses `.field_self()` to return an owner. For `describeSummary`,
+declare the two alternatives on `&Summary` explicitly. Selector 0 reconstructs
+a temporary from count and total. Selector 1 borrows the live owner and ignores
+those two primitive arguments, which now require values even when inactive.
+The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
+also recovers from a negative count and checks the handle after `use` closes it.
+
 ## Kotlin — close nested handles
 
 In the [0.5.1 client](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L637-L681),

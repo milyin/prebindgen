@@ -15,6 +15,7 @@ pub use builders::{
     constructor_input, getter_view, DeclError, DeclExpand, DeclExpandParam, DeclExpandReturn,
     DeclFields, DeclInputAlternatives,
 };
+mod callable;
 mod convert;
 pub use convert::{
     conversion_borrows, conversion_consumes, prepare_value_conversions, validate_conversion,
