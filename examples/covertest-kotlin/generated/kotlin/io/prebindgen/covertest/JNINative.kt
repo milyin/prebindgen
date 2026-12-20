@@ -318,6 +318,7 @@ internal object JNINative {
     @JvmStatic external fun call_gc_resource_rows_cdbbaa46996fd3a0(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_plain_resource_new_d97fe9314c02793e(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_plain_resource_value_98ccec4a9f9d6c37(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_plain_resource_keep_ea2552f6346e2357(p0_w1: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_buffer_views_optional_text_2e5df9089cef5211(p0_w1: Boolean, returns: Return_String_Long2_ErrorEmpty_b2c3b4b34db92d24): Unit
     @JvmStatic external fun call_buffer_views_optional_bytes_f3f56b8a8b1996c2(p0_w1: Boolean, returns: Return_ByteArray_Long2_ErrorEmpty_34705c584e211183): Unit
     @JvmStatic external fun call_buffer_views_text_d3011d2eb33189c1(returns: Return_String_Long2_ErrorEmpty_b2c3b4b34db92d24): Unit

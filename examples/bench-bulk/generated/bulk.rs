@@ -2,56 +2,46 @@
 Only generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor.*/
 #[no_mangle]
 pub unsafe extern "system" fn Java_bench_bulk_JNINative_drop_1Handler_1bb814c4111561dda(
-    mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
+    env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,
     id: i64,
 ) {
-    if let Err(e) = ::prebindgen_runtime::boundary(|| unsafe {
-        ::prebindgen_jni_runtime::drop_pointer::<bench_flat::Handler>(id)
-    }) {
-        ::prebindgen_jni_runtime::fail(&mut env, &e);
-    }
+    unsafe { ::prebindgen_jni_runtime::drop_handle::<bench_flat::Handler>(env, id) }
 }
 /**# Safety
 Only generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor.*/
 #[no_mangle]
 pub unsafe extern "system" fn Java_bench_bulk_JNINative_drop_1InputHandle_17cc67535bbd4a8ee(
-    mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
+    env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,
     id: i64,
 ) {
-    if let Err(e) = ::prebindgen_runtime::boundary(|| unsafe {
-        ::prebindgen_jni_runtime::drop_pointer::<bench_flat::InputHandle>(id)
-    }) {
-        ::prebindgen_jni_runtime::fail(&mut env, &e);
-    }
+    unsafe { ::prebindgen_jni_runtime::drop_handle::<bench_flat::InputHandle>(env, id) }
 }
 /**# Safety
 Only generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor.*/
 #[no_mangle]
 pub unsafe extern "system" fn Java_bench_bulk_JNINative_drop_1RowReturnHandler_10972ff7cb1556afa(
-    mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
+    env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,
     id: i64,
 ) {
-    if let Err(e) = ::prebindgen_runtime::boundary(|| unsafe {
-        ::prebindgen_jni_runtime::drop_pointer::<bench_flat::RowReturnHandler>(id)
-    }) {
-        ::prebindgen_jni_runtime::fail(&mut env, &e);
+    unsafe {
+        ::prebindgen_jni_runtime::drop_handle::<bench_flat::RowReturnHandler>(env, id)
     }
 }
 /**# Safety
 Only generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor.*/
 #[no_mangle]
 pub unsafe extern "system" fn Java_bench_bulk_JNINative_drop_1WideRowReturnHandler_1ed750f04931eb9ca(
-    mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
+    env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,
     id: i64,
 ) {
-    if let Err(e) = ::prebindgen_runtime::boundary(|| unsafe {
-        ::prebindgen_jni_runtime::drop_pointer::<bench_flat::WideRowReturnHandler>(id)
-    }) {
-        ::prebindgen_jni_runtime::fail(&mut env, &e);
+    unsafe {
+        ::prebindgen_jni_runtime::drop_handle::<
+            bench_flat::WideRowReturnHandler,
+        >(env, id)
     }
 }
 #[allow(non_camel_case_types, dead_code)]
@@ -654,33 +644,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1canonical_1value_1
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -738,33 +709,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1expanded_1value_1b
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -927,33 +879,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1canonical_1values_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -1115,33 +1048,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1expanded_1values_1
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -1256,33 +1170,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1canonical_1value_1
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -1397,33 +1292,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1expanded_1value_1c
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -1982,33 +1858,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1callback_1batches_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -2703,33 +2560,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1callback_1mixed_1b
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -2788,33 +2626,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1input_1handle_1new
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -2870,33 +2689,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1input_1handle_1val
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -2963,33 +2763,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1buffer_1sizes_1093
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -3068,33 +2849,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1selected_1handle_1
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -3217,33 +2979,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1handle_1values_1su
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -3390,33 +3133,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1handle_1records_1s
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -3622,33 +3346,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1owned_1handles_1ec
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -3895,33 +3600,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1owned_1handle_1rec
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -4280,33 +3966,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1callback_1owned_1r
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -4554,33 +4221,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1callback_1owned_1r
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -4864,33 +4512,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1owned_1buffer_1rec
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -5181,33 +4810,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1nested_1owned_1han
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -5632,33 +5242,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1callback_1nested_1
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -5769,33 +5360,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1row_1make_1bcd43e7
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -6050,33 +5622,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1wide_1row_1make_11
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -6499,33 +6052,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1wide_1row_1sum_186
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -6803,33 +6337,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1row_1return_1handl
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -7515,33 +7030,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1wide_1row_1return_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -7607,33 +7103,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1row_1return_1fire_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -7699,33 +7176,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1wide_1row_1return_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -7778,33 +7236,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1control_1b0073ee32
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -7897,33 +7336,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1scalar_1a4a5da3f79
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -8082,33 +7502,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1row_1sum_1db655171
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -8220,33 +7621,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1numbers_1sum_14754
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -8448,33 +7830,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1sum_1d4a5ecf
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -8671,33 +8034,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1make_16f7eb2
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -8894,33 +8238,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1for_1reduce_
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -9260,33 +8585,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1echo_15c26c8
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -9462,33 +8768,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1packet_1sum_1c07ed
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -9738,33 +9025,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1handler_1new_1916a
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
@@ -9830,33 +9098,14 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1fire_1ff6960733247
     match outcome {
         Ok(result) => result,
         Err(e) => {
-            if domain_output.is_none()
-                && matches!(jni_environment.exception_check(), Ok(false))
-            {
-                let reported = ::prebindgen_runtime::boundary(|| {
-                    let message = ::prebindgen_jni_runtime::text_object(
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
                         &mut jni_environment,
-                        &e,
-                    )?;
-                    unsafe {
-                        ::prebindgen_jni_runtime::invoke_error_callback(
-                            &mut jni_environment,
-                            &__pb_return,
-                            "bindingError",
-                            "(Ljava/lang/String;Z)V",
-                            &[
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    l: message.as_raw(),
-                                },
-                                ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                    z: u8::from(success_transferred),
-                                },
-                            ],
-                        )
-                    }
-                });
-                if let Err(message) = reported {
-                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
                 }
             }
             direct_output
