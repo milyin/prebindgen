@@ -149,7 +149,53 @@ private fun checkPlainHandles() {
     check(racing.isClosed && gcResourceDrops(29uL) == 1uL)
 }
 
+// A read racing a transfer or close sees the live value or a routed error.
+// A nested read and a throwing handler must both run after unlocking.
+private fun <T : NativeHandle> checkScalarReads(
+    id: ULong, source: T, take: (T) -> T, read: (T, JniErrorHandler<ULong>) -> ULong
+) {
+    val fail = JniErrorHandler<Nothing> { error(it ?: "unexpected binding failure") }
+    val expected = ULong.MAX_VALUE
+    fun race(owner: T, change: () -> Unit) {
+        val start = CountDownLatch(1)
+        val reader = java.util.concurrent.FutureTask {
+            val stale = JniErrorHandler<ULong> {
+                check(!it.isNullOrEmpty() && !Thread.holdsLock(owner))
+                0uL
+            }
+            check(read(owner, fail) == expected)
+            start.countDown()
+            repeat(100) {
+                val value = read(owner, stale)
+                check(value == expected || value == 0uL)
+            }
+        }
+        Thread(reader).start()
+        check(start.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        change()
+        reader.get()
+        check(owner.isClosed)
+    }
+
+    var moved: T? = null
+    race(source) { moved = take(source) }
+    val live = checkNotNull(moved)
+    check(read(source, JniErrorHandler {
+        check(!Thread.holdsLock(source) && !it.isNullOrEmpty())
+        read(source, JniErrorHandler { read(live, fail) })
+    }) == expected)
+    val failure = IllegalStateException("read handler")
+    val thrown = runCatching { read(source, JniErrorHandler { throw failure }) }
+    check(thrown.exceptionOrNull() === failure)
+    source.close()
+    check(gcResourceDrops(id) == 0uL && read(live, fail) == expected)
+    race(live) { live.close() }
+    check(read(live, JniErrorHandler { 0uL }) == 0uL && gcResourceDrops(id) == 1uL)
+}
+
 fun checkGcHandles() {
+    checkScalarReads(30uL, plainResourceNew(30uL, ULong.MAX_VALUE), PlainResource::take, ::plainResourceValue)
+    checkScalarReads(31uL, gcResourceNew(31uL, ULong.MAX_VALUE), GcResource::take, ::gcResourceValue)
     checkPlainHandles()
     val a = gcResourceNew(id = 0uL, value = 42uL)
     check(gcResourceValue(value = a) == 42uL)
