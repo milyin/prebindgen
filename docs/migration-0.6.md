@@ -223,6 +223,16 @@ For [Rust Result returns](../README.md#result-returns), distinguish Kotlin
 the generated success indicator and error output. For consuming `Result`
 calls, the ownership count tells you which inputs Rust took even on failure.
 
+For concurrent `storageTotalLen` calls, remove the 0.5.1 check for
+`"closed native handle"`. A stale owner can fail native pointer validation,
+or Kotlin can reject it before JNI when it shares an address with the owner
+returned by `take()`. Both paths call `onError`. Treat the message as a
+diagnostic. For example, `storageTotalLen(a, b, c) { -1L }` reserves a
+negative result for any binding failure. It does not identify the cause.
+Use the owner returned by `take()` for subsequent reads and
+close it when finished. The [concurrent covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/StorageRaces.kt)
+checks both paths and reuse of the live owners.
+
 ## Run both checks
 
 Use a full clone on x86-64 Linux, default features and Cargo target directory,
