@@ -2297,18 +2297,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: helper source requires multiple source streams.
 .fun(fun!(summary_total_opt))
 */
-                // Record-built generic folds (#105): `Vec<Summary>` and
-                // `Option<Vec<Summary>>` returns cross as the caller-supplied
-                // `<A>(acc, fold)` surface — decomposed `(count, total)`
-                // leaves per element. The `Option` form returns `A?`: null =
-                // `None` (the fold never invoked), `Some(empty)` = the
-                // untouched accumulator.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(summary_series))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(summary_series_opt))
-*/
+                // Reuse the Summary output fields for each row. The optional
+                // fold returns null for None and the initial value for Some(empty).
+                .fun(fun!(summary_series).callback_return_only())
+                .fun(fun!(summary_series_opt).callback_return_only())
                 // The borrowed accessor returns a fresh cloned handle when present.
                 // The owned Summary expansion does not apply to &Summary.
                 .fun(fun!(archive_new))
