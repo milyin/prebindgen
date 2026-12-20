@@ -134,3 +134,50 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHa
     nativeResult
     } finally { returnCapture.release() }
 }
+
+public fun payloadHandlerNew(f: io.prebindgen.perftest.labelled.LabelledPayloadCallback, onError: io.prebindgen.perftest.JniErrorHandler<io.prebindgen.perftest.labelled.LabelledPayloadHandler> = io.prebindgen.perftest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.perftest.labelled.LabelledPayloadHandler = run {
+    val returnCapture = io.prebindgen.perftest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { object {
+    @Suppress("UNUSED_PARAMETER", "UNUSED_VARIABLE", "UNCHECKED_CAST", "UNNECESSARY_NOT_NULL_ASSERTION", "USELESS_CAST", "VARIABLE_WITH_REDUNDANT_INITIALIZER")
+    fun run(raw0: Long, raw1: Int, raw2: Double, raw3: Boolean, raw4: String?) {
+        var callbackCleanupFailure: Throwable? = null
+        lateinit var callbackArgument0_0: io.prebindgen.perftest.labelled.LabelledPayload
+        try {
+            if (raw4 != null) {
+            }
+            callbackArgument0_0 = io.prebindgen.perftest.labelled.LabelledPayload(raw0 as Long, raw1 as Int, raw2 as Double, raw3 as Boolean, if (raw4 != null) raw4 as String else null)
+        } catch (failure: Throwable) {
+            callbackCleanupFailure?.let { if (failure !== it) failure.addSuppressed(it) }
+            throw failure
+        }
+        f.run(callbackArgument0_0)
+
+    }
+} } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.perftest.JNINative.call_labelled_payload_handler_new_c1aa82311837331b(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { returnCapture.bindingError(failure.message, false); 0L }
+    if (returnCapture.status == 2) { if (returnCapture.discardSuccess) { val failure = IllegalArgumentException(returnCapture.message);         var output0: io.prebindgen.perftest.labelled.LabelledPayloadHandler? = null
+             try { val owner = output0; if (owner != null) owner.close() else io.prebindgen.perftest.JNINative.drop_LabelledPayloadHandler_e8dc1950fce1ddc1(nativeResult) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+        return@run onError.run(returnCapture.message) }
+
+            var output0: io.prebindgen.perftest.labelled.LabelledPayloadHandler? = null
+        try {
+            output0 = io.prebindgen.perftest.labelled.LabelledPayloadHandler(nativeResult)
+            requireNotNull(output0)
+        } catch (failure: Throwable) {
+            try { val owner = output0; if (owner != null) owner.close() else io.prebindgen.perftest.JNINative.drop_LabelledPayloadHandler_e8dc1950fce1ddc1(nativeResult) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+            throw failure
+        }
+    } finally { returnCapture.release() }
+}
+
+public fun storageCallback(s: io.prebindgen.perftest.labelled.LabelledStorage, handler: io.prebindgen.perftest.labelled.LabelledPayloadHandler, onError: io.prebindgen.perftest.JniErrorHandler<Unit> = io.prebindgen.perftest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Unit = run {
+    val returnCapture = io.prebindgen.perftest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid handle") }; val __pb_handle1: io.prebindgen.perftest.NativeHandle? = try { handler } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.perftest.withHandleLocks(__pb_handle0, __pb_handle1) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { __pb_handle1?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.perftest.JNINative.call_labelled_storage_callback_d06e0b81f5e3e10a(nativeArgument0, nativeArgument1, nativeArgument2) } } } } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    return@run
+    } finally { returnCapture.release() }
+}

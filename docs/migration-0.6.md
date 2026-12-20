@@ -194,6 +194,14 @@ strings and duplicates in order. After `storagePutSlice(s, emptyList())`,
 both `storageGet(s)` and `storageGetVec(s)` return null and `storageLabels(s)`
 returns an empty list.
 
+For the [0.5.1 per-item callback](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1811-L1829),
+register once with `payloadHandlerNew({ row -> received.add(row) })` in the
+same labelled package. Each `storageCallback(s, handler)` borrows the stored
+rows in order. Kotlin receives a `LabelledPayload` value for each row, with
+`row.label` set to the text or null. Scope the handler with `use` inside the
+storage block. Check the collected values after delivery because JNI reports
+and clears exceptions thrown by the callback.
+
 ### Retain a Storage callback and keep a delivered owner
 
 In the [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1493-L1511),
