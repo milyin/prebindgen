@@ -1610,12 +1610,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Tagged))
 */
-                // `Annotated` exercises a NESTED data-class field (`payload`,
-                // recursive fromParts / recursive leaf decode) plus Option<prim> and
-                // Option<enum> FIELDS (each a decoupled `(present, value)` leaf pair).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Annotated))
-*/
+                .class(data_class!(Annotated))
                 .class(data_class!(DurationBoundary))
                 // These small nested classes form a 127-Long-leaf tree. Its
                 // constructor is legal, but flattening the root function input
@@ -1823,21 +1818,11 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(label_series_echo))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(annotated_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(annotated_alternate_value))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(annotated_ttl))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(annotated_priority))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(annotated_payload_value))
-*/
+                .fun(fun!(annotated_new))
+                .fun(fun!(annotated_alternate_value).expand_param("a", expand_param!(&Annotated).reconstruct()))
+                .fun(fun!(annotated_ttl).expand_param("a", expand_param!(&Annotated).reconstruct()))
+                .fun(fun!(annotated_priority).expand_param("a", expand_param!(&Annotated).reconstruct()))
+                .fun(fun!(annotated_payload_value).expand_param("a", expand_param!(&Annotated).reconstruct()))
                 .fun(fun!(observation_new))
                 .fun(fun!(observation_which))
                 /* Unsupported: the signature or function options need unsupported conversions.
