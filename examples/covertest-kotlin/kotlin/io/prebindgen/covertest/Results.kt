@@ -1,6 +1,9 @@
 package io.prebindgen.covertest
 
 import io.prebindgen.covertest.results.*
+import io.prebindgen.covertest.errors.StampError
+import io.prebindgen.covertest.model.Stamp
+import io.prebindgen.covertest.storage.storageNew
 import io.prebindgen.covertest.options.optionResourceNew
 import io.prebindgen.covertest.options.optionResourceId
 import io.prebindgen.covertest.options.optionalTextInputLen
@@ -20,6 +23,68 @@ private inline fun <reified T : Throwable> resultFailure(message: String, action
         return
     }
     error("expected ${T::class}")
+}
+
+private fun checkStampRecovery() {
+    val tag = byteArrayOf(1, 2)
+    val expected = "stamp secs must be positive"
+
+    for (secs in listOf(0L, -1L)) {
+        var scoped: StampError? = null
+        storageTryFromStamp(Stamp(secs, 0), tag,
+            onBindingError = { error("unexpected binding error: $it") },
+            onError = { message, handle ->
+                check(scoped == null && message == expected)
+                check(!handle.isClosed && handle.message() == message)
+                scoped = handle
+                storageNew()
+            }).use { fallback ->
+            check(checkNotNull(scoped).isClosed)
+            check(storageLen(fallback) == 0L)
+        }
+    }
+
+    // Decoding must fail first, even when the timestamp would also be rejected.
+    for (badTag in listOf(byteArrayOf(1), byteArrayOf(1, 2, 3))) {
+        for (secs in listOf(5L, 0L, -1L)) {
+            var calls = 0
+            storageTryFromStamp(Stamp(secs, 0), badTag,
+                onBindingError = { message ->
+                    check(message == "wrong fixed array length")
+                    calls++
+                    storageNew()
+                },
+                onError = { message, _ -> error("unexpected domain error: $message") }
+            ).use { fallback ->
+                check(calls == 1 && storageLen(fallback) == 0L)
+            }
+        }
+    }
+
+    lateinit var thrown: StampError
+    resultFailure<IOException>(expected) {
+        storageTryFromStamp(Stamp(0, 0), tag, onError = { message, handle ->
+            thrown = handle
+            check(handle.message() == message)
+            throw IOException(message)
+        }).close()
+    }
+    check(thrown.isClosed)
+
+    lateinit var retained: StampError
+    storageTryFromStamp(Stamp(-1, 0), tag, onError = { message, handle ->
+        check(message == expected && handle.message() == message)
+        retained = handle.take()
+        check(handle.isClosed)
+        storageNew()
+    }).use { check(storageLen(it) == 0L) }
+    retained.use { check(!it.isClosed && it.message() == expected) }
+    check(retained.isClosed)
+
+    storageTryFromStamp(Stamp(5, 0), tag,
+        onBindingError = { error("unexpected binding error: $it") },
+        onError = { message, _ -> error("unexpected domain error: $message") }
+    ).use { check(storageLen(it) == 1L && storageContains(it, 5L)) }
 }
 
 fun checkResults() {
@@ -94,6 +159,7 @@ fun checkResults() {
     storageTryWithLabel("label").close()
     resultFailure<IllegalStateException>("label must not be empty") { storageTryWithLabel("") }
     rejectNullPrecondition { storageTryWithLabel(invalidJavaNull()) }
+    checkStampRecovery()
 
     val start = ownedResourceDrops()
     for (mode in listOf(0, 1, 2, 3)) {

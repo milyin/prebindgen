@@ -590,8 +590,7 @@ pub fn stamp_nanos(s: &Stamp) -> i64 {
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Failure value for the fallible storage constructor. Never crosses as a
-/// value: the binding routes it through the explicitly selected message mapper.
+/// The label constructor maps this error to a message for its throwing default.
 #[prebindgen]
 pub type StorageError = handles::StorageError;
 
@@ -620,33 +619,29 @@ pub fn storage_try_with_label(label: &str) -> Result<Storage, StorageError> {
     })
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Build a storage stamped with `s`, **failing** on a non-positive `secs` (a
-// /// domain [`StorageError`]).
-// ///
-// /// `tag` is a fixed-size array purely so the two error channels stay separately
-// /// provable: a wrong-length array fails the input DECODE first — the binding
-// /// channel — while a well-formed but rejected `secs` fails in the domain
-// /// channel. It is the covertest exercise for issue #45's two-caller split: one
-// /// wrapper, both `onBindingError` and `onError` provable independently.
-// #[prebindgen]
-// pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StorageError> {
-//     let _ = tag;
-//     if s.secs <= 0 {
-//         return Err(StorageError {
-//             message: "stamp secs must be positive".to_string(),
-//         });
-//     }
-//     Ok(Storage {
-//         payloads: vec![Payload {
-//             id: s.secs,
-//             seq: 0,
-//             value: 0.0,
-//             flag: false,
-//             label: None,
-//         }],
-//     })
-// }
+/// Capture the same Rust error separately so the stamp handler can receive
+/// both its message and a scoped handle.
+#[prebindgen]
+pub type StampError = handles::StorageError;
+
+#[prebindgen]
+pub fn stamp_error_message(e: &StampError) -> &str {
+    &e.message
+}
+
+/// The binding must decode the two-byte tag before we validate the timestamp.
+#[prebindgen]
+pub fn storage_try_from_stamp(s: Stamp, tag: [u8; 2]) -> Result<Storage, StampError> {
+    let _ = tag;
+    if s.secs <= 0 {
+        return Err(StampError {
+            message: "stamp secs must be positive".to_string(),
+        });
+    }
+    Ok(Storage {
+        payloads: vec![crate::payload_new(s.secs, 0, 0.0, false)],
+    })
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Summary — an opaque handle whose fields decompose at the boundary.
