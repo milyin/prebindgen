@@ -22,7 +22,7 @@
 //! | contextual name-mangle closures      | package-aware class/function hooks + package/class-aware method hook |
 //! | `DeclJniDataClass`                      | `Payload`; `Annotated` (recursive direct + optional nested fields) |
 //! | `DeclJniDataClass::jobject_input()`     | `ObjectBoundary` (127 `Long` leaves plus JNI infrastructure exceed the JVM's 255-slot method limit) |
-//! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StorageError` / `Archive` / handlers |
+//! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StampError` / `Archive` / handlers |
 //! | `DeclJniEnumClass`                      | `Priority` |
 //! | `convert!` + chained source streams   | `secondsToMicros` via `CanonMillis` and `covertest-helpers` |
 //! | `.source_named(dir, "cov_helpers")`   | the helpers dep is RENAMED to `cov_helpers` in Cargo.toml |
@@ -36,7 +36,7 @@
 //! | `DeclJniFunction::split_on_param` (#52)  | single: `archiveStore`/`storageMatchesSummary` (class-default) + `storageExpectSummary` (per-fn); cartesian product: `summaryPrefer` (2 params); manual same-named overload in `ManualOverloads.kt` |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
-//! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StorageError` `message` + self (error handle → `onError`) |
+//! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
 //! | `expand_return!` `.fields_into(fields!(…))` | `report_into_struct(r: Report)` — the CONSUMING value form: the value is given away and its fields MOVED out, so the clones the borrowing `report_to_struct` pays are not emitted at all |
 //! | `DeclJniPackage::fun` / `DeclJniFunction::name`| every free function; `.name` renames `millis_add` → `addMillis` |
@@ -1421,6 +1421,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(result_owned))
             .fun(fun!(result_other).on_error(fun!(result_string_message)).expand_return(expand_return!(i64).field_self()))
             .fun(fun!(storage_try_with_label))
+            .fun(fun!(storage_try_from_stamp))
             .fun(fun!(result_error_drops)))
         .package(package!("enums")
             .fun(fun!(enum_boundary_probe)).class(enum_class!(Priority))
@@ -1727,25 +1728,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */,
         )
         // ── Subpackage `errors`: the Result error channel ───────────────────
-        .package(package!("errors")/* Unsupported: this class kind or its binding is not available yet.
-.class(
-            // `StorageError` is the `E` of a fallible `Result`; its
-            // boundary shape is declared with `expand_return!` below.
-            ptr_class!(StorageError).method(fun!(storage_error_message)),
-        )
-*/)
-        // `StorageError`'s default return fields make the generated `onError`
-        // handler receive the decomposed error: the `message` string (name
-        // inherited from the class member) plus — via `.field_self()` — the
-        // error handle itself (an owned `StorageError` the handler must
-        // `close()`).
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(
-            expand_return!(StorageError)
-                .field(fun!(storage_error_message))
-                .field_self(),
-        )
-*/
+        .package(package!("errors")
+            .class(ptr_class!(StampError).method(fun!(stamp_error_message).name("message"))))
+        // The handler can keep the error beyond its scope by calling take().
+        .expand(expand_return!(StampError).field(fun!(stamp_error_message).name("message")).field_self())
         // ── Subpackage `analytics`: param-variant / return-field defaults on `Summary`
         .package(
             package!("analytics")
@@ -2272,13 +2258,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_callback_vec))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_try_with_label))
-*/
-                // Two-caller error split (#45): both channels on one wrapper.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_try_from_stamp))
 */
                 // Vec<opaque-handle> returns (plain + under the Option niche).
                 /* Unsupported: the signature or function options need unsupported conversions.
