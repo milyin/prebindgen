@@ -135564,7 +135564,7 @@ const _: () = assert!(
 mod escaping { /**# Safety
 Only generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_JNINative_drop_1BulkHandle_1393b82dfa5eaa2d5(
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_Cov_1Native_drop_1BulkHandle_1393b82dfa5eaa2d5(
     env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,
     id: i64,
@@ -135584,7 +135584,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_JNINative_dr
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_JNINative_call_1bulk_1handle_1new_1e5a9aa77fa861745<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_Cov_1Native_call_1bulk_1handle_1new_1e5a9aa77fa861745<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
@@ -135650,7 +135650,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_JNINative_ca
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_JNINative_call_1bulk_1handle_1value_14d14e8e3b89bd1bd<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_esc_1pkg_Cov_1Native_call_1bulk_1handle_1value_14d14e8e3b89bd1bd<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,

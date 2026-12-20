@@ -859,7 +859,7 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
         .collect::<Vec<_>>()
         .join("|");
     let hash = prebindgen_reprc::schema_id(&schema) as i64;
-    let symbol = super::symbol(&flat.metadata.package, "payloadEnumSchema");
+    let symbol = super::symbol(&flat.metadata, "payloadEnumSchema");
     rust.extend(quote!(#[no_mangle] pub extern "system" fn #symbol(_env: ::prebindgen_jni_runtime::jni::JNIEnv,_class: ::prebindgen_jni_runtime::jni::objects::JClass)->i64 {#hash}));
     native.push_str(&format!("    @JvmStatic external fun payloadEnumSchema(): Long\n    init {{ require(payloadEnumSchema() == {hash}L) {{ \"incompatible payload enum tag mapping\" }} }}\n"));
     Ok(())

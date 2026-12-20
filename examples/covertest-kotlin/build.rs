@@ -19,7 +19,7 @@
 //! | `JniGenBuilder::set_package_prefix`       | `io.prebindgen.covertest` |
 //! | `JniGenBuilder::package` (subpackages)      | `model` / `errors` / `analytics` / `storage` |
 //! | `JniGenBuilder::set_jni_native_init`      | `NativeLibrary.ensureLoaded()` |
-//! | contextual name-mangle closures      | package-aware class/function hooks + package/class-aware method hook |
+//! | contextual name-mangle closures      | harness, handle class and method hooks in the escaping probe |
 //! | `DeclJniDataClass`                      | `Payload`; `Annotated` (recursive direct + optional nested fields) |
 //! | `DeclJniDataClass::jobject_input()`     | `ObjectBoundary` (127 `Long` leaves plus JNI infrastructure exceed the JVM's 255-slot method limit) |
 //! | `DeclJniPtrClass`                       | `Storage` / `Summary` / `StampError` / `Archive` / handlers |
@@ -36,7 +36,7 @@
 //! | `DeclJniFunction::split_on_param` (#52)  | `storageMatchesSummary` (type default), `storageExpectSummary` (per-function override) and `summaryPrefer` (two parameters) |
 //! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
-//! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — factory, read and release through `esc_pkg.JNINative` |
+//! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — factory, read and release through `esc_pkg.Cov_Native` |
 //! | `Option<Payload>` | `storageGet` skips the builder on empty storage and passes four required fields on success. |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
@@ -91,12 +91,6 @@
 //!     keep the locked one. (The toggle is a verification aid, not an
 //!     optimization: benchmarks show the locks cost ~1 ns/call — see
 //!     `set_emit_handle_locks` docs.)
-//!
-//! `perftest-kotlin`'s declared surface is a strict subset of this binding
-//! (verified 2026-07-03): its only unique configurations are the unset
-//! defaults — the `JNINative` harness name (`Cov`-mangled here) and the unset
-//! per-kind name hooks (≡ the identity closures registered here) — which are
-//! binding-exclusive like the lock toggle above and add no code-path coverage.
 //!
 //! Some functions are deliberately NOT wrapped — their shapes are C-tier
 //! with no JVM mapping (the `storage_get_into_*` out-param group,
@@ -1509,28 +1503,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .source_named(cov_helpers::PREBINDGEN_OUT_DIR, "cov_helpers")
         .set_package_prefix("io.prebindgen.covertest")
         .set_jni_native_init("io.prebindgen.covertest.NativeLibrary.ensureLoaded()")
-        // Every naming tier used here is configured. The harness hook is a
-        // real transform: it receives the derived default `JNINative` and
-        // replaces it wholesale with `CovNative` (an internal symbol, so no
-        // Kotlin-side coordination is needed); four hooks are identity
-        // (the domain names are already the desired Kotlin names) — registering
-        // closures, and the method hook strips the flat class prefix. The
-        // generated-interface hook deliberately keeps its `ClassApi` default.
-        /* Unsupported: this builder feature is not implemented.
-.set_harness_name_mangle(|_| "CovNative".to_string())
-*/
-        /* Unsupported: this builder feature is not implemented.
-.set_fun_name_mangle(|_, n| n.to_string())
-*/
-        /* Unsupported: this builder feature is not implemented.
-.set_ptr_class_name_mangle(|_, n| n.to_string())
-*/
-        /* Unsupported: this builder feature is not implemented.
-.set_data_class_name_mangle(|_, n| n.to_string())
-*/
-        /* Unsupported: this builder feature is not implemented.
-.set_enum_name_mangle(|_, n| n.to_string())
-*/
         .set_method_name_mangle(|_, class, name| {
             if class == "SummaryValue" {
                 strip_flat_class_prefix("Summary", name)
@@ -2310,19 +2282,24 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .kotlin
         .remove("io/prebindgen/covertest/typeinputs/TypeInputHolder.kt")
         .is_some());
-    // In 0.6 the prefix's JNINative owns both calls and drops. A subpackage
-    // under the main builder would put only Esc_Probe there, leaving the
-    // native symbols without the escaped package component.
+    // Exercise JNI escaping in all three symbol components. The main binding
+    // keeps the default harness. The literal factory bypasses the method hook.
     let escaping = JniGen::builder()
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
         .set_package_prefix("io.prebindgen.covertest.esc_pkg")
+        .set_harness_name_mangle(|_| "Cov_Native".into())
+        .set_ptr_class_name_mangle(|_, name| name.replace("BulkHandle", "Esc_Probe"))
+        .set_method_name_mangle(|_, class, name| {
+            assert_eq!(class, "Esc_Probe");
+            assert_eq!(name, "bulkHandleValue");
+            "escapeProbeValue".into()
+        })
         .set_jni_native_init("io.prebindgen.covertest.NativeLibrary.ensureLoaded()")
         .package(
             package!().class(
                 ptr_class!(BulkHandle)
-                    .name("Esc_Probe")
                     .constructor(fun!(bulk_handle_new).name("escapeProbeNew"))
-                    .method(fun!(bulk_handle_value).name("escapeProbeValue")),
+                    .method(fun!(bulk_handle_value)),
             ),
         )
         .build()

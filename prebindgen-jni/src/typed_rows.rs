@@ -98,7 +98,7 @@ pub(crate) fn emit<I: KotlinInputConversion, O: KotlinOutputConversion>(
         return Ok(());
     }
     let method = names.name("init", "OutputRows", &["typed output row constructors"])?;
-    let symbol = symbol(&flat.metadata.package, &method);
+    let symbol = symbol(&flat.metadata, &method);
     let mut initialize = TokenStream::new();
     let mut classes = Vec::new();
     for (index, (name, row)) in schemas.into_iter().enumerate() {

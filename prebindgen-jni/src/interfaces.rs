@@ -57,10 +57,15 @@ fn auto_closeable(name: &str) -> bool {
 }
 
 impl Declaration {
-    pub(crate) fn resolve(self, pkg: &str, class: &str) -> Result<Interfaces> {
+    pub(crate) fn resolve(
+        self,
+        pkg: &str,
+        class: &str,
+        naming: &naming::Naming,
+    ) -> Result<Interfaces> {
         let generated = self
             .enabled
-            .then(|| self.name.unwrap_or_else(|| format!("{class}Api")));
+            .then(|| self.name.unwrap_or_else(|| naming.interface(pkg, class)));
         if let Some(name) = &generated {
             validate_class_name(name)?;
             if name == "AutoCloseable" {
@@ -154,26 +159,30 @@ pub(crate) fn validate_facades<'a, I, O>(
     wrappers: impl Iterator<Item = (&'a str, &'a str)>,
 ) -> Result<()> {
     let mut names = BTreeSet::new();
-    for ty in flat.types.values() {
-        let Some(class) = &ty.metadata.class else {
-            continue;
-        };
-        let Some(stem) = class
-            .interfaces
-            .generated
-            .as_deref()
-            .and_then(|n| n.strip_suffix("Kt"))
-        else {
+    let module = &flat.metadata;
+    let classes = flat
+        .types
+        .values()
+        .filter_map(|ty| ty.metadata.class.as_ref());
+    let declarations = classes.flat_map(|class| {
+        std::iter::once(&class.name)
+            .chain(&class.interfaces.generated)
+            .map(|name| (class.pkg.as_str(), name))
+    });
+    for (pkg, name) in
+        declarations.chain(std::iter::once((module.package.as_str(), &module.harness)))
+    {
+        let Some(stem) = name.strip_suffix("Kt") else {
             continue;
         };
         if matches!(
             stem,
             "NativeHandle" | "GcNativeHandle" | "Functions" | "PayloadTags"
-        ) && files.contains_key(&format!("{}/{stem}.kt", class.pkg.replace('.', "/")))
+        ) && files.contains_key(&format!("{}/{stem}.kt", pkg.replace('.', "/")))
         {
-            return Err(facade_collision(&class.pkg, stem));
+            return Err(facade_collision(pkg, stem));
         }
-        names.insert((class.pkg.as_str(), stem));
+        names.insert((pkg, stem));
     }
     if !names.is_empty() {
         for (pkg, class) in wrappers {
@@ -189,7 +198,7 @@ pub(crate) fn validate_facades<'a, I, O>(
 }
 
 fn facade_collision(pkg: &str, stem: &str) -> String {
-    format!("generated interface `{pkg}.{stem}Kt` conflicts with the JVM file facade")
+    format!("generated name `{pkg}.{stem}Kt` conflicts with the JVM file facade")
 }
 
 pub(crate) fn validate_method(api: &str, name: &str, params: &[String]) -> Result<()> {

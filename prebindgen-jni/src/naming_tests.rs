@@ -1,0 +1,261 @@
+use super::*;
+
+fn builder(source: &str) -> JniGenBuilder {
+    JniGen::builder().set_package_prefix("sdk").items(
+        syn::parse_file(source)
+            .unwrap()
+            .items
+            .into_iter()
+            .map(|item| (item, Default::default())),
+    )
+}
+
+fn exports(binding: &JniGen) -> BTreeSet<String> {
+    syn::parse_file(&binding.rust)
+        .unwrap()
+        .items
+        .into_iter()
+        .filter_map(|item| {
+            let syn::Item::Fn(function) = item else {
+                return None;
+            };
+            let name = function.sig.ident.to_string();
+            name.starts_with("Java_").then_some(name)
+        })
+        .collect()
+}
+
+#[test]
+fn hooks_see_final_placement_in_either_order() {
+    fn policy(binding: JniGenBuilder) -> JniGenBuilder {
+        binding
+            .set_ptr_class_name_mangle(|pkg, name| {
+                assert_eq!((pkg, name), ("sdk.model", "Key"));
+                "Token".into()
+            })
+            .set_data_class_name_mangle(|pkg, name| {
+                assert_eq!((pkg, name), ("sdk.model", "Row"));
+                "Record".into()
+            })
+            .set_enum_name_mangle(|pkg, name| {
+                assert_eq!(pkg, "sdk.codes");
+                format!("Wire{name}")
+            })
+            .set_interface_name_mangle(|pkg, class| {
+                assert_eq!(pkg, "sdk.model");
+                assert!(matches!(class, "Token" | "Literal"));
+                format!("Read{class}")
+            })
+            .set_method_name_mangle(|pkg, class, name| {
+                assert_eq!((pkg, class), ("sdk.model", "Token"));
+                match name {
+                    "keyNew" => "create",
+                    "keyRead" => "read",
+                    _ => panic!("unexpected member {name}"),
+                }
+                .into()
+            })
+            .set_fun_name_mangle(|pkg, name| {
+                assert_eq!(name, "keyRead");
+                match pkg {
+                    "sdk.model" => "inspect",
+                    "sdk.codes" => "decode",
+                    _ => panic!("unexpected package {pkg}"),
+                }
+                .into()
+            })
+    }
+
+    let generate = |reverse| {
+        let binding = builder(
+            "pub type Key = String;
+             pub type Other = String;
+             pub enum Kind { One, Two }
+             pub struct Row { pub kind: Kind }
+             pub fn key_new() -> Key {}
+             pub fn key_read(k: &Key) -> Row {}
+             pub fn key_len(k: &Key) -> i64 {}",
+        );
+        let model = package!("model")
+            .class(
+                ptr_class!(Key)
+                    .interface()
+                    .constructor(fun!(key_new))
+                    .method(fun!(key_read))
+                    .method(fun!(key_len).name("exactLen")),
+            )
+            .class(ptr_class!(Other).name("Literal").interface())
+            .class(data_class!(Row).interface_name("ExactApi"))
+            .fun(fun!(key_read))
+            .fun(fun!(key_len).name("exactLength"));
+        let codes = package!("codes")
+            .class(enum_class!(Kind))
+            .fun(fun!(key_read));
+        if reverse {
+            policy(binding.package(codes).package(model))
+        } else {
+            policy(binding).package(model).package(codes)
+        }
+        .build()
+        .unwrap()
+    };
+    let a = generate(false);
+    let b = generate(true);
+    for generated in [&a, &b] {
+        let key = &generated.kotlin["sdk/model/Token.kt"];
+        for text in [
+            "interface ReadToken",
+            "fun create(",
+            "fun read(",
+            "fun exactLen(",
+            "sdk.model.Record",
+        ] {
+            assert!(key.contains(text), "{text}");
+        }
+        assert!(generated.kotlin["sdk/model/Literal.kt"].contains("interface ReadLiteral"));
+        let row = &generated.kotlin["sdk/model/Record.kt"];
+        assert!(row.contains("interface ExactApi") && row.contains("sdk.codes.WireKind"));
+        let model = &generated.kotlin["sdk/model/Functions.kt"];
+        assert!(model.contains("fun inspect(") && model.contains("fun exactLength("));
+        assert!(
+            generated.kotlin["sdk/codes/Functions.kt"].contains("fun decode(k: sdk.model.Token")
+        );
+    }
+    // Output order follows declarations, the native identities do not.
+    assert!(!exports(&a).is_empty());
+    assert_eq!(exports(&a), exports(&b));
+    for (path, text) in &a.kotlin {
+        if path != "sdk/JNINative.kt" {
+            assert_eq!(text, &b.kotlin[path], "{path}");
+        }
+    }
+}
+
+#[test]
+fn harness_rename_reaches_all_exports_cleanup_and_keep_rules() {
+    let generate = |rename| {
+        let binding = builder(
+            "pub type Owner = String;
+             pub enum Event { Empty, Value(i64) }
+             #[repr(C)] pub struct Row { pub n: i64 }
+             pub fn event() -> Event {}
+             pub fn owners() -> Vec<Owner> {}
+             pub fn numbers() -> Vec<i64> {}
+             pub fn packed() -> Vec<Row> {}",
+        )
+        .set_bulk_collection_outputs(false)
+        .package(
+            package!()
+                .class(ptr_class!(Owner).gc_managed())
+                .class(sealed_class!(Event))
+                .class(data_class!(Row))
+                .fun(fun!(event))
+                .fun(fun!(owners))
+                .fun(fun!(numbers).callback_return_only())
+                .fun(fun!(packed).expand_return(expand_return!(Row).field_self_into().bulk())),
+        );
+        if rename {
+            binding.set_harness_name_mangle(|default| {
+                assert_eq!(default, "JNINative");
+                "Cov_Native".into()
+            })
+        } else {
+            binding
+        }
+        .build()
+        .unwrap()
+    };
+    let default = generate(false);
+    let renamed = generate(true);
+    let native = &default.kotlin["sdk/JNINative.kt"];
+    for name in [
+        "drop_Owner_",
+        "call_owners_",
+        "init_OutputRows_",
+        "init_SequenceCapacity_",
+        "bulkLayouts",
+        "payloadEnumSchema",
+    ] {
+        assert!(native.contains(name), "{name}");
+    }
+    assert_eq!(exports(&default).len(), 9);
+    assert!(default
+        .proguard_rules()
+        .contains("sdk.JNINative$SequenceCapacity"));
+    assert_eq!(
+        renamed.proguard_rules(),
+        default.proguard_rules().replace("JNINative", "Cov_Native")
+    );
+    assert_eq!(
+        exports(&renamed),
+        exports(&default)
+            .iter()
+            .map(|symbol| symbol.replace("Java_sdk_JNINative_", "Java_sdk_Cov_1Native_"))
+            .collect()
+    );
+    assert_eq!(renamed.kotlin.len(), default.kotlin.len());
+    for (path, text) in default.kotlin {
+        assert_eq!(
+            renamed.kotlin[&path.replace("JNINative", "Cov_Native")],
+            text.replace("JNINative", "Cov_Native"),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn naming_conflicts_fail_before_writing_files() {
+    let base = || builder("pub type Key = String; pub fn read() -> i64 {} pub fn write() {}");
+    let handle = || {
+        base().package(
+            package!()
+                .class(ptr_class!(Key).interface())
+                .fun(fun!(read)),
+        )
+    };
+    for (binding, expected) in [
+        (
+            handle().set_harness_name_mangle(|_| "Key".into()),
+            "sdk.Key",
+        ),
+        (
+            handle().set_harness_name_mangle(|_| "KeyApi".into()),
+            "sdk.KeyApi",
+        ),
+        (
+            handle().set_harness_name_mangle(|_| "read".into()),
+            "sdk.read",
+        ),
+        (
+            handle().set_harness_name_mangle(|_| "FunctionsKt".into()),
+            "file facade",
+        ),
+        (
+            handle().set_harness_name_mangle(|_| "bad.name".into()),
+            "invalid Kotlin name",
+        ),
+        (
+            handle().set_harness_name_mangle(|_| "NativeHandle".into()),
+            "reserved",
+        ),
+        (handle().set_interface_name_mangle(|_, n| n.into()), "self"),
+        (
+            handle().set_ptr_class_name_mangle(|_, _| "class".into()),
+            "invalid Kotlin name",
+        ),
+        (
+            base()
+                .package(package!().fun(fun!(read)).fun(fun!(write)))
+                .set_fun_name_mangle(|_, _| "same".into()),
+            "duplicate foreign function",
+        ),
+    ] {
+        let error = binding.build().err().unwrap();
+        assert!(error.contains(expected), "{error}");
+    }
+    base()
+        .set_harness_name_mangle(|_| "Key".into())
+        .package(package!("other").class(ptr_class!(Key)))
+        .build()
+        .unwrap();
+}
