@@ -5,6 +5,9 @@ import io.prebindgen.covertest.localduration.localDurationEcho
 import io.prebindgen.covertest.localduration.localDurationInvalid
 import io.prebindgen.covertest.localduration.localDurationOptional
 import io.prebindgen.covertest.localduration.localDurationOverflow
+import io.prebindgen.covertest.model.DurationBoundary
+import io.prebindgen.covertest.model.durationBoundaryEcho
+import io.prebindgen.covertest.model.spanHolderNew
 
 fun checkCanonicalValues() {
     checkBoundedDuration()
@@ -122,6 +125,7 @@ fun checkCanonicalValues() {
 }
 
 internal fun checkBoundedDuration() {
+    checkDurationFields()
     checkLocalBoundedDuration()
     checkBoundedDurationAllocations()
     val largest = ULong.MAX_VALUE - 1uL
@@ -152,6 +156,64 @@ internal fun checkBoundedDuration() {
     check(boundedDurationInvalid(true, onError = JniErrorHandler {
         check(it == "Duration milliseconds exceed u64"); 44uL
     }) == 44uL)
+}
+
+private fun checkDurationFields() {
+    val day = 86_400_000uL
+    val distinct = DurationBoundary(7uL, 12_345uL)
+    val records = listOf(
+        DurationBoundary(0uL, null), distinct, DurationBoundary(day, 1uL), DurationBoundary(0uL, day),
+    )
+    for (record in records) {
+        check(durationBoundaryEcho(record) == record)
+    }
+
+    spanHolderNew(-1L, 9uL, 3L) { present, required, delay ->
+        check(!present && required == null && delay == null)
+    }
+    spanHolderNew(0L, 0uL, 0L) { present, required, delay ->
+        check(present && required == 0uL && delay == 0uL)
+    }
+    spanHolderNew(0L, 5uL, -1L) { present, required, delay ->
+        check(present && required == 5uL && delay == null)
+    }
+
+    // Both results use a two-long success callback. The builder derives presence in Kotlin.
+    val long = java.lang.Long.TYPE
+    for ((name, arity) in listOf("duration_boundary_echo" to 2, "span_holder_new" to 3)) {
+        val native = JNINative::class.java.declaredMethods.single { it.name.startsWith("call_${name}_") }
+        check(native.parameterTypes.dropLast(1) == List(arity) { long })
+        native.parameterTypes.last().getDeclaredMethod("success0", long, long)
+    }
+
+    val rangeError = "conversion representation outside valid_range"
+    fun rejectInput(record: DurationBoundary, expected: String) {
+        val recovered = durationBoundaryEcho(record, onError = JniErrorHandler {
+            check(it == expected)
+            distinct
+        })
+        check(recovered == distinct)
+        check(durationBoundaryEcho(distinct) == distinct)
+    }
+    fun rejectOutput(required: ULong, delay: Long) {
+        val recovered = spanHolderNew(0L, required, delay, onError = JniErrorHandler {
+            check(it == rangeError)
+            true
+        }) { _, _, _ -> error("invalid span reached the builder") }
+        check(recovered)
+        spanHolderNew(0L, day, 12_345L) { present, req, del ->
+            check(present && req == day && del == 12_345uL)
+        }
+    }
+
+    // The first invalid value is also the wire marker. Exercise the range check
+    // beyond it as well, including the native decoder for a present delay.
+    for (invalid in listOf(day + 1uL, day + 2uL)) {
+        rejectInput(DurationBoundary(invalid, 1uL), rangeError)
+        rejectInput(DurationBoundary(7uL, invalid), if (invalid == day + 1uL) "invalid option payload" else rangeError)
+        rejectOutput(invalid, 1L)
+        rejectOutput(7uL, invalid.toLong())
+    }
 }
 
 internal fun checkLocalBoundedDuration() {

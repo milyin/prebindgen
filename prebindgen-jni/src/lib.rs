@@ -2103,7 +2103,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let method = handles::drop_method(ty, &mut names)?;
         let sym = symbol(prefix, &method);
         rust.extend(quote!{#[doc = "# Safety\nOnly generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor."]
-#[no_mangle]pub unsafe extern "system" fn #sym(mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,_class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,id:i64){if let Err(e)=::prebindgen_runtime::boundary(||unsafe {::prebindgen_jni_runtime::drop_pointer::<#ty>(id)}){::prebindgen_jni_runtime::fail(&mut env,&e);}}});
+#[no_mangle]pub unsafe extern "system" fn #sym(env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,_class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,id:i64){unsafe {::prebindgen_jni_runtime::drop_handle::<#ty>(env,id)}}});
         native.push_str(&format!("    @JvmStatic external fun {method}(id: Long)\n"));
         let base = if c.gc_managed() {
             format!("{prefix}.GcNativeHandle(raw, {{ {prefix}.JNINative.{method}(it) }})")
@@ -2717,9 +2717,17 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             call
         };
-        // Catch local handle validation separately from the native invocation: pending JVM
-        // exceptions and exceptions from user callbacks must retain their original identity.
-        let call = format!("try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ return@run {binding_name}.run(failure.message) }}");
+        // A handler may return an existing owner. Joining that result with a
+        // fresh wrapper on the JNI exception edge prevents HotSpot from scalar
+        // replacing the wrapper even when validation never fails. Share the
+        // capture's normal binding-error branch instead. No pointer transferred.
+        let validation_failure = match native_return {
+            Some(returns::NativeReturn::Direct(JniWire::RHandle { .. })) => {
+                "returnCapture.bindingError(failure.message, false); 0L".to_owned()
+            }
+            _ => format!("return@run {binding_name}.run(failure.message)"),
+        };
+        let call = format!("try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ {validation_failure} }}");
         let domain = if let Some(error) = error {
             let mut delivery = errors::delivery(error, &kotlin_context)?;
             if native_return.is_some() {

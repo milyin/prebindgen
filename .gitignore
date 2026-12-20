@@ -7,3 +7,6 @@ Cargo.lock
 
 # Per-run benchmark stdout stays local; retain JSON/CSV measurements.
 /examples/**/raw/*.log
+
+# Local imports in the Python benchmark runners.
+/examples/bench-*/**/__pycache__/
