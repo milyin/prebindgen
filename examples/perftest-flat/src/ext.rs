@@ -623,12 +623,11 @@ pub fn summary_total(s: &Summary) -> f64 {
     s.total
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Total scaled by a factor (an instance **method**: `&Self` receiver + arg).
-// #[prebindgen]
-// pub fn summary_scaled(s: &Summary, factor: f64) -> f64 {
-//     s.total * factor
-// }
+/// Scale the total without consuming the summary.
+#[prebindgen]
+pub fn summary_scaled(s: &Summary, factor: f64) -> f64 {
+    s.total * factor
+}
 
 /// Each row supplies the count and total to the Kotlin fold.
 #[prebindgen]
@@ -683,20 +682,17 @@ pub fn storage_summary_handle(s: &Storage) -> Summary {
     storage_summary(s)
 }
 
-// Read a summary's total through a raw handle (per-fn **flatten-input-suppress**
-// on the `Summary` parameter).
+/// Consume a summary and return its total.
 #[prebindgen]
 pub fn summary_total_raw(s: Summary) -> f64 {
     s.total
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Like [`storage_summary`] but the binding decomposes it with a **custom**
-// /// field set that also keeps the handle (per-fn **flatten-output-with**).
-// #[prebindgen]
-// pub fn storage_summary_full(s: &Storage) -> Summary {
-//     storage_summary(s)
-// }
+/// Return the same summary for projection as fields plus the original owner.
+#[prebindgen]
+pub fn storage_summary_full(s: &Storage) -> Summary {
+    storage_summary(s)
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Like [`storage_summary`] but the binding's per-fn field set carries a
