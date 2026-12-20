@@ -11,6 +11,10 @@ import io.prebindgen.covertest.model.blobValueNew
 import io.prebindgen.covertest.model.chunkListEcho
 import io.prebindgen.covertest.model.stampNew
 import io.prebindgen.covertest.model.stampSeries
+import io.prebindgen.covertest.model.unsignedDataMaybe
+import io.prebindgen.covertest.model.unsignedEmit
+import io.prebindgen.covertest.model.unsignedRoundTrip
+import io.prebindgen.covertest.model.unsignedSeries
 import io.prebindgen.covertest.values.*
 import java.math.BigInteger
 
@@ -99,8 +103,45 @@ private fun checkChunkScores() {
     println("Kotlin nullable float and double byte-list equality PASS")
 }
 
+private fun checkUnsigned() {
+    val max = unsignedRoundTrip(255, 65_535, 4_294_967_295L, ULong.MAX_VALUE, ULong.MAX_VALUE)
+    check(max == Unsigned(255, 65_535, 4_294_967_295L, ULong.MAX_VALUE, ULong.MAX_VALUE))
+    val absent = max.copy(maybe_long = null)
+    val zero = max.copy(maybe_long = 0uL)
+    val topBit = max.copy(maybe_long = 1uL shl 63)
+    repeat(32) {
+        check(unsignedDataMaybe(absent) == null)
+        check(unsignedDataMaybe(zero) == 0uL)
+        check(unsignedDataMaybe(topBit) == (1uL shl 63))
+        check(unsignedDataMaybe(max) == ULong.MAX_VALUE)
+    }
+
+    for (invalid in listOf(
+        max.copy(byte = -1), max.copy(byte = 256),
+        max.copy(short = -1), max.copy(short = 65_536),
+        max.copy(int = -1L), max.copy(int = 4_294_967_296L),
+    )) {
+        val errors = mutableListOf<String?>()
+        val fallback = unsignedDataMaybe(invalid) { message ->
+            errors.add(message)
+            7uL
+        }
+        check(fallback == 7uL && errors.singleOrNull()?.contains("out of range") == true) {
+            "Unexpected result for $invalid: $fallback, $errors"
+        }
+        check(unsignedDataMaybe(max) == ULong.MAX_VALUE)
+    }
+
+    val emitted = mutableListOf<ULong>()
+    unsignedEmit(ULong.MAX_VALUE, u64Callback { emitted.add(it) })
+    check(emitted == listOf(ULong.MAX_VALUE))
+    check(unsignedSeries() == listOf(0uL, ULong.MAX_VALUE))
+    println("Kotlin borrowed unsigned fields, range recovery, callback and list PASS")
+}
+
 fun checkDataClasses() {
     checkStamps()
+    checkUnsigned()
     checkByteLists()
     checkChunkScores()
     val bytes = byteArrayOf(0, -1, 127, -128)

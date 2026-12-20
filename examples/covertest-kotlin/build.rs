@@ -2152,15 +2152,12 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 .fun(fun!(unsigned_round_trip))
                 .fun(fun!(unsigned_optional))
-                /* Unsupported: borrowed data-class inputs.
-.fun(fun!(unsigned_data_maybe))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(unsigned_emit))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(unsigned_series))
-*/
+                .fun(
+                    fun!(unsigned_data_maybe)
+                        .expand_param("value", expand_param!(&Unsigned).reconstruct()),
+                )
+                .fun(fun!(unsigned_emit))
+                .fun(fun!(unsigned_series))
                 .fun(fun!(blob_value_with_chunks).name("blobValueNew"))
                 .fun(fun!(chunk_list_echo))
                 .fun(fun!(blob_value_echo))
