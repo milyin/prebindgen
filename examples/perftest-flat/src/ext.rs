@@ -23,11 +23,9 @@
 //   milliseconds, with `Option<Duration>` using an invalid representation as
 //   an allocation-free niche.
 
-// Disabled: unsupported by the current binding subset
-// /// Marked, so `Duration` is a name the flat API declares rather than one it
-// /// merely mentions.
-// #[prebindgen]
-// pub type Duration = std::time::Duration;
+/// The Kotlin coverage binding limits this alias to one day in milliseconds.
+#[prebindgen]
+pub type Duration = std::time::Duration;
 
 // The handle types this module's flat API exports.
 //
@@ -38,6 +36,7 @@ mod handles {
     use super::{Lookup, Reading};
 
     pub struct Summary {
+        pub(super) drop_probe: Option<crate::GcResource>,
         pub(super) count: i64,
         pub(super) total: f64,
     }
@@ -62,18 +61,14 @@ mod handles {
         pub(super) outcome: Option<Lookup>,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // /// Two bounded-`convert!` leaves, one with a niche of its own and one
-    //     /// without, behind an `Option` — see [`super::Span`] (#142).
-    //     pub struct Span {
-    //         pub(super) required: super::Duration,
-    //         pub(super) delay: Option<super::Duration>,
-    //     }
+    pub struct Span {
+        pub(super) required: super::Duration,
+        pub(super) delay: Option<super::Duration>,
+    }
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct SpanHolder {
-    //         pub(super) span: Option<Span>,
-    //     }
+    pub struct SpanHolder {
+        pub(super) span: Option<Span>,
+    }
 
     // Disabled: unsupported by the current binding subset
     // pub struct EscapeProbe {
@@ -91,7 +86,7 @@ mod handles {
 
 use prebindgen_proc_macro::prebindgen;
 
-use crate::{Payload, Storage};
+use crate::{GcResource, Payload, Storage};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Priority — a primitive-repr enum (→ Kotlin `enum class`, jint wire).
@@ -275,78 +270,47 @@ pub fn lookup_of(count: i64, total: f64) -> Lookup {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A handle-carrying sum as a **callback argument** — the same `Lookup` that
-// /// [`lookup_of`] returns, arriving through `impl Fn` instead. Alternatives are
-// /// delivered in `count` order starting at `-1`, so `n >= 3` covers all three:
-// /// `Failed` (`i = 0`), `Absent` (`i = 1`), then `Found` with an increasing
-// /// count. A live group hands a native resource to the callback while the inert
-// /// groups' slots stay defaulted. The proxy closes the reassembled value after
-// /// `run` returns — close-unless-taken, exactly as for a handle passed directly
-// /// to a callback (#218), so a body that means to outlive the call must `take()`
-// /// the payload.
-// #[prebindgen]
-// pub fn lookup_each(n: i64, total: f64, sink: impl Fn(Lookup) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(lookup_of(i - 1, total));
-//     }
-// }
+/// Deliver counts starting at -1. The Kotlin callback must take a Summary
+/// to keep it beyond the current invocation.
+#[prebindgen]
+pub fn lookup_each(n: i64, total: f64, sink: impl Fn(Lookup) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(lookup_of(i - 1, total));
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The **third** position a handle can be reached through: a `data_class` field
-// /// whose type is a handle-carrying sum. `Holder` covers the plain-handle field
-// /// beside it, and the point of this one is that the two behave alike — the
-// /// container is `AutoCloseable` and its `close()` cascades either way, because
-// /// the field's type is an implementation detail and must not decide who frees
-// /// the handle (#218).
-// #[prebindgen]
-// pub struct Verdict {
-//     pub id: i64,
-//     /// One alternative carries a `Summary` handle; closing the `Verdict`
-//     /// closes it, through `Lookup`'s own `close()`.
-//     pub outcome: Lookup,
-// }
+/// Kotlin callers close the outcome, which owns a Summary only for Found.
+#[prebindgen]
+pub struct Verdict {
+    pub id: i64,
+    pub outcome: Lookup,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Verdict`] whose outcome comes from [`lookup_of`].
-// #[prebindgen]
-// pub fn verdict_new(id: i64, count: i64, total: f64) -> Verdict {
-//     Verdict {
-//         id,
-//         outcome: lookup_of(count, total),
-//     }
-// }
+#[prebindgen]
+pub fn verdict_new(id: i64, count: i64, total: f64) -> Verdict {
+    Verdict {
+        id,
+        outcome: lookup_of(count, total),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The **fourth** position, and the last row of the same table: a `data_class`
-// /// field whose type is another `data_class` that carries the handle. Nothing
-// /// here is a handle and nothing here is a sum — `Dossier` only *reaches* one,
-// /// two levels down, and must still close it (#218).
-// ///
-// /// The cascade this emits is one line, `holder.close()`, which is correct only
-// /// because [`Holder`] was independently rendered `AutoCloseable` by its own
-// /// pass. An emission test cannot tell: it never compiles the inner class. This
-// /// one is exercised from the JVM harness, where a `Dossier` that closed
-// /// nothing, or an inner class without a `close()` to call, does not build.
-// #[prebindgen]
-// pub struct Dossier {
-//     pub note: i64,
-//     /// A plain data class whose own field is the `Summary` handle.
-//     pub holder: Holder,
-// }
+/// Kotlin callers close the Summary inside the nested Holder.
+#[prebindgen]
+pub struct Dossier {
+    pub note: i64,
+    pub holder: Holder,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Dossier`] over a fresh [`Summary`] — the two-level container.
-// #[prebindgen]
-// pub fn dossier_new(note: i64, tag: i64, count: i64, total: f64) -> Dossier {
-//     Dossier {
-//         note,
-//         holder: Holder {
-//             tag,
-//             summary: Summary { count, total },
-//         },
-//     }
-// }
+#[prebindgen]
+pub fn dossier_new(note: i64, tag: i64, count: i64, total: f64) -> Dossier {
+    Dossier {
+        note,
+        holder: Holder {
+            tag,
+            summary: summary_new(count, total),
+        },
+    }
+}
 
 /// Return the declaration index of the required reading, ignoring the fallback.
 #[prebindgen]
@@ -565,10 +529,7 @@ static SUMMARY_CLONES: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomi
 impl Clone for handles::Summary {
     fn clone(&self) -> Self {
         SUMMARY_CLONES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Self {
-            count: self.count,
-            total: self.total,
-        }
+        summary_new(self.count, self.total)
     }
 }
 
@@ -582,7 +543,18 @@ pub fn summary_clones() -> usize {
 // companion factory, and the build-from **variant** of the flatten-input).
 #[prebindgen]
 pub fn summary_new(count: i64, total: f64) -> Summary {
-    Summary { count, total }
+    Summary {
+        count,
+        total,
+        drop_probe: None,
+    }
+}
+
+/// Move a destruction probe into just this owner. Ordinary summaries and
+/// their clones do no counter work when dropped.
+#[prebindgen]
+pub fn summary_track_drop(s: &mut Summary, probe: GcResource) {
+    s.drop_probe = Some(probe);
 }
 
 // Number of payloads (flatten-output **field** / **accessor**).
@@ -622,21 +594,18 @@ pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
 /// flatten-output** turns it into `(count, total)` leaves).
 #[prebindgen]
 pub fn storage_summary(s: &Storage) -> Summary {
-    Summary {
-        count: s.payloads.len() as i64,
-        total: s.payloads.iter().map(|p| p.value).sum(),
-    }
+    summary_new(
+        s.payloads.len() as i64,
+        s.payloads.iter().map(|p| p.value).sum(),
+    )
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Whether `expected` matches the storage's live summary (takes a `Summary`
-// /// **parameter**; the binding's **default flatten-input** rebuilds it from
-// /// `(count, total)` or accepts a handle).
-// #[prebindgen]
-// pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Compare with the live storage using the default Summary input variants.
+#[prebindgen]
+pub fn storage_matches_summary(s: &Storage, expected: Summary) -> bool {
+    let live = storage_summary(s);
+    live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
+}
 
 /// Combine two summaries (#87 regression: BOTH parameters are splittable under
 /// the `Summary` flatten-input default AND the `Summary` return is delivered
@@ -644,10 +613,10 @@ pub fn storage_summary(s: &Storage) -> Summary {
 /// every split overload must re-declare it).
 #[prebindgen]
 pub fn summary_merge(primary: Summary, fallback: Summary) -> Summary {
-    Summary {
-        count: primary.count + fallback.count,
-        total: primary.total + fallback.total,
-    }
+    summary_new(
+        primary.count + fallback.count,
+        primary.total + fallback.total,
+    )
 }
 
 /// Like [`storage_summary`] but the binding keeps the result as a raw opaque
@@ -682,15 +651,12 @@ pub fn summary_total_raw(s: Summary) -> f64 {
 //     storage_summary(s)
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Set the storage's "expected" summary, accepting a `Summary` built via an
-// /// explicit per-fn **flatten-input-with** variant list. Returns whether it
-// /// matched the live summary before being consumed.
-// #[prebindgen]
-// pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
-//     let live = storage_summary(s);
-//     live.count == expected.count && (live.total - expected.total).abs() < f64::EPSILON
-// }
+/// Exercise the same comparison with an exclusive storage borrow and an
+/// explicit input expansion for `expected`. The stored payloads stay intact.
+#[prebindgen]
+pub fn storage_expect_summary(s: &mut Storage, expected: Summary) -> bool {
+    storage_matches_summary(s, expected)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Storage scalar members — accessor / method / constructor on the existing
@@ -751,14 +717,13 @@ const MILLIS_PER_SECOND: u64 = 1_000;
 #[prebindgen]
 pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip an optional standard-library duration. The source API remains
-// /// semantic (`Option<Duration>`); only the binding declares its millisecond
-// /// representation and range.
-// #[prebindgen]
-// pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
-//     value
-// }
+/// Round-trip an optional standard-library duration. The source API remains
+/// semantic (`Option<Duration>`); only the binding declares its millisecond
+/// representation and range.
+#[prebindgen]
+pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
+    value
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A transparent wrapper over a **`convert!`-declared** type, both directions.
@@ -773,152 +738,99 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 //     value
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliberately violate the binding's declared output domain so the Kotlin
-// /// covertest can verify outbound validation and error routing.
-// #[prebindgen]
-// pub fn duration_out_of_range() -> Option<Duration> {
-//     Some(Duration::from_millis(DURATION_MAX_MILLIS + 1))
-// }
+/// Deliberately violate the binding's declared output domain so the Kotlin
+/// covertest can verify outbound validation and error routing.
+#[prebindgen]
+pub fn duration_out_of_range() -> Option<Duration> {
+    Some(Duration::from_millis(DURATION_MAX_MILLIS + 1))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Data-class composition probe for the bounded duration representation.
-// /// The coverage binding deliberately marks this class `.jobject_input()` so
-// /// its echo executes both the whole-object input decoder and the `fromParts`
-// /// output encoder; the nullable duration itself still uses the raw `jlong`
-// /// niche whenever it crosses a generated JNI call boundary.
-// ///
-// /// The two fields are the two shapes a converted leaf takes, and they exercise
-// /// DIFFERENT emitter paths: `delay` goes through the `Option<_>` wrapper, which
-// /// composes its inner conversion chain itself, while `required` is a bare leaf
-// /// the data-class encoder/decoder has to compose for.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct DurationBoundary {
-//     pub required: Duration,
-//     pub delay: Option<Duration>,
-// }
+/// Required and optional milliseconds cross the same borrowed record boundary.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DurationBoundary {
+    pub required: Duration,
+    pub delay: Option<Duration>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip [`DurationBoundary`] through the explicit object-input bridge.
-// #[prebindgen]
-// pub fn duration_boundary_echo(value: &DurationBoundary) -> DurationBoundary {
-//     value.clone()
-// }
+#[prebindgen]
+pub fn duration_boundary_echo(value: &DurationBoundary) -> DurationBoundary {
+    value.clone()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The same two converted leaves under an **optional ancestor** (#142) — the
-// /// combination `DurationBoundary` alone cannot reach, because its own fields
-// /// are never absent as a pair.
-// ///
-// /// A conditional value form (`Option<&Span>`) makes every leaf below it
-// /// nullable, which crosses the two facts that decide a wrap: whether the leaf
-// /// carries a niche of its OWN (`delay` does, `required` does not) and whether an
-// /// ancestor can be absent (both, here). Only the first grants a sentinel — the
-// /// ancestor's absence is carried by `?.`, and testing `required` against `-1`
-// /// would ask about a value its own encoder can never produce.
-// #[prebindgen]
-// pub type Span = handles::Span;
+/// The optional parent and the optional delay have independent presence (#142).
+#[prebindgen]
+pub type Span = handles::Span;
 
-// Disabled: unsupported by the current binding subset
-// /// [`Span`]'s value form: one bounded leaf with a niche, one without.
-// #[prebindgen]
-// pub struct SpanStruct {
-//     pub required: Duration,
-//     pub delay: Option<Duration>,
-// }
+/// [`Span`]'s value form: one bounded leaf with a niche, one without.
+#[prebindgen]
+pub struct SpanStruct {
+    pub required: Duration,
+    pub delay: Option<Duration>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The accessor `expand_return!(Span).fields(fields!(..))` names.
-// #[prebindgen]
-// pub fn span_to_struct(s: &Span) -> SpanStruct {
-//     SpanStruct {
-//         required: s.required,
-//         delay: s.delay,
-//     }
-// }
+/// The accessor `expand_return!(Span).fields(fields!(..))` names.
+#[prebindgen]
+pub fn span_to_struct(s: &Span) -> SpanStruct {
+    SpanStruct {
+        required: s.required,
+        delay: s.delay,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The holder whose span is reached **optionally** — the conditional hoist.
-// #[prebindgen]
-// pub type SpanHolder = handles::SpanHolder;
+/// Project the span through a borrowed optional accessor.
+#[prebindgen]
+pub type SpanHolder = handles::SpanHolder;
 
-// Disabled: unsupported by the current binding subset
-// /// `None` when `seq` is negative, so the absent case is reachable from the
-// /// same argument that drives the present ones.
-// #[prebindgen]
-// pub fn span_holder_new(seq: i64, required_ms: u64, delay_ms: i64) -> SpanHolder {
-//     SpanHolder {
-//         span: (seq >= 0).then(|| Span {
-//             required: Duration::from_millis(required_ms),
-//             delay: (delay_ms >= 0).then(|| Duration::from_millis(delay_ms as u64)),
-//         }),
-//     }
-// }
+/// Negative seq omits the span. Negative delay_ms omits only its delay.
+/// Take raw milliseconds so invalid values exercise the output converter.
+#[prebindgen]
+pub fn span_holder_new(seq: i64, required_ms: u64, delay_ms: i64) -> SpanHolder {
+    SpanHolder {
+        span: (seq >= 0).then(|| Span {
+            required: Duration::from_millis(required_ms),
+            delay: (delay_ms >= 0).then(|| Duration::from_millis(delay_ms as u64)),
+        }),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The borrowed optional accessor that makes `Span`'s leaves nullable.
-// #[prebindgen]
-// pub fn span_holder_span(h: &SpanHolder) -> Option<&Span> {
-//     h.span.as_ref()
-// }
+/// The borrowed optional accessor that makes `Span`'s leaves nullable.
+#[prebindgen]
+pub fn span_holder_span(h: &SpanHolder) -> Option<&Span> {
+    h.span.as_ref()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a converted value through the generated typed/raw callback twin —
-// /// the converted analogue of [`unsigned_emit`].
-// ///
-// /// A callback argument that crosses WHOLE (no deconstructor, so no leaf plan)
-// /// is its own encoder path, independent of the data-class and sum emitters, so
-// /// a converted type has to reach its representation here too.
-// #[prebindgen]
-// pub fn duration_emit(value: Duration, f: impl Fn(Duration) + Send + Sync + 'static) {
-//     f(value)
-// }
+/// The callback encodes a whole Duration independently of the record fields.
+#[prebindgen]
+pub fn duration_emit(value: Duration, f: impl Fn(Duration) + Send + Sync + 'static) {
+    f(value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// How long something is held: for an explicit period, or indefinitely.
-// ///
-// /// A **sum whose payload is a converted type**. `Duration` crosses through the
-// /// binding's `convert!` declaration, so this payload's boundary conversion is
-// /// two steps (`Duration -> u64 -> jlong`, and back) rather than the single
-// /// wire converter every other sum payload here uses — the position where an
-// /// emitter that reads only the wire-facing converter builds code that hands
-// /// the semantic value where the representation is expected.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub enum Hold {
-//     /// Held with no end — the payload-less group.
-//     Indefinite,
-//     /// Held for this long.
-//     For(Duration),
-// }
+/// The binding converts the active payload between Duration and milliseconds.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Hold {
+    Indefinite,
+    For(Duration),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A retention policy: a required converted-payload sum beside an optional one.
-// ///
-// /// The data-class position for [`Hold`], so the converted payload is exercised
-// /// both as a top-level sum and as a tag-gated group inside a `fromParts`
-// /// bridge — the two encoders are separate code paths.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct HoldPolicy {
-//     pub hold: Hold,
-//     pub grace: Option<Hold>,
-// }
+/// The required hold and optional grace period carry independent durations.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HoldPolicy {
+    pub hold: Hold,
+    pub grace: Option<Hold>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip a converted-payload sum, whole.
-// #[prebindgen]
-// pub fn hold_echo(h: Hold) -> Hold {
-//     h
-// }
+#[prebindgen]
+pub fn hold_echo(h: Hold) -> Hold {
+    h
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip a data class carrying converted-payload sums.
-// #[prebindgen]
-// pub fn hold_policy_echo(p: HoldPolicy) -> HoldPolicy {
-//     p
-// }
+#[prebindgen]
+pub fn hold_policy_echo(p: HoldPolicy) -> HoldPolicy {
+    p
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // convert! source-kind fixtures — one type per conversion source. Like

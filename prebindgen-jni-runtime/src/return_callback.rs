@@ -76,3 +76,43 @@ pub unsafe fn invoke_error_callback(
     .map(|_| ())
     .map_err(|e| e.to_string())
 }
+
+/// Report a generated wrapper's failure, preserving any pending exception.
+///
+/// # Safety
+/// The receiver must be the generated return capture for this invocation.
+#[cold]
+#[inline(never)]
+#[doc(hidden)]
+pub unsafe fn report_binding_error(
+    env: &mut JNIEnv<'_>,
+    capture: &JObject<'_>,
+    error: String,
+    transferred: bool,
+) {
+    if !matches!(env.exception_check(), Ok(false)) {
+        return;
+    }
+    let reported = prebindgen_runtime::boundary(|| {
+        let message = crate::text_object(env, &error)?;
+        unsafe {
+            invoke_error_callback(
+                env,
+                capture,
+                "bindingError",
+                "(Ljava/lang/String;Z)V",
+                &[
+                    jni::sys::jvalue {
+                        l: message.as_raw(),
+                    },
+                    jni::sys::jvalue {
+                        z: u8::from(transferred),
+                    },
+                ],
+            )
+        }
+    });
+    if let Err(message) = reported {
+        crate::fail(env, &message);
+    }
+}
