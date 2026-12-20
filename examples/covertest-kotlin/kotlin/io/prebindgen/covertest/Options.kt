@@ -16,14 +16,17 @@ import io.prebindgen.covertest.resources.ownedResourceDrops
 
 private fun checkBoxedLatest() {
     archiveNew().use { archive ->
-        archiveStore(archive, 0, 5L, 100.0, null)
         var builds = 0
+        fun read(): Pair<Long?, Double?>? = boxedLatest(archive) { count, total ->
+            builds++
+            count to total
+        }
+
+        val empty = read()
+        check(builds == 0 && empty == null) { "Empty archive: calls=$builds, result=$empty" }
+        archiveStore(archive, 0, 5L, 100.0, null)
         repeat(2) {
-            val result = boxedLatest(archive) { count, total ->
-                builds++
-                count to total
-            }
-            check(result == (5L to 100.0))
+            check(read() == (5L to 100.0))
             check(builds == it + 1)
         }
     }
