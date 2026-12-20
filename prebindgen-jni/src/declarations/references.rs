@@ -5,8 +5,9 @@ pub fn source_items<'a>(
     outputs: &[JniOutputConfig],
     errors: &[(syn::Type, String)],
     functions: impl IntoIterator<Item = &'a DeclJniFunction>,
-) -> Vec<String> {
-    fn input(tree: &JniInputConfig, names: &mut Vec<String>) {
+) -> prebindgen_declarations::SourceItems {
+    fn input(tree: &JniInputConfig, items: &mut prebindgen_declarations::SourceItems) {
+        let names = &mut items.names;
         match tree {
             JniInputConfig::Leaf(JniInputLeafOp::ConfigConversion(declaration)) => {
                 prebindgen_declarations::conversion_source_items(declaration, names)
@@ -35,9 +36,10 @@ pub fn source_items<'a>(
             } => names.push(function.clone()),
             _ => {}
         }
-        prebindgen_declarations::input_children(tree, names, &mut input, &mut output);
+        prebindgen_declarations::input_children(tree, items, &mut input, &mut output);
     }
-    fn output(tree: &JniOutputConfig, names: &mut Vec<String>) {
+    fn output(tree: &JniOutputConfig, items: &mut prebindgen_declarations::SourceItems) {
+        let names = &mut items.names;
         if let JniOutputConfig::Leaf(JniOutputLeafOp::ConfigConversion(declaration)) = tree {
             prebindgen_declarations::conversion_source_items(declaration, names)
         }
@@ -53,14 +55,14 @@ pub fn source_items<'a>(
             JniOutputConfig::Unary {
                 operation: JniOutputUnary::Getter { function } | JniOutputUnary::Into { function },
                 ..
-            } => names.push(function.clone()),
+            } => items.getter(function),
             JniOutputConfig::Unary {
                 operation: JniOutputUnary::ConfigResult { error: Some(name) },
                 ..
             } => names.push(name.clone()),
             _ => {}
         }
-        prebindgen_declarations::output_children(tree, names, &mut input, &mut output);
+        prebindgen_declarations::output_children(tree, items, &mut input, &mut output);
     }
     prebindgen_declarations::collect_source_items(
         inputs,

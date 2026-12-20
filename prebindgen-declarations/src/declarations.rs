@@ -67,11 +67,14 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
     ///
     /// `name` is the function's unqualified source name.
     pub fn new(name: syn::Ident) -> Self {
+        Self::from_name(name.to_string())
+    }
+    pub(crate) fn from_name(name: String) -> Self {
         Self {
             extension: None,
             result_value: false,
             callback_return: None,
-            name: name.to_string(),
+            name,
             signature: None,
             foreign: None,
             params: BTreeMap::new(),
@@ -81,10 +84,8 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
     }
     /// Reference a Rust path for use with [`Self::sig`].
     pub fn new_path(path: &str) -> Self {
-        let parsed: syn::Path = syn::parse_str(path).expect("binding-local function path");
-        let mut decl = Self::new(parsed.segments.last().expect("helper name").ident.clone());
-        decl.name = path.into();
-        decl
+        syn::parse_str::<syn::Path>(path).expect("binding-local function path");
+        Self::from_name(path.into())
     }
     /// Declare a binding-local function's signature instead of capturing it.
     ///

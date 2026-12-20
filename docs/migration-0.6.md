@@ -201,6 +201,52 @@ those two primitive arguments, which now require values even when inactive.
 The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
 also recovers from a negative count and checks the handle after `use` closes it.
 
+## Kotlin — keep a Summary only for nonempty storage
+
+The [0.5.1 probe](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1162-L1193)
+now uses the captured `storage_summary` with a per-function projection. Keep
+the predicate in the binding crate. After the captured count and total fields,
+add this getter to `expand_return!(Summary)`.
+
+```rust
+.field(
+    fun!(crate::summary_if_nonempty)
+        .sig(sig!((s: &Summary) -> Option<&Summary>))
+        .expand_return(expand_return!(Summary).field_self_cloned())
+        .name("handle"),
+)
+```
+
+The override replaces the usual count and total projection for this field
+alone. On `None`, the native wrapper skips both the clone and the owner
+allocation. On `Some`, it clones the borrowed value while the temporary
+Summary is alive. Kotlin receives an independent `SummaryValue?`.
+
+Import `storageSummaryProbe` from `io.prebindgen.covertest.analytics`.
+The default handler throws on a binding failure. For example, given an open
+`storage` that this caller owns, the copy can outlive it.
+
+```kotlin
+val snapshot = storage.use { source ->
+    storageSummaryProbe(source) { count, total, handle ->
+        Triple(count, total, handle)
+    }
+}
+snapshot.third.use { owner ->
+    if (owner == null) {
+        check(snapshot.first == 0L && snapshot.second == 0.0)
+    } else {
+        check(owner.count() == snapshot.first && owner.total() == snapshot.second)
+    }
+}
+```
+
+After a successful builder call, the caller must close the delivered handle
+even if it only uses the two numbers. If the builder throws, the generated
+wrapper closes the handle and rethrows the original exception. The
+[client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/ConditionalSummary.kt)
+checks rollback, retry and repeated close.
+
 ## Kotlin — close nested handles
 
 In the [0.5.1 client](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L637-L681),

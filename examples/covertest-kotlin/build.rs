@@ -54,7 +54,7 @@
 //! | per-fn `.expand_return(…)` identity-only | `storage_summary_handle` (raw handle return) |
 //! | per-fn `.expand_param(name, …)` variants | `storage_expect_summary` |
 //! | per-fn `.expand_return(…)` fields+self | `storage_summary_full` |
-//! | binding-local field `fun!(crate::…).sig(sig!).name(…)` | `storage_summary_probe` — custom field, here a conditional handle via `crate::summary_if_nonempty` |
+//! | binding-local field `fun!(crate::…).sig(sig!).name(…)` | `storageSummaryProbe` — custom field, here a conditional handle via `crate::summary_if_nonempty` |
 //! | binding-local fn `fun!(crate::…)` `.sig(sig!)` as free fn | `describeSummary` ← `crate::summary_describe` |
 //! | binding-local fn as `.method()` / `.constructor()` | `SummaryValue.mean()` ← `crate::summary_mean` (NO `.name` — derived by the strip hook); `SummaryValue.fromMean` ← `crate::summary_from_mean` (FALLIBLE — sig `Result` → `onError`) |
 //! | `Result<_, E>` → typed domain `onError` | `storage_try_with_label` |
@@ -2149,9 +2149,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // identity-only set is the plain form.
         .package(
             package!("analytics")
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_summary))
-*/
                 .fun(
                     fun!(crate::summary_describe)
                         .sig(sig!((s: &Summary, verbose: bool) -> String))
@@ -2192,26 +2189,21 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                     ),
                 )
 */
-                // Binding-local CONDITIONAL field (`field!` + `.with(ty, path)`):
-                // the handle leaf is delivered only when the binding-side
-                // predicate (`crate::summary_if_nonempty`, src/lib.rs) says
-                // re-using the value is worth it — nullable identity leaf,
-                // null when the condition fails. The condition is binding
-                // policy, so it lives in THIS crate, not the source crate.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
-                    fun!(storage_summary_probe).expand_return(
+                // Clone only a present borrow, overriding Summary's count/total default.
+                .fun(
+                    fun!(storage_summary).name("storageSummaryProbe").expand_return(
                         expand_return!(Summary)
                             .field(fun!(summary_count).name("count"))
                             .field(fun!(summary_total).name("total"))
                             .field(
                                 fun!(crate::summary_if_nonempty)
                                     .sig(sig!((s: &Summary) -> Option<&Summary>))
+                                    .expand_return(expand_return!(Summary).field_self_cloned())
                                     .name("handle"),
                             ),
                     ),
                 )
-*/
+                .fun(fun!(summary_clones))
                 // Per-fn split (#52): a per-fn `.expand_param` variant override
                 // (demoing the override) whose `expected` param is then split
                 // into typed overloads `storageExpectSummary(count, total, …)` /

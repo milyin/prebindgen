@@ -89,3 +89,55 @@ fn binding_local_conversion_paths_preserve_the_c_boundary() {
     assert!(local.rust.contains("crate::helpers::read(&"));
     assert!(local.rust.contains("crate::echo("));
 }
+
+#[test]
+fn binding_local_getter_matches_captured_c_projection() {
+    let source = "pub struct Value { pub n: u64 }
+                  pub fn read(v: &Value) -> u64 {}
+                  pub fn make() -> Value {}";
+    let generate = |getter: DeclCFunction| {
+        Cbindgen::new(model(source))
+            .expand(expand_return!(Value).field(getter))
+            .function(fun!(make))
+            .panic()
+            .build()
+            .unwrap()
+    };
+    let captured = generate(fun!(read));
+    let local = generate(fun!(crate::helpers::read).sig(sig!((v: &Value) -> u64)));
+    assert_eq!(local.header, captured.header);
+    assert!(captured.rust.contains("crate::read(&"));
+    assert!(local.rust.contains("crate::helpers::read(&"));
+    assert!(local
+        .rust
+        .contains("const _: fn(&crate::Value) -> u64 = crate::helpers::read;"));
+}
+
+#[test]
+fn binding_local_getter_preserves_c_ownership_checks() {
+    let source = "pub type Owner = String; pub fn make() -> Owner {}";
+    let build = |getter: DeclCFunction| {
+        Cbindgen::new(model(source))
+            .opaque_ptr("owner", syn::parse_quote!(Owner))
+            .function(fun!(make).expand_return(expand_return!(Owner).field(getter)))
+            .panic()
+            .build()
+    };
+    let getter = || fun!(crate::maybe).sig(sig!((v: &Owner) -> Option<&Owner>));
+    let err = build(getter()).err().unwrap();
+    assert!(
+        err.contains("temporary owner") || err.contains("explicit owning copy"),
+        "{err}"
+    );
+    let owned = build(getter().expand_return(expand_return!(Owner).field_self_cloned())).unwrap();
+    assert!(owned.rust.contains("crate::maybe(&"));
+    assert!(owned.rust.contains("Clone::clone("));
+    let err = build(
+        getter()
+            .expand_return(expand_return!(Owner).field_self_cloned())
+            .name("handle"),
+    )
+    .err()
+    .unwrap();
+    assert!(err.contains("named output views are unsupported"), "{err}");
+}

@@ -350,14 +350,18 @@ pub fn constructor_input<I, O, E>(
 }
 
 /// Build a getter observation with an occurrence-local result override and optional label.
+/// Keep the getter in the configuration tree and visit it with [`crate::SourceItems::getter`]
+/// so that a binding-local signature is prepared before the result recipe is resolved.
 pub fn getter_view<I, O, E>(
     mut function: DeclFunction<I, O, E>,
-    getter: impl FnOnce(String, Option<O>) -> O,
+    getter: impl FnOnce(crate::DeclGetter, Option<O>) -> O,
     named: impl FnOnce(String, O) -> O,
 ) -> O {
-    let name = function.foreign.clone();
+    let name = function.foreign.take();
     let result = function.ret.take();
-    let output = getter(function.reference_name(true), result);
+    let signature = function.signature.take();
+    let path = function.conversion_reference_name(true);
+    let output = getter(crate::DeclGetter::new(path, signature), result);
     match name {
         Some(name) => named(name, output),
         None => output,
