@@ -2,6 +2,7 @@ package io.prebindgen.perftest
 
 internal object JNINative {
     init { io.prebindgen.perftest.NativeLibrary.ensureLoaded() }
+    @JvmStatic external fun drop_LabelledPayloadHandler_e8dc1950fce1ddc1(id: Long)
     @JvmStatic external fun drop_LabelledStorage_3ad31ad267509dc5(id: Long)
     @JvmStatic external fun drop_PayloadHandler_8f188783a3c63cb5(id: Long)
     @JvmStatic external fun drop_PayloadVecHandler_f1e2cc74851fd7f9(id: Long)
@@ -15,6 +16,8 @@ internal object JNINative {
     @JvmStatic external fun call_labelled_storage_get_vec_30f2c7af991c197f(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_labelled_storage_labels_4428e6bfa4f3b950(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_labelled_storage_put_opt_edf8f581428e2ccb(p0_w1: Long, p1_w1: Int, p1_w3_f0: Long, p1_w3_f1: Int, p1_w3_f2: Double, p1_w3_f3: Boolean, p1_w3_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
+    @JvmStatic external fun call_labelled_payload_handler_new_c1aa82311837331b(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_labelled_storage_callback_d06e0b81f5e3e10a(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_storage_new_a15b46920214a065(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_get_b38090762950a015(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
     @JvmStatic external fun call_payload_handler_new_8f0187f8ce08f8e1(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

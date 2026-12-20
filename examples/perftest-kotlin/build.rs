@@ -85,6 +85,7 @@ fn main() {
             package!("labelled")
                 .class(data_class!(LabelledPayload))
                 .class(ptr_class!(LabelledStorage))
+                .class(ptr_class!(LabelledPayloadHandler))
                 .fun(fun!(labelled_storage_new).name("storageNew"))
                 .fun(fun!(labelled_storage_put_by_take).name("storagePutByTake"))
                 .fun(
@@ -96,7 +97,9 @@ fn main() {
                 .fun(fun!(labelled_storage_get).name("storageGet"))
                 .fun(fun!(labelled_storage_get_vec).name("storageGetVec"))
                 .fun(fun!(labelled_storage_labels).name("storageLabels"))
-                .fun(fun!(labelled_storage_put_opt).name("storagePutOpt")),
+                .fun(fun!(labelled_storage_put_opt).name("storagePutOpt"))
+                .fun(fun!(labelled_payload_handler_new).name("payloadHandlerNew"))
+                .fun(fun!(labelled_storage_callback).name("storageCallback")),
         )
         // Only the value/ref-input put forms map to JNI: `storage_put_by_take`
         // (by-value `Payload`) and `storage_put_by_read` (`&Payload`). The

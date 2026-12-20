@@ -61,3 +61,20 @@ pub fn labelled_storage_put_opt(s: &mut LabelledStorage, p: Option<LabelledPaylo
         false
     }
 }
+
+#[prebindgen]
+pub type LabelledPayloadHandler = Box<dyn Fn(&LabelledPayload) + Send + Sync>;
+
+#[prebindgen]
+pub fn labelled_payload_handler_new(
+    f: impl Fn(&LabelledPayload) + Send + Sync + 'static,
+) -> LabelledPayloadHandler {
+    Box::new(f)
+}
+
+#[prebindgen]
+pub fn labelled_storage_callback(s: &LabelledStorage, handler: &LabelledPayloadHandler) {
+    for payload in s {
+        handler(payload);
+    }
+}

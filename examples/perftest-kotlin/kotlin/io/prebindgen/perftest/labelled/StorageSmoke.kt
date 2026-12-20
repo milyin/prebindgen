@@ -62,3 +62,34 @@ internal fun checkLabelledStorage() {
     check(thrown === failure)
     check(populated.isClosed)
 }
+
+internal fun checkRetainedLabelledPayloads() {
+    val rows = List(5_000) { id ->
+        LabelledPayload(id.toLong(), id, id.toDouble(), false, if (id % 2 == 0) "L$id" else null)
+    }
+    // JNI reports and clears callback exceptions. Only collect here and check on return.
+    val received = ArrayList<LabelledPayload>(20_000)
+    val storage = storageNew()
+    storage.use { s ->
+        storagePutSlice(s, rows)
+        val handler = payloadHandlerNew({ row -> received.add(row) })
+        handler.use { h ->
+            repeat(4) { pass ->
+                storageCallback(s, h)
+                check(received.size == (pass + 1) * rows.size) {
+                    "After delivery ${pass + 1} received ${received.size} callbacks"
+                }
+            }
+        }
+        check(handler.isClosed)
+    }
+    check(storage.isClosed)
+
+    received.forEachIndexed { index, row ->
+        val expected = rows[index % rows.size]
+        check(row == expected) { "Callback $index expected $expected, got $row" }
+    }
+    check(received.size == 20_000)
+    check(received.count { it.label != null } == 10_000)
+    check(received.sumOf { it.id } == 49_990_000L)
+}
