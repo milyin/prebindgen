@@ -2103,7 +2103,7 @@
 <a href=#2103 id=2103 data-nosnippet>2103</a>        <span class="kw">let </span>method = handles::drop_method(ty, <span class="kw-2">&amp;mut </span>names)<span class="question-mark">?</span>;
 <a href=#2104 id=2104 data-nosnippet>2104</a>        <span class="kw">let </span>sym = symbol(prefix, <span class="kw-2">&amp;</span>method);
 <a href=#2105 id=2105 data-nosnippet>2105</a>        rust.extend(<span class="macro">quote!</span>{<span class="attr">#[doc = <span class="string">"# Safety\nOnly generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor."</span>]
-<a href=#2106 id=2106 data-nosnippet>2106</a>#[no_mangle]</span><span class="kw">pub unsafe extern </span><span class="string">"system" </span><span class="kw">fn </span>#sym(<span class="kw-2">mut </span>env: ::prebindgen_jni_runtime::jni::JNIEnv&lt;<span class="lifetime">'_</span>&gt;,_class: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;,id:i64){<span class="kw">if let </span><span class="prelude-val">Err</span>(e)=::prebindgen_runtime::boundary(||<span class="kw">unsafe </span>{::prebindgen_jni_runtime::drop_pointer::&lt;#ty&gt;(id)}){::prebindgen_jni_runtime::fail(<span class="kw-2">&amp;mut </span>env,<span class="kw-2">&amp;</span>e);}}});
+<a href=#2106 id=2106 data-nosnippet>2106</a>#[no_mangle]</span><span class="kw">pub unsafe extern </span><span class="string">"system" </span><span class="kw">fn </span>#sym(env: ::prebindgen_jni_runtime::jni::JNIEnv&lt;<span class="lifetime">'_</span>&gt;,_class: ::prebindgen_jni_runtime::jni::objects::JClass&lt;<span class="lifetime">'_</span>&gt;,id:i64){<span class="kw">unsafe </span>{::prebindgen_jni_runtime::drop_handle::&lt;#ty&gt;(env,id)}}});
 <a href=#2107 id=2107 data-nosnippet>2107</a>        native.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"    @JvmStatic external fun {method}(id: Long)\n"</span>));
 <a href=#2108 id=2108 data-nosnippet>2108</a>        <span class="kw">let </span>base = <span class="kw">if </span>c.gc_managed() {
 <a href=#2109 id=2109 data-nosnippet>2109</a>            <span class="macro">format!</span>(<span class="string">"{prefix}.GcNativeHandle(raw, {{ {prefix}.JNINative.{method}(it) }})"</span>)
@@ -2717,244 +2717,252 @@
 <a href=#2717 id=2717 data-nosnippet>2717</a>        } <span class="kw">else </span>{
 <a href=#2718 id=2718 data-nosnippet>2718</a>            call
 <a href=#2719 id=2719 data-nosnippet>2719</a>        };
-<a href=#2720 id=2720 data-nosnippet>2720</a>        <span class="comment">// Catch local handle validation separately from the native invocation: pending JVM
-<a href=#2721 id=2721 data-nosnippet>2721</a>        // exceptions and exceptions from user callbacks must retain their original identity.
-<a href=#2722 id=2722 data-nosnippet>2722</a>        </span><span class="kw">let </span>call = <span class="macro">format!</span>(<span class="string">"try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ return@run {binding_name}.run(failure.message) }}"</span>);
-<a href=#2723 id=2723 data-nosnippet>2723</a>        <span class="kw">let </span>domain = <span class="kw">if let </span><span class="prelude-val">Some</span>(error) = error {
-<a href=#2724 id=2724 data-nosnippet>2724</a>            <span class="kw">let </span><span class="kw-2">mut </span>delivery = errors::delivery(error, <span class="kw-2">&amp;</span>kotlin_context)<span class="question-mark">?</span>;
-<a href=#2725 id=2725 data-nosnippet>2725</a>            <span class="kw">if </span>native_return.is_some() {
-<a href=#2726 id=2726 data-nosnippet>2726</a>                <span class="kw">let </span>fields =
-<a href=#2727 id=2727 data-nosnippet>2727</a>                    <span class="kw">crate</span>::group::result_packet_fields(<span class="kw-2">&amp;</span>error.output().output_outcomes().success)
-<a href=#2728 id=2728 data-nosnippet>2728</a>                        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#2729 id=2729 data-nosnippet>2729</a>                <span class="kw">let </span>values = (<span class="number">0</span>..fields.len())
-<a href=#2730 id=2730 data-nosnippet>2730</a>                    .map(|i| <span class="macro">format!</span>(<span class="string">"returnCapture.d{i}"</span>))
-<a href=#2731 id=2731 data-nosnippet>2731</a>                    .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#2732 id=2732 data-nosnippet>2732</a>                delivery =
-<a href=#2733 id=2733 data-nosnippet>2733</a>                    returns::remap_text(<span class="kw-2">&amp;</span>delivery, kotlin_context.result, <span class="kw-2">&amp;</span>fields, <span class="number">1</span>, <span class="kw-2">&amp;</span>values);
-<a href=#2734 id=2734 data-nosnippet>2734</a>                <span class="macro">format!</span>(<span class="string">"if (returnCapture.status == 3) return@run run {{ {delivery} }}"</span>)
-<a href=#2735 id=2735 data-nosnippet>2735</a>            } <span class="kw">else </span>{
-<a href=#2736 id=2736 data-nosnippet>2736</a>                <span class="macro">format!</span>(<span class="string">"true -&gt; {{ {delivery} }}"</span>)
-<a href=#2737 id=2737 data-nosnippet>2737</a>            }
-<a href=#2738 id=2738 data-nosnippet>2738</a>        } <span class="kw">else </span>{
-<a href=#2739 id=2739 data-nosnippet>2739</a>            String::new()
-<a href=#2740 id=2740 data-nosnippet>2740</a>        };
-<a href=#2741 id=2741 data-nosnippet>2741</a>        <span class="kw">let </span>callback_failure = <span class="kw">if </span>callback_cleanup {
-<a href=#2742 id=2742 data-nosnippet>2742</a>            <span class="macro">format!</span>(<span class="string">"if (__pb_outputAccepted[0]) __pb_discard(IllegalArgumentException({result}[0] as String)); "</span>)
-<a href=#2743 id=2743 data-nosnippet>2743</a>        } <span class="kw">else </span>{
-<a href=#2744 id=2744 data-nosnippet>2744</a>            String::new()
-<a href=#2745 id=2745 data-nosnippet>2745</a>        };
-<a href=#2746 id=2746 data-nosnippet>2746</a>        <span class="kw">let </span>native_call = <span class="kw">if </span>native_return.is_some() {
-<a href=#2747 id=2747 data-nosnippet>2747</a>            <span class="kw">let </span>callback_discard = <span class="kw">if </span>callback_cleanup {
-<a href=#2748 id=2748 data-nosnippet>2748</a>                <span class="string">"if (__pb_outputAccepted[0]) __pb_discard(IllegalArgumentException(returnCapture.message));"
-<a href=#2749 id=2749 data-nosnippet>2749</a>            </span>} <span class="kw">else </span>{
-<a href=#2750 id=2750 data-nosnippet>2750</a>                <span class="string">""
-<a href=#2751 id=2751 data-nosnippet>2751</a>            </span>};
-<a href=#2752 id=2752 data-nosnippet>2752</a>            <span class="macro">format!</span>(<span class="string">"val nativeResult = {call}\n    if (returnCapture.status == 2) {{ {callback_discard}{discard_success}\n        return@run {binding_name}.run(returnCapture.message) }}\n    {domain}\n    {end}"</span>)
-<a href=#2753 id=2753 data-nosnippet>2753</a>        } <span class="kw">else </span>{
-<a href=#2754 id=2754 data-nosnippet>2754</a>            <span class="macro">format!</span>(<span class="string">"val {result} = {call}\n    when ({result}[0]) {{\n        null -&gt; {{ {end} }}\n        {domain}\n        is String -&gt; {{ {callback_failure}{binding_name}.run({result}[0] as String) }}\n        else -&gt; error(\"invalid native result channel\")\n    }}"</span>)
-<a href=#2755 id=2755 data-nosnippet>2755</a>        };
-<a href=#2756 id=2756 data-nosnippet>2756</a>        <span class="kw">let </span>native_call = <span class="kw">if let </span><span class="prelude-val">Some</span>(name) = <span class="kw-2">&amp;</span>capture_name {
-<a href=#2757 id=2757 data-nosnippet>2757</a>            <span class="macro">format!</span>(<span class="string">"val returnCapture = {prefix}.{name}.acquire()\n    try {{\n{native_call}\n    }} finally {{ returnCapture.release() }}"</span>)
-<a href=#2758 id=2758 data-nosnippet>2758</a>        } <span class="kw">else </span>{
-<a href=#2759 id=2759 data-nosnippet>2759</a>            native_call
-<a href=#2760 id=2760 data-nosnippet>2760</a>        };
-<a href=#2761 id=2761 data-nosnippet>2761</a>        <span class="kw">let </span>native_call = native_call
-<a href=#2762 id=2762 data-nosnippet>2762</a>            .lines()
-<a href=#2763 id=2763 data-nosnippet>2763</a>            .map(str::trim_end)
-<a href=#2764 id=2764 data-nosnippet>2764</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;()
-<a href=#2765 id=2765 data-nosnippet>2765</a>            .join(<span class="string">"\n"</span>);
-<a href=#2766 id=2766 data-nosnippet>2766</a>        <span class="kw">let </span>overloads = overload_inputs.render(<span class="kw-2">&amp;</span>kt_params, receiver_param, generic)<span class="question-mark">?</span>;
-<a href=#2767 id=2767 data-nosnippet>2767</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = placement.placement.class() {
-<a href=#2768 id=2768 data-nosnippet>2768</a>            <span class="kw">if </span>!member_classes.contains_key(<span class="kw-2">&amp;</span>(pkg.as_str(), class)) {
-<a href=#2769 id=2769 data-nosnippet>2769</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
-<a href=#2770 id=2770 data-nosnippet>2770</a>                    <span class="string">"missing pointer or data class for `{pkg}.{class}.{name}`"
-<a href=#2771 id=2771 data-nosnippet>2771</a>                </span>));
-<a href=#2772 id=2772 data-nosnippet>2772</a>            }
-<a href=#2773 id=2773 data-nosnippet>2773</a>            class_members.entry((pkg, class)).or_default().push(
-<a href=#2774 id=2774 data-nosnippet>2774</a>                members::KotlinFunction {
-<a href=#2775 id=2775 data-nosnippet>2775</a>                    throws: <span class="kw-2">&amp;</span>throws,
-<a href=#2776 id=2776 data-nosnippet>2776</a>                    generic,
-<a href=#2777 id=2777 data-nosnippet>2777</a>                    name,
-<a href=#2778 id=2778 data-nosnippet>2778</a>                    params: <span class="kw-2">&amp;</span>kt_params,
-<a href=#2779 id=2779 data-nosnippet>2779</a>                    ret: <span class="kw-2">&amp;</span>ret,
-<a href=#2780 id=2780 data-nosnippet>2780</a>                    body: <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{setup}{native_call}"</span>),
-<a href=#2781 id=2781 data-nosnippet>2781</a>                },
-<a href=#2782 id=2782 data-nosnippet>2782</a>                <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"__pb_{method}"</span>),
-<a href=#2783 id=2783 data-nosnippet>2783</a>                receiver_param,
-<a href=#2784 id=2784 data-nosnippet>2784</a>                <span class="kw-2">&amp;</span>overloads,
-<a href=#2785 id=2785 data-nosnippet>2785</a>            );
-<a href=#2786 id=2786 data-nosnippet>2786</a>        } <span class="kw">else </span>{
-<a href=#2787 id=2787 data-nosnippet>2787</a>            <span class="kw">let </span>text = packages.entry(pkg.clone()).or_default();
-<a href=#2788 id=2788 data-nosnippet>2788</a>            <span class="kw">let </span>identifier = kotlin_identifier(name);
-<a href=#2789 id=2789 data-nosnippet>2789</a>            <span class="kw">if </span>placement.constant {
-<a href=#2790 id=2790 data-nosnippet>2790</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(getter) = constant_names
-<a href=#2791 id=2791 data-nosnippet>2791</a>                    .get(pkg.as_str())
-<a href=#2792 id=2792 data-nosnippet>2792</a>                    .and_then(|names| constants::case_preserving_getter(name, names))
-<a href=#2793 id=2793 data-nosnippet>2793</a>                {
-<a href=#2794 id=2794 data-nosnippet>2794</a>                    text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"@get:kotlin.jvm.JvmName(\"{getter}\")\n"</span>));
-<a href=#2795 id=2795 data-nosnippet>2795</a>                }
-<a href=#2796 id=2796 data-nosnippet>2796</a>                text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#2797 id=2797 data-nosnippet>2797</a>                    <span class="string">"public val {identifier}: {ret} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler&lt;{ret}&gt; {{ message -&gt; kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
-<a href=#2798 id=2798 data-nosnippet>2798</a>                </span>));
-<a href=#2799 id=2799 data-nosnippet>2799</a>            } <span class="kw">else </span>{
-<a href=#2800 id=2800 data-nosnippet>2800</a>                text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#2801 id=2801 data-nosnippet>2801</a>                    <span class="string">"{throws}public fun {generic}{identifier}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n"</span>,
-<a href=#2802 id=2802 data-nosnippet>2802</a>                    kt_params.join(<span class="string">", "</span>)
-<a href=#2803 id=2803 data-nosnippet>2803</a>                ));
-<a href=#2804 id=2804 data-nosnippet>2804</a>                <span class="kw">for </span>overload <span class="kw">in </span>overloads {
-<a href=#2805 id=2805 data-nosnippet>2805</a>                    text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#2806 id=2806 data-nosnippet>2806</a>                        <span class="string">"{throws}public fun {generic}{identifier}({}): {ret} = {pkg}.{identifier}({})\n\n"</span>,
-<a href=#2807 id=2807 data-nosnippet>2807</a>                        overload.params.join(<span class="string">", "</span>), overload.arguments
-<a href=#2808 id=2808 data-nosnippet>2808</a>                    ));
-<a href=#2809 id=2809 data-nosnippet>2809</a>                }
-<a href=#2810 id=2810 data-nosnippet>2810</a>            }
-<a href=#2811 id=2811 data-nosnippet>2811</a>        }
-<a href=#2812 id=2812 data-nosnippet>2812</a>    }
-<a href=#2813 id=2813 data-nosnippet>2813</a>    <span class="kw">let </span>empty = members::KotlinMembers::default();
-<a href=#2814 id=2814 data-nosnippet>2814</a>    <span class="kw">for </span>(class, <span class="kw-2">mut </span>text) <span class="kw">in </span>handle_files {
-<a href=#2815 id=2815 data-nosnippet>2815</a>        <span class="kw">let </span>members = class_members
-<a href=#2816 id=2816 data-nosnippet>2816</a>            .get(<span class="kw-2">&amp;</span>(class.pkg.as_str(), class.name.as_str()))
-<a href=#2817 id=2817 data-nosnippet>2817</a>            .unwrap_or(<span class="kw-2">&amp;</span>empty);
-<a href=#2818 id=2818 data-nosnippet>2818</a>        text.push_str(<span class="kw-2">&amp;</span>members.body());
-<a href=#2819 id=2819 data-nosnippet>2819</a>        text.push_str(<span class="string">"}\n"</span>);
-<a href=#2820 id=2820 data-nosnippet>2820</a>        members.write_class(<span class="kw-2">&amp;mut </span>files, class, text)<span class="question-mark">?</span>;
-<a href=#2821 id=2821 data-nosnippet>2821</a>    }
-<a href=#2822 id=2822 data-nosnippet>2822</a>    <span class="kw">for </span>ty <span class="kw">in </span>flat.types.values() {
-<a href=#2823 id=2823 data-nosnippet>2823</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = <span class="kw-2">&amp;</span>ty.metadata.class {
-<a href=#2824 id=2824 data-nosnippet>2824</a>            <span class="kw">if </span><span class="macro">matches!</span>(class.representation, ClassRepresentation::Data { .. }) {
-<a href=#2825 id=2825 data-nosnippet>2825</a>                <span class="kw">let </span>members = class_members
-<a href=#2826 id=2826 data-nosnippet>2826</a>                    .get(<span class="kw-2">&amp;</span>(class.pkg.as_str(), class.name.as_str()))
-<a href=#2827 id=2827 data-nosnippet>2827</a>                    .unwrap_or(<span class="kw-2">&amp;</span>empty);
-<a href=#2828 id=2828 data-nosnippet>2828</a>                <span class="kw">let </span>text = data::render_record(flat, class, <span class="kw-2">&amp;</span>ty.ty, <span class="kw-2">&amp;</span>members.body())<span class="question-mark">?</span>;
-<a href=#2829 id=2829 data-nosnippet>2829</a>                members.write_class(<span class="kw-2">&amp;mut </span>files, class, text)<span class="question-mark">?</span>;
-<a href=#2830 id=2830 data-nosnippet>2830</a>            }
-<a href=#2831 id=2831 data-nosnippet>2831</a>        }
-<a href=#2832 id=2832 data-nosnippet>2832</a>    }
-<a href=#2833 id=2833 data-nosnippet>2833</a>    native.push_str(<span class="string">"}\n"</span>);
-<a href=#2834 id=2834 data-nosnippet>2834</a>    files.insert(<span class="macro">format!</span>(<span class="string">"{}/JNINative.kt"</span>, prefix.replace(<span class="string">'.'</span>, <span class="string">"/"</span>)), native);
-<a href=#2835 id=2835 data-nosnippet>2835</a>    <span class="kw">for </span>(pkg, body) <span class="kw">in </span>packages {
-<a href=#2836 id=2836 data-nosnippet>2836</a>        <span class="kw">let </span>body = body.trim_end();
-<a href=#2837 id=2837 data-nosnippet>2837</a>        <span class="kw">let </span>path = <span class="macro">format!</span>(<span class="string">"{}/Functions.kt"</span>, pkg.replace(<span class="string">'.'</span>, <span class="string">"/"</span>));
-<a href=#2838 id=2838 data-nosnippet>2838</a>        <span class="kw">if </span>files
-<a href=#2839 id=2839 data-nosnippet>2839</a>            .insert(
-<a href=#2840 id=2840 data-nosnippet>2840</a>                path,
-<a href=#2841 id=2841 data-nosnippet>2841</a>                <span class="macro">format!</span>(<span class="string">"{}package {pkg}\n\n{body}\n"</span>, members::WRAPPER_SUPPRESS),
-<a href=#2842 id=2842 data-nosnippet>2842</a>            )
-<a href=#2843 id=2843 data-nosnippet>2843</a>            .is_some()
-<a href=#2844 id=2844 data-nosnippet>2844</a>        {
-<a href=#2845 id=2845 data-nosnippet>2845</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Kotlin file collision"</span>.into());
-<a href=#2846 id=2846 data-nosnippet>2846</a>        }
-<a href=#2847 id=2847 data-nosnippet>2847</a>    }
-<a href=#2848 id=2848 data-nosnippet>2848</a>    <span class="kw">let </span>guards = <span class="kw-2">&amp;</span>flat.guards;
-<a href=#2849 id=2849 data-nosnippet>2849</a>    <span class="kw">let </span>getters = <span class="kw-2">&amp;</span>flat.metadata.constant_getters;
-<a href=#2850 id=2850 data-nosnippet>2850</a>    rust.extend(<span class="macro">quote!</span>(#(#getters)* #(#guards)<span class="kw-2">*</span>));
-<a href=#2851 id=2851 data-nosnippet>2851</a>    <span class="prelude-val">Ok</span>(JniGen {
-<a href=#2852 id=2852 data-nosnippet>2852</a>        rust: prebindgen_conversions::rust_source(rust)<span class="question-mark">?</span>,
-<a href=#2853 id=2853 data-nosnippet>2853</a>        kotlin: files,
-<a href=#2854 id=2854 data-nosnippet>2854</a>    })
-<a href=#2855 id=2855 data-nosnippet>2855</a>}
-<a href=#2856 id=2856 data-nosnippet>2856</a>
-<a href=#2857 id=2857 data-nosnippet>2857</a><span class="attr">#[cfg(test)]
-<a href=#2858 id=2858 data-nosnippet>2858</a></span><span class="kw">mod </span>borrowing_tests;
-<a href=#2859 id=2859 data-nosnippet>2859</a><span class="attr">#[cfg(test)]
-<a href=#2860 id=2860 data-nosnippet>2860</a></span><span class="kw">mod </span>canonical_tests;
-<a href=#2861 id=2861 data-nosnippet>2861</a><span class="attr">#[cfg(test)]
-<a href=#2862 id=2862 data-nosnippet>2862</a></span><span class="kw">mod </span>declaration_api_tests;
-<a href=#2863 id=2863 data-nosnippet>2863</a><span class="attr">#[cfg(test)]
-<a href=#2864 id=2864 data-nosnippet>2864</a></span><span class="kw">mod </span>input_contract_tests;
+<a href=#2720 id=2720 data-nosnippet>2720</a>        <span class="comment">// A handler may return an existing owner. Joining that result with a
+<a href=#2721 id=2721 data-nosnippet>2721</a>        // fresh wrapper on the JNI exception edge prevents HotSpot from scalar
+<a href=#2722 id=2722 data-nosnippet>2722</a>        // replacing the wrapper even when validation never fails. Share the
+<a href=#2723 id=2723 data-nosnippet>2723</a>        // capture's normal binding-error branch instead. No pointer transferred.
+<a href=#2724 id=2724 data-nosnippet>2724</a>        </span><span class="kw">let </span>validation_failure = <span class="kw">match </span>native_return {
+<a href=#2725 id=2725 data-nosnippet>2725</a>            <span class="prelude-val">Some</span>(returns::NativeReturn::Direct(JniWire::RHandle { .. })) =&gt; {
+<a href=#2726 id=2726 data-nosnippet>2726</a>                <span class="string">"returnCapture.bindingError(failure.message, false); 0L"</span>.to_owned()
+<a href=#2727 id=2727 data-nosnippet>2727</a>            }
+<a href=#2728 id=2728 data-nosnippet>2728</a>            <span class="kw">_ </span>=&gt; <span class="macro">format!</span>(<span class="string">"return@run {binding_name}.run(failure.message)"</span>),
+<a href=#2729 id=2729 data-nosnippet>2729</a>        };
+<a href=#2730 id=2730 data-nosnippet>2730</a>        <span class="kw">let </span>call = <span class="macro">format!</span>(<span class="string">"try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ {validation_failure} }}"</span>);
+<a href=#2731 id=2731 data-nosnippet>2731</a>        <span class="kw">let </span>domain = <span class="kw">if let </span><span class="prelude-val">Some</span>(error) = error {
+<a href=#2732 id=2732 data-nosnippet>2732</a>            <span class="kw">let </span><span class="kw-2">mut </span>delivery = errors::delivery(error, <span class="kw-2">&amp;</span>kotlin_context)<span class="question-mark">?</span>;
+<a href=#2733 id=2733 data-nosnippet>2733</a>            <span class="kw">if </span>native_return.is_some() {
+<a href=#2734 id=2734 data-nosnippet>2734</a>                <span class="kw">let </span>fields =
+<a href=#2735 id=2735 data-nosnippet>2735</a>                    <span class="kw">crate</span>::group::result_packet_fields(<span class="kw-2">&amp;</span>error.output().output_outcomes().success)
+<a href=#2736 id=2736 data-nosnippet>2736</a>                        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#2737 id=2737 data-nosnippet>2737</a>                <span class="kw">let </span>values = (<span class="number">0</span>..fields.len())
+<a href=#2738 id=2738 data-nosnippet>2738</a>                    .map(|i| <span class="macro">format!</span>(<span class="string">"returnCapture.d{i}"</span>))
+<a href=#2739 id=2739 data-nosnippet>2739</a>                    .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#2740 id=2740 data-nosnippet>2740</a>                delivery =
+<a href=#2741 id=2741 data-nosnippet>2741</a>                    returns::remap_text(<span class="kw-2">&amp;</span>delivery, kotlin_context.result, <span class="kw-2">&amp;</span>fields, <span class="number">1</span>, <span class="kw-2">&amp;</span>values);
+<a href=#2742 id=2742 data-nosnippet>2742</a>                <span class="macro">format!</span>(<span class="string">"if (returnCapture.status == 3) return@run run {{ {delivery} }}"</span>)
+<a href=#2743 id=2743 data-nosnippet>2743</a>            } <span class="kw">else </span>{
+<a href=#2744 id=2744 data-nosnippet>2744</a>                <span class="macro">format!</span>(<span class="string">"true -&gt; {{ {delivery} }}"</span>)
+<a href=#2745 id=2745 data-nosnippet>2745</a>            }
+<a href=#2746 id=2746 data-nosnippet>2746</a>        } <span class="kw">else </span>{
+<a href=#2747 id=2747 data-nosnippet>2747</a>            String::new()
+<a href=#2748 id=2748 data-nosnippet>2748</a>        };
+<a href=#2749 id=2749 data-nosnippet>2749</a>        <span class="kw">let </span>callback_failure = <span class="kw">if </span>callback_cleanup {
+<a href=#2750 id=2750 data-nosnippet>2750</a>            <span class="macro">format!</span>(<span class="string">"if (__pb_outputAccepted[0]) __pb_discard(IllegalArgumentException({result}[0] as String)); "</span>)
+<a href=#2751 id=2751 data-nosnippet>2751</a>        } <span class="kw">else </span>{
+<a href=#2752 id=2752 data-nosnippet>2752</a>            String::new()
+<a href=#2753 id=2753 data-nosnippet>2753</a>        };
+<a href=#2754 id=2754 data-nosnippet>2754</a>        <span class="kw">let </span>native_call = <span class="kw">if </span>native_return.is_some() {
+<a href=#2755 id=2755 data-nosnippet>2755</a>            <span class="kw">let </span>callback_discard = <span class="kw">if </span>callback_cleanup {
+<a href=#2756 id=2756 data-nosnippet>2756</a>                <span class="string">"if (__pb_outputAccepted[0]) __pb_discard(IllegalArgumentException(returnCapture.message));"
+<a href=#2757 id=2757 data-nosnippet>2757</a>            </span>} <span class="kw">else </span>{
+<a href=#2758 id=2758 data-nosnippet>2758</a>                <span class="string">""
+<a href=#2759 id=2759 data-nosnippet>2759</a>            </span>};
+<a href=#2760 id=2760 data-nosnippet>2760</a>            <span class="macro">format!</span>(<span class="string">"val nativeResult = {call}\n    if (returnCapture.status == 2) {{ {callback_discard}{discard_success}\n        return@run {binding_name}.run(returnCapture.message) }}\n    {domain}\n    {end}"</span>)
+<a href=#2761 id=2761 data-nosnippet>2761</a>        } <span class="kw">else </span>{
+<a href=#2762 id=2762 data-nosnippet>2762</a>            <span class="macro">format!</span>(<span class="string">"val {result} = {call}\n    when ({result}[0]) {{\n        null -&gt; {{ {end} }}\n        {domain}\n        is String -&gt; {{ {callback_failure}{binding_name}.run({result}[0] as String) }}\n        else -&gt; error(\"invalid native result channel\")\n    }}"</span>)
+<a href=#2763 id=2763 data-nosnippet>2763</a>        };
+<a href=#2764 id=2764 data-nosnippet>2764</a>        <span class="kw">let </span>native_call = <span class="kw">if let </span><span class="prelude-val">Some</span>(name) = <span class="kw-2">&amp;</span>capture_name {
+<a href=#2765 id=2765 data-nosnippet>2765</a>            <span class="macro">format!</span>(<span class="string">"val returnCapture = {prefix}.{name}.acquire()\n    try {{\n{native_call}\n    }} finally {{ returnCapture.release() }}"</span>)
+<a href=#2766 id=2766 data-nosnippet>2766</a>        } <span class="kw">else </span>{
+<a href=#2767 id=2767 data-nosnippet>2767</a>            native_call
+<a href=#2768 id=2768 data-nosnippet>2768</a>        };
+<a href=#2769 id=2769 data-nosnippet>2769</a>        <span class="kw">let </span>native_call = native_call
+<a href=#2770 id=2770 data-nosnippet>2770</a>            .lines()
+<a href=#2771 id=2771 data-nosnippet>2771</a>            .map(str::trim_end)
+<a href=#2772 id=2772 data-nosnippet>2772</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;()
+<a href=#2773 id=2773 data-nosnippet>2773</a>            .join(<span class="string">"\n"</span>);
+<a href=#2774 id=2774 data-nosnippet>2774</a>        <span class="kw">let </span>overloads = overload_inputs.render(<span class="kw-2">&amp;</span>kt_params, receiver_param, generic)<span class="question-mark">?</span>;
+<a href=#2775 id=2775 data-nosnippet>2775</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = placement.placement.class() {
+<a href=#2776 id=2776 data-nosnippet>2776</a>            <span class="kw">if </span>!member_classes.contains_key(<span class="kw-2">&amp;</span>(pkg.as_str(), class)) {
+<a href=#2777 id=2777 data-nosnippet>2777</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(
+<a href=#2778 id=2778 data-nosnippet>2778</a>                    <span class="string">"missing pointer or data class for `{pkg}.{class}.{name}`"
+<a href=#2779 id=2779 data-nosnippet>2779</a>                </span>));
+<a href=#2780 id=2780 data-nosnippet>2780</a>            }
+<a href=#2781 id=2781 data-nosnippet>2781</a>            class_members.entry((pkg, class)).or_default().push(
+<a href=#2782 id=2782 data-nosnippet>2782</a>                members::KotlinFunction {
+<a href=#2783 id=2783 data-nosnippet>2783</a>                    throws: <span class="kw-2">&amp;</span>throws,
+<a href=#2784 id=2784 data-nosnippet>2784</a>                    generic,
+<a href=#2785 id=2785 data-nosnippet>2785</a>                    name,
+<a href=#2786 id=2786 data-nosnippet>2786</a>                    params: <span class="kw-2">&amp;</span>kt_params,
+<a href=#2787 id=2787 data-nosnippet>2787</a>                    ret: <span class="kw-2">&amp;</span>ret,
+<a href=#2788 id=2788 data-nosnippet>2788</a>                    body: <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{setup}{native_call}"</span>),
+<a href=#2789 id=2789 data-nosnippet>2789</a>                },
+<a href=#2790 id=2790 data-nosnippet>2790</a>                <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"__pb_{method}"</span>),
+<a href=#2791 id=2791 data-nosnippet>2791</a>                receiver_param,
+<a href=#2792 id=2792 data-nosnippet>2792</a>                <span class="kw-2">&amp;</span>overloads,
+<a href=#2793 id=2793 data-nosnippet>2793</a>            );
+<a href=#2794 id=2794 data-nosnippet>2794</a>        } <span class="kw">else </span>{
+<a href=#2795 id=2795 data-nosnippet>2795</a>            <span class="kw">let </span>text = packages.entry(pkg.clone()).or_default();
+<a href=#2796 id=2796 data-nosnippet>2796</a>            <span class="kw">let </span>identifier = kotlin_identifier(name);
+<a href=#2797 id=2797 data-nosnippet>2797</a>            <span class="kw">if </span>placement.constant {
+<a href=#2798 id=2798 data-nosnippet>2798</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(getter) = constant_names
+<a href=#2799 id=2799 data-nosnippet>2799</a>                    .get(pkg.as_str())
+<a href=#2800 id=2800 data-nosnippet>2800</a>                    .and_then(|names| constants::case_preserving_getter(name, names))
+<a href=#2801 id=2801 data-nosnippet>2801</a>                {
+<a href=#2802 id=2802 data-nosnippet>2802</a>                    text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"@get:kotlin.jvm.JvmName(\"{getter}\")\n"</span>));
+<a href=#2803 id=2803 data-nosnippet>2803</a>                }
+<a href=#2804 id=2804 data-nosnippet>2804</a>                text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#2805 id=2805 data-nosnippet>2805</a>                    <span class="string">"public val {identifier}: {ret} by kotlin.lazy {{\n    val {binding_name} = {prefix}.JniErrorHandler&lt;{ret}&gt; {{ message -&gt; kotlin.error(message ?: \"constant binding failed\") }}\n    run {{\n    {setup}{native_call}\n    }}\n}}\n\n"
+<a href=#2806 id=2806 data-nosnippet>2806</a>                </span>));
+<a href=#2807 id=2807 data-nosnippet>2807</a>            } <span class="kw">else </span>{
+<a href=#2808 id=2808 data-nosnippet>2808</a>                text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#2809 id=2809 data-nosnippet>2809</a>                    <span class="string">"{throws}public fun {generic}{identifier}({}): {ret} = run {{\n    {setup}{native_call}\n}}\n\n"</span>,
+<a href=#2810 id=2810 data-nosnippet>2810</a>                    kt_params.join(<span class="string">", "</span>)
+<a href=#2811 id=2811 data-nosnippet>2811</a>                ));
+<a href=#2812 id=2812 data-nosnippet>2812</a>                <span class="kw">for </span>overload <span class="kw">in </span>overloads {
+<a href=#2813 id=2813 data-nosnippet>2813</a>                    text.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#2814 id=2814 data-nosnippet>2814</a>                        <span class="string">"{throws}public fun {generic}{identifier}({}): {ret} = {pkg}.{identifier}({})\n\n"</span>,
+<a href=#2815 id=2815 data-nosnippet>2815</a>                        overload.params.join(<span class="string">", "</span>), overload.arguments
+<a href=#2816 id=2816 data-nosnippet>2816</a>                    ));
+<a href=#2817 id=2817 data-nosnippet>2817</a>                }
+<a href=#2818 id=2818 data-nosnippet>2818</a>            }
+<a href=#2819 id=2819 data-nosnippet>2819</a>        }
+<a href=#2820 id=2820 data-nosnippet>2820</a>    }
+<a href=#2821 id=2821 data-nosnippet>2821</a>    <span class="kw">let </span>empty = members::KotlinMembers::default();
+<a href=#2822 id=2822 data-nosnippet>2822</a>    <span class="kw">for </span>(class, <span class="kw-2">mut </span>text) <span class="kw">in </span>handle_files {
+<a href=#2823 id=2823 data-nosnippet>2823</a>        <span class="kw">let </span>members = class_members
+<a href=#2824 id=2824 data-nosnippet>2824</a>            .get(<span class="kw-2">&amp;</span>(class.pkg.as_str(), class.name.as_str()))
+<a href=#2825 id=2825 data-nosnippet>2825</a>            .unwrap_or(<span class="kw-2">&amp;</span>empty);
+<a href=#2826 id=2826 data-nosnippet>2826</a>        text.push_str(<span class="kw-2">&amp;</span>members.body());
+<a href=#2827 id=2827 data-nosnippet>2827</a>        text.push_str(<span class="string">"}\n"</span>);
+<a href=#2828 id=2828 data-nosnippet>2828</a>        members.write_class(<span class="kw-2">&amp;mut </span>files, class, text)<span class="question-mark">?</span>;
+<a href=#2829 id=2829 data-nosnippet>2829</a>    }
+<a href=#2830 id=2830 data-nosnippet>2830</a>    <span class="kw">for </span>ty <span class="kw">in </span>flat.types.values() {
+<a href=#2831 id=2831 data-nosnippet>2831</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = <span class="kw-2">&amp;</span>ty.metadata.class {
+<a href=#2832 id=2832 data-nosnippet>2832</a>            <span class="kw">if </span><span class="macro">matches!</span>(class.representation, ClassRepresentation::Data { .. }) {
+<a href=#2833 id=2833 data-nosnippet>2833</a>                <span class="kw">let </span>members = class_members
+<a href=#2834 id=2834 data-nosnippet>2834</a>                    .get(<span class="kw-2">&amp;</span>(class.pkg.as_str(), class.name.as_str()))
+<a href=#2835 id=2835 data-nosnippet>2835</a>                    .unwrap_or(<span class="kw-2">&amp;</span>empty);
+<a href=#2836 id=2836 data-nosnippet>2836</a>                <span class="kw">let </span>text = data::render_record(flat, class, <span class="kw-2">&amp;</span>ty.ty, <span class="kw-2">&amp;</span>members.body())<span class="question-mark">?</span>;
+<a href=#2837 id=2837 data-nosnippet>2837</a>                members.write_class(<span class="kw-2">&amp;mut </span>files, class, text)<span class="question-mark">?</span>;
+<a href=#2838 id=2838 data-nosnippet>2838</a>            }
+<a href=#2839 id=2839 data-nosnippet>2839</a>        }
+<a href=#2840 id=2840 data-nosnippet>2840</a>    }
+<a href=#2841 id=2841 data-nosnippet>2841</a>    native.push_str(<span class="string">"}\n"</span>);
+<a href=#2842 id=2842 data-nosnippet>2842</a>    files.insert(<span class="macro">format!</span>(<span class="string">"{}/JNINative.kt"</span>, prefix.replace(<span class="string">'.'</span>, <span class="string">"/"</span>)), native);
+<a href=#2843 id=2843 data-nosnippet>2843</a>    <span class="kw">for </span>(pkg, body) <span class="kw">in </span>packages {
+<a href=#2844 id=2844 data-nosnippet>2844</a>        <span class="kw">let </span>body = body.trim_end();
+<a href=#2845 id=2845 data-nosnippet>2845</a>        <span class="kw">let </span>path = <span class="macro">format!</span>(<span class="string">"{}/Functions.kt"</span>, pkg.replace(<span class="string">'.'</span>, <span class="string">"/"</span>));
+<a href=#2846 id=2846 data-nosnippet>2846</a>        <span class="kw">if </span>files
+<a href=#2847 id=2847 data-nosnippet>2847</a>            .insert(
+<a href=#2848 id=2848 data-nosnippet>2848</a>                path,
+<a href=#2849 id=2849 data-nosnippet>2849</a>                <span class="macro">format!</span>(<span class="string">"{}package {pkg}\n\n{body}\n"</span>, members::WRAPPER_SUPPRESS),
+<a href=#2850 id=2850 data-nosnippet>2850</a>            )
+<a href=#2851 id=2851 data-nosnippet>2851</a>            .is_some()
+<a href=#2852 id=2852 data-nosnippet>2852</a>        {
+<a href=#2853 id=2853 data-nosnippet>2853</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Kotlin file collision"</span>.into());
+<a href=#2854 id=2854 data-nosnippet>2854</a>        }
+<a href=#2855 id=2855 data-nosnippet>2855</a>    }
+<a href=#2856 id=2856 data-nosnippet>2856</a>    <span class="kw">let </span>guards = <span class="kw-2">&amp;</span>flat.guards;
+<a href=#2857 id=2857 data-nosnippet>2857</a>    <span class="kw">let </span>getters = <span class="kw-2">&amp;</span>flat.metadata.constant_getters;
+<a href=#2858 id=2858 data-nosnippet>2858</a>    rust.extend(<span class="macro">quote!</span>(#(#getters)* #(#guards)<span class="kw-2">*</span>));
+<a href=#2859 id=2859 data-nosnippet>2859</a>    <span class="prelude-val">Ok</span>(JniGen {
+<a href=#2860 id=2860 data-nosnippet>2860</a>        rust: prebindgen_conversions::rust_source(rust)<span class="question-mark">?</span>,
+<a href=#2861 id=2861 data-nosnippet>2861</a>        kotlin: files,
+<a href=#2862 id=2862 data-nosnippet>2862</a>    })
+<a href=#2863 id=2863 data-nosnippet>2863</a>}
+<a href=#2864 id=2864 data-nosnippet>2864</a>
 <a href=#2865 id=2865 data-nosnippet>2865</a><span class="attr">#[cfg(test)]
-<a href=#2866 id=2866 data-nosnippet>2866</a></span><span class="kw">mod </span>member_tests;
-<a href=#2867 id=2867 data-nosnippet>2867</a><span class="kw">mod </span>members;
-<a href=#2868 id=2868 data-nosnippet>2868</a><span class="attr">#[cfg(test)]
-<a href=#2869 id=2869 data-nosnippet>2869</a></span><span class="kw">mod </span>output_contract_tests;
-<a href=#2870 id=2870 data-nosnippet>2870</a><span class="kw">mod </span>overloads;
+<a href=#2866 id=2866 data-nosnippet>2866</a></span><span class="kw">mod </span>borrowing_tests;
+<a href=#2867 id=2867 data-nosnippet>2867</a><span class="attr">#[cfg(test)]
+<a href=#2868 id=2868 data-nosnippet>2868</a></span><span class="kw">mod </span>canonical_tests;
+<a href=#2869 id=2869 data-nosnippet>2869</a><span class="attr">#[cfg(test)]
+<a href=#2870 id=2870 data-nosnippet>2870</a></span><span class="kw">mod </span>declaration_api_tests;
 <a href=#2871 id=2871 data-nosnippet>2871</a><span class="attr">#[cfg(test)]
-<a href=#2872 id=2872 data-nosnippet>2872</a></span><span class="kw">mod </span>overloads_tests;
+<a href=#2872 id=2872 data-nosnippet>2872</a></span><span class="kw">mod </span>input_contract_tests;
 <a href=#2873 id=2873 data-nosnippet>2873</a><span class="attr">#[cfg(test)]
-<a href=#2874 id=2874 data-nosnippet>2874</a></span><span class="kw">mod </span>tests;
-<a href=#2875 id=2875 data-nosnippet>2875</a>
-<a href=#2876 id=2876 data-nosnippet>2876</a><span class="kw">fn </span>kotlin_condition(condition: <span class="kw-2">&amp;</span>prebindgen_declarations::Condition) -&gt; String {
-<a href=#2877 id=2877 data-nosnippet>2877</a>    <span class="kw">if </span>condition.<span class="number">0</span>.is_empty() {
-<a href=#2878 id=2878 data-nosnippet>2878</a>        <span class="kw">return </span><span class="string">"true"</span>.into();
-<a href=#2879 id=2879 data-nosnippet>2879</a>    }
-<a href=#2880 id=2880 data-nosnippet>2880</a>    condition
-<a href=#2881 id=2881 data-nosnippet>2881</a>        .<span class="number">0
-<a href=#2882 id=2882 data-nosnippet>2882</a>        </span>.iter()
-<a href=#2883 id=2883 data-nosnippet>2883</a>        .map(|(tag, index)| <span class="macro">format!</span>(<span class="string">"{tag} == {index}"</span>))
-<a href=#2884 id=2884 data-nosnippet>2884</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;()
-<a href=#2885 id=2885 data-nosnippet>2885</a>        .join(<span class="string">" &amp;&amp; "</span>)
-<a href=#2886 id=2886 data-nosnippet>2886</a>}
-<a href=#2887 id=2887 data-nosnippet>2887</a><span class="kw">fn </span>native_handle(prefix: <span class="kw-2">&amp;</span>str, gc_managed: bool) -&gt; String {
-<a href=#2888 id=2888 data-nosnippet>2888</a>    <span class="kw">let </span>source = <span class="macro">include_str!</span>(<span class="string">"native_handle.kt"</span>).replace(<span class="string">"PACKAGE"</span>, prefix);
-<a href=#2889 id=2889 data-nosnippet>2889</a>    <span class="kw">if </span>gc_managed {
-<a href=#2890 id=2890 data-nosnippet>2890</a>        source.replace(
-<a href=#2891 id=2891 data-nosnippet>2891</a>            <span class="string">"internal fun markConsumed()"</span>,
-<a href=#2892 id=2892 data-nosnippet>2892</a>            <span class="string">"internal open fun markConsumed()"</span>,
-<a href=#2893 id=2893 data-nosnippet>2893</a>        )
-<a href=#2894 id=2894 data-nosnippet>2894</a>    } <span class="kw">else </span>{
-<a href=#2895 id=2895 data-nosnippet>2895</a>        source
-<a href=#2896 id=2896 data-nosnippet>2896</a>    }
-<a href=#2897 id=2897 data-nosnippet>2897</a>}
-<a href=#2898 id=2898 data-nosnippet>2898</a>
-<a href=#2899 id=2899 data-nosnippet>2899</a><span class="kw">fn </span>takes_input_owners(node: <span class="kw-2">&amp;</span>JniInputWireNode) -&gt; bool {
-<a href=#2900 id=2900 data-nosnippet>2900</a>    prebindgen_conversions::wire_definitions(std::iter::once(node))
-<a href=#2901 id=2901 data-nosnippet>2901</a>        .any(|w| <span class="macro">matches!</span>(<span class="kw-2">&amp;</span>w.kind,JniWire::RHandle{handle,..} <span class="kw">if </span>handle.access==Access::Move))
-<a href=#2902 id=2902 data-nosnippet>2902</a>}
-<a href=#2903 id=2903 data-nosnippet>2903</a>
-<a href=#2904 id=2904 data-nosnippet>2904</a><span class="kw">mod </span>compilation;
-<a href=#2905 id=2905 data-nosnippet>2905</a><span class="doccomment">/// Resolved conversion operations interpreted by this adapter.
-<a href=#2906 id=2906 data-nosnippet>2906</a></span><span class="kw">pub mod </span>operations;
-<a href=#2907 id=2907 data-nosnippet>2907</a>
-<a href=#2908 id=2908 data-nosnippet>2908</a><span class="kw">pub use </span>operations::{
-<a href=#2909 id=2909 data-nosnippet>2909</a>    JniConstructorArguments, JniInput, JniInputArrow, JniInputBranch, JniInputConfig,
-<a href=#2910 id=2910 data-nosnippet>2910</a>    JniInputConfigArrow, JniInputConfigBranch, JniInputConfigLeafOp, JniInputConfigOps,
-<a href=#2911 id=2911 data-nosnippet>2911</a>    JniInputConfigUnary, JniInputFields, JniInputLeafOp, JniInputOps, JniInputUnary,
-<a href=#2912 id=2912 data-nosnippet>2912</a>    JniNamedFields, JniOutput, JniOutputBranch, JniOutputConfig, JniOutputConfigBranch,
-<a href=#2913 id=2913 data-nosnippet>2913</a>    JniOutputConfigLeafOp, JniOutputConfigOps, JniOutputConfigUnary, JniOutputLeafOp, JniOutputOps,
-<a href=#2914 id=2914 data-nosnippet>2914</a>    JniOutputUnary, JniVariantFields,
-<a href=#2915 id=2915 data-nosnippet>2915</a>};
-<a href=#2916 id=2916 data-nosnippet>2916</a>
-<a href=#2917 id=2917 data-nosnippet>2917</a><span class="kw">mod </span>declarations;
-<a href=#2918 id=2918 data-nosnippet>2918</a><span class="kw">pub use </span>declarations::<span class="kw-2">*</span>;
-<a href=#2919 id=2919 data-nosnippet>2919</a>
-<a href=#2920 id=2920 data-nosnippet>2920</a><span class="attr">#[macro_export]
-<a href=#2921 id=2921 data-nosnippet>2921</a></span><span class="doccomment">/// Select a source function and configure its binding in this adapter.
-<a href=#2922 id=2922 data-nosnippet>2922</a></span><span class="macro">macro_rules!</span> fun {
-<a href=#2923 id=2923 data-nosnippet>2923</a>    (<span class="macro-nonterminal">$name</span>:ident) =&gt; {
-<a href=#2924 id=2924 data-nosnippet>2924</a>        <span class="macro-nonterminal">$crate::DeclJniFunction::new</span>(
-<a href=#2925 id=2925 data-nosnippet>2925</a>            <span class="macro-nonterminal">$crate::__declaration_ident</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$name</span>)).expect(<span class="string">"source identifier"</span>),
-<a href=#2926 id=2926 data-nosnippet>2926</a>        )
-<a href=#2927 id=2927 data-nosnippet>2927</a>    };
-<a href=#2928 id=2928 data-nosnippet>2928</a>    (<span class="macro-nonterminal">$path</span>:path) =&gt; {
-<a href=#2929 id=2929 data-nosnippet>2929</a>        <span class="macro-nonterminal">$crate::DeclJniFunction::new_path</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$path</span>))
-<a href=#2930 id=2930 data-nosnippet>2930</a>    };
-<a href=#2931 id=2931 data-nosnippet>2931</a>}
-<a href=#2932 id=2932 data-nosnippet>2932</a>
-<a href=#2933 id=2933 data-nosnippet>2933</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
-<a href=#2934 id=2934 data-nosnippet>2934</a></span><span class="kw">pub mod </span>prelude {
-<a href=#2935 id=2935 data-nosnippet>2935</a>    <span class="kw">pub use crate</span>::{
-<a href=#2936 id=2936 data-nosnippet>2936</a>        JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
-<a href=#2937 id=2937 data-nosnippet>2937</a>        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
+<a href=#2874 id=2874 data-nosnippet>2874</a></span><span class="kw">mod </span>member_tests;
+<a href=#2875 id=2875 data-nosnippet>2875</a><span class="kw">mod </span>members;
+<a href=#2876 id=2876 data-nosnippet>2876</a><span class="attr">#[cfg(test)]
+<a href=#2877 id=2877 data-nosnippet>2877</a></span><span class="kw">mod </span>output_contract_tests;
+<a href=#2878 id=2878 data-nosnippet>2878</a><span class="kw">mod </span>overloads;
+<a href=#2879 id=2879 data-nosnippet>2879</a><span class="attr">#[cfg(test)]
+<a href=#2880 id=2880 data-nosnippet>2880</a></span><span class="kw">mod </span>overloads_tests;
+<a href=#2881 id=2881 data-nosnippet>2881</a><span class="attr">#[cfg(test)]
+<a href=#2882 id=2882 data-nosnippet>2882</a></span><span class="kw">mod </span>tests;
+<a href=#2883 id=2883 data-nosnippet>2883</a>
+<a href=#2884 id=2884 data-nosnippet>2884</a><span class="kw">fn </span>kotlin_condition(condition: <span class="kw-2">&amp;</span>prebindgen_declarations::Condition) -&gt; String {
+<a href=#2885 id=2885 data-nosnippet>2885</a>    <span class="kw">if </span>condition.<span class="number">0</span>.is_empty() {
+<a href=#2886 id=2886 data-nosnippet>2886</a>        <span class="kw">return </span><span class="string">"true"</span>.into();
+<a href=#2887 id=2887 data-nosnippet>2887</a>    }
+<a href=#2888 id=2888 data-nosnippet>2888</a>    condition
+<a href=#2889 id=2889 data-nosnippet>2889</a>        .<span class="number">0
+<a href=#2890 id=2890 data-nosnippet>2890</a>        </span>.iter()
+<a href=#2891 id=2891 data-nosnippet>2891</a>        .map(|(tag, index)| <span class="macro">format!</span>(<span class="string">"{tag} == {index}"</span>))
+<a href=#2892 id=2892 data-nosnippet>2892</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;()
+<a href=#2893 id=2893 data-nosnippet>2893</a>        .join(<span class="string">" &amp;&amp; "</span>)
+<a href=#2894 id=2894 data-nosnippet>2894</a>}
+<a href=#2895 id=2895 data-nosnippet>2895</a><span class="kw">fn </span>native_handle(prefix: <span class="kw-2">&amp;</span>str, gc_managed: bool) -&gt; String {
+<a href=#2896 id=2896 data-nosnippet>2896</a>    <span class="kw">let </span>source = <span class="macro">include_str!</span>(<span class="string">"native_handle.kt"</span>).replace(<span class="string">"PACKAGE"</span>, prefix);
+<a href=#2897 id=2897 data-nosnippet>2897</a>    <span class="kw">if </span>gc_managed {
+<a href=#2898 id=2898 data-nosnippet>2898</a>        source.replace(
+<a href=#2899 id=2899 data-nosnippet>2899</a>            <span class="string">"internal fun markConsumed()"</span>,
+<a href=#2900 id=2900 data-nosnippet>2900</a>            <span class="string">"internal open fun markConsumed()"</span>,
+<a href=#2901 id=2901 data-nosnippet>2901</a>        )
+<a href=#2902 id=2902 data-nosnippet>2902</a>    } <span class="kw">else </span>{
+<a href=#2903 id=2903 data-nosnippet>2903</a>        source
+<a href=#2904 id=2904 data-nosnippet>2904</a>    }
+<a href=#2905 id=2905 data-nosnippet>2905</a>}
+<a href=#2906 id=2906 data-nosnippet>2906</a>
+<a href=#2907 id=2907 data-nosnippet>2907</a><span class="kw">fn </span>takes_input_owners(node: <span class="kw-2">&amp;</span>JniInputWireNode) -&gt; bool {
+<a href=#2908 id=2908 data-nosnippet>2908</a>    prebindgen_conversions::wire_definitions(std::iter::once(node))
+<a href=#2909 id=2909 data-nosnippet>2909</a>        .any(|w| <span class="macro">matches!</span>(<span class="kw-2">&amp;</span>w.kind,JniWire::RHandle{handle,..} <span class="kw">if </span>handle.access==Access::Move))
+<a href=#2910 id=2910 data-nosnippet>2910</a>}
+<a href=#2911 id=2911 data-nosnippet>2911</a>
+<a href=#2912 id=2912 data-nosnippet>2912</a><span class="kw">mod </span>compilation;
+<a href=#2913 id=2913 data-nosnippet>2913</a><span class="doccomment">/// Resolved conversion operations interpreted by this adapter.
+<a href=#2914 id=2914 data-nosnippet>2914</a></span><span class="kw">pub mod </span>operations;
+<a href=#2915 id=2915 data-nosnippet>2915</a>
+<a href=#2916 id=2916 data-nosnippet>2916</a><span class="kw">pub use </span>operations::{
+<a href=#2917 id=2917 data-nosnippet>2917</a>    JniConstructorArguments, JniInput, JniInputArrow, JniInputBranch, JniInputConfig,
+<a href=#2918 id=2918 data-nosnippet>2918</a>    JniInputConfigArrow, JniInputConfigBranch, JniInputConfigLeafOp, JniInputConfigOps,
+<a href=#2919 id=2919 data-nosnippet>2919</a>    JniInputConfigUnary, JniInputFields, JniInputLeafOp, JniInputOps, JniInputUnary,
+<a href=#2920 id=2920 data-nosnippet>2920</a>    JniNamedFields, JniOutput, JniOutputBranch, JniOutputConfig, JniOutputConfigBranch,
+<a href=#2921 id=2921 data-nosnippet>2921</a>    JniOutputConfigLeafOp, JniOutputConfigOps, JniOutputConfigUnary, JniOutputLeafOp, JniOutputOps,
+<a href=#2922 id=2922 data-nosnippet>2922</a>    JniOutputUnary, JniVariantFields,
+<a href=#2923 id=2923 data-nosnippet>2923</a>};
+<a href=#2924 id=2924 data-nosnippet>2924</a>
+<a href=#2925 id=2925 data-nosnippet>2925</a><span class="kw">mod </span>declarations;
+<a href=#2926 id=2926 data-nosnippet>2926</a><span class="kw">pub use </span>declarations::<span class="kw-2">*</span>;
+<a href=#2927 id=2927 data-nosnippet>2927</a>
+<a href=#2928 id=2928 data-nosnippet>2928</a><span class="attr">#[macro_export]
+<a href=#2929 id=2929 data-nosnippet>2929</a></span><span class="doccomment">/// Select a source function and configure its binding in this adapter.
+<a href=#2930 id=2930 data-nosnippet>2930</a></span><span class="macro">macro_rules!</span> fun {
+<a href=#2931 id=2931 data-nosnippet>2931</a>    (<span class="macro-nonterminal">$name</span>:ident) =&gt; {
+<a href=#2932 id=2932 data-nosnippet>2932</a>        <span class="macro-nonterminal">$crate::DeclJniFunction::new</span>(
+<a href=#2933 id=2933 data-nosnippet>2933</a>            <span class="macro-nonterminal">$crate::__declaration_ident</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$name</span>)).expect(<span class="string">"source identifier"</span>),
+<a href=#2934 id=2934 data-nosnippet>2934</a>        )
+<a href=#2935 id=2935 data-nosnippet>2935</a>    };
+<a href=#2936 id=2936 data-nosnippet>2936</a>    (<span class="macro-nonterminal">$path</span>:path) =&gt; {
+<a href=#2937 id=2937 data-nosnippet>2937</a>        <span class="macro-nonterminal">$crate::DeclJniFunction::new_path</span>(<span class="macro">stringify!</span>(<span class="macro-nonterminal">$path</span>))
 <a href=#2938 id=2938 data-nosnippet>2938</a>    };
 <a href=#2939 id=2939 data-nosnippet>2939</a>}
 <a href=#2940 id=2940 data-nosnippet>2940</a>
-<a href=#2941 id=2941 data-nosnippet>2941</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
-<a href=#2942 id=2942 data-nosnippet>2942</a>
-<a href=#2943 id=2943 data-nosnippet>2943</a><span class="attr">#[cfg(test)]
-<a href=#2944 id=2944 data-nosnippet>2944</a></span><span class="kw">fn </span>test_export&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#2945 id=2945 data-nosnippet>2945</a>    flat: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniBindings,
-<a href=#2946 id=2946 data-nosnippet>2946</a>    name: <span class="kw-2">&amp;</span>str,
-<a href=#2947 id=2947 data-nosnippet>2947</a>) -&gt; prebindgen_conversions::BoundFunction&lt;<span class="lifetime">'a</span>, JniInputConverter, JniOutputConverter, JniFunction&gt; {
-<a href=#2948 id=2948 data-nosnippet>2948</a>    bindings::views(flat)
-<a href=#2949 id=2949 data-nosnippet>2949</a>        .unwrap()
-<a href=#2950 id=2950 data-nosnippet>2950</a>        .into_iter()
-<a href=#2951 id=2951 data-nosnippet>2951</a>        .find(|f| f.name == name)
-<a href=#2952 id=2952 data-nosnippet>2952</a>        .expect(<span class="string">"prepared export"</span>)
-<a href=#2953 id=2953 data-nosnippet>2953</a>}
-<a href=#2954 id=2954 data-nosnippet>2954</a>
-<a href=#2955 id=2955 data-nosnippet>2955</a><span class="attr">#[cfg(test)]
-<a href=#2956 id=2956 data-nosnippet>2956</a></span><span class="kw">mod </span>source_facts_tests;
-<a href=#2957 id=2957 data-nosnippet>2957</a>
-<a href=#2958 id=2958 data-nosnippet>2958</a><span class="attr">#[cfg(test)]
-<a href=#2959 id=2959 data-nosnippet>2959</a></span><span class="kw">mod </span>bulk_scope_tests;
+<a href=#2941 id=2941 data-nosnippet>2941</a><span class="doccomment">/// Traits for constructing and inspecting this adapter's conversion trees.
+<a href=#2942 id=2942 data-nosnippet>2942</a></span><span class="kw">pub mod </span>prelude {
+<a href=#2943 id=2943 data-nosnippet>2943</a>    <span class="kw">pub use crate</span>::{
+<a href=#2944 id=2944 data-nosnippet>2944</a>        JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
+<a href=#2945 id=2945 data-nosnippet>2945</a>        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
+<a href=#2946 id=2946 data-nosnippet>2946</a>    };
+<a href=#2947 id=2947 data-nosnippet>2947</a>}
+<a href=#2948 id=2948 data-nosnippet>2948</a>
+<a href=#2949 id=2949 data-nosnippet>2949</a><span class="kw">use </span>prebindgen_conversions::FunctionConversions <span class="kw">as _</span>;
+<a href=#2950 id=2950 data-nosnippet>2950</a>
+<a href=#2951 id=2951 data-nosnippet>2951</a><span class="attr">#[cfg(test)]
+<a href=#2952 id=2952 data-nosnippet>2952</a></span><span class="kw">fn </span>test_export&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#2953 id=2953 data-nosnippet>2953</a>    flat: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>JniBindings,
+<a href=#2954 id=2954 data-nosnippet>2954</a>    name: <span class="kw-2">&amp;</span>str,
+<a href=#2955 id=2955 data-nosnippet>2955</a>) -&gt; prebindgen_conversions::BoundFunction&lt;<span class="lifetime">'a</span>, JniInputConverter, JniOutputConverter, JniFunction&gt; {
+<a href=#2956 id=2956 data-nosnippet>2956</a>    bindings::views(flat)
+<a href=#2957 id=2957 data-nosnippet>2957</a>        .unwrap()
+<a href=#2958 id=2958 data-nosnippet>2958</a>        .into_iter()
+<a href=#2959 id=2959 data-nosnippet>2959</a>        .find(|f| f.name == name)
+<a href=#2960 id=2960 data-nosnippet>2960</a>        .expect(<span class="string">"prepared export"</span>)
+<a href=#2961 id=2961 data-nosnippet>2961</a>}
+<a href=#2962 id=2962 data-nosnippet>2962</a>
+<a href=#2963 id=2963 data-nosnippet>2963</a><span class="attr">#[cfg(test)]
+<a href=#2964 id=2964 data-nosnippet>2964</a></span><span class="kw">mod </span>source_facts_tests;
+<a href=#2965 id=2965 data-nosnippet>2965</a>
+<a href=#2966 id=2966 data-nosnippet>2966</a><span class="attr">#[cfg(test)]
+<a href=#2967 id=2967 data-nosnippet>2967</a></span><span class="kw">mod </span>bulk_scope_tests;
 </code></pre></div></section></main></body></html>
