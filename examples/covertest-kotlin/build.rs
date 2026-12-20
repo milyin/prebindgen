@@ -1831,14 +1831,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .fun(fun!(ledger_new))
                 .fun(fun!(ledger_each))
                 .fun(fun!(span_holder_new))
-                // A transparent wrapper (`Box<Option<String>>`) in and out. The
-                // model erases the `Box`, so this must cross exactly as a
-                // `String?` — and because this crate compiles its generated
-                // binding, a converter that named the wrong type or bridged it
-                // with the wrong number of dereferences fails the build (#270).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_note_echo))
-*/
+                .fun(fun!(boxed_note_echo))
                 .fun(fun!(plain_note_echo))
                 .fun(fun!(wrapped_fields_sum))
                 .fun(fun!(boxed_payload_id).expand_param("p", expand_param!(Payload).variant_self()))
@@ -1856,14 +1849,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         ),
                     ),
                 ))
-                // The same wrapper over a DECOMPOSED return (#292). `Summary`
-                // has an output expansion, so this return takes no converter to
-                // name the spelling for it — the extern binds the value and
-                // matches it, and a `Box` match ergonomics cannot see through
-                // is an `E0308` that only compiling this crate catches.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_latest))
-*/
+                // Only a present Summary supplies count and total to the builder.
+                .fun(fun!(boxed_latest).build_if_present())
                 // Exercise the one-day Duration conversion directly in a variant
                 // and inside both the required and optional policy fields.
                 .fun(fun!(hold_echo))
@@ -1886,9 +1873,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 .fun(fun!(arrays_echo))
 */
                 .fun(fun!(duration_optional))
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_duration_echo))
-*/
+                .fun(fun!(boxed_duration_echo))
                 .fun(
                     fun!(duration_boundary_echo)
                         .expand_param("value", expand_param!(&DurationBoundary).reconstruct()),
