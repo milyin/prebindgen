@@ -35,7 +35,7 @@
 // each has a **name** every signature can resolve against without declaring
 // its fields a boundary surface. See `lib.rs`'s `handles` for the same shape.
 mod handles {
-    use super::{Lookup, Stamp};
+    use super::Lookup;
 
     #[derive(Clone)]
     pub struct Summary {
@@ -51,19 +51,13 @@ mod handles {
         // pub(super) fallback: Option<Reading>,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct Ledger {
-    //         pub(super) filed: Option<Report>,
-    //         pub(super) archived: Option<i64>,
-    //     }
+    pub struct Ledger {
+        pub(super) filed: Option<Report>,
+        pub(super) archived: Option<i64>,
+    }
 
-    #[derive(Clone)]
     pub struct Report {
-        pub(super) summary: Summary,
-        // Unsupported field/value:         pub(super) taken: Option<Stamp>,
-        pub(super) origin: Stamp,
-        // Unsupported field/value:         pub(super) outcome: Lookup,
-        pub(super) label: String,
+        pub(super) fields: super::ReportFields,
     }
 
     pub struct Probe {
@@ -1646,107 +1640,81 @@ pub fn cover_tag_runtime() -> String {
 
 // ── Value form: a type's own accessors gathered into one struct (#213) ──────
 
-// An opaque handle whose output boundary is declared from its **value form**
-// ([`report_to_struct`]) instead of a restated field list — the
-// `expand_return!(Report).fields(fields!(report_to_struct))` exercise.
-//
-// Its fields are chosen so each one lands on a different rule of the
-// expansion, and so the derived boundary is the same one a hand-written
-// `.field()` list would have produced:
-//
-// | field | rule |
-// |---|---|
-// | `summary` | its type has its own `expand_return!` ⇒ spliced into `(count, total)`, NOT handed over as a handle |
-// | `taken` | `Option<data class>` ⇒ stays ONE leaf, its converter builds the object |
-// | `origin` | a non-optional declared `data class` ⇒ INLINES into its own fields |
-// | `outcome` | a `sealed_class!` ⇒ its selector plus one group per alternative, with a handle payload |
-// | `label` | a plain leaf |
-//
-// `Clone` because a CONSUMING value form reached through a BORROW has nothing
-// to take and must clone first — see [`ledger_filed`]. Only the borrowed
-// position needs it; an owned payload is moved. The derive lives on the
-// definition in `handles`, since this is only its name in the flat API.
 #[prebindgen]
 pub type Report = handles::Report;
 
-// The value form of [`Report`]: its fields as data, handles staying handles.
+/// Full callback and ledger view. A filed report lends these fields, while
+/// an owned report can give them up without copying its label or outcome.
 #[prebindgen]
-pub struct ReportStruct {
-    // Decomposed by `Summary`'s own boundary decl, not delivered as a handle.
+pub struct ReportFields {
     pub summary: Summary,
-    // Absent when the report was never stamped.
-    // Unsupported field/value:     pub taken: Option<Stamp>,
-    // Always present, so it inlines into `origin_secs` / `origin_nanos`.
+    pub taken: Option<Stamp>,
     pub origin: Stamp,
-    // A tag-gated group set, one alternative live, carrying a handle.
-    // Unsupported field/value:     pub outcome: Lookup,
-    // A plain string leaf beside the rest.
+    pub outcome: Lookup,
     pub label: String,
 }
 
-// Build a [`Report`]. `count < 0` makes the outcome a failure, `0` absent.
 #[prebindgen]
-pub fn report_new(count: i64, total: f64, /* taken: bool, */ label: String) -> Report {
+pub fn report_fields(report: &Report) -> &ReportFields {
+    &report.fields
+}
+
+#[prebindgen]
+pub fn report_into_fields(report: Report) -> ReportFields {
+    report.fields
+}
+
+/// The compact projection used alongside the original handle in both clients.
+#[prebindgen]
+pub struct ReportStruct {
+    pub summary: Summary,
+    pub origin: Stamp,
+    pub label: String,
+}
+
+#[prebindgen]
+pub fn report_new(count: i64, total: f64, label: String) -> Report {
     Report {
-        summary: summary_new(count.max(0), total),
-        // Unsupported field/value:         taken: taken.then(|| stamp_new(7, 8)),
-        origin: stamp_new(1, 2),
-        // Unsupported field/value:         outcome: lookup_of(count, total),
-        label,
+        fields: ReportFields {
+            summary: summary_new(count.max(0), total),
+            taken: None,
+            origin: stamp_new(1, 2),
+            outcome: lookup_of(count, total),
+            label,
+        },
     }
 }
 
-// Decompose a [`Report`] into its value form — the accessor
-// `expand_return!(Report).fields(fields!(...))` names. Cloning the fields is
-// what makes this a *value* form; the generated code calls it ONCE per
-// delivery and reads every leaf off that one result.
 #[prebindgen]
 pub fn report_to_struct(r: &Report) -> ReportStruct {
     ReportStruct {
-        summary: r.summary.clone(),
-        // Unsupported field/value:         taken: r.taken,
-        origin: r.origin,
-        // Unsupported field/value:         outcome: r.outcome.clone(),
-        label: r.label.clone(),
+        summary: r.fields.summary.clone(),
+        origin: r.fields.origin,
+        label: r.fields.label.clone(),
     }
 }
 
-// The **consuming** value form of [`Report`] — the same fields, reached by
-// destroying the report instead of cloning out of a borrow.
-//
-// This is the shape a hot receive path wants. Every callback hands its value
-// over **owned** (`impl Fn(Report)`), so there is nothing to preserve: moving
-// the fields out costs nothing, while [`report_to_struct`] pays a clone per
-// handle field for a value it is about to drop. The binding picks whichever
-// form it declares; `expand_return!(Report).fields(fields!(report_into_struct))`
-// selects this one and the generated code then **moves** each field into its
-// leaf rather than cloning it.
 #[prebindgen]
 pub fn report_into_struct(r: Report) -> ReportStruct {
     ReportStruct {
-        summary: r.summary,
-        // Unsupported field/value:         taken: r.taken,
-        origin: r.origin,
-        // Unsupported field/value:         outcome: r.outcome,
-        label: r.label,
+        summary: r.fields.summary,
+        origin: r.fields.origin,
+        label: r.fields.label,
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a [`Report`] to a callback — the decomposed value form arriving in
-// /// ONE crossing, which is the whole point of deriving the boundary rather than
-// /// handing over a handle the receiver must then query field by field.
-// #[prebindgen]
-// pub fn report_each(n: i64, sink: impl Fn(Report) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(report_new(
-//             i - 1,
-//             10.0 * i as f64,
-//             i % 2 == 0,
-//             format!("r{i}"),
-//         ));
-//     }
-// }
+fn stamped_report(index: i64, count: i64, label: String) -> Report {
+    let mut report = report_new(count, 10.0 * index as f64, label);
+    report.fields.taken = (index % 2 == 0).then(|| stamp_new(7, 8));
+    report
+}
+
+#[prebindgen]
+pub fn report_each(n: i64, sink: impl Fn(Report) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(stamped_report(i, i - 1, format!("r{i}")));
+    }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Probe — a value form with an `Option<sum>` FIELD (#220).
@@ -1792,53 +1760,38 @@ pub fn probe_each(n: i64, total: f64, sink: impl Fn(Probe) + Send + Sync + 'stat
 // Ledger — a value form reached through an `Option` (the CONDITIONAL hoist).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// Holds reports a binding reaches **optionally**, so [`Report`]'s derived
-// /// boundary is spliced in below an `Option` step rather than at a return of its
-// /// own. That makes its value form conditional: the accessor runs only where the
-// /// report is present, and every leaf under it is null otherwise.
-// ///
-// /// Both payload shapes are here because they need opposite treatment at the
-// /// value-form call — the borrowed one is passed through (and cloned by a
-// /// by-value accessor), the owned one is moved into it — and only one of the two
-// /// is exercised by any single accessor.
-// #[prebindgen]
-// pub type Ledger = handles::Ledger;
+#[prebindgen]
+pub type Ledger = handles::Ledger;
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Ledger`]; `n` selects which of the two slots are filled (bit 0 =
-// /// `filed`, bit 1 = `archived`), so a caller can drive every arm of the
-// /// conditional decomposition, both-present through both-absent.
-// #[prebindgen]
-// pub fn ledger_new(n: i64) -> Ledger {
-//     Ledger {
-//         filed: (n & 1 != 0).then(|| ledger_report(1)),
-//         archived: (n & 2 != 0).then_some(2),
-//     }
-// }
+/// Bit 0 selects a stored report, bit 1 a report built on demand.
+#[prebindgen]
+pub fn ledger_new(n: i64) -> Ledger {
+    Ledger {
+        filed: (n & 1 != 0).then(|| ledger_report(1)),
+        archived: (n & 2 != 0).then_some(2),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// fn ledger_report(seed: i64) -> Report {
-//     report_new(seed, 10.0 * seed as f64, seed % 2 == 0, format!("l{seed}"))
-// }
+fn ledger_report(seed: i64) -> Report {
+    stamped_report(seed, seed, format!("l{seed}"))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The filed report, **borrowed** (`Option<&Report>`) — the shape a `z_*`-style
-// /// accessor hands back, where a by-value value form has nothing to take and
-// /// clones first.
-// #[prebindgen]
-// pub fn ledger_filed(l: &Ledger) -> Option<&Report> {
-//     l.filed.as_ref()
-// }
+#[prebindgen]
+pub fn ledger_filed(l: &Ledger) -> Option<&Report> {
+    l.filed.as_ref()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The archived report, **owned** (`Option<Report>`) — the equally ordinary
-// /// shape whose payload is the caller's to move, so a by-value value form takes
-// /// it directly. Built on demand precisely because `Report` is not `Clone`.
-// #[prebindgen]
-// pub fn ledger_archived(l: &Ledger) -> Option<Report> {
-//     l.archived.map(ledger_report)
-// }
+#[prebindgen]
+pub fn ledger_archived(l: &Ledger) -> Option<Report> {
+    l.archived.map(ledger_report)
+}
+
+#[prebindgen]
+pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(ledger_new(i));
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A **transparent wrapper**, and its unwrapped control.
@@ -2092,17 +2045,6 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
 // }
 
 // Disabled: unsupported by the current binding subset
-// /// Deliver a [`Ledger`] to a callback, so both conditional decompositions cross
-// /// in ONE call — including the sum (`Report::outcome`) each one carries, whose
-// /// `match` belongs inside the arm that binds the report.
-// #[prebindgen]
-// pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(ledger_new(i));
-//     }
-// }
-
-// Disabled: unsupported by the current binding subset
 // #[cfg(test)]
 // mod tests {
 //     use super::*;
@@ -2350,7 +2292,7 @@ pub fn primitive_unit() {}
 // leave the report owned by the caller, before any source function executes.
 #[prebindgen]
 pub fn report_relabel(mut report: Report, label: &str) -> Report {
-    report.label = label.to_owned();
+    report.fields.label = label.to_owned();
     report
 }
 
@@ -2358,14 +2300,18 @@ pub fn report_relabel(mut report: Report, label: &str) -> Report {
 #[prebindgen]
 pub fn report_from_summary(summary: Summary, label: &str) -> Report {
     Report {
-        summary,
-        origin: stamp_new(1, 2),
-        label: label.to_owned(),
+        fields: ReportFields {
+            taken: None,
+            origin: stamp_new(1, 2),
+            outcome: lookup_of(summary.count, summary.total),
+            summary,
+            label: label.to_owned(),
+        },
     }
 }
 #[prebindgen]
 pub fn report_label(report: Report) -> String {
-    report.label
+    report.fields.label
 }
 
 // A value-only record for the replacement engine's data-class boundary coverage.

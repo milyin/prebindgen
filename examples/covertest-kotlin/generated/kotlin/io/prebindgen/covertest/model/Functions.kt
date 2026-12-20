@@ -36,6 +36,56 @@ requireNotNull(outputbulkList)
     } finally { returnCapture.release() }
 }
 
+public fun reportEach(n: Long, sink: io.prebindgen.covertest.model.ReportCallback, onError: io.prebindgen.covertest.JniErrorHandler<Unit> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Unit = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { n } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { object {
+    @Suppress("UNUSED_PARAMETER", "UNUSED_VARIABLE", "UNCHECKED_CAST", "UNNECESSARY_NOT_NULL_ASSERTION", "USELESS_CAST", "VARIABLE_WITH_REDUNDANT_INITIALIZER")
+    fun run(raw0: Long, raw1: Double, raw2: Int, raw3: Long, raw4: Long, raw5: Long, raw6: Long, raw7: Int, raw8: Long, raw9: String?, raw10: String?) {
+        var callbackCleanupFailure: Throwable? = null
+        var callbackOutput0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var callbackOutput0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        var callbackArgument0_0: Long = 0L
+        var callbackArgument0_1: Double = 0.0
+        var callbackArgument0_2: Long? = null
+        var callbackArgument0_3: Long? = null
+        var callbackArgument0_4: Long = 0L
+        var callbackArgument0_5: Long = 0L
+        lateinit var callbackArgument0_6: io.prebindgen.covertest.model.Lookup
+        lateinit var callbackArgument0_7: String
+        try {
+            if (raw2 == 1) {
+            }
+callbackOutput0_g0_g3_g0_enumValue = when (raw7 as Int) { 0 -> {  io.prebindgen.covertest.model.Lookup.Absent }
+1 -> {             callbackOutput0_g0_g3_g0_a1_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(raw8 as Long)
+ io.prebindgen.covertest.model.Lookup.Found(requireNotNull(callbackOutput0_g0_g3_g0_a1_g0_0)) }
+2 -> {  io.prebindgen.covertest.model.Lookup.Failed(raw9 as String) }
+ else -> error("invalid native enum tag") }
+            callbackArgument0_0 = raw0 as Long
+            callbackArgument0_1 = raw1 as Double
+            callbackArgument0_2 = if (raw2 == 1) raw3 as Long else null
+            callbackArgument0_3 = if (raw2 == 1) raw4 as Long else null
+            callbackArgument0_4 = raw5 as Long
+            callbackArgument0_5 = raw6 as Long
+            callbackArgument0_6 = requireNotNull(callbackOutput0_g0_g3_g0_enumValue)
+            callbackArgument0_7 = raw10 as String
+        } catch (failure: Throwable) {
+if (raw7 as Int == 1) {             try { val owner = callbackOutput0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(raw8 as Long) } catch (cleanup: Throwable) { if (callbackCleanupFailure == null) callbackCleanupFailure = cleanup else if (callbackCleanupFailure !== cleanup) callbackCleanupFailure!!.addSuppressed(cleanup) }
+ }
+            callbackCleanupFailure?.let { if (failure !== it) failure.addSuppressed(it) }
+            throw failure
+        }
+        sink.run(callbackArgument0_0, callbackArgument0_1, callbackArgument0_2, callbackArgument0_3, callbackArgument0_4, callbackArgument0_5, callbackArgument0_6, callbackArgument0_7)
+
+    }
+} } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_report_each_f2ccfcfe6a16e55d(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    return@run
+    } finally { returnCapture.release() }
+}
+
 public fun <R> probeNew(seq: Long, count: Long, total: Double, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Long, io.prebindgen.covertest.model.Lookup?) -> R): R = run {
     val returnCapture = io.prebindgen.covertest.Return_Long_Int_Long4_ErrorEmpty_5caa3ab8ab4e85ad.acquire()
     try {
@@ -103,6 +153,152 @@ if (raw1 as Int == 1) {             try { val owner = callbackOutput0_g0_g1_g0_a
 
     }
 } } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_probe_each_56eb6bdb1469c8de(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    return@run
+    } finally { returnCapture.release() }
+}
+
+public fun <R> ledgerNew(n: Long, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Boolean, Long?, Double?, Long?, Long?, Long?, Long?, io.prebindgen.covertest.model.Lookup?, String?, Boolean, Long?, Double?, Long?, Long?, Long?, Long?, io.prebindgen.covertest.model.Lookup?, String?) -> R): R = run {
+    val returnCapture = io.prebindgen.covertest.Return_Long_Double_Int22_ErrorEmpty_fde8d74757652f53.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { n } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_ledger_new_810328d3ffcb4342(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) { if (returnCapture.discardSuccess) { val failure = IllegalArgumentException(returnCapture.message);         var outputg0_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var outputg0_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        var outputg1_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var outputg1_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+             if (returnCapture.s2 != -1) {
+if (returnCapture.s7 == 1) {             try { val owner = outputg0_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s8) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+            }
+            if (returnCapture.s13 != -1) {
+if (returnCapture.s18 == 1) {             try { val owner = outputg1_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s19) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+            }
+ }
+        return@run onError.run(returnCapture.message) }
+
+            var outputg0_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var outputg0_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        var outputg1_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var outputg1_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        try {
+            if (returnCapture.s2 != -1) {
+            if (returnCapture.s2 == 1) {
+            }
+outputg0_g0_g0_g3_g0_enumValue = when (returnCapture.s7) { 0 -> {  io.prebindgen.covertest.model.Lookup.Absent }
+1 -> {             outputg0_g0_g0_g3_g0_a1_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(returnCapture.s8)
+ io.prebindgen.covertest.model.Lookup.Found(requireNotNull(outputg0_g0_g0_g3_g0_a1_g0_0)) }
+2 -> {  io.prebindgen.covertest.model.Lookup.Failed(returnCapture.s9 as String) }
+ else -> error("invalid native enum tag") }
+            }
+            if (returnCapture.s13 != -1) {
+            if (returnCapture.s13 == 1) {
+            }
+outputg1_g0_g0_g3_g0_enumValue = when (returnCapture.s18) { 0 -> {  io.prebindgen.covertest.model.Lookup.Absent }
+1 -> {             outputg1_g0_g0_g3_g0_a1_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(returnCapture.s19)
+ io.prebindgen.covertest.model.Lookup.Found(requireNotNull(outputg1_g0_g0_g3_g0_a1_g0_0)) }
+2 -> {  io.prebindgen.covertest.model.Lookup.Failed(returnCapture.s20 as String) }
+ else -> error("invalid native enum tag") }
+            }
+            build(returnCapture.s2 != -1, if (returnCapture.s2 != -1) returnCapture.s0 else null, if (returnCapture.s2 != -1) returnCapture.s1 else null, if (returnCapture.s2 != -1) if (returnCapture.s2 == 1) returnCapture.s3 else null else null, if (returnCapture.s2 != -1) if (returnCapture.s2 == 1) returnCapture.s4 else null else null, if (returnCapture.s2 != -1) returnCapture.s5 else null, if (returnCapture.s2 != -1) returnCapture.s6 else null, if (returnCapture.s2 != -1) requireNotNull(outputg0_g0_g0_g3_g0_enumValue) else null, if (returnCapture.s2 != -1) returnCapture.s10 as String else null, returnCapture.s13 != -1, if (returnCapture.s13 != -1) returnCapture.s11 else null, if (returnCapture.s13 != -1) returnCapture.s12 else null, if (returnCapture.s13 != -1) if (returnCapture.s13 == 1) returnCapture.s14 else null else null, if (returnCapture.s13 != -1) if (returnCapture.s13 == 1) returnCapture.s15 else null else null, if (returnCapture.s13 != -1) returnCapture.s16 else null, if (returnCapture.s13 != -1) returnCapture.s17 else null, if (returnCapture.s13 != -1) requireNotNull(outputg1_g0_g0_g3_g0_enumValue) else null, if (returnCapture.s13 != -1) returnCapture.s21 as String else null)
+        } catch (failure: Throwable) {
+            if (returnCapture.s2 != -1) {
+if (returnCapture.s7 == 1) {             try { val owner = outputg0_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s8) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+            }
+            if (returnCapture.s13 != -1) {
+if (returnCapture.s18 == 1) {             try { val owner = outputg1_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(returnCapture.s19) } catch (cleanup: Throwable) { if (failure !== cleanup) failure.addSuppressed(cleanup) }
+ }
+            }
+            throw failure
+        }
+    } finally { returnCapture.release() }
+}
+
+public fun ledgerEach(n: Long, sink: io.prebindgen.covertest.LedgerCallback, onError: io.prebindgen.covertest.JniErrorHandler<Unit> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Unit = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { n } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { object {
+    @Suppress("UNUSED_PARAMETER", "UNUSED_VARIABLE", "UNCHECKED_CAST", "UNNECESSARY_NOT_NULL_ASSERTION", "USELESS_CAST", "VARIABLE_WITH_REDUNDANT_INITIALIZER")
+    fun run(raw0: Long, raw1: Double, raw2: Int, raw3: Long, raw4: Long, raw5: Long, raw6: Long, raw7: Int, raw8: Long, raw9: String?, raw10: String?, raw11: Long, raw12: Double, raw13: Int, raw14: Long, raw15: Long, raw16: Long, raw17: Long, raw18: Int, raw19: Long, raw20: String?, raw21: String?) {
+        var callbackCleanupFailure: Throwable? = null
+        var callbackOutput0_g0_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var callbackOutput0_g0_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        var callbackOutput0_g1_g0_g0_g3_g0_a1_g0_0: io.prebindgen.covertest.analytics.SummaryValue? = null
+var callbackOutput0_g1_g0_g0_g3_g0_enumValue: io.prebindgen.covertest.model.Lookup? = null
+        var callbackArgument0_0: Boolean = false
+        var callbackArgument0_1: Long? = null
+        var callbackArgument0_2: Double? = null
+        var callbackArgument0_3: Long? = null
+        var callbackArgument0_4: Long? = null
+        var callbackArgument0_5: Long? = null
+        var callbackArgument0_6: Long? = null
+        var callbackArgument0_7: io.prebindgen.covertest.model.Lookup? = null
+        var callbackArgument0_8: String? = null
+        var callbackArgument0_9: Boolean = false
+        var callbackArgument0_10: Long? = null
+        var callbackArgument0_11: Double? = null
+        var callbackArgument0_12: Long? = null
+        var callbackArgument0_13: Long? = null
+        var callbackArgument0_14: Long? = null
+        var callbackArgument0_15: Long? = null
+        var callbackArgument0_16: io.prebindgen.covertest.model.Lookup? = null
+        var callbackArgument0_17: String? = null
+        try {
+            if (raw2 != -1) {
+            if (raw2 == 1) {
+            }
+callbackOutput0_g0_g0_g0_g3_g0_enumValue = when (raw7 as Int) { 0 -> {  io.prebindgen.covertest.model.Lookup.Absent }
+1 -> {             callbackOutput0_g0_g0_g0_g3_g0_a1_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(raw8 as Long)
+ io.prebindgen.covertest.model.Lookup.Found(requireNotNull(callbackOutput0_g0_g0_g0_g3_g0_a1_g0_0)) }
+2 -> {  io.prebindgen.covertest.model.Lookup.Failed(raw9 as String) }
+ else -> error("invalid native enum tag") }
+            }
+            if (raw13 != -1) {
+            if (raw13 == 1) {
+            }
+callbackOutput0_g1_g0_g0_g3_g0_enumValue = when (raw18 as Int) { 0 -> {  io.prebindgen.covertest.model.Lookup.Absent }
+1 -> {             callbackOutput0_g1_g0_g0_g3_g0_a1_g0_0 = io.prebindgen.covertest.analytics.SummaryValue(raw19 as Long)
+ io.prebindgen.covertest.model.Lookup.Found(requireNotNull(callbackOutput0_g1_g0_g0_g3_g0_a1_g0_0)) }
+2 -> {  io.prebindgen.covertest.model.Lookup.Failed(raw20 as String) }
+ else -> error("invalid native enum tag") }
+            }
+            callbackArgument0_0 = raw2 != -1
+            callbackArgument0_1 = if (raw2 != -1) raw0 as Long else null
+            callbackArgument0_2 = if (raw2 != -1) raw1 as Double else null
+            callbackArgument0_3 = if (raw2 != -1) if (raw2 == 1) raw3 as Long else null else null
+            callbackArgument0_4 = if (raw2 != -1) if (raw2 == 1) raw4 as Long else null else null
+            callbackArgument0_5 = if (raw2 != -1) raw5 as Long else null
+            callbackArgument0_6 = if (raw2 != -1) raw6 as Long else null
+            callbackArgument0_7 = if (raw2 != -1) requireNotNull(callbackOutput0_g0_g0_g0_g3_g0_enumValue) else null
+            callbackArgument0_8 = if (raw2 != -1) raw10 as String else null
+            callbackArgument0_9 = raw13 != -1
+            callbackArgument0_10 = if (raw13 != -1) raw11 as Long else null
+            callbackArgument0_11 = if (raw13 != -1) raw12 as Double else null
+            callbackArgument0_12 = if (raw13 != -1) if (raw13 == 1) raw14 as Long else null else null
+            callbackArgument0_13 = if (raw13 != -1) if (raw13 == 1) raw15 as Long else null else null
+            callbackArgument0_14 = if (raw13 != -1) raw16 as Long else null
+            callbackArgument0_15 = if (raw13 != -1) raw17 as Long else null
+            callbackArgument0_16 = if (raw13 != -1) requireNotNull(callbackOutput0_g1_g0_g0_g3_g0_enumValue) else null
+            callbackArgument0_17 = if (raw13 != -1) raw21 as String else null
+        } catch (failure: Throwable) {
+            if (raw2 != -1) {
+if (raw7 as Int == 1) {             try { val owner = callbackOutput0_g0_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(raw8 as Long) } catch (cleanup: Throwable) { if (callbackCleanupFailure == null) callbackCleanupFailure = cleanup else if (callbackCleanupFailure !== cleanup) callbackCleanupFailure!!.addSuppressed(cleanup) }
+ }
+            }
+            if (raw13 != -1) {
+if (raw18 as Int == 1) {             try { val owner = callbackOutput0_g1_g0_g0_g3_g0_a1_g0_0; if (owner != null) owner.close() else io.prebindgen.covertest.JNINative.drop_Summary_caa4a50522c6b815(raw19 as Long) } catch (cleanup: Throwable) { if (callbackCleanupFailure == null) callbackCleanupFailure = cleanup else if (callbackCleanupFailure !== cleanup) callbackCleanupFailure!!.addSuppressed(cleanup) }
+ }
+            }
+            callbackCleanupFailure?.let { if (failure !== it) failure.addSuppressed(it) }
+            throw failure
+        }
+        sink.run(callbackArgument0_0, callbackArgument0_1, callbackArgument0_2, callbackArgument0_3, callbackArgument0_4, callbackArgument0_5, callbackArgument0_6, callbackArgument0_7, callbackArgument0_8, callbackArgument0_9, callbackArgument0_10, callbackArgument0_11, callbackArgument0_12, callbackArgument0_13, callbackArgument0_14, callbackArgument0_15, callbackArgument0_16, callbackArgument0_17)
+
+    }
+} } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_ledger_each_3fd9f7522f287bfb(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 

@@ -175,6 +175,12 @@ mod members;
 mod output_contracts;
 
 fn main() {
+    // These builders return a compact projection alongside the Report owner.
+    let report_with_handle = || {
+        expand_return!(Report)
+            .fields(fields!(report_to_struct).field("origin", expand_return!(Stamp).field_self()))
+            .field_self()
+    };
     let getter_views = || {
         expand_return!(GetterOwner)
             .field(fun!(getter_owner_child))
@@ -1620,9 +1626,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Verdict))
 */
-                // Report now projects the reduced value form through a borrowing
-                // getter, then delivers its owned handle. The original consuming
-                // expansion remains commented below.
                 .class(ptr_class!(Report))
                 .class(ptr_class!(ReportStruct))
                 // #142: two bounded-`convert!` leaves — one with a niche of its
@@ -1807,16 +1810,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 .field(fun!(summary_total)),
         )
 
-        // `Report` default output DERIVED from its value form (#213): the
-        // leaves come from `ReportStruct`'s fields, so the list cannot drift
-        // from the struct the way a restated one does. Each field still crosses
-        // by ITS OWN type's boundary — `summary` splices `Summary`'s decl above
-        // into `(count, total)` rather than becoming a handle, `origin` inlines
-        // its `Stamp` fields, `taken` stays one `Stamp?` leaf, and `outcome`
-        // decomposes into a selector plus one group per alternative.
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(Report).fields_into(fields!(report_into_struct)))
-*/
+        // report_each and ledger_archived own their reports. Move all fields,
+        // keeping Summary's count/total and Stamp's secs/nanos projections.
+        .expand(expand_return!(Report).fields_into(fields!(report_into_fields)))
         // #142: `Span`'s value form is two bounded leaves; `SpanHolder` reaches
         // it through an `Option`, so both become nullable. `delay` keeps its own
         // niche sentinel, `required` takes none — a sentinel is the leaf's own
@@ -1830,20 +1826,15 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // Both probe_new and the probe_each sink own their Probe. Consume it
         // so Lookup::Found moves its Summary into Kotlin without a clone.
         .expand(expand_return!(Probe).fields_into(fields!(probe_to_struct)))
-        // `Ledger` reaches that same derived boundary through an `Option`, so
-        // `Report`'s value form is hoisted CONDITIONALLY — built in the `Some`
-        // arm, its leaves (the sum among them) sharing one `match`, null in the
-        // absent arm. The two accessors differ in what the arm binds: `filed`
-        // hands over a borrow, `archived` an owned report the by-value form
-        // takes directly — `Report` is not `Clone`, so cloning it here would not
-        // compile.
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(
+        // ledger_filed lends its Report. Borrow the fields and copy only the
+        // live Lookup payload that needs an independent owner in Kotlin.
+        .expand(
             expand_return!(Ledger)
-                .field(fun!(ledger_filed))
+                .field(fun!(ledger_filed).expand_return(expand_return!(Report).fields(
+                    fields!(report_fields).field("outcome", expand_return!(Lookup).field_self_cloned()),
+                )))
                 .field(fun!(ledger_archived)),
         )
-*/
         // ── Base-package handle type: `Storage` + scalar members ────────────
         // Back in the base package so the typed handle classes live alongside
         // `Payload`.
@@ -2017,22 +2008,11 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(dossier_new))
 */
-                // #213: the output boundary DERIVED from the type's value form
-                // rather than restated. `report_each` delivers the decomposed
-                // `Report` in one crossing; the leaf list comes from
-                // `ReportStruct`'s fields, so it cannot drift from it.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(report_each))
-*/
+                .fun(fun!(report_each))
                 .fun(fun!(probe_new))
                 .fun(fun!(probe_each))
-                // The same derived boundary reached through an `Option` — a
-                // CONDITIONAL hoist. `ledger_each` delivers both at once, so one
-                // crossing covers the borrowed payload, the owned one, and the
-                // sum each report carries.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(ledger_each))
-*/
+                .fun(fun!(ledger_new))
+                .fun(fun!(ledger_each))
                 // #142: the holder whose span is optional.
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(span_holder_new))
@@ -2092,9 +2072,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // is an `E0308` that only compiling this crate catches.
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_latest))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(ledger_new))
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(archive_set_reading))
@@ -2336,11 +2313,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         .expand_return(expand_return!(Vec<u8>).field_self()),
                 ),
         )
-        // Report projects its supported Summary, Stamp and label fields.
-        // Project those fields before handing ownership of the Report to Kotlin.
-        .expand(expand_return!(Report).fields(fields!(report_to_struct).field("origin", expand_return!(Stamp).field_self())).field_self())
         .expand(expand_param!(Report).variant_self().variant(fun!(report_new)))
-        .package(package!().fun(fun!(report_new)).fun(fun!(report_into_struct)))
+        .package(package!().fun(fun!(report_new).expand_return(report_with_handle())).fun(fun!(report_into_struct)))
         .expand(expand_return!(Stamp).field(fun!(stamp_secs)).field(fun!(stamp_nanos)))
         .expand(expand_return!(Payload).fields(fields!(payload_to_struct)))
         .expand(expand_param!(Payload).variant(fun!(payload_new)))
@@ -2367,7 +2341,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         )
         .package(package!()
             .fun(fun!(report_label).expand_param("report", expand_param!(Report).variant(fun!(report_from_summary))))
-            .fun(fun!(report_relabel).expand_param("report", expand_param!(Report).variant_self()))
+            .fun(fun!(report_relabel).expand_return(report_with_handle()).expand_param("report", expand_param!(Report).variant_self()))
             .fun(fun!(storage_len)).fun(fun!(storage_contains)).fun(fun!(storage_total_len)).fun(fun!(storage_accumulate_lengths))
             .fun(fun!(storage_put_by_take))
             // The owned Summary variants do not apply to &Summary. A separate

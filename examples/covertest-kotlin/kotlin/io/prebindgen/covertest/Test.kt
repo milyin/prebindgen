@@ -65,6 +65,7 @@ fun main(args: Array<String>) {
     checkEnums()
     checkPayloadEnums()
     checkProbe()
+    checkReports()
     for (text in listOf("", "ordinary", "héllo 世界", "embedded\u0000nul")) {
         check(stringNew(text) == text)
         // Explicit reconstruction borrows the decoded Rust String temporary.

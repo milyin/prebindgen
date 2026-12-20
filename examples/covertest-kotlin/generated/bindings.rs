@@ -117087,6 +117087,273 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1stamp
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1report_1each_1f2ccfcfe6a16e55d<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i64,
+    p1_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_callback_retained = ::prebindgen_jni_runtime::Callback::new_named(
+                &mut jni_environment,
+                &p1_callback,
+                "(JDIJJJJIJLjava/lang/String;Ljava/lang/String;)V",
+                "io.prebindgen.covertest.model.ReportCallback",
+            )?;
+            #[allow(unused_mut, clippy::collapsible_if)]
+            let p1_callback_value = move |callback_source_0: perftest_flat::Report| {
+                p1_callback_retained
+                    .with_env(
+                        27i32,
+                        |callback_environment| {
+                            let mut callback_environment = callback_environment;
+                            let callback_value_0 = callback_source_0;
+                            {
+                                let callback_arg_0_w0 = perftest_flat::report_into_fields(
+                                    callback_value_0,
+                                );
+                                let callback_arg_0_w1 = callback_arg_0_w0;
+                                let callback_arg_0_w2 = perftest_flat::summary_count(
+                                    &callback_arg_0_w1.summary,
+                                );
+                                let callback_arg_0_w3 = callback_arg_0_w2;
+                                let callback_arg_0_w4 = perftest_flat::summary_total(
+                                    &callback_arg_0_w1.summary,
+                                );
+                                let callback_arg_0_w5 = callback_arg_0_w4;
+                                let (
+                                    callback_arg_0_w6,
+                                    (callback_arg_0_w6_value0, callback_arg_0_w6_value1),
+                                    callback_arg_0_w6_commit,
+                                ) = if let Some(callback_arg_0_w7) = callback_arg_0_w1.taken
+                                {
+                                    let callback_arg_0_w8 = perftest_flat::stamp_secs(
+                                        &callback_arg_0_w7,
+                                    );
+                                    let callback_arg_0_w9 = callback_arg_0_w8;
+                                    let callback_arg_0_w10 = perftest_flat::stamp_nanos(
+                                        &callback_arg_0_w7,
+                                    );
+                                    let callback_arg_0_w11 = callback_arg_0_w10;
+                                    let callback_arg_0_w6_values = (
+                                        callback_arg_0_w9,
+                                        callback_arg_0_w11,
+                                    );
+                                    (1i32, callback_arg_0_w6_values, Some(move || {}))
+                                } else {
+                                    (0i32, (0, 0), None)
+                                };
+                                let callback_arg_0_w12 = perftest_flat::stamp_secs(
+                                    &callback_arg_0_w1.origin,
+                                );
+                                let callback_arg_0_w13 = callback_arg_0_w12;
+                                let callback_arg_0_w14 = perftest_flat::stamp_nanos(
+                                    &callback_arg_0_w1.origin,
+                                );
+                                let callback_arg_0_w15 = callback_arg_0_w14;
+                                #[allow(non_camel_case_types)]
+                                enum __PbEnumCommit_callback_arg_0_w17<F0, F1, F2> {
+                                    A0(F0),
+                                    A1(F1),
+                                    A2(F2),
+                                }
+                                let (
+                                    callback_arg_0_w17_tag,
+                                    (
+                                        __callback_arg_0_w17_a1_value0,
+                                        __callback_arg_0_w17_a2_value0,
+                                    ),
+                                    __callback_arg_0_w17_commit,
+                                ) = match callback_arg_0_w1.outcome {
+                                    perftest_flat::Lookup::Absent => {
+                                        let values = (
+                                            std::ptr::null_mut(),
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                        );
+                                        (
+                                            0i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w17::A0(move || {}),
+                                        )
+                                    }
+                                    perftest_flat::Lookup::Found(
+                                        __callback_arg_0_w17_a1_b0,
+                                    ) => {
+                                        let mut callback_arg_0_w17_a1_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                            value: __callback_arg_0_w17_a1_b0,
+                                        });
+                                        let values = (
+                                            (&mut *callback_arg_0_w17_a1_f0)
+                                                as *mut ::prebindgen_jni_runtime::Allocation<
+                                                    perftest_flat::Summary,
+                                                >,
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                        );
+                                        (
+                                            1i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w17::A1(move || {
+                                                let _ = Box::into_raw(callback_arg_0_w17_a1_f0)
+                                                    .expose_provenance();
+                                            }),
+                                        )
+                                    }
+                                    perftest_flat::Lookup::Failed(
+                                        __callback_arg_0_w17_a2_b0,
+                                    ) => {
+                                        let callback_arg_0_w17_a2_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                            '_,
+                                        > = {
+                                            let callback_arg_0_w17_a2_f0 = __callback_arg_0_w17_a2_b0;
+                                            ::prebindgen_jni_runtime::text_object(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<
+                                                    str,
+                                                >::as_ref(&callback_arg_0_w17_a2_f0),
+                                            )?
+                                        };
+                                        let values = (
+                                            std::ptr::null_mut(),
+                                            callback_arg_0_w17_a2_f0,
+                                        );
+                                        (
+                                            2i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w17::A2(move || {}),
+                                        )
+                                    }
+                                };
+                                let callback_arg_0_w18: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                    '_,
+                                > = {
+                                    let callback_arg_0_w18 = callback_arg_0_w1.label;
+                                    ::prebindgen_jni_runtime::text_object(
+                                        &mut callback_environment,
+                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w18),
+                                    )?
+                                };
+                                let callback_java_0_9 = __callback_arg_0_w17_a2_value0;
+                                let callback_java_0_10 = callback_arg_0_w18;
+                                let arguments = [
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w3,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        d: callback_arg_0_w5,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w6,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w6_value0,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w6_value1,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w13,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w15,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w17_tag,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: (__callback_arg_0_w17_a1_value0) as i64,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_9.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_10.as_raw(),
+                                    },
+                                ];
+                                {
+                                    if let Some(callback_arg_0_w6_action) = callback_arg_0_w6_commit {
+                                        callback_arg_0_w6_action();
+                                    }
+                                    match __callback_arg_0_w17_commit {
+                                        __PbEnumCommit_callback_arg_0_w17::A0(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w17::A1(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w17::A2(action) => action(),
+                                    }
+                                }
+                                unsafe {
+                                    p1_callback_retained
+                                        .invoke(callback_environment, &arguments)
+                                }
+                            }
+                        },
+                    );
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let source_value = perftest_flat::report_each(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1probe_1new_17f165e0cf77b62e7<
     'local,
 >(
@@ -117456,6 +117723,1013 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1probe
                 __prebindgen_argument_0,
                 __prebindgen_argument_1,
                 __prebindgen_argument_2,
+            );
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledger_1new_1810328d3ffcb4342<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::ledger_new(__prebindgen_argument_0);
+            let ret_w0 = perftest_flat::ledger_filed(&source_value);
+            let (
+                _,
+                (
+                    ret_w1_value0,
+                    ret_w1_value1,
+                    ret_w1_value2,
+                    ret_w1_value3,
+                    ret_w1_value4,
+                    ret_w1_value5,
+                    ret_w1_value6,
+                    ret_w1_value7,
+                    ret_w1_value8,
+                    ret_w1_value9,
+                    ret_w1_value10,
+                ),
+                ret_w1_commit,
+            ) = if let Some(ret_w2) = ret_w0 {
+                let ret_w3 = perftest_flat::report_fields(ret_w2);
+                let ret_w4 = &(ret_w3);
+                let ret_w5 = perftest_flat::summary_count(&ret_w4.summary);
+                let ret_w6 = ret_w5;
+                let ret_w7 = perftest_flat::summary_total(&ret_w4.summary);
+                let ret_w8 = ret_w7;
+                let (ret_w9, (ret_w9_value0, ret_w9_value1), ret_w9_commit) = if let Some(
+                    ret_w10,
+                ) = (&ret_w4.taken).as_ref()
+                {
+                    let ret_w11 = perftest_flat::stamp_secs(ret_w10);
+                    let ret_w12 = ret_w11;
+                    let ret_w13 = perftest_flat::stamp_nanos(ret_w10);
+                    let ret_w14 = ret_w13;
+                    let ret_w9_values = (ret_w12, ret_w14);
+                    (1i32, ret_w9_values, Some(move || {}))
+                } else {
+                    (0i32, (0, 0), None)
+                };
+                let ret_w15 = perftest_flat::stamp_secs(&ret_w4.origin);
+                let ret_w16 = ret_w15;
+                let ret_w17 = perftest_flat::stamp_nanos(&ret_w4.origin);
+                let ret_w18 = ret_w17;
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w20<F0, F1, F2> {
+                    A0(F0),
+                    A1(F1),
+                    A2(F2),
+                }
+                let (
+                    ret_w20_tag,
+                    (__ret_w20_a1_value0, __ret_w20_a2_value0),
+                    __ret_w20_commit,
+                ) = match &ret_w4.outcome {
+                    perftest_flat::Lookup::Absent => {
+                        let values = (
+                            std::ptr::null_mut(),
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        );
+                        (0i32, values, __PbEnumCommit_ret_w20::A0(move || {}))
+                    }
+                    perftest_flat::Lookup::Found(__ret_w20_a1_b0) => {
+                        let mut ret_w20_a1_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                            value: ::core::clone::Clone::clone(__ret_w20_a1_b0),
+                        });
+                        let values = (
+                            (&mut *ret_w20_a1_f0)
+                                as *mut ::prebindgen_jni_runtime::Allocation<
+                                    perftest_flat::Summary,
+                                >,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        );
+                        (
+                            1i32,
+                            values,
+                            __PbEnumCommit_ret_w20::A1(move || {
+                                let _ = Box::into_raw(ret_w20_a1_f0).expose_provenance();
+                            }),
+                        )
+                    }
+                    perftest_flat::Lookup::Failed(__ret_w20_a2_b0) => {
+                        let ret_w20_a2_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                            '_,
+                        > = {
+                            let ret_w20_a2_f0 = __ret_w20_a2_b0;
+                            ::prebindgen_jni_runtime::text_object(
+                                &mut jni_environment,
+                                ::core::convert::AsRef::<str>::as_ref(&ret_w20_a2_f0),
+                            )?
+                        };
+                        let values = (std::ptr::null_mut(), ret_w20_a2_f0);
+                        (2i32, values, __PbEnumCommit_ret_w20::A2(move || {}))
+                    }
+                };
+                let ret_w21: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w21 = &ret_w4.label;
+                    ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<str>::as_ref(&ret_w21),
+                    )?
+                };
+                let ret_w1_values = (
+                    ret_w6,
+                    ret_w8,
+                    ret_w9,
+                    ret_w9_value0,
+                    ret_w9_value1,
+                    ret_w16,
+                    ret_w18,
+                    ret_w20_tag,
+                    __ret_w20_a1_value0,
+                    __ret_w20_a2_value0,
+                    ret_w21,
+                );
+                (
+                    1i32,
+                    ret_w1_values,
+                    Some(move || {
+                        if let Some(ret_w9_action) = ret_w9_commit {
+                            ret_w9_action();
+                        }
+                        match __ret_w20_commit {
+                            __PbEnumCommit_ret_w20::A0(action) => action(),
+                            __PbEnumCommit_ret_w20::A1(action) => action(),
+                            __PbEnumCommit_ret_w20::A2(action) => action(),
+                        }
+                    }),
+                )
+            } else {
+                (
+                    0i32,
+                    (
+                        0,
+                        0.0,
+                        -1,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        std::ptr::null_mut(),
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                    ),
+                    None,
+                )
+            };
+            let ret_w22 = perftest_flat::ledger_archived(&source_value);
+            let (
+                _,
+                (
+                    ret_w23_value0,
+                    ret_w23_value1,
+                    ret_w23_value2,
+                    ret_w23_value3,
+                    ret_w23_value4,
+                    ret_w23_value5,
+                    ret_w23_value6,
+                    ret_w23_value7,
+                    ret_w23_value8,
+                    ret_w23_value9,
+                    ret_w23_value10,
+                ),
+                ret_w23_commit,
+            ) = if let Some(ret_w24) = ret_w22 {
+                let ret_w25 = perftest_flat::report_into_fields(ret_w24);
+                let ret_w26 = ret_w25;
+                let ret_w27 = perftest_flat::summary_count(&ret_w26.summary);
+                let ret_w28 = ret_w27;
+                let ret_w29 = perftest_flat::summary_total(&ret_w26.summary);
+                let ret_w30 = ret_w29;
+                let (ret_w31, (ret_w31_value0, ret_w31_value1), ret_w31_commit) = if let Some(
+                    ret_w32,
+                ) = ret_w26.taken
+                {
+                    let ret_w33 = perftest_flat::stamp_secs(&ret_w32);
+                    let ret_w34 = ret_w33;
+                    let ret_w35 = perftest_flat::stamp_nanos(&ret_w32);
+                    let ret_w36 = ret_w35;
+                    let ret_w31_values = (ret_w34, ret_w36);
+                    (1i32, ret_w31_values, Some(move || {}))
+                } else {
+                    (0i32, (0, 0), None)
+                };
+                let ret_w37 = perftest_flat::stamp_secs(&ret_w26.origin);
+                let ret_w38 = ret_w37;
+                let ret_w39 = perftest_flat::stamp_nanos(&ret_w26.origin);
+                let ret_w40 = ret_w39;
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w42<F0, F1, F2> {
+                    A0(F0),
+                    A1(F1),
+                    A2(F2),
+                }
+                let (
+                    ret_w42_tag,
+                    (__ret_w42_a1_value0, __ret_w42_a2_value0),
+                    __ret_w42_commit,
+                ) = match ret_w26.outcome {
+                    perftest_flat::Lookup::Absent => {
+                        let values = (
+                            std::ptr::null_mut(),
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        );
+                        (0i32, values, __PbEnumCommit_ret_w42::A0(move || {}))
+                    }
+                    perftest_flat::Lookup::Found(__ret_w42_a1_b0) => {
+                        let mut ret_w42_a1_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                            value: __ret_w42_a1_b0,
+                        });
+                        let values = (
+                            (&mut *ret_w42_a1_f0)
+                                as *mut ::prebindgen_jni_runtime::Allocation<
+                                    perftest_flat::Summary,
+                                >,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        );
+                        (
+                            1i32,
+                            values,
+                            __PbEnumCommit_ret_w42::A1(move || {
+                                let _ = Box::into_raw(ret_w42_a1_f0).expose_provenance();
+                            }),
+                        )
+                    }
+                    perftest_flat::Lookup::Failed(__ret_w42_a2_b0) => {
+                        let ret_w42_a2_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                            '_,
+                        > = {
+                            let ret_w42_a2_f0 = __ret_w42_a2_b0;
+                            ::prebindgen_jni_runtime::text_object(
+                                &mut jni_environment,
+                                ::core::convert::AsRef::<str>::as_ref(&ret_w42_a2_f0),
+                            )?
+                        };
+                        let values = (std::ptr::null_mut(), ret_w42_a2_f0);
+                        (2i32, values, __PbEnumCommit_ret_w42::A2(move || {}))
+                    }
+                };
+                let ret_w43: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                    let ret_w43 = ret_w26.label;
+                    ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        ::core::convert::AsRef::<str>::as_ref(&ret_w43),
+                    )?
+                };
+                let ret_w23_values = (
+                    ret_w28,
+                    ret_w30,
+                    ret_w31,
+                    ret_w31_value0,
+                    ret_w31_value1,
+                    ret_w38,
+                    ret_w40,
+                    ret_w42_tag,
+                    __ret_w42_a1_value0,
+                    __ret_w42_a2_value0,
+                    ret_w43,
+                );
+                (
+                    1i32,
+                    ret_w23_values,
+                    Some(move || {
+                        if let Some(ret_w31_action) = ret_w31_commit {
+                            ret_w31_action();
+                        }
+                        match __ret_w42_commit {
+                            __PbEnumCommit_ret_w42::A0(action) => action(),
+                            __PbEnumCommit_ret_w42::A1(action) => action(),
+                            __PbEnumCommit_ret_w42::A2(action) => action(),
+                        }
+                    }),
+                )
+            } else {
+                (
+                    0i32,
+                    (
+                        0,
+                        0.0,
+                        -1,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        std::ptr::null_mut(),
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                    ),
+                    None,
+                )
+            };
+            let __pb_return_argument_9 = ret_w1_value9;
+            let __pb_return_argument_10 = ret_w1_value10;
+            let __pb_return_argument_20 = ret_w23_value9;
+            let __pb_return_argument_21 = ret_w23_value10;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(JDIJJJJIJLjava/lang/String;Ljava/lang/String;JDIJJJJIJLjava/lang/String;Ljava/lang/String;)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w1_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w1_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w1_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w1_value3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w1_value4,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w1_value5,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w1_value6,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w1_value7,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: (ret_w1_value8) as i64,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_9.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_10.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w23_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w23_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w23_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w23_value3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w23_value4,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w23_value5,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w23_value6,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w23_value7,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: (ret_w23_value8) as i64,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_20.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_21.as_raw(),
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w1_action) = ret_w1_commit {
+                    ret_w1_action();
+                }
+                if let Some(ret_w23_action) = ret_w23_commit {
+                    ret_w23_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none()
+                && matches!(jni_environment.exception_check(), Ok(false))
+            {
+                let reported = ::prebindgen_runtime::boundary(|| {
+                    let message = ::prebindgen_jni_runtime::text_object(
+                        &mut jni_environment,
+                        &e,
+                    )?;
+                    unsafe {
+                        ::prebindgen_jni_runtime::invoke_error_callback(
+                            &mut jni_environment,
+                            &__pb_return,
+                            "bindingError",
+                            "(Ljava/lang/String;Z)V",
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: message.as_raw(),
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: u8::from(success_transferred),
+                                },
+                            ],
+                        )
+                    }
+                });
+                if let Err(message) = reported {
+                    ::prebindgen_jni_runtime::fail(&mut jni_environment, &message);
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledger_1each_13fd9f7522f287bfb<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i64,
+    p1_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_callback_retained = ::prebindgen_jni_runtime::Callback::new_named(
+                &mut jni_environment,
+                &p1_callback,
+                "(JDIJJJJIJLjava/lang/String;Ljava/lang/String;JDIJJJJIJLjava/lang/String;Ljava/lang/String;)V",
+                "io.prebindgen.covertest.LedgerCallback",
+            )?;
+            #[allow(unused_mut, clippy::collapsible_if)]
+            let p1_callback_value = move |callback_source_0: perftest_flat::Ledger| {
+                p1_callback_retained
+                    .with_env(
+                        38i32,
+                        |callback_environment| {
+                            let mut callback_environment = callback_environment;
+                            let callback_value_0 = callback_source_0;
+                            {
+                                let callback_arg_0_w0 = perftest_flat::ledger_filed(
+                                    &callback_value_0,
+                                );
+                                let (
+                                    _,
+                                    (
+                                        callback_arg_0_w1_value0,
+                                        callback_arg_0_w1_value1,
+                                        callback_arg_0_w1_value2,
+                                        callback_arg_0_w1_value3,
+                                        callback_arg_0_w1_value4,
+                                        callback_arg_0_w1_value5,
+                                        callback_arg_0_w1_value6,
+                                        callback_arg_0_w1_value7,
+                                        callback_arg_0_w1_value8,
+                                        callback_arg_0_w1_value9,
+                                        callback_arg_0_w1_value10,
+                                    ),
+                                    callback_arg_0_w1_commit,
+                                ) = if let Some(callback_arg_0_w2) = callback_arg_0_w0 {
+                                    let callback_arg_0_w3 = perftest_flat::report_fields(
+                                        callback_arg_0_w2,
+                                    );
+                                    let callback_arg_0_w4 = &(callback_arg_0_w3);
+                                    let callback_arg_0_w5 = perftest_flat::summary_count(
+                                        &callback_arg_0_w4.summary,
+                                    );
+                                    let callback_arg_0_w6 = callback_arg_0_w5;
+                                    let callback_arg_0_w7 = perftest_flat::summary_total(
+                                        &callback_arg_0_w4.summary,
+                                    );
+                                    let callback_arg_0_w8 = callback_arg_0_w7;
+                                    let (
+                                        callback_arg_0_w9,
+                                        (callback_arg_0_w9_value0, callback_arg_0_w9_value1),
+                                        callback_arg_0_w9_commit,
+                                    ) = if let Some(callback_arg_0_w10) = (&callback_arg_0_w4
+                                        .taken)
+                                        .as_ref()
+                                    {
+                                        let callback_arg_0_w11 = perftest_flat::stamp_secs(
+                                            callback_arg_0_w10,
+                                        );
+                                        let callback_arg_0_w12 = callback_arg_0_w11;
+                                        let callback_arg_0_w13 = perftest_flat::stamp_nanos(
+                                            callback_arg_0_w10,
+                                        );
+                                        let callback_arg_0_w14 = callback_arg_0_w13;
+                                        let callback_arg_0_w9_values = (
+                                            callback_arg_0_w12,
+                                            callback_arg_0_w14,
+                                        );
+                                        (1i32, callback_arg_0_w9_values, Some(move || {}))
+                                    } else {
+                                        (0i32, (0, 0), None)
+                                    };
+                                    let callback_arg_0_w15 = perftest_flat::stamp_secs(
+                                        &callback_arg_0_w4.origin,
+                                    );
+                                    let callback_arg_0_w16 = callback_arg_0_w15;
+                                    let callback_arg_0_w17 = perftest_flat::stamp_nanos(
+                                        &callback_arg_0_w4.origin,
+                                    );
+                                    let callback_arg_0_w18 = callback_arg_0_w17;
+                                    #[allow(non_camel_case_types)]
+                                    enum __PbEnumCommit_callback_arg_0_w20<F0, F1, F2> {
+                                        A0(F0),
+                                        A1(F1),
+                                        A2(F2),
+                                    }
+                                    let (
+                                        callback_arg_0_w20_tag,
+                                        (
+                                            __callback_arg_0_w20_a1_value0,
+                                            __callback_arg_0_w20_a2_value0,
+                                        ),
+                                        __callback_arg_0_w20_commit,
+                                    ) = match &callback_arg_0_w4.outcome {
+                                        perftest_flat::Lookup::Absent => {
+                                            let values = (
+                                                std::ptr::null_mut(),
+                                                ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            );
+                                            (
+                                                0i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w20::A0(move || {}),
+                                            )
+                                        }
+                                        perftest_flat::Lookup::Found(
+                                            __callback_arg_0_w20_a1_b0,
+                                        ) => {
+                                            let mut callback_arg_0_w20_a1_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                                value: ::core::clone::Clone::clone(
+                                                    __callback_arg_0_w20_a1_b0,
+                                                ),
+                                            });
+                                            let values = (
+                                                (&mut *callback_arg_0_w20_a1_f0)
+                                                    as *mut ::prebindgen_jni_runtime::Allocation<
+                                                        perftest_flat::Summary,
+                                                    >,
+                                                ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            );
+                                            (
+                                                1i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w20::A1(move || {
+                                                    let _ = Box::into_raw(callback_arg_0_w20_a1_f0)
+                                                        .expose_provenance();
+                                                }),
+                                            )
+                                        }
+                                        perftest_flat::Lookup::Failed(
+                                            __callback_arg_0_w20_a2_b0,
+                                        ) => {
+                                            let callback_arg_0_w20_a2_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                                '_,
+                                            > = {
+                                                let callback_arg_0_w20_a2_f0 = __callback_arg_0_w20_a2_b0;
+                                                ::prebindgen_jni_runtime::text_object(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<
+                                                        str,
+                                                    >::as_ref(&callback_arg_0_w20_a2_f0),
+                                                )?
+                                            };
+                                            let values = (
+                                                std::ptr::null_mut(),
+                                                callback_arg_0_w20_a2_f0,
+                                            );
+                                            (
+                                                2i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w20::A2(move || {}),
+                                            )
+                                        }
+                                    };
+                                    let callback_arg_0_w21: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                        '_,
+                                    > = {
+                                        let callback_arg_0_w21 = &callback_arg_0_w4.label;
+                                        ::prebindgen_jni_runtime::text_object(
+                                            &mut callback_environment,
+                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w21),
+                                        )?
+                                    };
+                                    let callback_arg_0_w1_values = (
+                                        callback_arg_0_w6,
+                                        callback_arg_0_w8,
+                                        callback_arg_0_w9,
+                                        callback_arg_0_w9_value0,
+                                        callback_arg_0_w9_value1,
+                                        callback_arg_0_w16,
+                                        callback_arg_0_w18,
+                                        callback_arg_0_w20_tag,
+                                        __callback_arg_0_w20_a1_value0,
+                                        __callback_arg_0_w20_a2_value0,
+                                        callback_arg_0_w21,
+                                    );
+                                    (
+                                        1i32,
+                                        callback_arg_0_w1_values,
+                                        Some(move || {
+                                            if let Some(callback_arg_0_w9_action) = callback_arg_0_w9_commit {
+                                                callback_arg_0_w9_action();
+                                            }
+                                            match __callback_arg_0_w20_commit {
+                                                __PbEnumCommit_callback_arg_0_w20::A0(action) => action(),
+                                                __PbEnumCommit_callback_arg_0_w20::A1(action) => action(),
+                                                __PbEnumCommit_callback_arg_0_w20::A2(action) => action(),
+                                            }
+                                        }),
+                                    )
+                                } else {
+                                    (
+                                        0i32,
+                                        (
+                                            0,
+                                            0.0,
+                                            -1,
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            std::ptr::null_mut(),
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                        ),
+                                        None,
+                                    )
+                                };
+                                let callback_arg_0_w22 = perftest_flat::ledger_archived(
+                                    &callback_value_0,
+                                );
+                                let (
+                                    _,
+                                    (
+                                        callback_arg_0_w23_value0,
+                                        callback_arg_0_w23_value1,
+                                        callback_arg_0_w23_value2,
+                                        callback_arg_0_w23_value3,
+                                        callback_arg_0_w23_value4,
+                                        callback_arg_0_w23_value5,
+                                        callback_arg_0_w23_value6,
+                                        callback_arg_0_w23_value7,
+                                        callback_arg_0_w23_value8,
+                                        callback_arg_0_w23_value9,
+                                        callback_arg_0_w23_value10,
+                                    ),
+                                    callback_arg_0_w23_commit,
+                                ) = if let Some(callback_arg_0_w24) = callback_arg_0_w22 {
+                                    let callback_arg_0_w25 = perftest_flat::report_into_fields(
+                                        callback_arg_0_w24,
+                                    );
+                                    let callback_arg_0_w26 = callback_arg_0_w25;
+                                    let callback_arg_0_w27 = perftest_flat::summary_count(
+                                        &callback_arg_0_w26.summary,
+                                    );
+                                    let callback_arg_0_w28 = callback_arg_0_w27;
+                                    let callback_arg_0_w29 = perftest_flat::summary_total(
+                                        &callback_arg_0_w26.summary,
+                                    );
+                                    let callback_arg_0_w30 = callback_arg_0_w29;
+                                    let (
+                                        callback_arg_0_w31,
+                                        (callback_arg_0_w31_value0, callback_arg_0_w31_value1),
+                                        callback_arg_0_w31_commit,
+                                    ) = if let Some(callback_arg_0_w32) = callback_arg_0_w26
+                                        .taken
+                                    {
+                                        let callback_arg_0_w33 = perftest_flat::stamp_secs(
+                                            &callback_arg_0_w32,
+                                        );
+                                        let callback_arg_0_w34 = callback_arg_0_w33;
+                                        let callback_arg_0_w35 = perftest_flat::stamp_nanos(
+                                            &callback_arg_0_w32,
+                                        );
+                                        let callback_arg_0_w36 = callback_arg_0_w35;
+                                        let callback_arg_0_w31_values = (
+                                            callback_arg_0_w34,
+                                            callback_arg_0_w36,
+                                        );
+                                        (1i32, callback_arg_0_w31_values, Some(move || {}))
+                                    } else {
+                                        (0i32, (0, 0), None)
+                                    };
+                                    let callback_arg_0_w37 = perftest_flat::stamp_secs(
+                                        &callback_arg_0_w26.origin,
+                                    );
+                                    let callback_arg_0_w38 = callback_arg_0_w37;
+                                    let callback_arg_0_w39 = perftest_flat::stamp_nanos(
+                                        &callback_arg_0_w26.origin,
+                                    );
+                                    let callback_arg_0_w40 = callback_arg_0_w39;
+                                    #[allow(non_camel_case_types)]
+                                    enum __PbEnumCommit_callback_arg_0_w42<F0, F1, F2> {
+                                        A0(F0),
+                                        A1(F1),
+                                        A2(F2),
+                                    }
+                                    let (
+                                        callback_arg_0_w42_tag,
+                                        (
+                                            __callback_arg_0_w42_a1_value0,
+                                            __callback_arg_0_w42_a2_value0,
+                                        ),
+                                        __callback_arg_0_w42_commit,
+                                    ) = match callback_arg_0_w26.outcome {
+                                        perftest_flat::Lookup::Absent => {
+                                            let values = (
+                                                std::ptr::null_mut(),
+                                                ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            );
+                                            (
+                                                0i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w42::A0(move || {}),
+                                            )
+                                        }
+                                        perftest_flat::Lookup::Found(
+                                            __callback_arg_0_w42_a1_b0,
+                                        ) => {
+                                            let mut callback_arg_0_w42_a1_f0 = Box::new(::prebindgen_jni_runtime::Allocation {
+                                                value: __callback_arg_0_w42_a1_b0,
+                                            });
+                                            let values = (
+                                                (&mut *callback_arg_0_w42_a1_f0)
+                                                    as *mut ::prebindgen_jni_runtime::Allocation<
+                                                        perftest_flat::Summary,
+                                                    >,
+                                                ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            );
+                                            (
+                                                1i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w42::A1(move || {
+                                                    let _ = Box::into_raw(callback_arg_0_w42_a1_f0)
+                                                        .expose_provenance();
+                                                }),
+                                            )
+                                        }
+                                        perftest_flat::Lookup::Failed(
+                                            __callback_arg_0_w42_a2_b0,
+                                        ) => {
+                                            let callback_arg_0_w42_a2_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                                '_,
+                                            > = {
+                                                let callback_arg_0_w42_a2_f0 = __callback_arg_0_w42_a2_b0;
+                                                ::prebindgen_jni_runtime::text_object(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<
+                                                        str,
+                                                    >::as_ref(&callback_arg_0_w42_a2_f0),
+                                                )?
+                                            };
+                                            let values = (
+                                                std::ptr::null_mut(),
+                                                callback_arg_0_w42_a2_f0,
+                                            );
+                                            (
+                                                2i32,
+                                                values,
+                                                __PbEnumCommit_callback_arg_0_w42::A2(move || {}),
+                                            )
+                                        }
+                                    };
+                                    let callback_arg_0_w43: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                        '_,
+                                    > = {
+                                        let callback_arg_0_w43 = callback_arg_0_w26.label;
+                                        ::prebindgen_jni_runtime::text_object(
+                                            &mut callback_environment,
+                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w43),
+                                        )?
+                                    };
+                                    let callback_arg_0_w23_values = (
+                                        callback_arg_0_w28,
+                                        callback_arg_0_w30,
+                                        callback_arg_0_w31,
+                                        callback_arg_0_w31_value0,
+                                        callback_arg_0_w31_value1,
+                                        callback_arg_0_w38,
+                                        callback_arg_0_w40,
+                                        callback_arg_0_w42_tag,
+                                        __callback_arg_0_w42_a1_value0,
+                                        __callback_arg_0_w42_a2_value0,
+                                        callback_arg_0_w43,
+                                    );
+                                    (
+                                        1i32,
+                                        callback_arg_0_w23_values,
+                                        Some(move || {
+                                            if let Some(callback_arg_0_w31_action) = callback_arg_0_w31_commit {
+                                                callback_arg_0_w31_action();
+                                            }
+                                            match __callback_arg_0_w42_commit {
+                                                __PbEnumCommit_callback_arg_0_w42::A0(action) => action(),
+                                                __PbEnumCommit_callback_arg_0_w42::A1(action) => action(),
+                                                __PbEnumCommit_callback_arg_0_w42::A2(action) => action(),
+                                            }
+                                        }),
+                                    )
+                                } else {
+                                    (
+                                        0i32,
+                                        (
+                                            0,
+                                            0.0,
+                                            -1,
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            std::ptr::null_mut(),
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                        ),
+                                        None,
+                                    )
+                                };
+                                let callback_java_0_9 = callback_arg_0_w1_value9;
+                                let callback_java_0_10 = callback_arg_0_w1_value10;
+                                let callback_java_0_20 = callback_arg_0_w23_value9;
+                                let callback_java_0_21 = callback_arg_0_w23_value10;
+                                let arguments = [
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w1_value0,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        d: callback_arg_0_w1_value1,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w1_value2,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w1_value3,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w1_value4,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w1_value5,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w1_value6,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w1_value7,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: (callback_arg_0_w1_value8) as i64,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_9.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_10.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w23_value0,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        d: callback_arg_0_w23_value1,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w23_value2,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w23_value3,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w23_value4,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w23_value5,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: callback_arg_0_w23_value6,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w23_value7,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: (callback_arg_0_w23_value8) as i64,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_20.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_21.as_raw(),
+                                    },
+                                ];
+                                {
+                                    if let Some(callback_arg_0_w1_action) = callback_arg_0_w1_commit {
+                                        callback_arg_0_w1_action();
+                                    }
+                                    if let Some(callback_arg_0_w23_action) = callback_arg_0_w23_commit {
+                                        callback_arg_0_w23_action();
+                                    }
+                                }
+                                unsafe {
+                                    p1_callback_retained
+                                        .invoke(callback_environment, &arguments)
+                                }
+                            }
+                        },
+                    );
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let source_value = perftest_flat::ledger_each(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
             );
             let _: () = {
                 success_transferred = true;
@@ -137676,6 +138950,10 @@ const _: () = assert!(
     "flat object `JniBufferRow` must have nonzero size"
 );
 const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Ledger > () != 0,
+    "flat object `Ledger` must have nonzero size"
+);
+const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::Lookup > () != 0,
     "flat object `Lookup` must have nonzero size"
 );
@@ -137786,6 +139064,10 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::Report > () != 0,
     "flat object `Report` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ReportFields > () != 0,
+    "flat object `ReportFields` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::ReportStruct > () != 0,
