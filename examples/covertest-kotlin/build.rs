@@ -38,7 +38,7 @@
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
-//! | `expand_return!` `.fields_into(fields!(…))` | `report_into_struct(r: Report)` — the CONSUMING value form: the value is given away and its fields MOVED out, so the clones the borrowing `report_to_struct` pays are not emitted at all |
+//! | `expand_return!` `.fields_into(fields!(…))` | `Probe` moves its optional `Lookup` into the builder or callback, including any owned `Summary` |
 //! | `DeclJniPackage::fun` / `DeclJniFunction::name`| every free function; `.name` renames `millis_add` → `addMillis` |
 //! | `JniGen::report()` (C7)               | `kotlin/REPORT.md` — the resolved surface, committed next to the regen |
 //! | contextual method names               | method hook strips the `summary` prefix on `SummaryValue` |
@@ -1592,17 +1592,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 )
 */
                 .class(sealed_class!(Reading))
-                // `Lookup` is the sum in RETURN position whose groups own
-                // resources: one alternative carries an opaque handle, one
-                // carries nothing at all. Because it reaches an owned handle it
-                // is emitted `AutoCloseable`, and each variant class overrides
-                // `close()` — that is what lets a container cascade into it
-                // with the same one-liner a handle field gets (#218).
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(sealed_class!(Lookup))
-*/
-                // …and `Verdict` is that container: the sum in DATA-CLASS FIELD
-                // position, the third place a handle is reached through.
+                .class(sealed_class!(Lookup))
+                // `Verdict` contains a Lookup as a data-class field.
                 // `Holder` above is the plain-handle field it must match.
                 /* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Verdict))
@@ -1612,12 +1603,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // expansion remains commented below.
                 .class(ptr_class!(Report))
                 .class(ptr_class!(ReportStruct))
-                // #220: the same derived-boundary idea with an `Option<sum>`
-                // FIELD — the shape that used to be refused on a value form
-                // while a `data_class` accepted it.
-                /* Unsupported: this class kind or its binding is not available yet.
-.class(ptr_class!(Probe))
-*/
                 // #142: two bounded-`convert!` leaves — one with a niche of its
                 // own, one without — reached through a CONDITIONAL hoist, so both
                 // are nullable. Only the niche-carrying one keeps a sentinel in
@@ -1777,13 +1762,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         /* Unsupported: this expansion needs unsupported conversions.
 .expand(expand_return!(SpanHolder).field(fun!(span_holder_span)))
 */
-        // #220: `ProbeStruct.outcome` is `Option<Lookup>`. Its whole segment
-        // gates together — one tuple bind whose absent arm defaults every slot
-        // — because a sum's leaves are not independent. The selector boxes, so
-        // JVM null is "no sum" and cannot be read as `Lookup.Absent` (tag 0).
-        /* Unsupported: this expansion needs unsupported conversions.
-.expand(expand_return!(Probe).fields(fields!(probe_to_struct)))
-*/
+        // Both probe_new and the probe_each sink own their Probe. Consume it
+        // so Lookup::Found moves its Summary into Kotlin without a clone.
+        .expand(expand_return!(Probe).fields_into(fields!(probe_to_struct)))
         // `Ledger` reaches that same derived boundary through an `Option`, so
         // `Report`'s value form is hoisted CONDITIONALLY — built in the `Some`
         // arm, its leaves (the sum among them) sharing one `match`, null in the
@@ -1978,15 +1959,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(report_each))
 */
-                // #220: the value form whose `outcome` field is `Option<sum>`.
-                // `probe_each` walks the absent case and every alternative, so
-                // one crossing covers the gate and the groups it gates.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(probe_new))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(probe_each))
-*/
+                .fun(fun!(probe_new))
+                .fun(fun!(probe_each))
                 // The same derived boundary reached through an `Option` — a
                 // CONDITIONAL hoist. `ledger_each` delivers both at once, so one
                 // crossing covers the borrowed payload, the owned one, and the
