@@ -23,6 +23,34 @@ pub type DeclJniFunction =
 #[derive(Clone, Debug, Default)]
 pub struct JniFunctionOptions {
     pub(crate) split_parameters: Vec<String>,
+    pub(crate) build_if_present: bool,
+}
+
+/// Configure the Kotlin builder for a projected function result.
+///
+/// For example, if `Summary` expands to a count and a total, a function
+/// returning `Box<Option<Summary>>` normally takes `build: (Long?, Double?) -> R`.
+/// The following declaration gives it `build: (Long, Double) -> R` and returns
+/// `R?`. A present summary with two zero fields still calls the builder.
+///
+/// ```
+/// use prebindgen_jni::{fun, prelude::*};
+/// let _ = fun!(boxed_latest).build_if_present();
+/// ```
+pub trait JniReturnBuilder: Sized {
+    /// For an outer Option whose payload projects to multiple values, return
+    /// `R?` and invoke the builder only for Some. Its arguments keep the
+    /// payload's own nullability. By default the builder also runs for None
+    /// with nullable fields. Transparent boxes do not affect this choice.
+    fn build_if_present(self) -> Self;
+}
+impl JniReturnBuilder for DeclJniFunction {
+    fn build_if_present(mut self) -> Self {
+        self.extension
+            .get_or_insert_with(Default::default)
+            .build_if_present = true;
+        self
+    }
 }
 
 /// Generate typed Kotlin overloads for an exported function.

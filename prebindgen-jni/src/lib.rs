@@ -2511,7 +2511,11 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             delivery: context.return_delivery,
             values: &return_values,
             sequence: fold.as_ref().map(|fold| &fold.output),
+            build_if_present: placement.build_if_present,
         })?;
+        if placement.build_if_present && (callback || kotlin_output.delivered.len() < 2) {
+            return Err(format!("`{pkg}.{name}`: build_if_present requires a multi-value payload for a return builder"));
+        }
         if placement.constant
             && (kotlin_output.delivered.len() != 1 || kotlin_output.result_types == ["Unit"])
         {
@@ -2675,7 +2679,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 kt_params.push(format!("build: ({build_parameters}) -> R"));
                 (
                     "<R> ",
-                    "R".into(),
+                    if placement.build_if_present {
+                        "R?"
+                    } else {
+                        "R"
+                    }
+                    .into(),
                     format!("build({})", delivered.join(", ")),
                 )
             }
@@ -2963,7 +2972,7 @@ macro_rules! fun {
 pub mod prelude {
     pub use crate::{
         JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
-        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
+        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt, JniReturnBuilder,
     };
 }
 

@@ -29,6 +29,8 @@ pub struct KotlinReturnContext<'a> {
     pub values: &'a [String],
     /// Prepared row projection for a callback-sequence return, if applicable.
     pub sequence: Option<&'a KotlinOutput>,
+    /// Project the outer Option's payload for a builder and return null on absence.
+    pub build_if_present: bool,
 }
 impl KotlinReturnContext<'_> {
     /// Place a canonical Kotlin projection in the selected function-return ABI.
@@ -346,6 +348,9 @@ pub trait KotlinOutputConversion:
     /// Reconstruct an ordinary function result in its selected native transport.
     /// Callback-sequence return captures supply their prepared row projection.
     fn kotlin_return(&self, context: &KotlinReturnContext<'_>) -> Result<KotlinOutput> {
+        if context.build_if_present {
+            return Err("this converter does not support build_if_present".into());
+        }
         let output = match context.sequence {
             Some(output) => output.clone(),
             None => self.kotlin(context.kotlin)?,
@@ -598,6 +603,18 @@ impl KotlinOutputConversion for PlanOutput {
     fn kotlin(&self, context: &KotlinContext<'_>) -> Result<KotlinOutput> {
         validate_layout_in(&self.output_outcomes().success, context.bulk)?;
         output_kotlin(&self.output_outcomes().success, context)
+    }
+    fn kotlin_return(&self, context: &KotlinReturnContext<'_>) -> Result<KotlinOutput> {
+        let outcomes = self.output_outcomes();
+        let output = if context.build_if_present {
+            validate_layout_in(&outcomes.success, context.kotlin.bulk)?;
+            optional::builder_payload(&outcomes.success, context.kotlin)?
+        } else if let Some(sequence) = context.sequence {
+            sequence.clone()
+        } else {
+            self.kotlin(context.kotlin)?
+        };
+        context.project(outcomes, output)
     }
     fn delivery_policy(&self) -> prebindgen_conversions::DeliveryPolicy {
         self.rust.delivery.policy

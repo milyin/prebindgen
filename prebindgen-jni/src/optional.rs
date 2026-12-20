@@ -275,12 +275,12 @@ pub(crate) fn input_kotlin(
     );
     Ok(out)
 }
-pub(crate) fn output_kotlin(
+fn output_payload(
     nodes: &JniOutputWireNode,
     o: &JniPresence,
     context: &KotlinContext<'_>,
     owners: Option<&str>,
-) -> Result<KotlinOutput> {
+) -> Result<(String, KotlinOutput)> {
     let wires = kotlin::leaf_wires(nodes);
     let flag = usize::from(matches!(o, JniPresence::Flag(_)));
     let p = if let Some(n) = o.niche() {
@@ -300,8 +300,43 @@ pub(crate) fn output_kotlin(
     };
     let mut c = kotlin::output_kotlin_scoped(nodes, &ctx, owners)?;
     kotlin::remap_output(&mut c, &local, context.result, flag, wires.len());
+    // Discard after a failed transfer can run without materialization.
+    if !c.cleanup.is_empty() {
+        c.cleanup = format!("            if ({p}) {{\n{}            }}\n", c.cleanup);
+    }
+    Ok((p, c))
+}
+
+pub(crate) fn builder_payload(
+    node: &JniOutputWireNode,
+    context: &KotlinContext<'_>,
+) -> Result<KotlinOutput> {
+    let prebindgen_conversions::WireNode::Chain {
+        meta: JniOutputWireChain::ROption { presence },
+        child,
+        ..
+    } = node
+    else {
+        return Err("build_if_present requires an outer Option on the successful return".into());
+    };
+    let (present, mut payload) = output_payload(child, presence, context, None)?;
+    payload.materialize = format!(
+        "    if (!({present})) return@run null\n{}",
+        payload.materialize
+    );
+    Ok(payload)
+}
+
+pub(crate) fn output_kotlin(
+    nodes: &JniOutputWireNode,
+    o: &JniPresence,
+    context: &KotlinContext<'_>,
+    owners: Option<&str>,
+) -> Result<KotlinOutput> {
+    let (p, mut c) = output_payload(nodes, o, context, owners)?;
     let mut out = KotlinOutput {
         output_locals: c.output_locals,
+        cleanup: c.cleanup,
         ..Default::default()
     };
     if c.delivered.is_empty() || kotlin::has_optional(nodes) {
@@ -310,9 +345,6 @@ pub(crate) fn output_kotlin(
         out.result_names.push(None);
     }
     out.materialize = format!("            if ({p}) {{\n{}            }}\n", c.materialize);
-    if !c.cleanup.is_empty() {
-        out.cleanup = format!("            if ({p}) {{\n{}            }}\n", c.cleanup);
-    }
     c.result_names.resize(c.result_types.len(), None);
     out.result_names.extend(c.result_names);
     for (v, t) in c.delivered.into_iter().zip(c.result_types) {

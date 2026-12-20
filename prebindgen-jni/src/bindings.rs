@@ -40,6 +40,7 @@ pub(crate) fn install(
     });
     if let Some(options) = decl.extension.take() {
         metadata.split_parameters = options.split_parameters;
+        metadata.build_if_present = options.build_if_present;
     }
     let inherited = flat
         .function(&source)?
