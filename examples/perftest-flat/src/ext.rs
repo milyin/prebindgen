@@ -234,73 +234,46 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A second sum whose payload is **not leaf-shaped**: `Option<Priority>` is an
-// /// enum object (or null) in the JVM slot, which the tag-gated flat form cannot
-// /// express. The binding therefore lets this one cross as a whole object through
-// /// its own converter rather than failing — the degradation path — which is also
-// /// what exercises the `Option<enum>` property read.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub enum Marker {
-//     None_,
-//     Ranked(Option<Priority>),
-// }
+/// An unranked marker is distinct from a ranked marker with no priority.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Marker {
+    None_,
+    Ranked(Option<Priority>),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A data class carrying the object-shaped sum.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Tagged {
-//     pub id: i64,
-//     pub marker: Marker,
-// }
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tagged {
+    pub id: i64,
+    pub marker: Marker,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Tagged`]: `which` 0 = `None_`, 1 = `Ranked(None)`, 2 = `Ranked(Some(High))`.
-// #[prebindgen]
-// pub fn tagged_new(which: i32) -> Tagged {
-//     Tagged {
-//         id: 3,
-//         marker: match which {
-//             0 => Marker::None_,
-//             1 => Marker::Ranked(None),
-//             _ => Marker::Ranked(Some(Priority::High)),
-//         },
-//     }
-// }
+#[prebindgen]
+pub fn tagged_new(which: i32) -> Tagged {
+    Tagged {
+        id: 3,
+        marker: marker_of(which),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The same `Option<enum>` payload with the sum in **return** position rather
-// /// than as a struct field. Only this reaches `synth_sum_leaves`, which hardcodes
-// /// `nullable: false` on every group leaf and lets `plan_leaf_param` widen from
-// /// the inert side; a struct field takes `PlanFieldKind::Sum` and, for this
-// /// payload, degrades to the whole-object crossing instead.
-// ///
-// /// Two nullabilities meet in one slot and must not collapse into each other:
-// /// the payload's own `None`, and the slot being inert because the other variant
-// /// is live. Both arrive as a JVM null, so `Ranked(null)` and `None_` are only
-// /// told apart by the tag.
-// #[prebindgen]
-// pub fn marker_of(which: i32) -> Marker {
-//     match which {
-//         0 => Marker::None_,
-//         1 => Marker::Ranked(None),
-//         _ => Marker::Ranked(Some(Priority::High)),
-//     }
-// }
+#[prebindgen]
+pub fn marker_of(which: i32) -> Marker {
+    match which {
+        0 => Marker::None_,
+        1 => Marker::Ranked(None),
+        _ => Marker::Ranked(Some(Priority::High)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Read it back — the whole-object sum decode, including the `Option<enum>`
-// /// payload, crossing Kotlin → Rust.
-// #[prebindgen]
-// pub fn tagged_rank(t: Tagged) -> i32 {
-//     match t.marker {
-//         Marker::None_ => -1,
-//         Marker::Ranked(None) => 0,
-//         Marker::Ranked(Some(p)) => priority_weight(p),
-//     }
-// }
+#[prebindgen]
+pub fn tagged_rank(t: Tagged) -> i32 {
+    match t.marker {
+        Marker::None_ => -1,
+        Marker::Ranked(None) => 0,
+        Marker::Ranked(Some(p)) => priority_weight(p),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// The selected alternative as the function's **own return** — a sum in

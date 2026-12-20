@@ -81,6 +81,55 @@ val nativeResult = try { run { run { val nativeArgument0 = try { if (p != null) 
     } finally { returnCapture.release() }
 }
 
+public fun taggedNew(which: Int, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.enums.Tagged> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.enums.Tagged = run {
+    val returnCapture = io.prebindgen.covertest.Return_Long_Int_Int3_ErrorEmpty_3f3bb07772802c9e.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { which } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_tagged_new_e3f5ea1dd2087fb2(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputg1_g0_enumValue: io.prebindgen.covertest.enums.Marker? = null
+outputg1_g0_enumValue = when (returnCapture.s1) { 0 -> {  io.prebindgen.covertest.enums.Marker.None_ }
+1 -> {             if (returnCapture.s2 != -1) {
+            }
+ io.prebindgen.covertest.enums.Marker.Ranked(if (returnCapture.s2 != -1) io.prebindgen.covertest.enums.Priority.fromWire(returnCapture.s2) else null) }
+ else -> error("invalid native enum tag") }
+
+io.prebindgen.covertest.enums.Tagged(returnCapture.s0, requireNotNull(outputg1_g0_enumValue))
+    } finally { returnCapture.release() }
+}
+
+public fun markerOf(which: Int, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.enums.Marker> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.enums.Marker = run {
+    val returnCapture = io.prebindgen.covertest.Return_Int_Int2_ErrorEmpty_1d2a9157b2d89875.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { which } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_marker_of_e0334bfffffc1de9(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputenumValue: io.prebindgen.covertest.enums.Marker? = null
+outputenumValue = when (returnCapture.s0) { 0 -> {  io.prebindgen.covertest.enums.Marker.None_ }
+1 -> {             if (returnCapture.s1 != -1) {
+            }
+ io.prebindgen.covertest.enums.Marker.Ranked(if (returnCapture.s1 != -1) io.prebindgen.covertest.enums.Priority.fromWire(returnCapture.s1) else null) }
+ else -> error("invalid native enum tag") }
+
+requireNotNull(outputenumValue)
+    } finally { returnCapture.release() }
+}
+
+public fun taggedRank(t: io.prebindgen.covertest.enums.Tagged, onError: io.prebindgen.covertest.JniErrorHandler<Int> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Int = run {
+    val p0_w1_f1_tag = try { when (val value = requireNotNull(t.marker)) { is io.prebindgen.covertest.enums.Marker.None_ -> 0
+is io.prebindgen.covertest.enums.Marker.Ranked -> 1 } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { t.id } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p0_w1_f1_tag } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { if ((p0_w1_f1_tag == 1) && ((if (p0_w1_f1_tag == 1) (requireNotNull(t.marker) as io.prebindgen.covertest.enums.Marker.Ranked).v0 else null) != null)) run { val value = requireNotNull((if (p0_w1_f1_tag == 1) (requireNotNull(t.marker) as io.prebindgen.covertest.enums.Marker.Ranked).v0 else null)).wireValue; require(value != -1) { "invalid option payload" }; value } else -1 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_tagged_rank_8a1da096ed35f9a3(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult
+    } finally { returnCapture.release() }
+}
+
 public fun sparseEcho(`value`: io.prebindgen.covertest.enums.Code, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.enums.Code> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.enums.Code = run {
     val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
