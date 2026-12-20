@@ -160,7 +160,7 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
-        for callback in ("Lookup", "Ledger"):
+        for callback in ("Lookup", "Ledger", "retained Storage"):
             if f"java.lang.IllegalStateException: expected {callback} callback failure" not in result:
                 raise RuntimeError(f"The {callback} callback exception was not reported")
         # Kotlin emits distinct JVM names even when primitive carriers match.
