@@ -23,7 +23,7 @@
 <a href=#23 id=23 data-nosnippet>23</a>    </span>Only,
 <a href=#24 id=24 data-nosnippet>24</a>}
 <a href=#25 id=25 data-nosnippet>25</a>
-<a href=#26 id=26 data-nosnippet>26</a><span class="doccomment">/// An explicit Rust signature for a binding-local conversion helper.
+<a href=#26 id=26 data-nosnippet>26</a><span class="doccomment">/// An explicit Rust signature for a binding-local function.
 <a href=#27 id=27 data-nosnippet>27</a>///
 <a href=#28 id=28 data-nosnippet>28</a>/// Parameter names are optional. The types are interpreted during preparation,
 <a href=#29 id=29 data-nosnippet>29</a>/// so they need not be in scope in the build script.
@@ -50,7 +50,7 @@
 <a href=#50 id=50 data-nosnippet>50</a>    </span><span class="kw">pub </span>result_value: bool,
 <a href=#51 id=51 data-nosnippet>51</a>    <span class="doccomment">/// Also emit an explicit callback-delivery variant for a sequence return.
 <a href=#52 id=52 data-nosnippet>52</a>    </span><span class="kw">pub </span>callback_return: <span class="prelude-ty">Option</span>&lt;CallbackReturn&gt;,
-<a href=#53 id=53 data-nosnippet>53</a>    <span class="doccomment">/// Unqualified source function name, or path for a binding-local conversion.
+<a href=#53 id=53 data-nosnippet>53</a>    <span class="doccomment">/// Unqualified source function name, or path for a binding-local function.
 <a href=#54 id=54 data-nosnippet>54</a>    </span><span class="kw">pub </span>name: String,
 <a href=#55 id=55 data-nosnippet>55</a>    <span class="kw">pub</span>(<span class="kw">crate</span>) signature: <span class="prelude-ty">Option</span>&lt;Box&lt;syn::TypeBareFn&gt;&gt;,
 <a href=#56 id=56 data-nosnippet>56</a>    <span class="doccomment">/// Explicit destination name; supported by JNI, currently rejected by C.
@@ -79,14 +79,14 @@
 <a href=#79 id=79 data-nosnippet>79</a>            error: <span class="prelude-val">None</span>,
 <a href=#80 id=80 data-nosnippet>80</a>        }
 <a href=#81 id=81 data-nosnippet>81</a>    }
-<a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// Reference a Rust path for use as a conversion helper with [`Self::sig`].
+<a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// Reference a Rust path for use with [`Self::sig`].
 <a href=#83 id=83 data-nosnippet>83</a>    </span><span class="kw">pub fn </span>new_path(path: <span class="kw-2">&amp;</span>str) -&gt; <span class="self">Self </span>{
-<a href=#84 id=84 data-nosnippet>84</a>        <span class="kw">let </span>parsed: syn::Path = syn::parse_str(path).expect(<span class="string">"conversion helper path"</span>);
+<a href=#84 id=84 data-nosnippet>84</a>        <span class="kw">let </span>parsed: syn::Path = syn::parse_str(path).expect(<span class="string">"binding-local function path"</span>);
 <a href=#85 id=85 data-nosnippet>85</a>        <span class="kw">let </span><span class="kw-2">mut </span>decl = <span class="self">Self</span>::new(parsed.segments.last().expect(<span class="string">"helper name"</span>).ident.clone());
 <a href=#86 id=86 data-nosnippet>86</a>        decl.name = path.into();
 <a href=#87 id=87 data-nosnippet>87</a>        decl
 <a href=#88 id=88 data-nosnippet>88</a>    }
-<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// Declare a binding-local conversion helper's signature instead of capturing it.
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// Declare a binding-local function's signature instead of capturing it.
 <a href=#90 id=90 data-nosnippet>90</a>    ///
 <a href=#91 id=91 data-nosnippet>91</a>    /// The helper's path must be accessible from the generated Rust module.
 <a href=#92 id=92 data-nosnippet>92</a>    /// Use [`crate::sig!`] to write the signature in a build script.
@@ -117,7 +117,7 @@
 <a href=#117 id=117 data-nosnippet>117</a>    </span><span class="kw">pub fn </span>reference_name(<span class="self">self</span>, allow_name: bool) -&gt; String {
 <a href=#118 id=118 data-nosnippet>118</a>        <span class="macro">assert!</span>(
 <a href=#119 id=119 data-nosnippet>119</a>            <span class="self">self</span>.signature.is_none() &amp;&amp; syn::parse_str::&lt;syn::Ident&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>.name).is_ok(),
-<a href=#120 id=120 data-nosnippet>120</a>            <span class="string">"binding-local callable signatures are supported for conversion helpers"
+<a href=#120 id=120 data-nosnippet>120</a>            <span class="string">"this helper requires a captured function name"
 <a href=#121 id=121 data-nosnippet>121</a>        </span>);
 <a href=#122 id=122 data-nosnippet>122</a>        <span class="self">self</span>.conversion_reference_name(allow_name)
 <a href=#123 id=123 data-nosnippet>123</a>    }
@@ -247,7 +247,7 @@
 <a href=#247 id=247 data-nosnippet>247</a><span class="doccomment">/// Parse signature syntax without requiring its types to be in scope in build.rs.
 <a href=#248 id=248 data-nosnippet>248</a></span><span class="attr">#[doc(hidden)]
 <a href=#249 id=249 data-nosnippet>249</a></span><span class="kw">pub fn </span>parse_signature(text: <span class="kw-2">&amp;</span>str) -&gt; syn::TypeBareFn {
-<a href=#250 id=250 data-nosnippet>250</a>    syn::parse_str(text).expect(<span class="string">"conversion helper signature syntax"</span>)
+<a href=#250 id=250 data-nosnippet>250</a>    syn::parse_str(text).expect(<span class="string">"binding-local signature syntax"</span>)
 <a href=#251 id=251 data-nosnippet>251</a>}
 <a href=#252 id=252 data-nosnippet>252</a>
 <a href=#253 id=253 data-nosnippet>253</a><span class="doccomment">/// Parse source type syntax without requiring it to be in scope in build.rs.
