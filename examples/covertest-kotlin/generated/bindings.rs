@@ -116660,7 +116660,110 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1stora
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1storage_1get_1b38090762950a015<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1storage_1get_141bad9d748153fcf_10b29d03824d3285d<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1
+                as *mut ::prebindgen_jni_runtime::Allocation<perftest_flat::Storage>;
+            ::prebindgen_runtime::validate_pointer(p0_w1_pointer)?;
+            let p0_w0: &perftest_flat::Storage = unsafe { &(*p0_w1_pointer).value };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::storage_get(__prebindgen_argument_0);
+            let (
+                ret_w0,
+                (ret_w0_value0, ret_w0_value1, ret_w0_value2, ret_w0_value3),
+                ret_w0_commit,
+            ) = if let Some(ret_w1) = source_value {
+                let ret_w2 = perftest_flat::payload_to_struct(&ret_w1);
+                let ret_w3 = &(ret_w2);
+                let ret_w4: &i64 = &ret_w3.id;
+                let ret_w4 = *ret_w4;
+                let ret_w5: &i32 = &ret_w3.seq;
+                let ret_w5 = *ret_w5;
+                let ret_w6: &f64 = &ret_w3.value;
+                let ret_w6 = *ret_w6;
+                let ret_w7: &bool = &ret_w3.flag;
+                let ret_w7 = u8::from(*ret_w7);
+                let ret_w0_values = (ret_w4, ret_w5, ret_w6, ret_w7);
+                (1i32, ret_w0_values, Some(move || {}))
+            } else {
+                (0i32, (0, 0, 0.0, 0), None)
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJIDZ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                d: ret_w0_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                z: ret_w0_value3,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1storage_1get_17c3993c6efbbd43c_1ba5727b88b42aed1<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,

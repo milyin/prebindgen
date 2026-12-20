@@ -68,6 +68,7 @@ fun main(args: Array<String>) {
     checkCanonicalValues()
     checkResults()
     checkOptions()
+    checkOptionalBuilder()
     checkEnums()
     checkReadings()
     checkPayloadEnums()

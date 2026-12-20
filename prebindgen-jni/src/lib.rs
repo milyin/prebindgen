@@ -303,6 +303,8 @@ pub fn __type(s: &str) -> syn::Type {
 /// Handle classes own native allocations.
 /// Selectors keep all alternatives
 /// in one native signature; multiple outputs use a Kotlin builder callback.
+/// For optional results, [`JniReturnBuilder::build_if_present`] lets the
+/// wrapper return `null` before invoking that builder.
 ///
 /// ```
 /// use prebindgen_jni::{JniInput, JniOutput, JniGen, package, ptr_class, fun};
