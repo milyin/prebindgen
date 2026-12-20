@@ -662,7 +662,10 @@ internal object JNINative {
     @JvmStatic external fun call_blob_value_with_chunks_750d617ee6269075(p0_w1: Long, p1_w1: ByteArray?, p2_w1: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
     @JvmStatic external fun call_chunk_list_echo_5e33acc4984ddacd(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_blob_value_echo_711e78e87dab6447(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, p0_w2: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
+    @JvmStatic external fun call_duration_optional_50d68bb7891d1c4d(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_duration_boundary_echo_1f8fcd49aa634be5(p0_w2_f0: Long, p0_w2_f1_some: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
+    @JvmStatic external fun call_duration_emit_024b9a6b1b27b65b(p0_w3: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_duration_out_of_range_93e8327625245d1e(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_summary_describe_b8c225285885a820(p0_w1: Int, p0_w5: Long, p0_w7: Double, p0_w10: Long, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_storage_matches_summary_783f561478a31a2a(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_storage_summary_b8a85f7184019211(p0_w1: Long, returns: Return_Long_Double_Long3_ErrorEmpty_bdbdca81223d917a): Unit

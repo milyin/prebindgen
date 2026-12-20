@@ -445,6 +445,29 @@ record delay. An explicit millisecond value above `86_400_000` in either
 record field or either projected field reaches `onError`, even when it equals
 the marker.
 
+## Kotlin — pass optional milliseconds and receive a Duration callback
+
+Import `durationOptional`, `durationEmit` and `durationOutOfRange` from
+`io.prebindgen.covertest.model`. Omit the explicit throwing handler used in
+0.5.1 to get the default `IllegalArgumentException`. Pass `null` for absence
+and `0uL` for zero milliseconds.
+Both the input and result of `durationOptional` are still `ULong?` in Kotlin
+and primitive `long` in JNI. Only the wire representation uses `86_400_001`
+for absence.
+
+Use `durationEmit(12_345uL, DurationCallback { received += it })` with
+`DurationCallback` from `io.prebindgen.covertest`. The callback receives the
+whole duration as a single `ULong` in milliseconds. An invalid input skips
+the callback.
+
+To recover, pass a `JniErrorHandler` as `onError`. The optional wrapper
+rejects an explicit `86_400_001uL` with `invalid option payload`. Larger
+values and any value above one day passed to `durationEmit` report
+`conversion representation outside valid_range`. Rust also checks present
+results before encoding absence. In the [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt),
+`durationOutOfRange(onError = JniErrorHandler { 17uL })` recovers with
+`17uL` when Rust returns a duration equal to the marker.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.

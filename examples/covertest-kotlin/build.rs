@@ -1978,9 +1978,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(arrays_echo))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_optional))
-*/
+                .fun(fun!(duration_optional))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_duration_echo))
 */
@@ -1991,12 +1989,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // The converted analogue of `unsigned_emit`: a whole-value
                 // callback argument, which encodes on its own path rather than
                 // through the data-class or sum emitters.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_emit))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(duration_out_of_range))
-*/,
+                .fun(fun!(duration_emit))
+                .fun(fun!(duration_out_of_range)),
         )
         // analytics: the param-variant / return-field matrix (type default /
         // per-fn override, in + out). Per-fn overrides reuse the SAME
