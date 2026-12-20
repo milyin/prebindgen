@@ -624,6 +624,7 @@ internal object JNINative {
     @JvmStatic external fun call___pb_constant_cover_version_ec944f744ce4bf08_44375cbd710b6cc2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_stamp_new_e7d8c1d49f7ad8b1(p0_w1: Long, p1_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
+    @JvmStatic external fun call_stamp_series_6e20dc2f23531ae8(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_unsigned_round_trip_b59be7bd92f5b575(p0_w1: Int, p1_w1: Int, p2_w1: Long, p3_w1: Long, p4_w1: Int, p4_w3: Long, returns: Return_Int_Int_Long6_ErrorEmpty_b3ecce38dd00826e): Unit
     @JvmStatic external fun call_unsigned_optional_7f17c540c43bf08f(p0_w1: Int, p0_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit

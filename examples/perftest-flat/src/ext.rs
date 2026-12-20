@@ -576,15 +576,13 @@ pub fn stamp_nanos(s: &Stamp) -> i64 {
     s.nanos
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A monotonically increasing run of stamps (`Vec<data-class>` →
-// /// `List<Stamp>`).
-// #[prebindgen]
-// pub fn stamp_series(count: i64) -> Vec<Stamp> {
-//     (0..count.max(0))
-//         .map(|i| Stamp { secs: i, nanos: 0 })
-//         .collect()
-// }
+/// A monotonically increasing run of stamps (`Vec<Stamp>` → `List<Stamp>`).
+#[prebindgen]
+pub fn stamp_series(count: i64) -> Vec<Stamp> {
+    (0..count.max(0))
+        .map(|i| Stamp { secs: i, nanos: 0 })
+        .collect()
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
