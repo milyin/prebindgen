@@ -952,7 +952,9 @@ pub fn collect_source_items<'a, I: 'a, O: 'a, E: 'a>(
     }
     names.extend(errors.iter().map(|(_, name)| name.clone()));
     for f in functions {
-        names.push(f.name.clone());
+        if f.signature.is_none() {
+            names.push(f.name.clone());
+        }
         for tree in f.params.values() {
             input(tree, &mut names)
         }

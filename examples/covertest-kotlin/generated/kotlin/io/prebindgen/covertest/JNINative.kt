@@ -59,7 +59,7 @@ internal object JNINative {
     @JvmStatic private external fun init_OutputRows_776ecb9d0c3754e8(classes: Array<Class<*>>)
     init { init_OutputRows_776ecb9d0c3754e8(arrayOf(SequenceRow_Array_Any___1_00f39593b4ea53ea::class.java, SequenceRow_ByteArray_1_92dc0f7ab995287c::class.java, SequenceRow_Int_1_740d8169e2b203e5::class.java, SequenceRow_Int_Long_String_4_3817dc835fa26831::class.java, SequenceRow_Int_Long_String_7_e1006826998dc4d4::class.java, SequenceRow_Long_1_127a3c24b600dbe0::class.java, SequenceRow_Long_Double_2_012db11776ed72c5::class.java, SequenceRow_Long_Int_2_cec315495ba8c6f9::class.java, SequenceRow_Long_Long_Int_4_851daa809dd7a1b1::class.java, SequenceRow_Long_Long_Long_127_725c521ebd1c733a::class.java, SequenceRow_Long_Long_Long_3_ad466713697fa9e4::class.java, SequenceRow_Long_String_2_3ea2c8aa47ab7590::class.java, SequenceRow_Long_String_ByteArray_3_e5ce0d0d57155c04::class.java, SequenceRow_Long_String_Long_3_b4558cb7b740d7c6::class.java)) }
     @JvmStatic external fun payloadEnumSchema(): Long
-    init { require(payloadEnumSchema() == -5695124300702348130L) { "incompatible payload enum tag mapping" } }
+    init { require(payloadEnumSchema() == -2708743262932704142L) { "incompatible payload enum tag mapping" } }
     @JvmStatic external fun bulkLayouts(): LongArray
     @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -563,10 +563,14 @@ internal object JNINative {
     @JvmStatic external fun call_storage_try_from_stamp_fbc1732df46cabfd(p0_w1_f0: Long, p0_w1_f1: Long, p1_w1: ByteArray?, returns: Return_Empty_ErrorString_Long2_fc8cbb43266d2684): Long
     @JvmStatic external fun call_result_error_drops_37b19328e81c2636(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_enum_boundary_probe_602c56993c15d467(p0_w1: ByteArray?, p1_w5: Int, p2_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_cache_config_weight_66cf49c758df7c19(p0_w1: Int, p0_w3_f0_f0: Int, p0_w3_f0_f1: Long, p0_w3_f1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_enum_payload_new_9a992a3f2e4e9d40(p0_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_payload_priority_05fa05ed04713bec(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_priority_weight_bcf2d93ac3538d33(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_priority_or_8b7e9d67b98b36fd(p0_w3: Int, p1_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_tagged_new_e3f5ea1dd2087fb2(p0_w1: Int, returns: Return_Long_Int_Int3_ErrorEmpty_3f3bb07772802c9e): Unit
+    @JvmStatic external fun call_marker_of_e0334bfffffc1de9(p0_w1: Int, returns: Return_Int_Int2_ErrorEmpty_1d2a9157b2d89875): Unit
+    @JvmStatic external fun call_tagged_rank_8a1da096ed35f9a3(p0_w1_f0: Long, p0_w1_f1_tag: Int, p0_w1_f1_a1_f0_some: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_echo_ff112271a9f96bd5(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_optional_d96a4fb0a1baa04f(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_sparse_nested_80137c780e0dbc13(p0_w5: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
@@ -618,6 +622,10 @@ internal object JNINative {
     @JvmStatic external fun call_optional_field_new_16797b4e790c764e(p0_w1: Boolean, p1_w1: Int, p1_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_optional_resource_new_79dab16fa38a4430(p0_w1: Boolean, returns: Return_Int_Long_Int7_ErrorEmpty_7a075b93a01b6645): Unit
     @JvmStatic external fun call_stamp_error_message_a9267486b4fada49(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call_summary_count_67913a48f818f2af(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_summary_total_4aacf3cbb397ef71(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
+    @JvmStatic external fun call_summary_mean_fd90bd533616c2cc(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
+    @JvmStatic external fun call_summary_from_mean_8d1ce54d1eff1979(p0_w1: Long, p1_w1: Double, returns: Return_Empty_ErrorString1_6b62d91b16305083): Long
     @JvmStatic external fun call___pb_constant_cover_magic_a27382d9d79d6e15_3055bf802950e32c(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call___pb_constant_cover_tag_f2b335a0293b41d8_ece259f6a8cdecaa(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_bytes_0c1fdfdb3a29516d_960844de305457dc(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
@@ -627,12 +635,17 @@ internal object JNINative {
     @JvmStatic external fun call___pb_constant_cover_version_ec944f744ce4bf08_44375cbd710b6cc2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_stamp_new_e7d8c1d49f7ad8b1(p0_w1: Long, p1_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
+    @JvmStatic external fun call_stamp_series_6e20dc2f23531ae8(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_unsigned_round_trip_b59be7bd92f5b575(p0_w1: Int, p1_w1: Int, p2_w1: Long, p3_w1: Long, p4_w1: Int, p4_w3: Long, returns: Return_Int_Int_Long6_ErrorEmpty_b3ecce38dd00826e): Unit
     @JvmStatic external fun call_unsigned_optional_7f17c540c43bf08f(p0_w1: Int, p0_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
+    @JvmStatic external fun call_unsigned_data_maybe_c5dcc7ac1250be0b(p0_w2_f0: Int, p0_w2_f1: Int, p0_w2_f2: Long, p0_w2_f3: Long, p0_w2_f4_present: Int, p0_w2_f4_some: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
+    @JvmStatic external fun call_unsigned_emit_294a3efbcd28e025(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_unsigned_series_26d36c8fbd561d3b(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_blob_value_with_chunks_750d617ee6269075(p0_w1: Long, p1_w1: ByteArray?, p2_w1: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
     @JvmStatic external fun call_chunk_list_echo_5e33acc4984ddacd(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_blob_value_echo_711e78e87dab6447(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, p0_w2: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
+    @JvmStatic external fun call_summary_describe_b8c225285885a820(p0_w1: Int, p0_w5: Long, p0_w7: Double, p0_w10: Long, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_archive_new_e55a20288bf01013(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_archive_store_aee2ebbb250b7a73(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_archive_latest_c7923acc8a7d647a(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -674,6 +687,8 @@ internal object JNINative {
     @JvmStatic external fun call_storage_total_len_5586730a7f37c6df(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_accumulate_lengths_7831d8906339cda9(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, p5_w1: Long, p6_w1: Long, p7_w1: Long, p8_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_put_by_take_b2b6012205db749f(p0_w1: Long, p1_w2: Long, p1_w4: Int, p1_w6: Double, p1_w8: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_summary_total_opt_39149c9d113139d0(p0_w3: Int, p0_w7: Long, p0_w9: Double, p0_w12: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
+    @JvmStatic external fun call_summary_prefer_21e2dfffe034ef63(p0_w1: Int, p0_w4: Long, p0_w6: Double, p0_w8: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_summary_merge_72601e4c502719c5(p0_w1: Int, p0_w4: Long, p0_w6: Double, p0_w8: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Long_Double2_ErrorEmpty_a4ec6c8f44b5ff7d): Unit
     @JvmStatic external fun call_storage_summary_handle_dd25a249548287f1(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_projection_pair_borrowed_bc9032fce77ca56f(returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
@@ -951,6 +966,20 @@ internal object JNINative {
         override fun run(v0: Long) { rows.add(SequenceRow_Long_1_127a3c24b600dbe0(v0)) }
     }
     @JvmStatic external fun call_result_reference_borrow_fold_8f5acc8cfca656bd(p0_w1: Boolean, p1_w1: String?, p2_w1: Int, callback: SequenceSink_result_reference_borrow_fold_77b3ca0518a3a6b3, outputAccepted: BooleanArray, returns: Return_Empty_ErrorString1_6b62d91b16305083): Int
+    internal interface SequenceSink_summary_series_fold_9112da8e558ea629 : SequenceCapacity { fun run(v0: Long, v1: Double) }
+    internal class SequenceCollector_summary_series_fold_54cd6a4fe75d55ea : SequenceSink_summary_series_fold_9112da8e558ea629 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_Double_2_012db11776ed72c5>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long, v1: Double) { rows.add(SequenceRow_Long_Double_2_012db11776ed72c5(v0, v1)) }
+    }
+    @JvmStatic external fun call_summary_series_fold_3046f3569fd21603(p0_w1: Long, p1_w1: Long, callback: SequenceSink_summary_series_fold_9112da8e558ea629, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    internal interface SequenceSink_summary_series_opt_fold_998fe3da662fd235 : SequenceCapacity { fun run(v0: Long, v1: Double) }
+    internal class SequenceCollector_summary_series_opt_fold_0445ddd21cf580b6 : SequenceSink_summary_series_opt_fold_998fe3da662fd235 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_Double_2_012db11776ed72c5>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long, v1: Double) { rows.add(SequenceRow_Long_Double_2_012db11776ed72c5(v0, v1)) }
+    }
+    @JvmStatic external fun call_summary_series_opt_fold_d4f25799e24d052f(p0_w1: Long, p1_w1: Long, callback: SequenceSink_summary_series_opt_fold_998fe3da662fd235, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     internal interface SequenceSink_api_record_rows_fold_5bd1116027b7610c : SequenceCapacity { fun run(v0: Long, v1: String?) }
     internal class SequenceCollector_api_record_rows_fold_3cd13ff4cf046193 : SequenceSink_api_record_rows_fold_5bd1116027b7610c {
         @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_String_2_3ea2c8aa47ab7590>()

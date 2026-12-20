@@ -234,73 +234,46 @@ pub fn priority_or(p: Option<Priority>, fallback: Priority) -> Priority {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A second sum whose payload is **not leaf-shaped**: `Option<Priority>` is an
-// /// enum object (or null) in the JVM slot, which the tag-gated flat form cannot
-// /// express. The binding therefore lets this one cross as a whole object through
-// /// its own converter rather than failing — the degradation path — which is also
-// /// what exercises the `Option<enum>` property read.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub enum Marker {
-//     None_,
-//     Ranked(Option<Priority>),
-// }
+/// An unranked marker is distinct from a ranked marker with no priority.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Marker {
+    None_,
+    Ranked(Option<Priority>),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A data class carrying the object-shaped sum.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Tagged {
-//     pub id: i64,
-//     pub marker: Marker,
-// }
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tagged {
+    pub id: i64,
+    pub marker: Marker,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Tagged`]: `which` 0 = `None_`, 1 = `Ranked(None)`, 2 = `Ranked(Some(High))`.
-// #[prebindgen]
-// pub fn tagged_new(which: i32) -> Tagged {
-//     Tagged {
-//         id: 3,
-//         marker: match which {
-//             0 => Marker::None_,
-//             1 => Marker::Ranked(None),
-//             _ => Marker::Ranked(Some(Priority::High)),
-//         },
-//     }
-// }
+#[prebindgen]
+pub fn tagged_new(which: i32) -> Tagged {
+    Tagged {
+        id: 3,
+        marker: marker_of(which),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The same `Option<enum>` payload with the sum in **return** position rather
-// /// than as a struct field. Only this reaches `synth_sum_leaves`, which hardcodes
-// /// `nullable: false` on every group leaf and lets `plan_leaf_param` widen from
-// /// the inert side; a struct field takes `PlanFieldKind::Sum` and, for this
-// /// payload, degrades to the whole-object crossing instead.
-// ///
-// /// Two nullabilities meet in one slot and must not collapse into each other:
-// /// the payload's own `None`, and the slot being inert because the other variant
-// /// is live. Both arrive as a JVM null, so `Ranked(null)` and `None_` are only
-// /// told apart by the tag.
-// #[prebindgen]
-// pub fn marker_of(which: i32) -> Marker {
-//     match which {
-//         0 => Marker::None_,
-//         1 => Marker::Ranked(None),
-//         _ => Marker::Ranked(Some(Priority::High)),
-//     }
-// }
+#[prebindgen]
+pub fn marker_of(which: i32) -> Marker {
+    match which {
+        0 => Marker::None_,
+        1 => Marker::Ranked(None),
+        _ => Marker::Ranked(Some(Priority::High)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Read it back — the whole-object sum decode, including the `Option<enum>`
-// /// payload, crossing Kotlin → Rust.
-// #[prebindgen]
-// pub fn tagged_rank(t: Tagged) -> i32 {
-//     match t.marker {
-//         Marker::None_ => -1,
-//         Marker::Ranked(None) => 0,
-//         Marker::Ranked(Some(p)) => priority_weight(p),
-//     }
-// }
+#[prebindgen]
+pub fn tagged_rank(t: Tagged) -> i32 {
+    match t.marker {
+        Marker::None_ => -1,
+        Marker::Ranked(None) => 0,
+        Marker::Ranked(Some(p)) => priority_weight(p),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// The selected alternative as the function's **own return** — a sum in
@@ -576,15 +549,13 @@ pub fn stamp_nanos(s: &Stamp) -> i64 {
     s.nanos
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A monotonically increasing run of stamps (`Vec<data-class>` →
-// /// `List<Stamp>`).
-// #[prebindgen]
-// pub fn stamp_series(count: i64) -> Vec<Stamp> {
-//     (0..count.max(0))
-//         .map(|i| Stamp { secs: i, nanos: 0 })
-//         .collect()
-// }
+/// A monotonically increasing run of stamps (`Vec<Stamp>` → `List<Stamp>`).
+#[prebindgen]
+pub fn stamp_series(count: i64) -> Vec<Stamp> {
+    (0..count.max(0))
+        .map(|i| Stamp { secs: i, nanos: 0 })
+        .collect()
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // StorageError — the `E` of a fallible `Result` (explicit message mapping).
@@ -683,26 +654,19 @@ pub fn summary_total(s: &Summary) -> f64 {
 //     s.total * factor
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A series of `count` summaries starting at `start`: element `i` is
-// /// `(start + i, (start + i) * 10.0)`. A **record-built iterable fold** at the
-// /// boundary: the caller supplies the accumulator and a per-element `fold`
-// /// lambda receiving the decomposed `(count, total)` leaves.
-// #[prebindgen]
-// pub fn summary_series(count: i64, start: i64) -> Vec<Summary> {
-//     (0..count)
-//         .map(|i| summary_new(start + i, ((start + i) * 10) as f64))
-//         .collect()
-// }
+/// Each row supplies the count and total to the Kotlin fold.
+#[prebindgen]
+pub fn summary_series(count: i64, start: i64) -> Vec<Summary> {
+    (0..count)
+        .map(|i| summary_new(start + i, ((start + i) * 10) as f64))
+        .collect()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Like [`summary_series`] but `None` when `count < 0` — the record-built
-// /// `Optional(Iterable)` shape (#105): `None` skips the fold and the JVM
-// /// wrapper returns null; `Some(vec![])` returns the untouched accumulator.
-// #[prebindgen]
-// pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
-//     (count >= 0).then(|| summary_series(count, start))
-// }
+/// Negative counts return no series. Zero returns a present, empty series.
+#[prebindgen]
+pub fn summary_series_opt(count: i64, start: i64) -> Option<Vec<Summary>> {
+    (count >= 0).then(|| summary_series(count, start))
+}
 
 /// Summarize a storage (returns a `Summary`; the binding's **default
 /// flatten-output** turns it into `(count, total)` leaves).
@@ -1205,42 +1169,30 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 // `Option<data_class>` (the nullable-context input path, issue #144).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// Inner, **non-optional** delivery config carrying a **non-null enum field**
-// /// (`priority`). Nested inside [`CacheConfig`], which crosses as
-// /// `Option<CacheConfig>`, so the outer optional's `nullable_context`
-// /// propagates down to this non-optional struct — the exact shape that made the
-// /// JNI input builder emit a dead double-Elvis default (`?.value ?: 0 ?: 0`)
-// /// for a non-null enum field (#144).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct RepliesConfig {
-//     pub priority: Priority,
-//     pub max_samples: i64,
-// }
+/// Required replies settings, including a priority whose Low value is zero.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RepliesConfig {
+    pub priority: Priority,
+    pub max_samples: i64,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Outer cache config crossed as `Option<CacheConfig>`. Its optional-ness
-// /// propagates into the non-optional nested [`RepliesConfig`], whose non-null
-// /// `priority` enum field must decode with exactly **one** Elvis default (#144).
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct CacheConfig {
-//     pub replies: RepliesConfig,
-//     pub ttl: i64,
-// }
+/// Only the outer cache is optional on input (#144).
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CacheConfig {
+    pub replies: RepliesConfig,
+    pub ttl: i64,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The cache's replies-priority weight plus its `ttl`, or `-1` when the cache
-// /// is absent (`Option<CacheConfig>` **input** — the #144 reproduction: a
-// /// non-null enum field reached through the outer optional data class).
-// #[prebindgen]
-// pub fn cache_config_weight(cache: Option<CacheConfig>) -> i32 {
-//     match cache {
-//         Some(c) => priority_weight(c.replies.priority) + c.ttl as i32,
-//         None => -1,
-//     }
-// }
+/// The replies priority weight plus the TTL, or -1 for an absent cache.
+#[prebindgen]
+pub fn cache_config_weight(cache: Option<CacheConfig>) -> i32 {
+    match cache {
+        Some(c) => priority_weight(c.replies.priority) + c.ttl as i32,
+        None => -1,
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// One `i64` leaf in the deliberately wide [`ObjectBoundary`] tree.
@@ -1431,27 +1383,23 @@ pub fn unsigned_optional(value: Option<u64>) -> Option<u64> {
     value
 }
 
-/// Read the optional `u64` field through a borrowed opaque handle in C.
-/// JNI binding remains disabled until borrowed data-class inputs are supported.
+/// C borrows an opaque handle. JNI borrows a record reconstructed from Kotlin fields.
 #[prebindgen]
 pub fn unsigned_data_maybe(value: &Unsigned) -> Option<u64> {
     value.maybe_long
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver a `u64` through the generated typed/raw callback twin.
-// #[prebindgen]
-// pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
-//     f(value)
-// }
+/// Deliver a full-width unsigned value through a callback.
+#[prebindgen]
+pub fn unsigned_emit(value: u64, f: impl Fn(u64) + Send + Sync + 'static) {
+    f(value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Output collection fold whose raw `jlong` leaves become `ULong` values on
-// /// the Kotlin side.
-// #[prebindgen]
-// pub fn unsigned_series() -> Vec<u64> {
-//     vec![0, u64::MAX]
-// }
+/// Return both unsigned extremes in order as Kotlin `ULong` values.
+#[prebindgen]
+pub fn unsigned_series() -> Vec<u64> {
+    vec![0, u64::MAX]
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Vec<opaque-handle> outputs — the Kotlin-side handle fold.
