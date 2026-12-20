@@ -141,8 +141,9 @@ Put the matching cdylib directory on `java.library.path`.
 
 Rust `storage_get` still becomes `storageGet` in the `storage` subpackage.
 Use `.name("...")` on a declaration for a specific override. For named calls,
-use the Rust parameter names in camelCase. The current source omits `Payload.label`, so remove the fifth argument for an unlabeled
-payload. A caller that needs labels cannot use this reduced example as-is.
+use the Rust parameter names in camelCase. This example takes four arguments
+for `Payload`. See [Keep optional boxed labels](#keep-optional-boxed-labels)
+for the five-field version.
 
 <!-- migration: storage-client -->
 ```kotlin
@@ -171,6 +172,27 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 `storageGet(s) { id, seq, value, flag -> ... }` receives four nullable fields.
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
+
+### Keep optional boxed labels
+
+When migrating the [0.5.1 storage caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1041-L1063),
+keep the Rust `label: Option<Box<String>>` field. The
+[Flat example](../examples/perftest-flat/src/labelled_storage.rs) uses
+`LabelledPayload` and an opaque `LabelledStorage` alias for the owned vector
+so it can coexist with the four-field example. The [JNI declarations](../examples/perftest-kotlin/build.rs)
+keep the Kotlin function names in `io.prebindgen.perftest.labelled`.
+For `storagePutByRead`, `.reconstruct()` builds a temporary record that
+Rust borrows for the call and clones into storage.
+
+In the [shipped Kotlin check](../examples/perftest-kotlin/kotlin/io/prebindgen/perftest/labelled/StorageSmoke.kt),
+replace the old payload helper with `LabelledPayload(42, 1, 1.0, false, "a")`.
+The last argument is `String?`. Use `storageNew().use { s -> … }` and omit
+the old `boom` argument to use the default throwing handler.
+`storagePutOpt(s, null)` skips the append, while a record with a null label
+is a present row. `storageLabels(s)` skips only absent labels, keeping empty
+strings and duplicates in order. After `storagePutSlice(s, emptyList())`,
+both `storageGet(s)` and `storageGetVec(s)` return null and `storageLabels(s)`
+returns an empty list.
 
 ### Retain a Storage callback and keep a delivered owner
 

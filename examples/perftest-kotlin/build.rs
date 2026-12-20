@@ -79,6 +79,25 @@ fn main() {
                             )
             */
         )
+        // Keep the 0.5.1 Kotlin call names in a separate package so these
+        // nullable record results coexist with the four-field projections.
+        .package(
+            package!("labelled")
+                .class(data_class!(LabelledPayload))
+                .class(ptr_class!(LabelledStorage))
+                .fun(fun!(labelled_storage_new).name("storageNew"))
+                .fun(fun!(labelled_storage_put_by_take).name("storagePutByTake"))
+                .fun(
+                    fun!(labelled_storage_put_by_read)
+                        .name("storagePutByRead")
+                        .expand_param("payload", expand_param!(&LabelledPayload).reconstruct()),
+                )
+                .fun(fun!(labelled_storage_put_slice).name("storagePutSlice"))
+                .fun(fun!(labelled_storage_get).name("storageGet"))
+                .fun(fun!(labelled_storage_get_vec).name("storageGetVec"))
+                .fun(fun!(labelled_storage_labels).name("storageLabels"))
+                .fun(fun!(labelled_storage_put_opt).name("storagePutOpt")),
+        )
         // Only the value/ref-input put forms map to JNI: `storage_put_by_take`
         // (by-value `Payload`) and `storage_put_by_read` (`&Payload`). The
         // `&mut Payload` / `&mut MaybeUninit<Payload>` out-param forms
