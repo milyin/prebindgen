@@ -37,6 +37,7 @@ fun main(args: Array<String>) {
     checkOutputContracts()
     checkRowMetadata()
     checkConditionalSummary()
+    checkStorageComparisons()
     checkTypeInputs()
     checkParameterNames()
     checkInputNullability()

@@ -217,6 +217,43 @@ those two primitive arguments, which now require values even when inactive.
 The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
 also recovers from a negative count and checks the handle after `use` closes it.
 
+## Kotlin — compare storage with a Summary
+
+The [0.5.1 comparisons](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1233-L1249)
+still use the `analytics` package. In the [JNI builder](../examples/covertest-kotlin/build.rs),
+`storageMatchesSummary` uses the default `Summary` expansion and
+`storageExpectSummary` declares the same variants with `.expand_param("expected", …)`.
+Both use `.split_on_param("expected")` to generate count/total and consuming
+handle overloads alongside the public selector.
+
+Compile [ManualOverloads.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/analytics/ManualOverloads.kt)
+with the generated sources as [check.py](../examples/check.py) does. In the same
+package, the handwritten overload can call the generated one by widening
+`count` to `Long`. It forwards the required error handler. The generated
+overloads also allow omitting it to throw on binding errors.
+
+```kotlin
+val rows = listOf(Payload(1, 0, 10.0, false), Payload(2, 0, 30.0, true))
+storageNew().use { storage ->
+    storagePutSlice(storage, rows)
+    val count: Int = rows.size
+    check(storageExpectSummary(storage, count, 40.0) { error("comparison failed: $it") })
+    check(storageExpectSummary(storage, count.toLong(), 40.0))
+    SummaryValue.fromMean(2L, 20.0) { error(it) }.use { expected ->
+        check(storageMatchesSummary(storage, 1, 0L, 0.0, expected))
+        check(expected.isClosed)
+    }
+}
+```
+
+Use the four-field `collections.Payload` without a label. For the old
+`Summary.of(2L, 40.0, …)` example, `SummaryValue.fromMean` takes the **mean**
+20.0. Selector 0 takes count, total and a nullable handle. Selector 1 takes
+primitive placeholders `0L, 0.0` in place of the old nulls and consumes the
+handle even on a mismatch. The [client checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/StorageComparisons.kt)
+also show that an invalid selector preserves the handle and both comparisons
+leave storage reusable.
+
 ## Kotlin — keep a Summary only for nonempty storage
 
 The [0.5.1 probe](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1162-L1193)
@@ -369,6 +406,44 @@ For a present holder, scope the handle with `use` as in
 [InputContracts.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/InputContracts.kt).
 A successful call consumes it. Passing the same holder again invokes
 `onError`. Supply a fresh handle for the next call.
+
+## Kotlin — distinguish a missing span from a missing delay
+
+Keep the one-day range on the captured `Duration` alias in the
+[covertest binding](../examples/covertest-kotlin/build.rs). Change the
+millisecond output helper from taking `Duration` by value to
+`fn to_millis(value: &Duration) -> Result<u64, String>` and update its
+`sig!` to match. The `span_holder_span` accessor returns `Option<&Span>`,
+and the generated projection borrows the fields of `span_to_struct`.
+The same helper can read the owned echo result.
+
+Replace the 0.5.1 `.jobject_input()` declaration with
+`data_class!(DurationBoundary)` and apply
+`.expand_param("value", expand_param!(&DurationBoundary).reconstruct())`
+to the echo. Kotlin callers still pass a record with `ULong` and `ULong?`
+properties. JNI passes two primitive longs and Rust borrows the reconstructed
+record for the call. Both the echo and the span projection return two primitive
+longs through the generated success callback, replacing the old record
+`fromParts` factory.
+
+The [span builder](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/model/Functions.kt)
+now takes a presence Boolean before the two nullable values. For example,
+the [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt)
+checks a present span with no delay like this.
+
+```kotlin
+spanHolderNew(0L, 5uL, -1L) { present, required, delay ->
+    check(present && required == 5uL && delay == null)
+}
+```
+
+A negative sequence yields `(false, null, null)`. Zero milliseconds is valid
+in both fields. Kotlin derives presence from the first result slot. The marker
+`86_400_001` there means the span is absent. In a present span the same marker
+in the second slot means only the delay is absent. Pass `null` for a missing
+record delay. An explicit millisecond value above `86_400_000` in either
+record field or either projected field reaches `onError`, even when it equals
+the marker.
 
 ## Handle failures
 
