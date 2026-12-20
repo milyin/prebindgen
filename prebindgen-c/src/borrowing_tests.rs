@@ -146,3 +146,68 @@ fn cow_text_has_no_implicit_c_buffer() {
         .unwrap();
     assert!(error.contains("explicit native owner"), "{error}");
 }
+
+#[test]
+fn collection_inputs_cannot_borrow_row_storage() {
+    for element in ["Box<Option<&str>>", "Option<Box<&[u8]>>"] {
+        let source = format!("pub fn check(v: Vec<{element}>) {{}}");
+        let error = Cbindgen::new(model(&source))
+            .function(fun!(check))
+            .panic()
+            .build()
+            .err()
+            .expect("a row cannot return a reference to its decoded input");
+        assert!(
+            error.contains("collection reference elements"),
+            "{element}: {error}"
+        );
+    }
+}
+
+#[test]
+fn scoped_cow_constructor_needs_call_scoped_storage() {
+    let source = "pub fn make(v: &str) -> Cow<'_, str> { Cow::Borrowed(v) }
+        pub fn make_static(v: String) -> Cow<'static, str> { Cow::Owned(v) }
+        pub fn owned(v: Vec<Box<Cow<'static, str>>>) {}
+        pub fn check(v: Vec<Box<Cow<'_, str>>>) {}
+        pub fn single(v: Box<Cow<'_, str>>) {}";
+    let input = || expand_param!(std::borrow::Cow<'_, str>).variant(fun!(make));
+    let error = Cbindgen::new(model(source))
+        .function(fun!(check).expand_param("v", input()))
+        .panic()
+        .build()
+        .err()
+        .expect("the constructed Cow cannot outlive its row");
+    assert!(
+        error.contains("scoped Cow") && error.contains("row"),
+        "{error}"
+    );
+    Cbindgen::new(model(source))
+        .function(fun!(owned).expand_param(
+            "v",
+            expand_param!(Cow<'static, str>).variant(fun!(make_static)),
+        ))
+        .panic()
+        .function(fun!(single).expand_param("v", input()))
+        .panic()
+        .build()
+        .unwrap();
+}
+
+#[test]
+fn shared_box_cannot_lend_a_mutable_byte_view() {
+    let error = Cbindgen::new(model(
+        "pub type Owner = Box<&'static mut [u8]>;
+         pub fn check(v: &Owner) -> &Box<&'static mut [u8]> { v }",
+    ))
+    .opaque_ptr("owner", syn::parse_quote!(Owner))
+    .function(fun!(check))
+    .panic()
+    .build()
+    .err()
+    .expect("a shared box cannot grant exclusive access");
+    assert!(
+        error.contains("mutable reference") && error.contains("shared"),
+        "{error}"
+    );
+}

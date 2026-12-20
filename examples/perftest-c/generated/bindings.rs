@@ -23276,6 +23276,56 @@ pub unsafe extern "C" fn perftest_mutable_bytes_address(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_mutable_bytes_boxed_result {
+    pub v0: __PbBufferMut,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_mutable_bytes_boxed(
+    p0_w1: *mut perftest_flat::MutableBytes,
+) -> __PbBufferMut {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_mutable_bytes_boxed_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::MutableBytes;
+            let p0_w0: &mut perftest_flat::MutableBytes = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::mutable_bytes_boxed(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = *(source_value);
+            let ret_w0 = __PbBufferMut {
+                data: ret_w0.as_mut_ptr().cast::<u8>(),
+                len: ret_w0.len(),
+            };
+            let result = perftest_mutable_bytes_boxed_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_mutable_bytes_capacity_result {
     pub v0: usize,
 }

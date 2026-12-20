@@ -124,12 +124,25 @@ struct PreparedRows<C: Codec> {
     fallible: bool,
 }
 
-// A Box owns its allocation, but cannot extend a reference stored inside it.
-fn reference_element(mut ty: &Type) -> bool {
+fn validate_element(mut ty: &Type, direction: Direction) -> Result<()> {
+    // A box owns its allocation, but cannot extend a reference stored inside it.
     while let Some(inner) = prebindgen_flat::box_inner(ty) {
         ty = inner;
     }
-    matches!(ty, Type::Reference(_))
+    if matches!(ty, Type::Reference(_)) {
+        return Err("collection reference elements are unsupported; use owned elements".into());
+    }
+    if direction == Direction::Input {
+        // Decoded rows outlive their per-row storage, including the storage
+        // backing a present optional payload. Output rows are encoded in place.
+        if let Some(inner) = option_inner(ty) {
+            return validate_element(inner, direction);
+        }
+        if prebindgen_flat::contains_scoped_cow(ty) {
+            return Err("a scoped Cow collection input may borrow row-local storage; use an owned element or a Cow with a 'static lifetime".into());
+        }
+    }
+    Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -151,9 +164,7 @@ fn prepare_rows<C: Codec>(
     if view == SequenceView::Mutable {
         return Err("mutable collections require explicit write-back support".into());
     }
-    if reference_element(element) {
-        return Err("collection reference elements are unsupported; use owned elements".into());
-    }
+    validate_element(element, Direction::Input)?;
     codec.validate_input(&child)?;
     if bulk {
         require_bulk(codec, Direction::Input)?;
@@ -442,9 +453,7 @@ pub fn output<C: Codec>(
 ) -> Result<CodecOutputPlan<C>> {
     let (element_type, view) =
         prebindgen_flat::collection_parts(ty).ok_or("sequence recipe requires a collection")?;
-    if reference_element(element_type) {
-        return Err("collection reference elements are unsupported; use owned elements".into());
-    }
+    validate_element(element_type, Direction::Output)?;
     if view == SequenceView::Mutable {
         return Err("mutable collection outputs are unsupported".into());
     }

@@ -451,6 +451,10 @@ impl Codec for CCodec {
         if representation == Representation::Bulk {
             return Err("bulk outputs are unsupported by this codec".into());
         }
+        // A shared projection of a stored &mut T only yields &&mut T.
+        if borrowed && matches!(ty, syn::Type::Reference(r) if r.mutability.is_some()) {
+            return Err("cannot expose a mutable reference through a shared borrow".into());
+        }
         if self.declared && prebindgen_declarations::option_inner(ty).is_some() {
             return Err("resolve Optional operations before leaf compilation".into());
         }

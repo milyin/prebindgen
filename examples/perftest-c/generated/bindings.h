@@ -1917,6 +1917,8 @@ bool perftest_getter_owner_try_optional_mut(perftest_getter_owner * p0_w1, int32
 const perftest_getter_child * perftest_getter_static_child(perftest_buffer p0_w2);
 perftest_getter_leaf * perftest_getter_two_clones_new(perftest_getter_leaf * *out1);
 uintptr_t perftest_mutable_bytes_address(const perftest_mutable_bytes * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+perftest_buffer_view_mut perftest_mutable_bytes_boxed(perftest_mutable_bytes * p0_w1);
 uintptr_t perftest_mutable_bytes_capacity(const perftest_mutable_bytes * p0_w1);
 uintptr_t perftest_mutable_bytes_drops(void);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */

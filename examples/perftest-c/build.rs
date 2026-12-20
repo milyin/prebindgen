@@ -225,6 +225,8 @@ fn main() {
         .panic()
         .function(fun!(mutable_bytes_mut))
         .panic()
+        .function(fun!(mutable_bytes_boxed))
+        .panic()
         .function(fun!(mutable_bytes_optional))
         .panic()
         .function(fun!(mutable_bytes_nested))

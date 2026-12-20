@@ -14,6 +14,11 @@ static void check_mutable_byte_views(void) {
         if (size) { view.data[0] = 19; view.data[size - 1] = 23; }
         view = (perftest_buffer_view_mut){NULL, 0};
         if (size) assert(perftest_mutable_bytes_value(owner, size - 1) == 23);
+        view = perftest_mutable_bytes_boxed(owner);
+        assert((uintptr_t)view.data == address && view.len == size);
+        if (size) view.data[0] = 29;
+        view = (perftest_buffer_view_mut){NULL, 0};
+        if (size) assert(perftest_mutable_bytes_value(owner, 0) == 29);
         for (int present = 0; present <= 1; ++present) {
             assert(perftest_mutable_bytes_optional(owner, (uint8_t)present, &view) == present);
             assert((uintptr_t)view.data == (present ? address : 0));

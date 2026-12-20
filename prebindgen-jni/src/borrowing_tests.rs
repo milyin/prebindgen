@@ -183,3 +183,57 @@ fn wrappers_cannot_hide_implicit_ownership_changes() {
         assert!(error.contains(reason), "{source}: {error}");
     }
 }
+
+#[test]
+fn collection_inputs_cannot_borrow_row_storage() {
+    for element in ["Box<Option<&str>>", "Option<Box<&[u8]>>"] {
+        let source = format!("pub fn check(v: Vec<{element}>) {{}}");
+        let error = JniGen::builder()
+            .items(items(&source))
+            .set_package_prefix("test")
+            .package(package!().fun(fun!(check)))
+            .build()
+            .err()
+            .expect("a row cannot return a reference to its decoded input");
+        assert!(
+            error.contains("collection reference elements"),
+            "{element}: {error}"
+        );
+    }
+}
+
+#[test]
+fn scoped_cow_constructor_needs_call_scoped_storage() {
+    let source = "pub fn make(v: &str) -> Cow<'_, str> { Cow::Borrowed(v) }
+        pub fn make_static(v: String) -> Cow<'static, str> { Cow::Owned(v) }
+        pub fn owned(v: Vec<Box<Cow<'static, str>>>) {}
+        pub fn check(v: Vec<Box<Cow<'_, str>>>) {}
+        pub fn single(v: Box<Cow<'_, str>>) {}
+        pub fn words(v: &str) -> Vec<Box<Cow<'_, str>>> {}";
+    let input = || expand_param!(std::borrow::Cow<'_, str>).variant(fun!(make));
+    let error = JniGen::builder()
+        .items(items(source))
+        .set_package_prefix("test")
+        .package(package!().fun(fun!(check).expand_param("v", input())))
+        .build()
+        .err()
+        .expect("the constructed Cow cannot outlive its row");
+    assert!(
+        error.contains("scoped Cow") && error.contains("row"),
+        "{error}"
+    );
+    JniGen::builder()
+        .items(items(source))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .fun(fun!(owned).expand_param(
+                    "v",
+                    expand_param!(Cow<'static, str>).variant(fun!(make_static)),
+                ))
+                .fun(fun!(single).expand_param("v", input()))
+                .fun(fun!(words)),
+        )
+        .build()
+        .unwrap();
+}

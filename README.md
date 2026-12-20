@@ -176,7 +176,9 @@ For example, `Box<Option<Box<String>>>` exposes the same Kotlin `String?` as
 `None` and the inner box only for `Some`. An owned output can move its payload
 out of the box. A shared field such as `&Box<Option<Key>>` exposes a shared
 optional key, so an owning handle still requires an explicit copy. A source
-box alone requests neither a foreign handle nor a clone. Unsized box payloads
+box alone requests neither a foreign handle nor a clone. C can expose a
+writable byte view from an owned `Box<&mut [u8]>`. A shared borrow of that
+box cannot grant exclusive access. Unsized box payloads
 such as `Box<str>` require an explicit source conversion.
 
 JNI can read either arm of `Cow<'_, T>` or `Cow<'static, T>` while the Cow is
@@ -187,6 +189,11 @@ preserve this rule. The source can allocate for `Cow::Owned`. Encoding text
 or bytes adds no intermediate Rust owning copy.
 
 Cow inputs require an explicitly selected source constructor or conversion.
+Collection inputs cannot contain references or inferred-lifetime Cows through
+`Option` or `Box` layers. The decoded elements must outlive the storage used
+to construct each row. Use owned elements or an explicit constructor returning
+`Cow<'static, T>` for these inputs.
+
 C also requires an explicit owner or conversion for Cow outputs. A constructed
 Cow with an inferred lifetime cannot back an escaping C loan, even inside a box.
 Select an owning output copy when the source view could refer to decoded
