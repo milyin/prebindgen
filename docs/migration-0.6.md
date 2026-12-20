@@ -52,6 +52,7 @@ and ran external cbindgen to produce [the header](https://github.com/milyin/preb
 Use the [current builder](../examples/example-cbindgen/build.rs) to write both files directly.
 Here is a minimal build script for [Foo](../examples/example-flat/src/lib.rs).
 
+<!-- migration: foo-build -->
 ```rust
 use prebindgen_c::{fun, Cbindgen};
 use syn::parse_quote as pq;
@@ -73,6 +74,7 @@ fn main() {
 Replace `foo_get_id(foo_new(UINT64_MAX))` with the [smoke client's](../examples/example-cbindgen/c/smoke.c)
 prefixed calls. Compile against this build's `bindings.h` and link `example_cbindgen`.
 
+<!-- migration: foo-client -->
 ```c
 #include "bindings.h"
 #include <assert.h>
@@ -104,6 +106,7 @@ can keep calling `storagePutByTake` and reading a nullable `Payload`. Move the
 build script selects just those functions and the constructor from the
 [current Rust source](../examples/perftest-flat/src/lib.rs).
 
+<!-- migration: storage-build -->
 ```rust
 use prebindgen_jni::{data_class, fun, package, ptr_class, JniGen};
 
@@ -141,6 +144,7 @@ Use `.name("...")` on a declaration for a specific override. For named calls,
 use the Rust parameter names in camelCase. The current source omits `Payload.label`, so remove the fifth argument for an unlabeled
 payload. A caller that needs labels cannot use this reduced example as-is.
 
+<!-- migration: storage-client -->
 ```kotlin
 import io.prebindgen.perftest.*
 import io.prebindgen.perftest.storage.*
@@ -260,6 +264,7 @@ Replace the outer `close()` with a `use` scope for each handle. Put the work
 inside all three scopes so even an exception on the first read releases all
 three. This helper belongs to the caller.
 
+<!-- migration: cleanup -->
 ```kotlin
 import io.prebindgen.covertest.resources.*
 
@@ -378,8 +383,9 @@ KT
 </details>
 
 For the new callers, run the following from the checkout containing this guide.
-It checks the cleanup helper against the stock test, then extracts the C and
-storage snippets into a fresh copy of
+The [extractor](extract_migration.py) reads only examples marked with a
+`migration` comment. It checks the cleanup helper against the stock test,
+then writes the C and storage examples into a fresh copy of
 [the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
 Both runs should return zero. C checks `UINT64_MAX` and Kotlin checks absence,
 then IDs 42 and 7 with the other fields unchanged.
@@ -391,18 +397,7 @@ then IDs 42 and 7 with the other fields unchanged.
 set -eu
 new=$(mktemp -d)
 git archive da931f3dbf041cfa6f9765da19aa9863a4a55323 | tar -x -C "$new"
-python3 - "$new" <<'PYTHON'
-import pathlib, re, sys
-guide = pathlib.Path("docs/migration-0.6.md").read_text()
-files = ["examples/example-cbindgen/build.rs", "read.c",
-         "examples/perftest-kotlin/build.rs", "Read.kt"]
-*blocks, cleanup = re.findall(r"^```(?:rust|c|kotlin)\n(.*?)^```", guide, re.M | re.S)
-test = pathlib.Path("examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt")
-assert cleanup in test.read_text()
-assert len(blocks) == len(files)
-for name, code in zip(files, blocks):
-    pathlib.Path(sys.argv[1], name).write_text(code)
-PYTHON
+python3 docs/extract_migration.py "$new"
 (
   cd "$new"
   cargo build -p example-cbindgen -p perftest-kotlin
