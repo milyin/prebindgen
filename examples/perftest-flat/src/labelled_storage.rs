@@ -78,3 +78,19 @@ pub fn labelled_storage_callback(s: &LabelledStorage, handler: &LabelledPayloadH
         handler(payload);
     }
 }
+
+#[prebindgen]
+pub type LabelledPayloadVecHandler = Box<dyn Fn(&[LabelledPayload]) + Send + Sync>;
+
+#[prebindgen]
+pub fn labelled_payload_vec_handler_new(
+    f: impl Fn(&[LabelledPayload]) + Send + Sync + 'static,
+) -> LabelledPayloadVecHandler {
+    Box::new(f)
+}
+
+/// Deliver the entire borrowed slice once, even when storage is empty.
+#[prebindgen]
+pub fn labelled_storage_callback_vec(s: &LabelledStorage, handler: &LabelledPayloadVecHandler) {
+    handler(s);
+}

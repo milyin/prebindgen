@@ -1,6 +1,7 @@
 package io.prebindgen.perftest
 
 import io.prebindgen.perftest.labelled.checkLabelledStorage
+import io.prebindgen.perftest.labelled.checkRetainedLabelledBatch
 import io.prebindgen.perftest.labelled.checkRetainedLabelledPayloads
 import io.prebindgen.perftest.storage.payloadHandlerNew
 import io.prebindgen.perftest.storage.payloadVecHandlerNew
@@ -136,6 +137,7 @@ fun main() {
     checkStorageReplacement()
     checkLabelledStorage()
     checkRetainedPayloadHandler()
+    checkRetainedLabelledBatch()
     checkRetainedLabelledPayloads()
     checkRetainedBatch()
     println("perftest-kotlin PASS: Payload construction, projection, storage replacement, boxed labels and clear, 20,000 retained labelled callbacks, item recovery, batch callbacks and handle release")
