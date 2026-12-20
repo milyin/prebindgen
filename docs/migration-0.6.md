@@ -198,6 +198,18 @@ SummaryValue.fromMean(4L, 2.5) { error(it) }.use { summary ->
 }
 ```
 
+To retain the [0.5.1 cleanup behavior](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1832-L1884),
+declare `ptr_class!(Summary).gc_managed().name("SummaryValue")`. Use `use` as
+above or call `close()` for immediate release. Repeated closes are harmless.
+The JVM Cleaner runs asynchronously if a live owner becomes unreachable.
+There is no deadline for that fallback.
+
+Read `isClosed` as a property. After `take()`, only the returned wrapper owns
+the value. Passing a live owner to `summaryTotalRaw(1, 0L, 0.0, summary)`
+moves it into Rust. Both operations close the source wrapper. The
+[cleanup checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/GcHandles.kt)
+verify that collecting those wrappers causes no further native release.
+
 The factory uses `.field_self()` to return an owner. For `describeSummary`,
 declare the two alternatives on `&Summary` explicitly. Selector 0 reconstructs
 a temporary from count and total. Selector 1 borrows the live owner and ignores

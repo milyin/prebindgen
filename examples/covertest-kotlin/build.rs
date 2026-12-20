@@ -835,6 +835,7 @@ fn main() {
         .package(package!("gc")
             .class(ptr_class!(GcResource).gc_managed())
             .class(ptr_class!(PlainResource))
+            .fun(fun!(summary_track_drop).expand_param("s", expand_param!(&mut Summary).variant_self()))
             .fun(fun!(gc_resource_new)).fun(fun!(gc_resource_value))
             .fun(fun!(gc_resource_consume)).fun(fun!(gc_resource_fail))
             .fun(fun!(gc_resource_pair)).fun(fun!(gc_resource_drops))
@@ -1700,6 +1701,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!("analytics")
                 .class(
                     ptr_class!(Summary)
+                        .gc_managed()
                         .name("SummaryValue")
                         .method(fun!(summary_count))
                         .method(fun!(summary_total))
