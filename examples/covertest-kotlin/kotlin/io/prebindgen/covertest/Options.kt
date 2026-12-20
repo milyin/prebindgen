@@ -7,7 +7,6 @@ import io.prebindgen.covertest.analytics.archiveReading
 import io.prebindgen.covertest.analytics.archiveReadingMaybe
 import io.prebindgen.covertest.analytics.archiveSetReading
 import io.prebindgen.covertest.analytics.archiveStore
-import io.prebindgen.covertest.enums.Priority
 import io.prebindgen.covertest.model.Reading
 import io.prebindgen.covertest.options.*
 import io.prebindgen.covertest.resources.ownedResourceDrops
@@ -47,20 +46,12 @@ private fun checkArchiveReplacement() {
 }
 
 private fun checkArchiveReadings() {
-    val variants = listOf(
-        Reading.Missing,
-        Reading.Exact(42L),
-        Reading.Range(low = 1L, high = 9L),
-        // The current bindings keep the Rust names (0.5.1 used Tagged and HIGH).
-        Reading.Labeled("warm", Priority.High),
-        Reading.Companion(5L),
-    )
     val retained = archiveNew().use { archive ->
         fun read(): Pair<Reading, Reading?> = archiveReading(archive) to archiveReadingMaybe(archive)
 
         val empty = Reading.Missing to null
         check(read() == empty)
-        val snapshots = variants.mapIndexed { which, expected ->
+        val snapshots = expectedReadings.mapIndexed { which, expected ->
             archiveSetReading(archive, which)
             val first = read()
             check(first == (expected to expected)) { "Expected $expected from both getters, got $first" }
@@ -75,7 +66,7 @@ private fun checkArchiveReadings() {
     }
 
     // Both getters return values that survive replacement and closure of their owner.
-    check(retained == variants.map { it to it }) { "Readings after archive close: $retained" }
+    check(retained == expectedReadings.map { it to it }) { "Readings after archive close: $retained" }
 }
 
 fun checkOptions() {

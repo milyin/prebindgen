@@ -966,6 +966,11 @@ pub struct __PbBulk_i64_Range_1de7836fa633c010 {
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
+pub struct __PbBulk_Range_1df728399bf6f9df {
+    pub v0: ::prebindgen_jni_runtime::bulk::Range,
+}
+#[allow(non_camel_case_types, dead_code)]
+#[repr(C)]
 pub struct __PbBulk_i32_i64_220da08e0b780b69 {
     pub v0: i32,
     pub v1: i64,
@@ -1215,6 +1220,42 @@ pub struct __PbBulk_i64_i64_6d0b109c8e876cf0 {
 pub struct __PbBulk_i64_i64_6e43cfd3fd9cdd8f {
     pub v0: i64,
     pub v1: i64,
+}
+#[allow(non_camel_case_types, dead_code)]
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a1 {
+    pub v1: i64,
+}
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2 {
+    pub v2: i64,
+    pub v3: i64,
+}
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3 {
+    pub v4: ::prebindgen_jni_runtime::bulk::Range,
+    pub v5: i32,
+}
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a4 {
+    pub v6: i64,
+}
+#[repr(C)]
+pub union __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_payload {
+    pub __empty: [u8; 0],
+    pub a1: ::core::mem::ManuallyDrop<__PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a1>,
+    pub a2: ::core::mem::ManuallyDrop<__PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2>,
+    pub a3: ::core::mem::ManuallyDrop<__PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3>,
+    pub a4: ::core::mem::ManuallyDrop<__PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a4>,
+}
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0 {
+    pub tag: i32,
+    pub payload: __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_payload,
+}
+#[repr(C)]
+pub struct __PbBulk_i32_i64_6f99aff2ecd1d11b {
+    pub e0: __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0,
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
@@ -1788,8 +1829,8 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
 ) -> ::prebindgen_jni_runtime::jni::sys::jlongArray {
     let result = (|| -> Result<_, String> {
         let mut data = vec![
-            1i64, 600699986676069885i64, if cfg!(target_endian = "big") { 1 } else { 0 },
-            ::core::mem::size_of:: < usize > () as i64
+            1i64, - 6224065831877441931i64, if cfg!(target_endian = "big") { 1 } else { 0
+            }, ::core::mem::size_of:: < usize > () as i64
         ];
         data.extend(
             ([
@@ -2055,6 +2096,15 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
                 ::core::mem::align_of::<__PbBulk_i64_Range_1de7836fa633c010>(),
                 ::core::mem::offset_of!(__PbBulk_i64_Range_1de7836fa633c010, v0),
                 ::core::mem::offset_of!(__PbBulk_i64_Range_1de7836fa633c010, v1),
+            ])
+                .into_iter()
+                .map(|v| v as i64),
+        );
+        data.extend(
+            ([
+                ::core::mem::size_of::<__PbBulk_Range_1df728399bf6f9df>(),
+                ::core::mem::align_of::<__PbBulk_Range_1df728399bf6f9df>(),
+                ::core::mem::offset_of!(__PbBulk_Range_1df728399bf6f9df, v0),
             ])
                 .into_iter()
                 .map(|v| v as i64),
@@ -2475,6 +2525,60 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
                 ::core::mem::align_of::<__PbBulk_i64_i64_6e43cfd3fd9cdd8f>(),
                 ::core::mem::offset_of!(__PbBulk_i64_i64_6e43cfd3fd9cdd8f, v0),
                 ::core::mem::offset_of!(__PbBulk_i64_i64_6e43cfd3fd9cdd8f, v1),
+            ])
+                .into_iter()
+                .map(|v| v as i64),
+        );
+        data.extend(
+            ([
+                ::core::mem::size_of::<__PbBulk_i32_i64_6f99aff2ecd1d11b>(),
+                ::core::mem::align_of::<__PbBulk_i32_i64_6f99aff2ecd1d11b>(),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, tag
+                    ),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a1, v1
+                    )),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2, v2
+                    )),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2, v3
+                    )),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3, v4
+                    )),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3, v5
+                    )),
+                (::core::mem::offset_of!(__PbBulk_i32_i64_6f99aff2ecd1d11b, e0))
+                    + ::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                    )
+                    + (::core::mem::offset_of!(
+                        __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a4, v6
+                    )),
             ])
                 .into_iter()
                 .map(|v| v as i64),
@@ -106806,6 +106910,1523 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1stamp
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1observation_1new_1b2a21401bf6aa2c7<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    p1_w1: u8,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i32 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: bool = ::core::convert::Into::into(p1_w1 != 0);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::observation_new(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0_record = source_value;
+            let ret_w0_f0 = ret_w0_record.id;
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w0_f1<F0, F1, F2, F3, F4> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+                A4(F4),
+            }
+            let (
+                ret_w0_f1_tag,
+                (
+                    __ret_w0_f1_a1_value0,
+                    __ret_w0_f1_a2_value0,
+                    __ret_w0_f1_a2_value1,
+                    __ret_w0_f1_a3_value0,
+                    __ret_w0_f1_a3_value1,
+                    __ret_w0_f1_a4_value0,
+                ),
+                __ret_w0_f1_commit,
+            ) = match ret_w0_record.reading {
+                perftest_flat::Reading::Missing => {
+                    let values = (
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (0i32, values, __PbEnumCommit_ret_w0_f1::A0(move || {}))
+                }
+                perftest_flat::Reading::Exact(__ret_w0_f1_a1_b0) => {
+                    let ret_w0_f1_a1_f0 = __ret_w0_f1_a1_b0;
+                    let values = (
+                        ret_w0_f1_a1_f0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (1i32, values, __PbEnumCommit_ret_w0_f1::A1(move || {}))
+                }
+                perftest_flat::Reading::Range {
+                    low: __ret_w0_f1_a2_b0,
+                    high: __ret_w0_f1_a2_b1,
+                } => {
+                    let ret_w0_f1_a2_f0 = __ret_w0_f1_a2_b0;
+                    let ret_w0_f1_a2_f1 = __ret_w0_f1_a2_b1;
+                    let values = (
+                        0,
+                        ret_w0_f1_a2_f0,
+                        ret_w0_f1_a2_f1,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w0_f1::A2(move || {}))
+                }
+                perftest_flat::Reading::Labeled(
+                    __ret_w0_f1_a3_b0,
+                    __ret_w0_f1_a3_b1,
+                ) => {
+                    let ret_w0_f1_a3_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                        '_,
+                    > = {
+                        let ret_w0_f1_a3_f0 = __ret_w0_f1_a3_b0;
+                        ::prebindgen_jni_runtime::text_object(
+                            &mut jni_environment,
+                            ::core::convert::AsRef::<str>::as_ref(&ret_w0_f1_a3_f0),
+                        )?
+                    };
+                    let ret_w0_f1_a3_f1: i32 = match &(__ret_w0_f1_a3_b1) {
+                        perftest_flat::Priority::Low => 0i32,
+                        perftest_flat::Priority::Normal => 1i32,
+                        perftest_flat::Priority::High => 2i32,
+                    };
+                    let values = (0, 0, 0, ret_w0_f1_a3_f0, ret_w0_f1_a3_f1, 0);
+                    (3i32, values, __PbEnumCommit_ret_w0_f1::A3(move || {}))
+                }
+                perftest_flat::Reading::Companion(__ret_w0_f1_a4_b0) => {
+                    let ret_w0_f1_a4_f0 = __ret_w0_f1_a4_b0;
+                    let values = (
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        ret_w0_f1_a4_f0,
+                    );
+                    (4i32, values, __PbEnumCommit_ret_w0_f1::A4(move || {}))
+                }
+            };
+            let (
+                _,
+                (
+                    ret_w0_f2_present_value0,
+                    ret_w0_f2_present_value1,
+                    ret_w0_f2_present_value2,
+                    ret_w0_f2_present_value3,
+                    ret_w0_f2_present_value4,
+                    ret_w0_f2_present_value5,
+                    ret_w0_f2_present_value6,
+                ),
+                ret_w0_f2_present_commit,
+            ) = if let Some(ret_w0_f2_payload) = ret_w0_record.fallback {
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w0_f2_some<F0, F1, F2, F3, F4> {
+                    A0(F0),
+                    A1(F1),
+                    A2(F2),
+                    A3(F3),
+                    A4(F4),
+                }
+                let (
+                    ret_w0_f2_some_tag,
+                    (
+                        __ret_w0_f2_some_a1_value0,
+                        __ret_w0_f2_some_a2_value0,
+                        __ret_w0_f2_some_a2_value1,
+                        __ret_w0_f2_some_a3_value0,
+                        __ret_w0_f2_some_a3_value1,
+                        __ret_w0_f2_some_a4_value0,
+                    ),
+                    __ret_w0_f2_some_commit,
+                ) = match ret_w0_f2_payload {
+                    perftest_flat::Reading::Missing => {
+                        let values = (
+                            0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (0i32, values, __PbEnumCommit_ret_w0_f2_some::A0(move || {}))
+                    }
+                    perftest_flat::Reading::Exact(__ret_w0_f2_some_a1_b0) => {
+                        let ret_w0_f2_some_a1_f0 = __ret_w0_f2_some_a1_b0;
+                        let values = (
+                            ret_w0_f2_some_a1_f0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (1i32, values, __PbEnumCommit_ret_w0_f2_some::A1(move || {}))
+                    }
+                    perftest_flat::Reading::Range {
+                        low: __ret_w0_f2_some_a2_b0,
+                        high: __ret_w0_f2_some_a2_b1,
+                    } => {
+                        let ret_w0_f2_some_a2_f0 = __ret_w0_f2_some_a2_b0;
+                        let ret_w0_f2_some_a2_f1 = __ret_w0_f2_some_a2_b1;
+                        let values = (
+                            0,
+                            ret_w0_f2_some_a2_f0,
+                            ret_w0_f2_some_a2_f1,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (2i32, values, __PbEnumCommit_ret_w0_f2_some::A2(move || {}))
+                    }
+                    perftest_flat::Reading::Labeled(
+                        __ret_w0_f2_some_a3_b0,
+                        __ret_w0_f2_some_a3_b1,
+                    ) => {
+                        let ret_w0_f2_some_a3_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                            '_,
+                        > = {
+                            let ret_w0_f2_some_a3_f0 = __ret_w0_f2_some_a3_b0;
+                            ::prebindgen_jni_runtime::text_object(
+                                &mut jni_environment,
+                                ::core::convert::AsRef::<str>::as_ref(&ret_w0_f2_some_a3_f0),
+                            )?
+                        };
+                        let ret_w0_f2_some_a3_f1: i32 = match &(__ret_w0_f2_some_a3_b1) {
+                            perftest_flat::Priority::Low => 0i32,
+                            perftest_flat::Priority::Normal => 1i32,
+                            perftest_flat::Priority::High => 2i32,
+                        };
+                        let values = (
+                            0,
+                            0,
+                            0,
+                            ret_w0_f2_some_a3_f0,
+                            ret_w0_f2_some_a3_f1,
+                            0,
+                        );
+                        (3i32, values, __PbEnumCommit_ret_w0_f2_some::A3(move || {}))
+                    }
+                    perftest_flat::Reading::Companion(__ret_w0_f2_some_a4_b0) => {
+                        let ret_w0_f2_some_a4_f0 = __ret_w0_f2_some_a4_b0;
+                        let values = (
+                            0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            ret_w0_f2_some_a4_f0,
+                        );
+                        (4i32, values, __PbEnumCommit_ret_w0_f2_some::A4(move || {}))
+                    }
+                };
+                let ret_w0_f2_present_values = (
+                    ret_w0_f2_some_tag,
+                    __ret_w0_f2_some_a1_value0,
+                    __ret_w0_f2_some_a2_value0,
+                    __ret_w0_f2_some_a2_value1,
+                    __ret_w0_f2_some_a3_value0,
+                    __ret_w0_f2_some_a3_value1,
+                    __ret_w0_f2_some_a4_value0,
+                );
+                (
+                    1i32,
+                    ret_w0_f2_present_values,
+                    Some(move || {
+                        match __ret_w0_f2_some_commit {
+                            __PbEnumCommit_ret_w0_f2_some::A0(action) => action(),
+                            __PbEnumCommit_ret_w0_f2_some::A1(action) => action(),
+                            __PbEnumCommit_ret_w0_f2_some::A2(action) => action(),
+                            __PbEnumCommit_ret_w0_f2_some::A3(action) => action(),
+                            __PbEnumCommit_ret_w0_f2_some::A4(action) => action(),
+                        }
+                    }),
+                )
+            } else {
+                (
+                    0i32,
+                    (
+                        -2,
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    ),
+                    None,
+                )
+            };
+            let ret_w0_f3: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                let ret_w0_f3 = ret_w0_record.note;
+                ::prebindgen_jni_runtime::text_object(
+                    &mut jni_environment,
+                    ::core::convert::AsRef::<str>::as_ref(&ret_w0_f3),
+                )?
+            };
+            let __pb_return_argument_5 = __ret_w0_f1_a3_value0;
+            let __pb_return_argument_12 = ret_w0_f2_present_value4;
+            let __pb_return_argument_15 = ret_w0_f3;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(JIJJJLjava/lang/String;IJIJJJLjava/lang/String;IJLjava/lang/String;)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f1_tag,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w0_f1_a1_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w0_f1_a2_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w0_f1_a2_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_5.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: __ret_w0_f1_a3_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w0_f1_a4_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f2_present_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f2_present_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f2_present_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f2_present_value3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_12.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_f2_present_value5,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_f2_present_value6,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_15.as_raw(),
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                match __ret_w0_f1_commit {
+                    __PbEnumCommit_ret_w0_f1::A0(action) => action(),
+                    __PbEnumCommit_ret_w0_f1::A1(action) => action(),
+                    __PbEnumCommit_ret_w0_f1::A2(action) => action(),
+                    __PbEnumCommit_ret_w0_f1::A3(action) => action(),
+                    __PbEnumCommit_ret_w0_f1::A4(action) => action(),
+                }
+                if let Some(ret_w0_f2_present_action) = ret_w0_f2_present_commit {
+                    ret_w0_f2_present_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1observation_1which_1b08abf3b83734d9b<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_f0: i64,
+    p0_w1_f1_tag: i32,
+    p0_w1_f1_a1_f0: i64,
+    p0_w1_f1_a2_f0: i64,
+    p0_w1_f1_a2_f1: i64,
+    p0_w1_f1_a3_f0: ::prebindgen_jni_runtime::jni::objects::JString<'local>,
+    p0_w1_f1_a3_f1: i32,
+    p0_w1_f1_a4_f0: i64,
+    p0_w1_f2_some_tag: i32,
+    p0_w1_f2_some_a1_f0: i64,
+    p0_w1_f2_some_a2_f0: i64,
+    p0_w1_f2_some_a2_f1: i64,
+    p0_w1_f2_some_a3_f0: ::prebindgen_jni_runtime::jni::objects::JString<'local>,
+    p0_w1_f2_some_a3_f1: i32,
+    p0_w1_f2_some_a4_f0: i64,
+    p0_w1_f3: ::prebindgen_jni_runtime::jni::objects::JString<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i32 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i32 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0_f0: i64 = ::core::convert::Into::into(p0_w1_f0);
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w0_f1: perftest_flat::Reading = match p0_w1_f1_tag {
+                0i32 => perftest_flat::Reading::Missing,
+                1i32 => {
+                    let p0_w0_f1_a1_f0_value: i64 = ::core::convert::Into::into(
+                        p0_w1_f1_a1_f0,
+                    );
+                    let p0_w0_f1_a1_f0 = p0_w0_f1_a1_f0_value;
+                    perftest_flat::Reading::Exact(p0_w0_f1_a1_f0)
+                }
+                2i32 => {
+                    let p0_w0_f1_a2_f0_value: i64 = ::core::convert::Into::into(
+                        p0_w1_f1_a2_f0,
+                    );
+                    let p0_w0_f1_a2_f0 = p0_w0_f1_a2_f0_value;
+                    let p0_w0_f1_a2_f1_value: i64 = ::core::convert::Into::into(
+                        p0_w1_f1_a2_f1,
+                    );
+                    let p0_w0_f1_a2_f1 = p0_w0_f1_a2_f1_value;
+                    perftest_flat::Reading::Range {
+                        low: p0_w0_f1_a2_f0,
+                        high: p0_w0_f1_a2_f1,
+                    }
+                }
+                3i32 => {
+                    let p0_w0_f1_a3_f0_value: String = ::core::convert::Into::into(
+                        ::prebindgen_jni_runtime::text(
+                            &mut jni_environment,
+                            &p0_w1_f1_a3_f0,
+                        )?,
+                    );
+                    let p0_w0_f1_a3_f0 = p0_w0_f1_a3_f0_value;
+                    let p0_w0_f1_a3_f1_value = match p0_w1_f1_a3_f1 {
+                        0i32 => perftest_flat::Priority::Low,
+                        1i32 => perftest_flat::Priority::Normal,
+                        2i32 => perftest_flat::Priority::High,
+                        _ => return Err("invalid enum discriminant".into()),
+                    };
+                    let p0_w0_f1_a3_f1 = p0_w0_f1_a3_f1_value;
+                    perftest_flat::Reading::Labeled(p0_w0_f1_a3_f0, p0_w0_f1_a3_f1)
+                }
+                4i32 => {
+                    let p0_w0_f1_a4_f0_value: i64 = ::core::convert::Into::into(
+                        p0_w1_f1_a4_f0,
+                    );
+                    let p0_w0_f1_a4_f0 = p0_w0_f1_a4_f0_value;
+                    perftest_flat::Reading::Companion(p0_w0_f1_a4_f0)
+                }
+                _ => return Err("invalid enum tag".into()),
+            };
+            let p0_w0_field_1 = p0_w0_f1;
+            let p0_w1_f2_present: i32 = i32::from(p0_w1_f2_some_tag != -2);
+            let p0_w0_f2 = if p0_w1_f2_present == 1i32 {
+                {
+                    let p0_w0_f2_some: perftest_flat::Reading = match p0_w1_f2_some_tag {
+                        0i32 => perftest_flat::Reading::Missing,
+                        1i32 => {
+                            let p0_w0_f2_some_a1_f0_value: i64 = ::core::convert::Into::into(
+                                p0_w1_f2_some_a1_f0,
+                            );
+                            let p0_w0_f2_some_a1_f0 = p0_w0_f2_some_a1_f0_value;
+                            perftest_flat::Reading::Exact(p0_w0_f2_some_a1_f0)
+                        }
+                        2i32 => {
+                            let p0_w0_f2_some_a2_f0_value: i64 = ::core::convert::Into::into(
+                                p0_w1_f2_some_a2_f0,
+                            );
+                            let p0_w0_f2_some_a2_f0 = p0_w0_f2_some_a2_f0_value;
+                            let p0_w0_f2_some_a2_f1_value: i64 = ::core::convert::Into::into(
+                                p0_w1_f2_some_a2_f1,
+                            );
+                            let p0_w0_f2_some_a2_f1 = p0_w0_f2_some_a2_f1_value;
+                            perftest_flat::Reading::Range {
+                                low: p0_w0_f2_some_a2_f0,
+                                high: p0_w0_f2_some_a2_f1,
+                            }
+                        }
+                        3i32 => {
+                            let p0_w0_f2_some_a3_f0_value: String = ::core::convert::Into::into(
+                                ::prebindgen_jni_runtime::text(
+                                    &mut jni_environment,
+                                    &p0_w1_f2_some_a3_f0,
+                                )?,
+                            );
+                            let p0_w0_f2_some_a3_f0 = p0_w0_f2_some_a3_f0_value;
+                            let p0_w0_f2_some_a3_f1_value = match p0_w1_f2_some_a3_f1 {
+                                0i32 => perftest_flat::Priority::Low,
+                                1i32 => perftest_flat::Priority::Normal,
+                                2i32 => perftest_flat::Priority::High,
+                                _ => return Err("invalid enum discriminant".into()),
+                            };
+                            let p0_w0_f2_some_a3_f1 = p0_w0_f2_some_a3_f1_value;
+                            perftest_flat::Reading::Labeled(
+                                p0_w0_f2_some_a3_f0,
+                                p0_w0_f2_some_a3_f1,
+                            )
+                        }
+                        4i32 => {
+                            let p0_w0_f2_some_a4_f0_value: i64 = ::core::convert::Into::into(
+                                p0_w1_f2_some_a4_f0,
+                            );
+                            let p0_w0_f2_some_a4_f0 = p0_w0_f2_some_a4_f0_value;
+                            perftest_flat::Reading::Companion(p0_w0_f2_some_a4_f0)
+                        }
+                        _ => return Err("invalid enum tag".into()),
+                    };
+                    let p0_w0_f2_payload = p0_w0_f2_some;
+                    Some(p0_w0_f2_payload)
+                }
+            } else {
+                None
+            };
+            let p0_w0_field_2 = p0_w0_f2;
+            let p0_w0_f3: String = ::core::convert::Into::into(
+                ::prebindgen_jni_runtime::text(&mut jni_environment, &p0_w1_f3)?,
+            );
+            let p0_w0_field_3 = p0_w0_f3;
+            let p0_w0: perftest_flat::Observation = perftest_flat::Observation {
+                id: p0_w0_field_0,
+                reading: p0_w0_field_1,
+                fallback: p0_w0_field_2,
+                note: p0_w0_field_3,
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::observation_which(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    i: ret_w0,
+                })
+                    .i
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1reading_1of_190ad7c40f921a5ce<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i32 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::reading_of(__prebindgen_argument_0);
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3, F4> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+                A4(F4),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a2_value1,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a3_value1,
+                    __ret_w1_a4_value0,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                perftest_flat::Reading::Missing => {
+                    let values = (
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                perftest_flat::Reading::Exact(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __ret_w1_a1_b0;
+                    let values = (
+                        ret_w1_a1_f0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (1i32, values, __PbEnumCommit_ret_w1::A1(move || {}))
+                }
+                perftest_flat::Reading::Range {
+                    low: __ret_w1_a2_b0,
+                    high: __ret_w1_a2_b1,
+                } => {
+                    let ret_w1_a2_f0 = __ret_w1_a2_b0;
+                    let ret_w1_a2_f1 = __ret_w1_a2_b1;
+                    let values = (
+                        0,
+                        ret_w1_a2_f0,
+                        ret_w1_a2_f1,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                perftest_flat::Reading::Labeled(__ret_w1_a3_b0, __ret_w1_a3_b1) => {
+                    let ret_w1_a3_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                        '_,
+                    > = {
+                        let ret_w1_a3_f0 = __ret_w1_a3_b0;
+                        ::prebindgen_jni_runtime::text_object(
+                            &mut jni_environment,
+                            ::core::convert::AsRef::<str>::as_ref(&ret_w1_a3_f0),
+                        )?
+                    };
+                    let ret_w1_a3_f1: i32 = match &(__ret_w1_a3_b1) {
+                        perftest_flat::Priority::Low => 0i32,
+                        perftest_flat::Priority::Normal => 1i32,
+                        perftest_flat::Priority::High => 2i32,
+                    };
+                    let values = (0, 0, 0, ret_w1_a3_f0, ret_w1_a3_f1, 0);
+                    (3i32, values, __PbEnumCommit_ret_w1::A3(move || {}))
+                }
+                perftest_flat::Reading::Companion(__ret_w1_a4_b0) => {
+                    let ret_w1_a4_f0 = __ret_w1_a4_b0;
+                    let values = (
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        ret_w1_a4_f0,
+                    );
+                    (4i32, values, __PbEnumCommit_ret_w1::A4(move || {}))
+                }
+            };
+            let __pb_return_argument_4 = __ret_w1_a3_value0;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJJJLjava/lang/String;IJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w1_tag,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w1_a1_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w1_a2_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w1_a2_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_4.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: __ret_w1_a3_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: __ret_w1_a4_value0,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                    __PbEnumCommit_ret_w1::A4(action) => action(),
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1reading_1maybe_1f3affe39ff3389d5<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i32 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::reading_maybe(__prebindgen_argument_0);
+            let (
+                _,
+                (
+                    ret_w0_value0,
+                    ret_w0_value1,
+                    ret_w0_value2,
+                    ret_w0_value3,
+                    ret_w0_value4,
+                    ret_w0_value5,
+                    ret_w0_value6,
+                ),
+                ret_w0_commit,
+            ) = if let Some(ret_w1) = source_value {
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w3<F0, F1, F2, F3, F4> {
+                    A0(F0),
+                    A1(F1),
+                    A2(F2),
+                    A3(F3),
+                    A4(F4),
+                }
+                let (
+                    ret_w3_tag,
+                    (
+                        __ret_w3_a1_value0,
+                        __ret_w3_a2_value0,
+                        __ret_w3_a2_value1,
+                        __ret_w3_a3_value0,
+                        __ret_w3_a3_value1,
+                        __ret_w3_a4_value0,
+                    ),
+                    __ret_w3_commit,
+                ) = match ret_w1 {
+                    perftest_flat::Reading::Missing => {
+                        let values = (
+                            0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (0i32, values, __PbEnumCommit_ret_w3::A0(move || {}))
+                    }
+                    perftest_flat::Reading::Exact(__ret_w3_a1_b0) => {
+                        let ret_w3_a1_f0 = __ret_w3_a1_b0;
+                        let values = (
+                            ret_w3_a1_f0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (1i32, values, __PbEnumCommit_ret_w3::A1(move || {}))
+                    }
+                    perftest_flat::Reading::Range {
+                        low: __ret_w3_a2_b0,
+                        high: __ret_w3_a2_b1,
+                    } => {
+                        let ret_w3_a2_f0 = __ret_w3_a2_b0;
+                        let ret_w3_a2_f1 = __ret_w3_a2_b1;
+                        let values = (
+                            0,
+                            ret_w3_a2_f0,
+                            ret_w3_a2_f1,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            0,
+                        );
+                        (2i32, values, __PbEnumCommit_ret_w3::A2(move || {}))
+                    }
+                    perftest_flat::Reading::Labeled(__ret_w3_a3_b0, __ret_w3_a3_b1) => {
+                        let ret_w3_a3_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                            '_,
+                        > = {
+                            let ret_w3_a3_f0 = __ret_w3_a3_b0;
+                            ::prebindgen_jni_runtime::text_object(
+                                &mut jni_environment,
+                                ::core::convert::AsRef::<str>::as_ref(&ret_w3_a3_f0),
+                            )?
+                        };
+                        let ret_w3_a3_f1: i32 = match &(__ret_w3_a3_b1) {
+                            perftest_flat::Priority::Low => 0i32,
+                            perftest_flat::Priority::Normal => 1i32,
+                            perftest_flat::Priority::High => 2i32,
+                        };
+                        let values = (0, 0, 0, ret_w3_a3_f0, ret_w3_a3_f1, 0);
+                        (3i32, values, __PbEnumCommit_ret_w3::A3(move || {}))
+                    }
+                    perftest_flat::Reading::Companion(__ret_w3_a4_b0) => {
+                        let ret_w3_a4_f0 = __ret_w3_a4_b0;
+                        let values = (
+                            0,
+                            0,
+                            0,
+                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                            0,
+                            ret_w3_a4_f0,
+                        );
+                        (4i32, values, __PbEnumCommit_ret_w3::A4(move || {}))
+                    }
+                };
+                let ret_w0_values = (
+                    ret_w3_tag,
+                    __ret_w3_a1_value0,
+                    __ret_w3_a2_value0,
+                    __ret_w3_a2_value1,
+                    __ret_w3_a3_value0,
+                    __ret_w3_a3_value1,
+                    __ret_w3_a4_value0,
+                );
+                (
+                    1i32,
+                    ret_w0_values,
+                    Some(move || {
+                        match __ret_w3_commit {
+                            __PbEnumCommit_ret_w3::A0(action) => action(),
+                            __PbEnumCommit_ret_w3::A1(action) => action(),
+                            __PbEnumCommit_ret_w3::A2(action) => action(),
+                            __PbEnumCommit_ret_w3::A3(action) => action(),
+                            __PbEnumCommit_ret_w3::A4(action) => action(),
+                        }
+                    }),
+                )
+            } else {
+                (
+                    0i32,
+                    (
+                        -2,
+                        0,
+                        0,
+                        0,
+                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                        0,
+                        0,
+                    ),
+                    None,
+                )
+            };
+            let __pb_return_argument_4 = ret_w0_value4;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(IJJJLjava/lang/String;IJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_value0,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value1,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value2,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_4.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                i: ret_w0_value5,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w0_value6,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1reading_1series_15ae8c11cd807a4de<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i32 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::reading_series(__prebindgen_argument_0);
+            let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
+                ::core::mem::size_of::<__PbBulk_Range_1df728399bf6f9df>(),
+            );
+            let ret_w1_source: ::std::vec::Vec<perftest_flat::Reading> = source_value;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1 = ret_w0_writer
+                .rows(
+                    ret_w3,
+                    ::core::mem::size_of::<__PbBulk_i32_i64_6f99aff2ecd1d11b>(),
+                    ::core::mem::align_of::<__PbBulk_i32_i64_6f99aff2ecd1d11b>(),
+                )?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                #[allow(non_camel_case_types)]
+                enum __PbEnumCommit_ret_w6<F0, F1, F2, F3, F4> {
+                    A0(F0),
+                    A1(F1),
+                    A2(F2),
+                    A3(F3),
+                    A4(F4),
+                }
+                let (
+                    ret_w6_tag,
+                    (
+                        __ret_w6_a1_value0,
+                        __ret_w6_a2_value0,
+                        __ret_w6_a2_value1,
+                        __ret_w6_a3_value0,
+                        __ret_w6_a3_value1,
+                        __ret_w6_a4_value0,
+                    ),
+                    __ret_w6_commit,
+                ) = match ret_w2 {
+                    perftest_flat::Reading::Missing => {
+                        let values = (0, 0, 0, None, 0, 0);
+                        (0i32, values, __PbEnumCommit_ret_w6::A0(move || {}))
+                    }
+                    perftest_flat::Reading::Exact(__ret_w6_a1_b0) => {
+                        let ret_w6_a1_f0 = __ret_w6_a1_b0;
+                        let values = (ret_w6_a1_f0, 0, 0, None, 0, 0);
+                        (1i32, values, __PbEnumCommit_ret_w6::A1(move || {}))
+                    }
+                    perftest_flat::Reading::Range {
+                        low: __ret_w6_a2_b0,
+                        high: __ret_w6_a2_b1,
+                    } => {
+                        let ret_w6_a2_f0 = __ret_w6_a2_b0;
+                        let ret_w6_a2_f1 = __ret_w6_a2_b1;
+                        let values = (0, ret_w6_a2_f0, ret_w6_a2_f1, None, 0, 0);
+                        (2i32, values, __PbEnumCommit_ret_w6::A2(move || {}))
+                    }
+                    perftest_flat::Reading::Labeled(__ret_w6_a3_b0, __ret_w6_a3_b1) => {
+                        let ret_w6_a3_f0_source = __ret_w6_a3_b0;
+                        let ret_w6_a3_f0 = Some(
+                            ret_w0_writer.append_buffer(ret_w6_a3_f0_source.as_bytes())?,
+                        );
+                        let ret_w6_a3_f1: i32 = match &(__ret_w6_a3_b1) {
+                            perftest_flat::Priority::Low => 0i32,
+                            perftest_flat::Priority::Normal => 1i32,
+                            perftest_flat::Priority::High => 2i32,
+                        };
+                        let values = (0, 0, 0, ret_w6_a3_f0, ret_w6_a3_f1, 0);
+                        (3i32, values, __PbEnumCommit_ret_w6::A3(move || {}))
+                    }
+                    perftest_flat::Reading::Companion(__ret_w6_a4_b0) => {
+                        let ret_w6_a4_f0 = __ret_w6_a4_b0;
+                        let values = (0, 0, 0, None, 0, ret_w6_a4_f0);
+                        (4i32, values, __PbEnumCommit_ret_w6::A4(move || {}))
+                    }
+                };
+                ret_w0_writer
+                    .write(
+                        (ret_w1.offset as usize
+                            + ret_w4
+                                * ::core::mem::size_of::<
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                >())
+                            + (::core::mem::offset_of!(
+                                __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                            ))
+                            + ::core::mem::offset_of!(
+                                __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, tag
+                            ),
+                        ret_w6_tag,
+                    )?;
+                if (ret_w6_tag) == 1i32 {
+                    ret_w0_writer
+                        .write(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a1, v1
+                                )),
+                            __ret_w6_a1_value0,
+                        )?;
+                }
+                if (ret_w6_tag) == 2i32 {
+                    ret_w0_writer
+                        .write(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2, v2
+                                )),
+                            __ret_w6_a2_value0,
+                        )?;
+                }
+                if (ret_w6_tag) == 2i32 {
+                    ret_w0_writer
+                        .write(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a2, v3
+                                )),
+                            __ret_w6_a2_value1,
+                        )?;
+                }
+                if (ret_w6_tag) == 3i32 {
+                    ret_w0_writer
+                        .range(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3, v4
+                                )),
+                            __ret_w6_a3_value0,
+                        )?;
+                }
+                if (ret_w6_tag) == 3i32 {
+                    ret_w0_writer
+                        .write(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a3, v5
+                                )),
+                            __ret_w6_a3_value1,
+                        )?;
+                }
+                if (ret_w6_tag) == 4i32 {
+                    ret_w0_writer
+                        .write(
+                            (ret_w1.offset as usize
+                                + ret_w4
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i32_i64_6f99aff2ecd1d11b,
+                                    >())
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b, e0
+                                ))
+                                + ::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0, payload
+                                )
+                                + (::core::mem::offset_of!(
+                                    __PbBulk_i32_i64_6f99aff2ecd1d11b_enum0_a4, v6
+                                )),
+                            __ret_w6_a4_value0,
+                        )?;
+                }
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {
+                    match __ret_w6_commit {
+                        __PbEnumCommit_ret_w6::A0(action) => action(),
+                        __PbEnumCommit_ret_w6::A1(action) => action(),
+                        __PbEnumCommit_ret_w6::A2(action) => action(),
+                        __PbEnumCommit_ret_w6::A3(action) => action(),
+                        __PbEnumCommit_ret_w6::A4(action) => action(),
+                    }
+                })();
+            }
+            let ret_w1 = Some(ret_w1);
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_1df728399bf6f9df, v0),
+                    ret_w1,
+                )?;
+            let ret_w0 = ::prebindgen_jni_runtime::jni::objects::JObject::from(
+                jni_environment
+                    .byte_array_from_slice(ret_w0_writer.bytes())
+                    .map_err(|e| e.to_string())?,
+            );
+            let __pb_direct_object = ret_w0;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                ret_w0_writer.commit();
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1reading_1each_1c813ebe26021451c<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: i32,
+    p1_callback: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: i32 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_callback_retained = ::prebindgen_jni_runtime::Callback::new_named(
+                &mut jni_environment,
+                &p1_callback,
+                "(IJJJLjava/lang/String;IJ)V",
+                "io.prebindgen.covertest.model.ReadingCallback",
+            )?;
+            #[allow(unused_mut, clippy::collapsible_if)]
+            let p1_callback_value = move |callback_source_0: perftest_flat::Reading| {
+                p1_callback_retained
+                    .with_env(
+                        23i32,
+                        |callback_environment| {
+                            let mut callback_environment = callback_environment;
+                            let callback_value_0 = callback_source_0;
+                            {
+                                #[allow(non_camel_case_types)]
+                                enum __PbEnumCommit_callback_arg_0_w1<F0, F1, F2, F3, F4> {
+                                    A0(F0),
+                                    A1(F1),
+                                    A2(F2),
+                                    A3(F3),
+                                    A4(F4),
+                                }
+                                let (
+                                    callback_arg_0_w1_tag,
+                                    (
+                                        __callback_arg_0_w1_a1_value0,
+                                        __callback_arg_0_w1_a2_value0,
+                                        __callback_arg_0_w1_a2_value1,
+                                        __callback_arg_0_w1_a3_value0,
+                                        __callback_arg_0_w1_a3_value1,
+                                        __callback_arg_0_w1_a4_value0,
+                                    ),
+                                    __callback_arg_0_w1_commit,
+                                ) = match callback_value_0 {
+                                    perftest_flat::Reading::Missing => {
+                                        let values = (
+                                            0,
+                                            0,
+                                            0,
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            0,
+                                            0,
+                                        );
+                                        (
+                                            0i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w1::A0(move || {}),
+                                        )
+                                    }
+                                    perftest_flat::Reading::Exact(
+                                        __callback_arg_0_w1_a1_b0,
+                                    ) => {
+                                        let callback_arg_0_w1_a1_f0 = __callback_arg_0_w1_a1_b0;
+                                        let values = (
+                                            callback_arg_0_w1_a1_f0,
+                                            0,
+                                            0,
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            0,
+                                            0,
+                                        );
+                                        (
+                                            1i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w1::A1(move || {}),
+                                        )
+                                    }
+                                    perftest_flat::Reading::Range {
+                                        low: __callback_arg_0_w1_a2_b0,
+                                        high: __callback_arg_0_w1_a2_b1,
+                                    } => {
+                                        let callback_arg_0_w1_a2_f0 = __callback_arg_0_w1_a2_b0;
+                                        let callback_arg_0_w1_a2_f1 = __callback_arg_0_w1_a2_b1;
+                                        let values = (
+                                            0,
+                                            callback_arg_0_w1_a2_f0,
+                                            callback_arg_0_w1_a2_f1,
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            0,
+                                            0,
+                                        );
+                                        (
+                                            2i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w1::A2(move || {}),
+                                        )
+                                    }
+                                    perftest_flat::Reading::Labeled(
+                                        __callback_arg_0_w1_a3_b0,
+                                        __callback_arg_0_w1_a3_b1,
+                                    ) => {
+                                        let callback_arg_0_w1_a3_f0: ::prebindgen_jni_runtime::jni::objects::JObject<
+                                            '_,
+                                        > = {
+                                            let callback_arg_0_w1_a3_f0 = __callback_arg_0_w1_a3_b0;
+                                            ::prebindgen_jni_runtime::text_object(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<
+                                                    str,
+                                                >::as_ref(&callback_arg_0_w1_a3_f0),
+                                            )?
+                                        };
+                                        let callback_arg_0_w1_a3_f1: i32 = match &(__callback_arg_0_w1_a3_b1) {
+                                            perftest_flat::Priority::Low => 0i32,
+                                            perftest_flat::Priority::Normal => 1i32,
+                                            perftest_flat::Priority::High => 2i32,
+                                        };
+                                        let values = (
+                                            0,
+                                            0,
+                                            0,
+                                            callback_arg_0_w1_a3_f0,
+                                            callback_arg_0_w1_a3_f1,
+                                            0,
+                                        );
+                                        (
+                                            3i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w1::A3(move || {}),
+                                        )
+                                    }
+                                    perftest_flat::Reading::Companion(
+                                        __callback_arg_0_w1_a4_b0,
+                                    ) => {
+                                        let callback_arg_0_w1_a4_f0 = __callback_arg_0_w1_a4_b0;
+                                        let values = (
+                                            0,
+                                            0,
+                                            0,
+                                            ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+                                            0,
+                                            callback_arg_0_w1_a4_f0,
+                                        );
+                                        (
+                                            4i32,
+                                            values,
+                                            __PbEnumCommit_callback_arg_0_w1::A4(move || {}),
+                                        )
+                                    }
+                                };
+                                let callback_java_0_4 = __callback_arg_0_w1_a3_value0;
+                                let arguments = [
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: callback_arg_0_w1_tag,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: __callback_arg_0_w1_a1_value0,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: __callback_arg_0_w1_a2_value0,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: __callback_arg_0_w1_a2_value1,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        l: callback_java_0_4.as_raw(),
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        i: __callback_arg_0_w1_a3_value1,
+                                    },
+                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                        j: __callback_arg_0_w1_a4_value0,
+                                    },
+                                ];
+                                {
+                                    match __callback_arg_0_w1_commit {
+                                        __PbEnumCommit_callback_arg_0_w1::A0(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w1::A1(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w1::A2(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w1::A3(action) => action(),
+                                        __PbEnumCommit_callback_arg_0_w1::A4(action) => action(),
+                                    }
+                                }
+                                unsafe {
+                                    p1_callback_retained
+                                        .invoke(callback_environment, &arguments)
+                                }
+                            }
+                        },
+                    );
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let source_value = perftest_flat::reading_each(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1lookup_1of_15bdb4e988f292269<
     'local,
 >(
@@ -128854,6 +130475,10 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::NullabilityValue > () != 0,
     "flat object `NullabilityValue` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Observation > () != 0,
+    "flat object `Observation` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::OptionChoice > () != 0,

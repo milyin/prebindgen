@@ -392,6 +392,21 @@ rethrows the same exception. A throwing `ledgerEach` callback must still
 release its outcomes because JNI reports and clears the exception and
 delivery continues.
 
+## Kotlin — read both fields of an Observation
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L457-L564)
+used `Reading.Tagged("warm", Priority.HIGH)`. The current bindings keep the Rust
+names, so use `Reading.Labeled("warm", Priority.High)` in constructors and
+match `is Reading.Labeled` in a `when` expression. Import `Reading` and
+`Observation` from `io.prebindgen.covertest.model` and `Priority` from
+`io.prebindgen.covertest.enums`.
+
+Only `fallback` is nullable. As [Readings.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Readings.kt)
+shows, `observationNew(4, true)` pairs `Reading.Companion(5L)` with a present
+`Reading.Missing`. Passing `false` leaves the same required reading and sets
+the fallback to `null`. Likewise, `readingMaybe(0)` returns `Reading.Missing`
+and `readingMaybe(-1)` returns `null`.
+
 ## Kotlin — pass a nullable Holder
 
 The [0.5.1 call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1658-L1666)
