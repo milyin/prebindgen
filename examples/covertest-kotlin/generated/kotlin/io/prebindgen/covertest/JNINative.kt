@@ -948,6 +948,20 @@ internal object JNINative {
         override fun run(v0: Long) { rows.add(SequenceRow_Long_1_127a3c24b600dbe0(v0)) }
     }
     @JvmStatic external fun call_result_reference_borrow_fold_8f5acc8cfca656bd(p0_w1: Boolean, p1_w1: String?, p2_w1: Int, callback: SequenceSink_result_reference_borrow_fold_77b3ca0518a3a6b3, outputAccepted: BooleanArray, returns: Return_Empty_ErrorString1_6b62d91b16305083): Int
+    internal interface SequenceSink_summary_series_fold_9112da8e558ea629 : SequenceCapacity { fun run(v0: Long, v1: Double) }
+    internal class SequenceCollector_summary_series_fold_54cd6a4fe75d55ea : SequenceSink_summary_series_fold_9112da8e558ea629 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_Double_2_012db11776ed72c5>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long, v1: Double) { rows.add(SequenceRow_Long_Double_2_012db11776ed72c5(v0, v1)) }
+    }
+    @JvmStatic external fun call_summary_series_fold_3046f3569fd21603(p0_w1: Long, p1_w1: Long, callback: SequenceSink_summary_series_fold_9112da8e558ea629, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    internal interface SequenceSink_summary_series_opt_fold_998fe3da662fd235 : SequenceCapacity { fun run(v0: Long, v1: Double) }
+    internal class SequenceCollector_summary_series_opt_fold_0445ddd21cf580b6 : SequenceSink_summary_series_opt_fold_998fe3da662fd235 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_Double_2_012db11776ed72c5>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long, v1: Double) { rows.add(SequenceRow_Long_Double_2_012db11776ed72c5(v0, v1)) }
+    }
+    @JvmStatic external fun call_summary_series_opt_fold_d4f25799e24d052f(p0_w1: Long, p1_w1: Long, callback: SequenceSink_summary_series_opt_fold_998fe3da662fd235, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     internal interface SequenceSink_api_record_rows_fold_5bd1116027b7610c : SequenceCapacity { fun run(v0: Long, v1: String?) }
     internal class SequenceCollector_api_record_rows_fold_3cd13ff4cf046193 : SequenceSink_api_record_rows_fold_5bd1116027b7610c {
         @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_String_2_3ea2c8aa47ab7590>()
