@@ -2384,12 +2384,14 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
         .set_package_prefix("io.prebindgen.covertest.esc_pkg")
         .set_jni_native_init("io.prebindgen.covertest.NativeLibrary.ensureLoaded()")
-        .package(package!().class(
-            ptr_class!(BulkHandle)
-                .name("Esc_Probe")
-                .constructor(fun!(bulk_handle_new).name("escapeProbeNew"))
-                .method(fun!(bulk_handle_value).name("escapeProbeValue")),
-        ))
+        .package(
+            package!().class(
+                ptr_class!(BulkHandle)
+                    .name("Esc_Probe")
+                    .constructor(fun!(bulk_handle_new).name("escapeProbeNew"))
+                    .method(fun!(bulk_handle_value).name("escapeProbeValue")),
+            ),
+        )
         .build()
         .expect("generate JNI package escaping probe");
     jni.rust
