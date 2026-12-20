@@ -542,6 +542,8 @@ internal object JNINative {
     @JvmStatic external fun call_collection_result_be11b22c862519eb(p0_w1: Array<Any?>?, p1_w1: Boolean, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): ByteArray?
     @JvmStatic external fun call_collection_fail_e960b89bf99875af(returns: Return_Empty_ErrorByteArray_ByteArray2_8bb1103e963f51d1): Unit
     @JvmStatic external fun call_collection_result_optional_4054433f3ab4e1e5(p0_w1: Array<Any?>?, p1_w1: Int, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): ByteArray?
+    @JvmStatic external fun call_slice_id_sum_6d65713af426c34c(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_ref_vec_id_sum_058a41c47604941a(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_put_slice_2321b992f47ae6b3(p0_w1: Long, p1_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_storage_get_vec_41fb29ce4d0d84db(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_c_result_error_drop_8c05c7fda32d0f81(returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Unit

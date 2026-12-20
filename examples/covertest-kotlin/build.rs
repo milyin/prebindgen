@@ -1408,6 +1408,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(sequence_scalars).callback_return_only().expand_return(expand_return!(SequenceScalars).fields_into(fields!(sequence_scalars_into)).bulk()))
             .fun(fun!(sequence_parts).callback_return_only().expand_return(expand_return!(SequencePart).fields_into(fields!(sequence_part_into))))
 
+            .fun(fun!(slice_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
+            .fun(fun!(ref_vec_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
             .fun(fun!(storage_put_slice).expand_param("payloads",expand_param!(Payload).variant_self()))
             .fun(fun!(storage_get_vec).callback_return().expand_return(expand_return!(Payload).field_self_into())))
         .package(package!("results")
@@ -1996,16 +1998,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 */
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_run_id_sum))
-*/
-                // The two spellings of a borrowed run (#384). One type to the
-                // model, so both take the Vec-build path — and the compiled
-                // binding is what proves the emitter serves both, since the
-                // failure was an `E0308` rather than a wrong answer.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(slice_id_sum))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(ref_vec_id_sum))
 */
                 // The same wrapper over a DECOMPOSED return (#292). `Summary`
                 // has an output expansion, so this return takes no converter to

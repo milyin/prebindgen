@@ -168,6 +168,24 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+## Kotlin — borrow the same list as a slice and a vector
+
+For the [0.5.1 ID sums](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1632-L1639),
+import `Payload`, `sliceIdSum` and `refVecIdSum` from
+`io.prebindgen.covertest.collections`. Construct each row with `id`, `seq`,
+`value` and `flag`, omitting the old label argument. For example, define
+`val rows = listOf(Payload(1, 0, 0.5, true), Payload(2, 1, 1.5, false))`
+and reuse this `List<Payload>` for both calls. `sliceIdSum(rows)` and
+`refVecIdSum(rows)` each return `3L` and use the default throwing handler
+for binding errors.
+
+Compile both [Rust calls](../examples/perftest-flat/src/ext.rs) in the generated
+binding. Rust can coerce `&Vec<Payload>` to `&[Payload]` but cannot reverse that
+conversion. A wrapper that always passes a slice would compile for
+`slice_id_sum` and fail for `ref_vec_id_sum` ([#384](https://github.com/milyin/prebindgen/issues/384)).
+The [collection checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Collections.kt)
+also verify that each call leaves all four fields unchanged.
+
 ## Kotlin — construct and borrow a Summary
 
 Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the
