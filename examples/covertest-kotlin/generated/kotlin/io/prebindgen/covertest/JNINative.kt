@@ -630,6 +630,7 @@ internal object JNINative {
     @JvmStatic external fun call_stamp_new_e7d8c1d49f7ad8b1(p0_w1: Long, p1_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_stamp_series_6e20dc2f23531ae8(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call_holder_tag_or_f80857272da5508d(p0_w1: Int, p0_w3_f0: Long, p0_w3_f1: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_unsigned_round_trip_b59be7bd92f5b575(p0_w1: Int, p1_w1: Int, p2_w1: Long, p3_w1: Long, p4_w1: Int, p4_w3: Long, returns: Return_Int_Int_Long6_ErrorEmpty_b3ecce38dd00826e): Unit
     @JvmStatic external fun call_unsigned_optional_7f17c540c43bf08f(p0_w1: Int, p0_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_unsigned_data_maybe_c5dcc7ac1250be0b(p0_w2_f0: Int, p0_w2_f1: Int, p0_w2_f2: Long, p0_w2_f3: Long, p0_w2_f4_present: Int, p0_w2_f4_some: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit

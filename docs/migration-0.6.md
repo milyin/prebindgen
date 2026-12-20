@@ -214,6 +214,21 @@ native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
 
+## Kotlin — pass a nullable Holder
+
+The [0.5.1 call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1658-L1666)
+still takes a `Holder?`. The default record input rejects handle fields.
+In the [covertest builder](../examples/covertest-kotlin/build.rs), wrap
+`variant_record` in `optional` for `h` and select `variant_self()` only for
+`Holder.summary`. This passes the existing `SummaryValue` by value while
+other Summary inputs keep their constructor and handle alternatives.
+
+`holderTagOr(null, -9L)` returns the fallback without reading a handle.
+For a present holder, scope the handle with `use` as in
+[InputContracts.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/InputContracts.kt).
+A successful call consumes it. Passing the same holder again invokes
+`onError`. Supply a fresh handle for the next call.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.

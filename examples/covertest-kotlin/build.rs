@@ -1568,18 +1568,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             )
 */,
         )
-        // `Option<Holder>` where `Holder` has a REQUIRED handle field: the
-        // absent case passes pointer 0 for it, so the field decodes must stay
-        // inside the presence gate or `null` becomes a binding error instead of
-        // `None` (PR#294 review).
-        .package(package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(Holder))
-*/)
-        // #218's last row: a data class that only REACHES a handle, through
-        // another data class. `Dossier`'s cascade is a one-liner that assumes
-        // `Holder` above was independently made `AutoCloseable` — the JVM
-        // harness is what ties the two decisions together, since an emission
-        // test never compiles the inner class.
+        .package(package!().class(data_class!(Holder)))
+        // Dossier's nested handle cleanup is a separate case.
         .package(package!()/* Unsupported: this class kind or its binding is not available yet.
 .class(data_class!(Dossier))
 */)
@@ -2078,9 +2068,16 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(wrapped_fields_sum))
 */
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(holder_tag_or))
-*/
+                // Only this field requires a live Summary. Consume it when
+                // present, leaving the constructor alternative available elsewhere.
+                .fun(fun!(holder_tag_or).expand_param(
+                    "h",
+                    expand_param!(Option<Holder>).optional(
+                        expand_param!(Holder).variant_record(
+                            param_fields!().field("summary", expand_param!(Summary).variant_self()),
+                        ),
+                    ),
+                ))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(boxed_payload_id))
 */
