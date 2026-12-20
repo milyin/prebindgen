@@ -293,6 +293,32 @@ native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
 
+### Read optional Ledger reports and close their outcomes
+
+In 0.5.1 the `ledgerNew` builder inspected nullable tags. Now both the builder
+and [Ledger callback](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/LedgerCallback.kt)
+receive a presence flag and a typed `Lookup?` for each report. A missing
+report has a false flag and all its fields are null. A present report can
+have no stamp, so its stamp components alone cannot tell you whether it
+exists. Match `Lookup.Absent` as a real outcome (the old tag zero).
+
+The [declarations](../examples/covertest-kotlin/build.rs) borrow the filed
+report and copy the Summary in `Found` for Kotlin. The archived report and
+`reportEach` supply owned fields, so their outcomes move to Kotlin.
+
+The [0.5.1 Ledger proxy](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/generated/io/prebindgen/covertest.kt#L541-L566)
+closed both outcomes on return or exception. With the expanded arguments
+in [Reports.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Reports.kt),
+the callback owns them as soon as it runs. Nest `filedOutcome.use { archivedOutcome.use { … } }`
+around all reads, including the first. If you retain an outcome, close it
+after its last use. Closing `Lookup.Found` closes its Summary.
+
+A successful `ledgerNew` builder also leaves cleanup to the caller. If the
+builder throws, the generated wrapper closes both rejected outcomes and
+rethrows the same exception. A throwing `ledgerEach` callback must still
+release its outcomes because JNI reports and clears the exception and
+delivery continues.
+
 ## Kotlin — pass a nullable Holder
 
 The [0.5.1 call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1658-L1666)
