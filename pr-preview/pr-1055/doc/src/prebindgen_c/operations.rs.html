@@ -242,7 +242,7 @@
 <a href=#242 id=242 data-nosnippet>242</a>}
 <a href=#243 id=243 data-nosnippet>243</a><span class="doccomment">/// Single-child output operations.
 <a href=#244 id=244 data-nosnippet>244</a></span><span class="attr">#[derive(Clone, Debug)]
-<a href=#245 id=245 data-nosnippet>245</a></span><span class="kw">pub enum </span>COutputUnary&lt;TypeScope = Infallible, SequenceSelection = Infallible&gt; {
+<a href=#245 id=245 data-nosnippet>245</a></span><span class="kw">pub enum </span>COutputUnary&lt;TypeScope = Infallible, SequenceSelection = Infallible, Accessor = String&gt; {
 <a href=#246 id=246 data-nosnippet>246</a>    <span class="doccomment">/// Apply the child conversion at this source type, including nested occurrences.
 <a href=#247 id=247 data-nosnippet>247</a>    </span>ConfigForType {
 <a href=#248 id=248 data-nosnippet>248</a>        <span class="doccomment">/// Source type at which the child applies.
@@ -285,13 +285,13 @@
 <a href=#285 id=285 data-nosnippet>285</a>    </span>Optional,
 <a href=#286 id=286 data-nosnippet>286</a>    <span class="doccomment">/// Call a consuming source accessor and convert its result.
 <a href=#287 id=287 data-nosnippet>287</a>    </span>Into {
-<a href=#288 id=288 data-nosnippet>288</a>        <span class="doccomment">/// Unqualified source function name.
-<a href=#289 id=289 data-nosnippet>289</a>        </span>function: String,
+<a href=#288 id=288 data-nosnippet>288</a>        <span class="doccomment">/// Accessor declaration or resolved Flat key.
+<a href=#289 id=289 data-nosnippet>289</a>        </span>function: Accessor,
 <a href=#290 id=290 data-nosnippet>290</a>    },
 <a href=#291 id=291 data-nosnippet>291</a>    <span class="doccomment">/// Observe through a source getter and convert its result.
 <a href=#292 id=292 data-nosnippet>292</a>    </span>Getter {
-<a href=#293 id=293 data-nosnippet>293</a>        <span class="doccomment">/// Unqualified source function name.
-<a href=#294 id=294 data-nosnippet>294</a>        </span>function: String,
+<a href=#293 id=293 data-nosnippet>293</a>        <span class="doccomment">/// Accessor declaration or resolved Flat key.
+<a href=#294 id=294 data-nosnippet>294</a>        </span>function: Accessor,
 <a href=#295 id=295 data-nosnippet>295</a>    },
 <a href=#296 id=296 data-nosnippet>296</a>}
 <a href=#297 id=297 data-nosnippet>297</a><span class="doccomment">/// Multiple-child output operations.
@@ -488,38 +488,43 @@
 <a href=#488 id=488 data-nosnippet>488</a>    }
 <a href=#489 id=489 data-nosnippet>489</a>}
 <a href=#490 id=490 data-nosnippet>490</a><span class="doccomment">/// Configuration specialization of [`COutputUnary`].
-<a href=#491 id=491 data-nosnippet>491</a></span><span class="kw">pub type </span>COutputConfigUnary = COutputUnary&lt;Box&lt;syn::Type&gt;, bool&gt;;
-<a href=#492 id=492 data-nosnippet>492</a><span class="kw">impl </span>From&lt;COutputUnary&gt; <span class="kw">for </span>COutputConfigUnary {
-<a href=#493 id=493 data-nosnippet>493</a>    <span class="kw">fn </span>from(operation: COutputUnary) -&gt; <span class="self">Self </span>{
-<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw">match </span>operation {
-<a href=#495 id=495 data-nosnippet>495</a>            COutputUnary::ConfigForType { ty: never } =&gt; <span class="kw">match </span>never {},
-<a href=#496 id=496 data-nosnippet>496</a>            COutputUnary::ConfigSequenceCallback { structural: never } =&gt; <span class="kw">match </span>never {},
-<a href=#497 id=497 data-nosnippet>497</a>            COutputUnary::CallbackArgument { ownership } =&gt; <span class="self">Self</span>::CallbackArgument { ownership },
-<a href=#498 id=498 data-nosnippet>498</a>            COutputUnary::Named { name } =&gt; <span class="self">Self</span>::Named { name },
-<a href=#499 id=499 data-nosnippet>499</a>            COutputUnary::Convert { conversion } =&gt; <span class="self">Self</span>::Convert { conversion },
-<a href=#500 id=500 data-nosnippet>500</a>            COutputUnary::Sequence { delivery, mode } =&gt; <span class="self">Self</span>::Sequence { delivery, mode },
-<a href=#501 id=501 data-nosnippet>501</a>            COutputUnary::Result { error } =&gt; <span class="self">Self</span>::Result { error },
-<a href=#502 id=502 data-nosnippet>502</a>            COutputUnary::Optional =&gt; <span class="self">Self</span>::Optional,
-<a href=#503 id=503 data-nosnippet>503</a>            COutputUnary::Into { function } =&gt; <span class="self">Self</span>::Into { function },
-<a href=#504 id=504 data-nosnippet>504</a>            COutputUnary::Getter { function } =&gt; <span class="self">Self</span>::Getter { function },
-<a href=#505 id=505 data-nosnippet>505</a>        }
-<a href=#506 id=506 data-nosnippet>506</a>    }
-<a href=#507 id=507 data-nosnippet>507</a>}
-<a href=#508 id=508 data-nosnippet>508</a><span class="doccomment">/// Configuration specialization of [`COutputBranch`].
-<a href=#509 id=509 data-nosnippet>509</a></span><span class="kw">pub type </span>COutputConfigBranch = COutputBranch&lt;(), CVariantFields, CNamedFields&gt;;
-<a href=#510 id=510 data-nosnippet>510</a><span class="kw">impl </span>From&lt;COutputBranch&gt; <span class="kw">for </span>COutputConfigBranch {
-<a href=#511 id=511 data-nosnippet>511</a>    <span class="kw">fn </span>from(operation: COutputBranch) -&gt; <span class="self">Self </span>{
-<a href=#512 id=512 data-nosnippet>512</a>        <span class="kw">match </span>operation {
-<a href=#513 id=513 data-nosnippet>513</a>            COutputBranch::ConfigEnumFields(never) =&gt; <span class="kw">match </span>never {},
-<a href=#514 id=514 data-nosnippet>514</a>            COutputBranch::ConfigVariantFields(never) =&gt; <span class="kw">match </span>never {},
-<a href=#515 id=515 data-nosnippet>515</a>            COutputBranch::ConfigNamedFields(never) =&gt; <span class="kw">match </span>never {},
-<a href=#516 id=516 data-nosnippet>516</a>            COutputBranch::Fields =&gt; <span class="self">Self</span>::Fields,
-<a href=#517 id=517 data-nosnippet>517</a>            COutputBranch::OwnedFields =&gt; <span class="self">Self</span>::OwnedFields,
-<a href=#518 id=518 data-nosnippet>518</a>            COutputBranch::Combine =&gt; <span class="self">Self</span>::Combine,
-<a href=#519 id=519 data-nosnippet>519</a>            COutputBranch::Enum { value, mode } =&gt; <span class="self">Self</span>::Enum { value, mode },
-<a href=#520 id=520 data-nosnippet>520</a>            COutputBranch::Variant =&gt; <span class="self">Self</span>::Variant,
-<a href=#521 id=521 data-nosnippet>521</a>            COutputBranch::Arguments =&gt; <span class="self">Self</span>::Arguments,
-<a href=#522 id=522 data-nosnippet>522</a>        }
-<a href=#523 id=523 data-nosnippet>523</a>    }
-<a href=#524 id=524 data-nosnippet>524</a>}
+<a href=#491 id=491 data-nosnippet>491</a></span><span class="kw">pub type </span>COutputConfigUnary =
+<a href=#492 id=492 data-nosnippet>492</a>    COutputUnary&lt;Box&lt;syn::Type&gt;, bool, prebindgen_declarations::DeclGetter&gt;;
+<a href=#493 id=493 data-nosnippet>493</a><span class="kw">impl </span>From&lt;COutputUnary&gt; <span class="kw">for </span>COutputConfigUnary {
+<a href=#494 id=494 data-nosnippet>494</a>    <span class="kw">fn </span>from(operation: COutputUnary) -&gt; <span class="self">Self </span>{
+<a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">match </span>operation {
+<a href=#496 id=496 data-nosnippet>496</a>            COutputUnary::ConfigForType { ty: never } =&gt; <span class="kw">match </span>never {},
+<a href=#497 id=497 data-nosnippet>497</a>            COutputUnary::ConfigSequenceCallback { structural: never } =&gt; <span class="kw">match </span>never {},
+<a href=#498 id=498 data-nosnippet>498</a>            COutputUnary::CallbackArgument { ownership } =&gt; <span class="self">Self</span>::CallbackArgument { ownership },
+<a href=#499 id=499 data-nosnippet>499</a>            COutputUnary::Named { name } =&gt; <span class="self">Self</span>::Named { name },
+<a href=#500 id=500 data-nosnippet>500</a>            COutputUnary::Convert { conversion } =&gt; <span class="self">Self</span>::Convert { conversion },
+<a href=#501 id=501 data-nosnippet>501</a>            COutputUnary::Sequence { delivery, mode } =&gt; <span class="self">Self</span>::Sequence { delivery, mode },
+<a href=#502 id=502 data-nosnippet>502</a>            COutputUnary::Result { error } =&gt; <span class="self">Self</span>::Result { error },
+<a href=#503 id=503 data-nosnippet>503</a>            COutputUnary::Optional =&gt; <span class="self">Self</span>::Optional,
+<a href=#504 id=504 data-nosnippet>504</a>            COutputUnary::Into { function } =&gt; <span class="self">Self</span>::Into {
+<a href=#505 id=505 data-nosnippet>505</a>                function: function.into(),
+<a href=#506 id=506 data-nosnippet>506</a>            },
+<a href=#507 id=507 data-nosnippet>507</a>            COutputUnary::Getter { function } =&gt; <span class="self">Self</span>::Getter {
+<a href=#508 id=508 data-nosnippet>508</a>                function: function.into(),
+<a href=#509 id=509 data-nosnippet>509</a>            },
+<a href=#510 id=510 data-nosnippet>510</a>        }
+<a href=#511 id=511 data-nosnippet>511</a>    }
+<a href=#512 id=512 data-nosnippet>512</a>}
+<a href=#513 id=513 data-nosnippet>513</a><span class="doccomment">/// Configuration specialization of [`COutputBranch`].
+<a href=#514 id=514 data-nosnippet>514</a></span><span class="kw">pub type </span>COutputConfigBranch = COutputBranch&lt;(), CVariantFields, CNamedFields&gt;;
+<a href=#515 id=515 data-nosnippet>515</a><span class="kw">impl </span>From&lt;COutputBranch&gt; <span class="kw">for </span>COutputConfigBranch {
+<a href=#516 id=516 data-nosnippet>516</a>    <span class="kw">fn </span>from(operation: COutputBranch) -&gt; <span class="self">Self </span>{
+<a href=#517 id=517 data-nosnippet>517</a>        <span class="kw">match </span>operation {
+<a href=#518 id=518 data-nosnippet>518</a>            COutputBranch::ConfigEnumFields(never) =&gt; <span class="kw">match </span>never {},
+<a href=#519 id=519 data-nosnippet>519</a>            COutputBranch::ConfigVariantFields(never) =&gt; <span class="kw">match </span>never {},
+<a href=#520 id=520 data-nosnippet>520</a>            COutputBranch::ConfigNamedFields(never) =&gt; <span class="kw">match </span>never {},
+<a href=#521 id=521 data-nosnippet>521</a>            COutputBranch::Fields =&gt; <span class="self">Self</span>::Fields,
+<a href=#522 id=522 data-nosnippet>522</a>            COutputBranch::OwnedFields =&gt; <span class="self">Self</span>::OwnedFields,
+<a href=#523 id=523 data-nosnippet>523</a>            COutputBranch::Combine =&gt; <span class="self">Self</span>::Combine,
+<a href=#524 id=524 data-nosnippet>524</a>            COutputBranch::Enum { value, mode } =&gt; <span class="self">Self</span>::Enum { value, mode },
+<a href=#525 id=525 data-nosnippet>525</a>            COutputBranch::Variant =&gt; <span class="self">Self</span>::Variant,
+<a href=#526 id=526 data-nosnippet>526</a>            COutputBranch::Arguments =&gt; <span class="self">Self</span>::Arguments,
+<a href=#527 id=527 data-nosnippet>527</a>        }
+<a href=#528 id=528 data-nosnippet>528</a>    }
+<a href=#529 id=529 data-nosnippet>529</a>}
 </code></pre></div></section></main></body></html>

@@ -293,7 +293,7 @@
 <a href=#293 id=293 data-nosnippet>293</a>            </span><span class="kw">fn </span>getter(name: <span class="kw">impl </span>Into&lt;String&gt;, output: <span class="self">Self</span>) -&gt; <span class="self">Self </span>{
 <a href=#294 id=294 data-nosnippet>294</a>                <span class="self">Self</span>::Unary {
 <a href=#295 id=295 data-nosnippet>295</a>                    operation: JniOutputUnary::Getter {
-<a href=#296 id=296 data-nosnippet>296</a>                        function: name.into(),
+<a href=#296 id=296 data-nosnippet>296</a>                        function: name.into().into(),
 <a href=#297 id=297 data-nosnippet>297</a>                    },
 <a href=#298 id=298 data-nosnippet>298</a>                    child: Box::new(output),
 <a href=#299 id=299 data-nosnippet>299</a>                }

@@ -206,7 +206,7 @@
 <a href=#206 id=206 data-nosnippet>206</a></span><span class="kw">pub struct </span>Flat&lt;M: Schema = ()&gt; {
 <a href=#207 id=207 data-nosnippet>207</a>    <span class="doccomment">/// Generator-owned module settings and declarations without a source owner.
 <a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">pub </span>metadata: M::Module,
-<a href=#209 id=209 data-nosnippet>209</a>    <span class="doccomment">/// Free functions indexed by unqualified source name.
+<a href=#209 id=209 data-nosnippet>209</a>    <span class="doccomment">/// Captured functions indexed by unqualified name and binding-local functions by adapter key.
 <a href=#210 id=210 data-nosnippet>210</a>    </span><span class="attr">#[allow(clippy::type_complexity)] </span><span class="comment">// Keep the schema payloads explicit.
 <a href=#211 id=211 data-nosnippet>211</a>    </span><span class="kw">pub </span>functions: BTreeMap&lt;String, Function&lt;M::Parameter, M::Return, M::Function&gt;&gt;,
 <a href=#212 id=212 data-nosnippet>212</a>    <span class="doccomment">/// Canonical source types and their metadata. Declared names (including opaque
@@ -221,7 +221,7 @@
 <a href=#221 id=221 data-nosnippet>221</a>    <span class="doccomment">/// Named constants indexed by unqualified source name.
 <a href=#222 id=222 data-nosnippet>222</a>    </span><span class="kw">pub </span>constants: BTreeMap&lt;String, Constant&gt;,
 <a href=#223 id=223 data-nosnippet>223</a>    <span class="doccomment">/// Constants every adapter must emit: captured feature guards and generated
-<a href=#224 id=224 data-nosnippet>224</a>    /// nonzero-size assertions. Layout assertions run when the bindings compile.
+<a href=#224 id=224 data-nosnippet>224</a>    /// layout and callable signature assertions.
 <a href=#225 id=225 data-nosnippet>225</a>    </span><span class="kw">pub </span>guards: Vec&lt;syn::ItemConst&gt;,
 <a href=#226 id=226 data-nosnippet>226</a>}
 <a href=#227 id=227 data-nosnippet>227</a>

@@ -31,10 +31,10 @@
 <a href=#31 id=31 data-nosnippet>31</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
 <a href=#32 id=32 data-nosnippet>32</a>    <span class="kw">let </span>source = decl.name.clone();
 <a href=#33 id=33 data-nosnippet>33</a>    <span class="kw">let </span>mode = decl.callback_return.take();
-<a href=#34 id=34 data-nosnippet>34</a>    <span class="kw">let </span>base = source.clone();
+<a href=#34 id=34 data-nosnippet>34</a>    <span class="kw">let </span>base = flat.function(<span class="kw-2">&amp;</span>source)<span class="question-mark">?</span>.name.to_string();
 <a href=#35 id=35 data-nosnippet>35</a>    <span class="kw">let </span><span class="kw-2">mut </span>metadata = metadata.unwrap_or_else(|| JniFunction {
 <a href=#36 id=36 data-nosnippet>36</a>        package: flat.metadata.package.clone(),
-<a href=#37 id=37 data-nosnippet>37</a>        name: decl.foreign.clone().unwrap_or_else(|| camel(<span class="kw-2">&amp;</span>source)),
+<a href=#37 id=37 data-nosnippet>37</a>        name: decl.foreign.clone().unwrap_or_else(|| camel(<span class="kw-2">&amp;</span>base)),
 <a href=#38 id=38 data-nosnippet>38</a>        order: <span class="number">0</span>,
 <a href=#39 id=39 data-nosnippet>39</a>        ..Default::default()
 <a href=#40 id=40 data-nosnippet>40</a>    });
