@@ -23,11 +23,9 @@
 //   milliseconds, with `Option<Duration>` using an invalid representation as
 //   an allocation-free niche.
 
-// Disabled: unsupported by the current binding subset
-// /// Marked, so `Duration` is a name the flat API declares rather than one it
-// /// merely mentions.
-// #[prebindgen]
-// pub type Duration = std::time::Duration;
+/// The Kotlin coverage binding limits this alias to one day in milliseconds.
+#[prebindgen]
+pub type Duration = std::time::Duration;
 
 // The handle types this module's flat API exports.
 //
@@ -63,18 +61,14 @@ mod handles {
         pub(super) outcome: Option<Lookup>,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // /// Two bounded-`convert!` leaves, one with a niche of its own and one
-    //     /// without, behind an `Option` — see [`super::Span`] (#142).
-    //     pub struct Span {
-    //         pub(super) required: super::Duration,
-    //         pub(super) delay: Option<super::Duration>,
-    //     }
+    pub struct Span {
+        pub(super) required: super::Duration,
+        pub(super) delay: Option<super::Duration>,
+    }
 
-    // Disabled: unsupported by the current binding subset
-    // pub struct SpanHolder {
-    //         pub(super) span: Option<Span>,
-    //     }
+    pub struct SpanHolder {
+        pub(super) span: Option<Span>,
+    }
 
     // Disabled: unsupported by the current binding subset
     // pub struct EscapeProbe {
@@ -785,87 +779,60 @@ pub const DURATION_MAX_MILLIS: u64 = 24 * 60 * 60 * MILLIS_PER_SECOND;
 //     Some(Duration::from_millis(DURATION_MAX_MILLIS + 1))
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Data-class composition probe for the bounded duration representation.
-// /// The coverage binding deliberately marks this class `.jobject_input()` so
-// /// its echo executes both the whole-object input decoder and the `fromParts`
-// /// output encoder; the nullable duration itself still uses the raw `jlong`
-// /// niche whenever it crosses a generated JNI call boundary.
-// ///
-// /// The two fields are the two shapes a converted leaf takes, and they exercise
-// /// DIFFERENT emitter paths: `delay` goes through the `Option<_>` wrapper, which
-// /// composes its inner conversion chain itself, while `required` is a bare leaf
-// /// the data-class encoder/decoder has to compose for.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq, Eq)]
-// pub struct DurationBoundary {
-//     pub required: Duration,
-//     pub delay: Option<Duration>,
-// }
+/// Required and optional milliseconds cross the same borrowed record boundary.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DurationBoundary {
+    pub required: Duration,
+    pub delay: Option<Duration>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip [`DurationBoundary`] through the explicit object-input bridge.
-// #[prebindgen]
-// pub fn duration_boundary_echo(value: &DurationBoundary) -> DurationBoundary {
-//     value.clone()
-// }
+#[prebindgen]
+pub fn duration_boundary_echo(value: &DurationBoundary) -> DurationBoundary {
+    value.clone()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The same two converted leaves under an **optional ancestor** (#142) — the
-// /// combination `DurationBoundary` alone cannot reach, because its own fields
-// /// are never absent as a pair.
-// ///
-// /// A conditional value form (`Option<&Span>`) makes every leaf below it
-// /// nullable, which crosses the two facts that decide a wrap: whether the leaf
-// /// carries a niche of its OWN (`delay` does, `required` does not) and whether an
-// /// ancestor can be absent (both, here). Only the first grants a sentinel — the
-// /// ancestor's absence is carried by `?.`, and testing `required` against `-1`
-// /// would ask about a value its own encoder can never produce.
-// #[prebindgen]
-// pub type Span = handles::Span;
+/// The optional parent and the optional delay have independent presence (#142).
+#[prebindgen]
+pub type Span = handles::Span;
 
-// Disabled: unsupported by the current binding subset
-// /// [`Span`]'s value form: one bounded leaf with a niche, one without.
-// #[prebindgen]
-// pub struct SpanStruct {
-//     pub required: Duration,
-//     pub delay: Option<Duration>,
-// }
+/// [`Span`]'s value form: one bounded leaf with a niche, one without.
+#[prebindgen]
+pub struct SpanStruct {
+    pub required: Duration,
+    pub delay: Option<Duration>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The accessor `expand_return!(Span).fields(fields!(..))` names.
-// #[prebindgen]
-// pub fn span_to_struct(s: &Span) -> SpanStruct {
-//     SpanStruct {
-//         required: s.required,
-//         delay: s.delay,
-//     }
-// }
+/// The accessor `expand_return!(Span).fields(fields!(..))` names.
+#[prebindgen]
+pub fn span_to_struct(s: &Span) -> SpanStruct {
+    SpanStruct {
+        required: s.required,
+        delay: s.delay,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The holder whose span is reached **optionally** — the conditional hoist.
-// #[prebindgen]
-// pub type SpanHolder = handles::SpanHolder;
+/// Project the span through a borrowed optional accessor.
+#[prebindgen]
+pub type SpanHolder = handles::SpanHolder;
 
-// Disabled: unsupported by the current binding subset
-// /// `None` when `seq` is negative, so the absent case is reachable from the
-// /// same argument that drives the present ones.
-// #[prebindgen]
-// pub fn span_holder_new(seq: i64, required_ms: u64, delay_ms: i64) -> SpanHolder {
-//     SpanHolder {
-//         span: (seq >= 0).then(|| Span {
-//             required: Duration::from_millis(required_ms),
-//             delay: (delay_ms >= 0).then(|| Duration::from_millis(delay_ms as u64)),
-//         }),
-//     }
-// }
+/// Negative seq omits the span. Negative delay_ms omits only its delay.
+/// Take raw milliseconds so invalid values exercise the output converter.
+#[prebindgen]
+pub fn span_holder_new(seq: i64, required_ms: u64, delay_ms: i64) -> SpanHolder {
+    SpanHolder {
+        span: (seq >= 0).then(|| Span {
+            required: Duration::from_millis(required_ms),
+            delay: (delay_ms >= 0).then(|| Duration::from_millis(delay_ms as u64)),
+        }),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The borrowed optional accessor that makes `Span`'s leaves nullable.
-// #[prebindgen]
-// pub fn span_holder_span(h: &SpanHolder) -> Option<&Span> {
-//     h.span.as_ref()
-// }
+/// The borrowed optional accessor that makes `Span`'s leaves nullable.
+#[prebindgen]
+pub fn span_holder_span(h: &SpanHolder) -> Option<&Span> {
+    h.span.as_ref()
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Deliver a converted value through the generated typed/raw callback twin —
