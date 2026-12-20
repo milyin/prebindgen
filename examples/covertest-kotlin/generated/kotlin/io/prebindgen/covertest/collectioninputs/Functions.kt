@@ -133,12 +133,10 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements 
     } finally { returnCapture.release() }
 }
 
-public fun collectionInputArray(values: kotlin.collections.List<Long>, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val p0_w1_elements = try { if (true) values?.toList()?.let { p0_w1_snapshot -> kotlin.Array<kotlin.Any?>(p0_w1_snapshot.size) { p0_w1_index -> val p0_w5 = p0_w1_snapshot[p0_w1_index]
-kotlin.arrayOf<kotlin.Any?>(io.prebindgen.covertest.InputValidation.value { p0_w5 }) } } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+public fun collectionInputArray(values: LongArray, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
-val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_collection_input_array_517465a977f1d8a5(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { run { val nativeArgument0 = try { values } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_collection_input_array_517465a977f1d8a5(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 
@@ -146,12 +144,10 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_elements 
     } finally { returnCapture.release() }
 }
 
-public fun collectionInputOptionalArray(values: kotlin.collections.List<Long>?, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val p0_w3_elements = try { if (values != null) (if (true) requireNotNull(values).toList()?.let { p0_w3_snapshot -> kotlin.Array<kotlin.Any?>(p0_w3_snapshot.size) { p0_w3_index -> val p0_w7 = p0_w3_snapshot[p0_w3_index]
-kotlin.arrayOf<kotlin.Any?>(io.prebindgen.covertest.InputValidation.value { p0_w7 }) } } else null) else (null) } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+public fun collectionInputOptionalArray(values: LongArray?, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
-val nativeResult = try { run { run { val nativeArgument0 = try { if (values != null) requireNotNull(p0_w3_elements) { "invalid option payload" } else null } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_collection_input_optional_array_c11bc48fb5ea6c63(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { run { val nativeArgument0 = try { if (values != null) requireNotNull(requireNotNull(values)) { "invalid option payload" } else null } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_collection_input_optional_array_c11bc48fb5ea6c63(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 
@@ -159,19 +155,14 @@ val nativeResult = try { run { run { val nativeArgument0 = try { if (values != n
     } finally { returnCapture.release() }
 }
 
-public fun collectionInputOptionalArrayBulk(values: kotlin.collections.List<Long>?, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val p0_w5_elements = try { if (values != null) (if (true) requireNotNull(values).toList() else null) else (null) } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.rc2b72962102e7ef8.size)
-p0_w1_writer.int((0) + io.prebindgen.covertest.BulkLayouts.rc2b72962102e7ef8.offsets[0], io.prebindgen.covertest.InputValidation.value { (if (values != null) 1 else 0) })
+public fun collectionInputOptionalArrayBulk(values: LongArray?, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
+    val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.rca65e872c0a6d83f.size)
+p0_w1_writer.int((0) + io.prebindgen.covertest.BulkLayouts.rca65e872c0a6d83f.offsets[0], io.prebindgen.covertest.InputValidation.value { (if (values != null) 1 else 0) })
 if (((if (values != null) 1 else 0)) == 1) {
-val p0_w5_bulkList = io.prebindgen.covertest.InputValidation.value { if (values != null) p0_w5_elements else null }
-if (p0_w5_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.rc2b72962102e7ef8.offsets[1]) } else {
-val p0_w5_bulkStart = p0_w1_writer.rows(p0_w5_bulkList.size, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
-p0_w1_writer.range((0) + io.prebindgen.covertest.BulkLayouts.rc2b72962102e7ef8.offsets[1], p0_w5_bulkStart, p0_w5_bulkList.size)
-p0_w5_bulkList.forEachIndexed { p0_w5_bulkIndex, p0_w9 ->
-p0_w1_writer.long((p0_w5_bulkStart + p0_w5_bulkIndex * io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.size) + io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.offsets[0], io.prebindgen.covertest.InputValidation.value { p0_w9 })
-}
-}
+io.prebindgen.covertest.InputValidation.value { if (values != null) requireNotNull(values) else null }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.rca65e872c0a6d83f.offsets[1], items.size, 8)
+for (i in items.indices) p0_w1_writer.long(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.rca65e872c0a6d83f.offsets[1])
 }
 
 p0_w1_writer } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }

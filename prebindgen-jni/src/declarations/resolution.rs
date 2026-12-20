@@ -433,7 +433,7 @@ impl JniSourceResolver {
                 }
                 if let Some(tree) = prebindgen_declarations::resolve_container(
                     ty,
-                    Value::of(ty) != Some(Value::Bytes),
+                    !primitive_array::is_array_value(ty),
                     |inner| resolve(inner, &JniInputConfig::auto(), stack),
                     |child| InputNode::Unary {
                         operation: JniInputUnary::Optional,
@@ -515,7 +515,7 @@ impl JniSourceResolver {
                     });
                 }
                 if let Some((element, _)) =
-                    sequence_parts(ty).filter(|_| Value::of(ty) != Some(Value::Bytes))
+                    sequence_parts(ty).filter(|_| !primitive_array::is_array_value(ty))
                 {
                     return Ok(InputNode::Unary {
                         operation: JniInputUnary::Sequence,
@@ -1016,7 +1016,7 @@ impl JniSourceResolver {
                 }
                 if let Some(tree) = prebindgen_declarations::resolve_container(
                     ty,
-                    Value::of(ty) != Some(Value::Bytes),
+                    !primitive_array::is_array_value(ty),
                     |inner| resolve(inner, &JniOutputConfig::auto(), stack),
                     |child| OutputNode::Unary {
                         operation: JniOutputUnary::Optional,
@@ -1134,7 +1134,7 @@ impl JniSourceResolver {
                     });
                 }
                 if let Some((element, _)) =
-                    sequence_parts(ty).filter(|_| Value::of(ty) != Some(Value::Bytes))
+                    sequence_parts(ty).filter(|_| !primitive_array::is_array_value(ty))
                 {
                     let mode = if let OutputNode::Leaf(JniOutputLeafOp::Projected(p)) = tree {
                         if !p.fields.is_empty() {
@@ -1453,7 +1453,7 @@ impl JniSourceResolver {
         }
         if let Some(tree) = prebindgen_declarations::resolve_container(
             ty,
-            Value::of(ty) != Some(Value::Bytes),
+            !primitive_array::is_array_value(ty),
             |inner| self.resolve_input_value(flat, codec, inner, extra, stack),
             |child| InputNode::Unary {
                 operation: JniInputUnary::Optional,
@@ -1507,7 +1507,7 @@ impl JniSourceResolver {
         }
         if let Some(tree) = prebindgen_declarations::resolve_container(
             ty,
-            Value::of(ty) != Some(Value::Bytes),
+            !primitive_array::is_array_value(ty),
             |inner| self.resolve_output_value(flat, codec, inner, extra, stack, getter, policy),
             |child| OutputNode::Unary {
                 operation: JniOutputUnary::Optional,

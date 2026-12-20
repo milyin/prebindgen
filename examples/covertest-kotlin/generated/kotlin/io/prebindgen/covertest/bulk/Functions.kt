@@ -2183,17 +2183,100 @@ try {         var outputbulkItem_0: io.prebindgen.covertest.bulk.BulkHandle? = n
     } finally { returnCapture.release() }
 }
 
-public fun bulkArray(`value`: kotlin.collections.List<Long>, onError: io.prebindgen.covertest.JniErrorHandler<kotlin.collections.List<Long>> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<Long> = run {
-    val p0_w3_elements = try { if (true) `value`?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
-val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
-if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0]) } else {
-val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
-p0_w1_writer.range((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0], p0_w3_bulkStart, p0_w3_bulkList.size)
-p0_w3_bulkList.forEachIndexed { p0_w3_bulkIndex, p0_w8 ->
-p0_w1_writer.long((p0_w3_bulkStart + p0_w3_bulkIndex * io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.size) + io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.offsets[0], io.prebindgen.covertest.InputValidation.value { p0_w8 })
+public fun arraysEcho(a: io.prebindgen.covertest.bulk.Arrays, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.bulk.Arrays> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.bulk.Arrays = run {
+    val returnCapture = io.prebindgen.covertest.Return_ByteArray_ShortArray_IntArray7_ErrorEmpty_6892a05dfd9d230a.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { a.bytes } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { a.shorts } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { a.ints } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { a.longs } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument4 = try { a.doubles } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument5 = try { a.flags } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument6 = try { a.raw } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument7 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_binding_arrays_echo_973e621a610f9171_05f0fb5d0594b1b4(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3, nativeArgument4, nativeArgument5, nativeArgument6, nativeArgument7) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    io.prebindgen.covertest.bulk.Arrays(returnCapture.s0 as ByteArray, returnCapture.s1 as ShortArray, returnCapture.s2 as IntArray, returnCapture.s3 as LongArray, returnCapture.s4 as DoubleArray, returnCapture.s5 as BooleanArray, returnCapture.s6 as LongArray)
+    } finally { returnCapture.release() }
 }
+
+public fun arraysBulk(a: io.prebindgen.covertest.bulk.Arrays, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.bulk.Arrays> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.bulk.Arrays = run {
+    val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.size)
+p0_w1_writer.bytes((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[0], io.prebindgen.covertest.InputValidation.value { a.bytes })
+io.prebindgen.covertest.InputValidation.value { a.shorts }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[1], items.size, 2)
+for (i in items.indices) p0_w1_writer.short(start + i * 2, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[1])
+io.prebindgen.covertest.InputValidation.value { a.ints }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[2], items.size, 4)
+for (i in items.indices) p0_w1_writer.int(start + i * 4, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[2])
+io.prebindgen.covertest.InputValidation.value { a.longs }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[3], items.size, 8)
+for (i in items.indices) p0_w1_writer.long(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[3])
+io.prebindgen.covertest.InputValidation.value { a.doubles }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[4], items.size, 8)
+for (i in items.indices) p0_w1_writer.double(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[4])
+io.prebindgen.covertest.InputValidation.value { a.flags }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[5], items.size, 1)
+for (i in items.indices) p0_w1_writer.byte(start + i * 1, if (items[i]) 1 else 0)
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[5])
+io.prebindgen.covertest.InputValidation.value { a.raw }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[6], items.size, 8)
+for (i in items.indices) p0_w1_writer.long(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[6])
+
+p0_w1_writer } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_state?.array } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p0_w1_writer_state?.length ?: 0 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_binding_arrays_echo_56ec140249ca7dcc_e9c54db0bc9fbbc9(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputbulkReader: io.prebindgen.covertest.BulkReader? = null
+outputbulkReader = io.prebindgen.covertest.BulkReader(nativeResult as ByteArray)
+
+io.prebindgen.covertest.bulk.Arrays((requireNotNull(outputbulkReader).bytes((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[0])) as ByteArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[1]), 2).let { r -> ShortArray(r.length) { i -> requireNotNull(outputbulkReader).short(r.offset + i * 2) } }) as ShortArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[2]), 4).let { r -> IntArray(r.length) { i -> requireNotNull(outputbulkReader).int(r.offset + i * 4) } }) as IntArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[3]), 8).let { r -> LongArray(r.length) { i -> requireNotNull(outputbulkReader).long(r.offset + i * 8) } }) as LongArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[4]), 8).let { r -> DoubleArray(r.length) { i -> requireNotNull(outputbulkReader).double(r.offset + i * 8) } }) as DoubleArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[5]), 1).let { r -> BooleanArray(r.length) { i -> requireNotNull(outputbulkReader).byte(r.offset + i * 1).toInt() != 0 } }) as BooleanArray, (requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r83e8fba364809f8e.offsets[6]), 8).let { r -> LongArray(r.length) { i -> requireNotNull(outputbulkReader).long(r.offset + i * 8) } }) as LongArray)
+    } finally { returnCapture.release() }
 }
+
+public fun arrayEdgesEcho(`value`: io.prebindgen.covertest.bulk.ArrayEdges, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.bulk.ArrayEdges> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.bulk.ArrayEdges = run {
+    val p0_w2_elements = try { if (true) `value`.rows?.toList()?.let { p0_w2_snapshot -> kotlin.Array<kotlin.Any?>(p0_w2_snapshot.size) { p0_w2_index -> val p0_w6 = p0_w2_snapshot[p0_w2_index]
+kotlin.arrayOf<kotlin.Any?>(io.prebindgen.covertest.InputValidation.value { p0_w6 }) } } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val returnCapture = io.prebindgen.covertest.Return_ByteArray_ShortArray_FloatArray4_ErrorEmpty_bea52fdabfe3b9c9.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { `value`.signed } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { `value`.shorts } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { if (`value`.floats != null) requireNotNull(requireNotNull(`value`.floats)) { "invalid option payload" } else null } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { p0_w2_elements } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument4 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_array_edges_echo_71ef7aaf319a41a0(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3, nativeArgument4) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputg3_g0_list: kotlin.collections.MutableList<IntArray>? = null
+            if (returnCapture.s2 != null) {
+            }
+outputg3_g0_list = kotlin.collections.ArrayList((returnCapture.s3 as kotlin.Array<*>).size)
+for (outputg3_g0_index in (returnCapture.s3 as kotlin.Array<*>).indices) {
+val outputg3_g0__row = (returnCapture.s3 as kotlin.Array<*>)[outputg3_g0_index] as io.prebindgen.covertest.JNINative.SequenceRow_IntArray_1_1a2ee723e4d6f9e1
+
+
+outputg3_g0_list.add(outputg3_g0__row.c0 as IntArray)
+}
+
+io.prebindgen.covertest.bulk.ArrayEdges(returnCapture.s0 as ByteArray, returnCapture.s1 as ShortArray, if (returnCapture.s2 != null) returnCapture.s2 as FloatArray else null, requireNotNull(outputg3_g0_list))
+    } finally { returnCapture.release() }
+}
+
+public fun fixedIntsEcho(`value`: IntArray, onError: io.prebindgen.covertest.JniErrorHandler<IntArray> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): IntArray = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { run { val nativeArgument0 = try { `value` } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_fixed_ints_echo_d6c1d5bec6a31c77(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    nativeResult as IntArray
+    } finally { returnCapture.release() }
+}
+
+public fun bulkArray(`value`: LongArray, onError: io.prebindgen.covertest.JniErrorHandler<LongArray> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): LongArray = run {
+    val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.size)
+io.prebindgen.covertest.InputValidation.value { `value` }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.offsets[0], items.size, 8)
+for (i in items.indices) p0_w1_writer.long(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.offsets[0])
 
 p0_w1_writer } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
@@ -2203,33 +2286,18 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_st
         return@run onError.run(returnCapture.message) }
 
     var outputbulkReader: io.prebindgen.covertest.BulkReader? = null
-var outputbulkRange: io.prebindgen.covertest.BulkRange? = null
-var outputbulkList: kotlin.collections.MutableList<Long>? = null
 outputbulkReader = io.prebindgen.covertest.BulkReader(nativeResult as ByteArray)
-outputbulkRange = requireNotNull(outputbulkReader).rows(((requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0])) as io.prebindgen.covertest.BulkRange?), io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.size)
-outputbulkList = kotlin.collections.ArrayList(outputbulkRange!!.length)
-for (outputbulkIndex in 0 until outputbulkRange!!.length) {
-val outputbulkBase = outputbulkRange!!.offset + outputbulkIndex * io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.size
 
-
-outputbulkList!!.add((requireNotNull(outputbulkReader).long((outputbulkBase) + io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.offsets[0])) as Long)
-}
-
-requireNotNull(outputbulkList)
+(requireNotNull(outputbulkReader).rows(requireNotNull(outputbulkReader).range((0) + io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.offsets[0]), 8).let { r -> LongArray(r.length) { i -> requireNotNull(outputbulkReader).long(r.offset + i * 8) } }) as LongArray
     } finally { returnCapture.release() }
 }
 
-public fun bulkArrayBorrow(`value`: kotlin.collections.List<Long>, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val p0_w3_elements = try { if (true) `value`?.toList() else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter.forRows(io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.size, (p0_w3_elements)?.size ?: 0, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
-val p0_w3_bulkList = io.prebindgen.covertest.InputValidation.value { p0_w3_elements }
-if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0]) } else {
-val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77)
-p0_w1_writer.range((0) + io.prebindgen.covertest.BulkLayouts.r1800d3dd3eceec6d.offsets[0], p0_w3_bulkStart, p0_w3_bulkList.size)
-p0_w3_bulkList.forEachIndexed { p0_w3_bulkIndex, p0_w8 ->
-p0_w1_writer.long((p0_w3_bulkStart + p0_w3_bulkIndex * io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.size) + io.prebindgen.covertest.BulkLayouts.ra60d3960993b9a77.offsets[0], io.prebindgen.covertest.InputValidation.value { p0_w8 })
-}
-}
+public fun bulkArrayBorrow(`value`: LongArray, onError: io.prebindgen.covertest.JniErrorHandler<Long> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
+    val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = io.prebindgen.covertest.BulkWriter(io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.size)
+io.prebindgen.covertest.InputValidation.value { `value` }?.let { items ->
+val start = p0_w1_writer.primitiveRows((0) + io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.offsets[0], items.size, 8)
+for (i in items.indices) p0_w1_writer.long(start + i * 8, items[i])
+} ?: p0_w1_writer.absent((0) + io.prebindgen.covertest.BulkLayouts.reb8447b3465e6600.offsets[0])
 
 p0_w1_writer } else null } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()

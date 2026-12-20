@@ -260,6 +260,21 @@ conversion. A wrapper that always passes a slice would compile for
 The [collection checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Collections.kt)
 also verify that each call leaves all four fields unchanged.
 
+## Kotlin — pass fixed primitive arrays
+
+Import `Arrays` and `arraysEcho` from `io.prebindgen.covertest.bulk`. Keep the
+[0.5.1 constructor arguments](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L986-L994)
+including `longArrayOf(-1L, 0L)` for the raw unsigned bits. Call
+`arraysEcho(input)` to use the default throwing handler. To recover from a
+wrong length, pass `JniErrorHandler { message -> input }` from
+`io.prebindgen.covertest` as the second argument. The handler receives
+`"wrong fixed array length"`.
+
+The [array checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/PrimitiveArrays.kt)
+compare records with `==` and individual arrays with `contentEquals`. Kotlin
+`copy()` shares the mutable arrays. Avoid changing their contents while using
+the record as a map key.
+
 ## Kotlin — read optional fields in Annotated
 
 To migrate the [0.5.1 Annotated caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1514-L1535),

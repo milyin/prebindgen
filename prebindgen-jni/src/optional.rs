@@ -3,18 +3,24 @@ use super::*;
 pub(crate) fn absent(w: &JniWire, niche: Option<&JniNiche>, input: bool) -> Result<TokenStream> {
     if matches!(
         w,
-        JniWire::FrameBytes | JniWire::FrameUtf8 | JniWire::FrameRowRange { .. }
+        JniWire::FramePrimitiveArray(_)
+            | JniWire::FrameBytes
+            | JniWire::FrameUtf8
+            | JniWire::FrameRowRange { .. }
     ) {
         return Ok(quote!(None));
     }
     if matches!(w, JniWire::FrameInt128 { .. }) {
         return Ok(quote!([0u8; 16]));
     }
-    // Prepared text/bytes already are JVM references. Null means absent;
+    // Prepared text and arrays are JVM references. Null means absent;
     // an empty buffer is a non-null JVM object, with no Rust Option wrapper.
     if matches!(
         w,
-        JniWire::KString { .. } | JniWire::KByteArray { .. } | JniWire::KBulkBytes { .. }
+        JniWire::KString { .. }
+            | JniWire::KPrimitiveArray { .. }
+            | JniWire::KByteArray { .. }
+            | JniWire::KBulkBytes { .. }
     ) {
         return Ok(if input {
             quote!(Default::default())
@@ -54,15 +60,7 @@ pub(crate) fn absent(w: &JniWire, niche: Option<&JniNiche>, input: bool) -> Resu
     })
 }
 pub(crate) fn default_kt(w: &JniWire, niche: Option<&JniNiche>) -> String {
-    if matches!(niche, Some(JniNiche::Null))
-        && matches!(
-            w,
-            JniWire::KRowArray { .. }
-                | JniWire::KString { .. }
-                | JniWire::KByteArray { .. }
-                | JniWire::KBulkBytes { .. }
-        )
-    {
+    if matches!(niche, Some(JniNiche::Null)) && w.is_reference() {
         return "null".into();
     }
     if let Some(n) = niche {
@@ -198,7 +196,7 @@ pub(crate) fn input_kotlin(
         let default = default_kt(&inner[j].kind, niche);
         let a = match niche {
             Some(JniNiche::Integer(_)) => format!("run {{ val value = {a}; require(value != {default}) {{ \"invalid option payload\" }}; value }}"),
-            Some(JniNiche::Null) if matches!(inner[j].kind, JniWire::KRowArray { .. } | JniWire::KString { .. } | JniWire::KByteArray { .. } | JniWire::KBulkBytes { .. }) => {
+            Some(JniNiche::Null) if inner[j].kind.is_reference() => {
                 // An explicit presence parameter must not silently become None
                 // when a nullable raw reference is passed for its discriminator.
                 format!("requireNotNull({a}) {{ \"invalid option payload\" }}")
@@ -335,15 +333,7 @@ impl JniNiche {
     /// Expression recognizing the present case without decoding the payload.
     pub(crate) fn present(&self, wire: &JniWire, value: TokenStream) -> TokenStream {
         match self {
-            Self::Null
-                if matches!(
-                    wire,
-                    JniWire::KRowArray { .. }
-                        | JniWire::KString { .. }
-                        | JniWire::KByteArray { .. }
-                        | JniWire::KBulkBytes { .. }
-                ) =>
-            {
+            Self::Null if wire.is_reference() => {
                 quote!(!#value.is_null())
             }
             Self::Null => quote!((#value as usize) != 0),

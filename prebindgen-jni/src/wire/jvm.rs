@@ -15,6 +15,7 @@ pub(super) enum JvmType {
     Double,
     Text,
     Bytes,
+    Array(JniArrayKind),
     Rows,
 }
 struct JvmTypeInfo {
@@ -137,6 +138,30 @@ impl JvmType {
                 row_reader: Some("row_text"),
                 carrier: Carrier::Reference { wrapper: "JString" },
             },
+            Self::Array(kind) => {
+                macro_rules! array {
+                    ($name:literal,$descriptor:literal,$reader:literal) => {
+                        &JvmTypeInfo {
+                            descriptor: $descriptor,
+                            kotlin_type: concat!($name, "Array?"),
+                            kotlin_default: "null",
+                            row_reader: Some($reader),
+                            carrier: Carrier::Reference {
+                                wrapper: concat!("J", $name, "Array"),
+                            },
+                        }
+                    };
+                }
+                match kind {
+                    JniArrayKind::Byte => Self::Bytes.info(),
+                    JniArrayKind::Boolean => array!("Boolean", "[Z", "row_booleans"),
+                    JniArrayKind::Short => array!("Short", "[S", "row_shorts"),
+                    JniArrayKind::Int => array!("Int", "[I", "row_ints"),
+                    JniArrayKind::Long => array!("Long", "[J", "row_longs"),
+                    JniArrayKind::Float => array!("Float", "[F", "row_floats"),
+                    JniArrayKind::Double => array!("Double", "[D", "row_doubles"),
+                }
+            }
             Self::Bytes => &JvmTypeInfo {
                 descriptor: "[B",
                 kotlin_type: "ByteArray?",

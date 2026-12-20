@@ -401,35 +401,41 @@ pub struct ChunkGroups {
     pub groups: Option<Vec<Option<Vec<Option<Vec<u8>>>>>>,
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Fixed-size arrays of every JNI-primitive element type.
-// ///
-// /// Each crosses as the matching Kotlin primitive array — bulk-copied, nothing
-// /// boxed — rather than through the `Vec<T>` -> `List<T>` path. The wider
-// /// unsigned field (`raw`) pins the raw-bit-pattern rule: `[u64; N]` carries its
-// /// bits in a `LongArray`, exactly as a scalar `u64` crosses as a raw `jlong`.
-// ///
-// /// `flags` is the one element type that is NOT a cast: a `jboolean` is a `u8`,
-// /// and reinterpreting an out-of-range byte as a Rust `bool` would be undefined
-// /// behavior, so the decode normalizes instead.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Arrays {
-//     pub bytes: [u8; 4],
-//     pub shorts: [i16; 2],
-//     pub ints: [i32; 3],
-//     pub longs: [i64; 2],
-//     pub doubles: [f64; 2],
-//     pub flags: [bool; 3],
-//     pub raw: [u64; 2],
-// }
+/// Fixed primitive arrays, including a signed JVM carrier for the u64 bits.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Arrays {
+    pub bytes: [u8; 4],
+    pub shorts: [i16; 2],
+    pub ints: [i32; 3],
+    pub longs: [i64; 2],
+    pub doubles: [f64; 2],
+    pub flags: [bool; 3],
+    pub raw: [u64; 2],
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip every fixed-size array shape, both directions.
-// #[prebindgen]
-// pub fn arrays_echo(a: Arrays) -> Arrays {
-//     a
-// }
+#[prebindgen]
+pub fn arrays_echo(a: Arrays) -> Arrays {
+    a
+}
+
+#[prebindgen]
+pub struct ArrayEdges {
+    pub signed: [i8; 2],
+    pub shorts: [u16; 2],
+    pub floats: Option<[f32; 2]>,
+    pub rows: Vec<[u32; 2]>,
+}
+
+#[prebindgen]
+pub fn array_edges_echo(value: ArrayEdges) -> ArrayEdges {
+    value
+}
+
+#[prebindgen]
+pub fn fixed_ints_echo(value: &[i32; 4]) -> [i32; 4] {
+    *value
+}
 
 // Round-trip a BlobValue through the generated field conversions.
 #[prebindgen]
