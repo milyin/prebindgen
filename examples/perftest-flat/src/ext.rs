@@ -35,9 +35,7 @@
 // each has a **name** every signature can resolve against without declaring
 // its fields a boundary surface. See `lib.rs`'s `handles` for the same shape.
 mod handles {
-    use super::Stamp;
-    // Disabled: unsupported by the current binding subset
-    // use super::{Lookup, Reading, Stamp, Storage};
+    use super::{Lookup, Stamp};
 
     #[derive(Clone)]
     pub struct Summary {
@@ -68,15 +66,10 @@ mod handles {
         pub(super) label: String,
     }
 
-    // Disabled: unsupported by the current binding subset
-    // /// The `Option<sum>` value-form field (#220), kept apart from [`Report`]
-    //     /// on purpose: `Report` is embedded twice in [`Ledger`], so a field there
-    //     /// would add three positional slots to `report_each` and six to
-    //     /// `ledger_each` and bury the shape under signature churn.
-    //     pub struct Probe {
-    //         pub(super) seq: i64,
-    //         pub(super) outcome: Option<Lookup>,
-    //     }
+    pub struct Probe {
+        pub(super) seq: i64,
+        pub(super) outcome: Option<Lookup>,
+    }
 
     // Disabled: unsupported by the current binding subset
     // /// Two bounded-`convert!` leaves, one with a niche of its own and one
@@ -312,35 +305,23 @@ pub fn tagged_rank(t: Tagged) -> i32 {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A sum whose alternatives are a **payload-less** variant and one carrying an
-// /// opaque **handle** — the shape a real lookup/reply result takes, and the one
-// /// that proves a tag-gated group can own a native resource: the live group
-// /// hands over a fresh handle, the inert group's slot stays a null pointer that
-// /// is never wrapped.
-// #[prebindgen]
-// #[derive(Clone)]
-// pub enum Lookup {
-//     /// Nothing matched — only the tag is live.
-//     Absent,
-//     /// What matched, as a handle the caller owns (and must close).
-//     Found(Summary),
-//     /// Why the lookup could not run — a `String` beside the handle group, so an
-//     /// inert object slot is exercised alongside an inert primitive one.
-//     Failed(String),
-// }
+/// A completed lookup. Only a match carries a handle the caller must close.
+#[prebindgen]
+#[derive(Clone)]
+pub enum Lookup {
+    Absent,
+    Found(Summary),
+    Failed(String),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Lookup`]: `count < 0` is a failure, `count == 0` is absent,
-// /// anything else is found.
-// #[prebindgen]
-// pub fn lookup_of(count: i64, total: f64) -> Lookup {
-//     match count {
-//         c if c < 0 => Lookup::Failed("negative count".to_string()),
-//         0 => Lookup::Absent,
-//         c => Lookup::Found(summary_new(c, total)),
-//     }
-// }
+#[prebindgen]
+pub fn lookup_of(count: i64, total: f64) -> Lookup {
+    match count {
+        c if c < 0 => Lookup::Failed("negative count".to_string()),
+        0 => Lookup::Absent,
+        c => Lookup::Found(summary_new(c, total)),
+    }
+}
 
 // Disabled: unsupported by the current binding subset
 // /// A handle-carrying sum as a **callback argument** — the same `Lookup` that
@@ -1771,62 +1752,41 @@ pub fn report_into_struct(r: Report) -> ReportStruct {
 // Probe — a value form with an `Option<sum>` FIELD (#220).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// The handle whose boundary is derived from [`ProbeStruct`].
-// #[prebindgen]
-// pub type Probe = handles::Probe;
+/// The handle whose boundary is derived from [`ProbeStruct`].
+#[prebindgen]
+pub type Probe = handles::Probe;
 
-// Disabled: unsupported by the current binding subset
-// /// [`Probe`]'s value form. `outcome` is the shape this exists for: a sum behind
-// /// an `Option`, which used to be refused here while the very same field was
-// /// accepted on a `data_class`.
-// ///
-// /// Absence rides the **selector's own nullability**, not a present flag beside
-// /// it — `Lookup::Absent` is tag `0`, so a raw `jint` has no spelling left for
-// /// "no sum at all" and the tag boxes. That is the same rule a sum under a
-// /// conditional value form already crosses by, which is why this needed no new
-// /// leaf kind.
-// #[prebindgen]
-// pub struct ProbeStruct {
-//     /// A plain leaf beside the gated segment: gating is the segment's, not the
-//     /// whole form's.
-//     pub seq: i64,
-//     /// Absent, or one of `Lookup`'s alternatives — including the one carrying
-//     /// an opaque handle.
-//     pub outcome: Option<Lookup>,
-// }
+/// The sequence is present even when no lookup was attempted.
+#[prebindgen]
+pub struct ProbeStruct {
+    pub seq: i64,
+    pub outcome: Option<Lookup>,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Build a [`Probe`]. `count < -1` leaves the outcome absent; anything else
-// /// takes it from [`lookup_of`], so all four cases (absent, failed, empty,
-// /// found-with-a-handle) are reachable from one argument.
-// #[prebindgen]
-// pub fn probe_new(seq: i64, count: i64, total: f64) -> Probe {
-//     Probe {
-//         seq,
-//         outcome: (count >= -1).then(|| lookup_of(count, total)),
-//     }
-// }
+/// Counts below -1 skip the lookup. A count of zero gives `Some(Lookup::Absent)`.
+#[prebindgen]
+pub fn probe_new(seq: i64, count: i64, total: f64) -> Probe {
+    Probe {
+        seq,
+        outcome: (count >= -1).then(|| lookup_of(count, total)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The value form accessor `expand_return!(Probe).fields(fields!(..))` names.
-// #[prebindgen]
-// pub fn probe_to_struct(p: &Probe) -> ProbeStruct {
-//     ProbeStruct {
-//         seq: p.seq,
-//         outcome: p.outcome.clone(),
-//     }
-// }
+#[prebindgen]
+pub fn probe_to_struct(p: Probe) -> ProbeStruct {
+    ProbeStruct {
+        seq: p.seq,
+        outcome: p.outcome,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Deliver [`Probe`]s to a callback, one per `i` starting at `-2`, so the first
-// /// is the ABSENT case and the rest walk `Lookup`'s alternatives.
-// #[prebindgen]
-// pub fn probe_each(n: i64, total: f64, sink: impl Fn(Probe) + Send + Sync + 'static) {
-//     for i in 0..n {
-//         sink(probe_new(i, i - 2, total));
-//     }
-// }
+/// Deliver counts starting at -2 with consecutive sequence numbers starting at zero.
+#[prebindgen]
+pub fn probe_each(n: i64, total: f64, sink: impl Fn(Probe) + Send + Sync + 'static) {
+    for i in 0..n {
+        sink(probe_new(i, i - 2, total));
+    }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ledger — a value form reached through an `Option` (the CONDITIONAL hoist).
