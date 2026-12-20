@@ -13,6 +13,7 @@ private fun expectInvalid(action: () -> Unit) {
 
 // Exercises the active subset of the migrated source and build declarations.
 fun main(args: Array<String>) {
+    if (args.contentEquals(arrayOf("handle-lifecycle"))) { checkGcHandles(); return }
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
     if (args.contentEquals(arrayOf("selector-allocations"))) { checkSelectorAllocations(); return }
@@ -36,6 +37,7 @@ fun main(args: Array<String>) {
     checkOutputContracts()
     checkRowMetadata()
     checkConditionalSummary()
+    checkStorageComparisons()
     checkTypeInputs()
     checkParameterNames()
     checkInputNullability()
@@ -65,7 +67,9 @@ fun main(args: Array<String>) {
     checkResults()
     checkOptions()
     checkEnums()
+    checkReadings()
     checkPayloadEnums()
+    checkLookups()
     checkProbe()
     checkReports()
     for (text in listOf("", "ordinary", "héllo 世界", "embedded\u0000nul")) {

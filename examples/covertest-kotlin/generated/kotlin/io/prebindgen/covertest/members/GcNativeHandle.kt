@@ -25,11 +25,15 @@ public abstract class GcNativeHandle internal constructor(raw: Long, free: (Long
 internal object NativeCleaner {
     val cleaner: Cleaner = Cleaner.create()
 
-    internal class Release(raw: Long, private val free: (Long) -> Unit) : Runnable {
-        private val pointer = AtomicLong(if (raw == 0L || raw and 1L != 0L) 0L else raw)
-        fun disarm() { pointer.getAndSet(0L) }
+    // Keep the atomic claim in the action itself, avoiding a second allocation
+    // per registration. Neither the action nor free may retain the wrapper.
+    internal class Release(raw: Long, private val free: (Long) -> Unit) :
+        AtomicLong(if (raw == 0L || raw and 1L != 0L) 0L else raw), Runnable {
+        override fun toByte(): Byte = get().toByte()
+        override fun toShort(): Short = get().toShort()
+        fun disarm() { getAndSet(0L) }
         override fun run() {
-            val owned = pointer.getAndSet(0L)
+            val owned = getAndSet(0L)
             if (owned != 0L) free(owned)
         }
     }
