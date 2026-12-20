@@ -201,6 +201,43 @@ those two primitive arguments, which now require values even when inactive.
 The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Members.kt)
 also recovers from a negative count and checks the handle after `use` closes it.
 
+## Kotlin — compare storage with a Summary
+
+The [0.5.1 comparisons](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1233-L1249)
+still use the `analytics` package. In the [JNI builder](../examples/covertest-kotlin/build.rs),
+`storageMatchesSummary` uses the default `Summary` expansion and
+`storageExpectSummary` declares the same variants with `.expand_param("expected", …)`.
+Both use `.split_on_param("expected")` to generate count/total and consuming
+handle overloads alongside the public selector.
+
+Compile [ManualOverloads.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/analytics/ManualOverloads.kt)
+with the generated sources as [check.py](../examples/check.py) does. In the same
+package, the handwritten overload can call the generated one by widening
+`count` to `Long`. It forwards the required error handler. The generated
+overloads also allow omitting it to throw on binding errors.
+
+```kotlin
+val rows = listOf(Payload(1, 0, 10.0, false), Payload(2, 0, 30.0, true))
+storageNew().use { storage ->
+    storagePutSlice(storage, rows)
+    val count: Int = rows.size
+    check(storageExpectSummary(storage, count, 40.0) { error("comparison failed: $it") })
+    check(storageExpectSummary(storage, count.toLong(), 40.0))
+    SummaryValue.fromMean(2L, 20.0) { error(it) }.use { expected ->
+        check(storageMatchesSummary(storage, 1, 0L, 0.0, expected))
+        check(expected.isClosed)
+    }
+}
+```
+
+Use the four-field `collections.Payload` without a label. For the old
+`Summary.of(2L, 40.0, …)` example, `SummaryValue.fromMean` takes the **mean**
+20.0. Selector 0 takes count, total and a nullable handle. Selector 1 takes
+primitive placeholders `0L, 0.0` in place of the old nulls and consumes the
+handle even on a mismatch. The [client checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/StorageComparisons.kt)
+also show that an invalid selector preserves the handle and both comparisons
+leave storage reusable.
+
 ## Kotlin — keep a Summary only for nonempty storage
 
 The [0.5.1 probe](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1162-L1193)

@@ -33,7 +33,8 @@
 //! | `.method()` / `.constructor()`       | `Storage` + `Summary` members |
 //! | `expand_param!` `.variant()` (+`_self`)| `Summary` default input (splittable, checked #52) |
 //! | Optional borrow with explicit variants | `summary_total_opt(Option<&Summary>)` — presence flag, then constructed or live borrow |
-//! | `DeclJniFunction::split_on_param` (#52)  | single: `archiveStore`/`storageMatchesSummary` (class-default) + `storageExpectSummary` (per-fn); cartesian product: `summaryPrefer` (2 params); manual same-named overload in `ManualOverloads.kt` |
+//! | `DeclJniFunction::split_on_param` (#52)  | `storageMatchesSummary` (type default), `storageExpectSummary` (per-function override) and `summaryPrefer` (two parameters) |
+//! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
@@ -1728,7 +1729,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         // 2-variant set is verified *splittable* up front (#52): its arms
         // `(count, total)` vs `Summary` surface as distinct JVM signatures, so
         // functions may `.split_on_param(...)` it into typed overloads (see
-        // `archive_store` / `storage_matches_summary` / `summary_prefer`).
+        // `storage_matches_summary` / `summary_prefer`).
         .expand(
             expand_param!(Summary)
                 .variant(fun!(summary_new))
@@ -2103,11 +2104,8 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                                 .variant_self(),
                         ),
                 )
-                // Single split (#52) on the CLASS-DEFAULT `Summary` variants:
-                // `storageMatchesSummary(count, total, …)` / `(expected, …)`.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(storage_matches_summary).split_on_param("expected"))
-*/
+                // Split the default Summary input into count/total and consuming handle overloads.
+                .fun(fun!(storage_matches_summary).split_on_param("expected"))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(
                     fun!(storage_summary_handle)
@@ -2145,13 +2143,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                     ),
                 )
                 .fun(fun!(summary_clones))
-                // Per-fn split (#52): a per-fn `.expand_param` variant override
-                // (demoing the override) whose `expected` param is then split
-                // into typed overloads `storageExpectSummary(count, total, …)` /
-                // `(expected, …)` on top of the selector form (which Test.kt
-                // still calls directly).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(
+                // Override the variants locally before splitting. ManualOverloads.kt
+                // adds an Int count alongside the generated Long overload.
+                .fun(
                     fun!(storage_expect_summary)
                         .expand_param(
                             "expected",
@@ -2161,7 +2155,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         )
                         .split_on_param("expected"),
                 )
-*/
                 // Reuse the Summary output fields for each row. The optional
                 // fold returns null for None and the initial value for Some(empty).
                 .fun(fun!(summary_series).callback_return_only())
