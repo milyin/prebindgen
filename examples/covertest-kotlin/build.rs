@@ -1571,15 +1571,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             )
 */,
         )
-        .package(package!().class(data_class!(Holder)).class(data_class!(Dossier)))
-        // A data class whose FIELDS carry transparent wrappers (#289 + #292):
-        // `boxed: Box<Option<i64>>` must cross exactly as `plain: Option<i64>`
-        // does — the decoupled `(present, value)` pair — with the `Box` put back
-        // on the Rust side. Peeling the field by path segment answered "not
-        // optional" and boxed it instead.
-        .package(package!()/* Unsupported: this class kind or its binding is not available yet.
-.class(data_class!(WrappedFields))
-*/)
+        .package(package!().class(data_class!(Holder)).class(data_class!(Dossier)).class(data_class!(WrappedFields)))
         // ── Subpackage `model`: enum + value class + nested data class ──────
         .package(
             package!("model")
@@ -1848,17 +1840,12 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 .fun(fun!(boxed_note_echo))
 */
                 .fun(fun!(plain_note_echo))
-                // Transparent wrappers on the INPUT side (#292 item 3), one per
-                // specialized lowering. These rebuild their parameter rather
-                // than decoding it, so the erased wrapper has to go back on
-                // before the value reaches the signature — and each layer is
-                // applied at a different point in the construction, which is why
-                // one shape cannot cover them all. Compiling this crate is the
-                // check: a missing `Box::new` is an `E0308`, invisible to any
-                // text assertion.
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(wrapped_fields_sum))
-*/
+                .fun(fun!(wrapped_fields_sum))
+                .fun(fun!(boxed_payload_id).expand_param("p", expand_param!(Payload).variant_self()))
+                .fun(fun!(boxed_opt_payload_id).expand_param("p", expand_param!(Payload).variant_self()))
+                .fun(fun!(boxed_opt_priority_weight))
+                .fun(fun!(boxed_elem_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
+                .fun(fun!(boxed_run_id_sum).expand_param("ps", expand_param!(Payload).variant_self()))
                 // Only this field requires a live Summary. Consume it when
                 // present, leaving the constructor alternative available elsewhere.
                 .fun(fun!(holder_tag_or).expand_param(
@@ -1869,21 +1856,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                         ),
                     ),
                 ))
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_payload_id))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_opt_payload_id))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_opt_priority_weight))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_elem_id_sum))
-*/
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(boxed_run_id_sum))
-*/
                 // The same wrapper over a DECOMPOSED return (#292). `Summary`
                 // has an output expansion, so this return takes no converter to
                 // name the spelling for it — the extern binds the value and
