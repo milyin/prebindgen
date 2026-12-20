@@ -617,7 +617,7 @@
 <a href=#617 id=617 data-nosnippet>617</a>                .map_err(|e| <span class="macro">format!</span>(<span class="string">"getter `{function}` result: {e}"</span>))<span class="question-mark">?</span>;
 <a href=#618 id=618 data-nosnippet>618</a>            <span class="self">self</span>.prefix_output(
 <a href=#619 id=619 data-nosnippet>619</a>                <span class="kw-2">&amp;mut </span>child.outcomes.success,
-<a href=#620 id=620 data-nosnippet>620</a>                ComponentSegment::Getter(function.clone()),
+<a href=#620 id=620 data-nosnippet>620</a>                ComponentSegment::Getter(f.name.to_string()),
 <a href=#621 id=621 data-nosnippet>621</a>            );
 <a href=#622 id=622 data-nosnippet>622</a>            append(<span class="kw-2">&amp;mut </span>out, child)<span class="question-mark">?</span>;
 <a href=#623 id=623 data-nosnippet>623</a>            <span class="prelude-val">Ok</span>(out)
@@ -1440,7 +1440,7 @@
 <a href=#1440 id=1440 data-nosnippet>1440</a>                    };
 <a href=#1441 id=1441 data-nosnippet>1441</a>                    <span class="self">self</span>.prefix_output(
 <a href=#1442 id=1442 data-nosnippet>1442</a>                        <span class="kw-2">&amp;mut </span>plan.outcomes.success,
-<a href=#1443 id=1443 data-nosnippet>1443</a>                        ComponentSegment::Getter(function.to_owned()),
+<a href=#1443 id=1443 data-nosnippet>1443</a>                        ComponentSegment::Getter(f.name.to_string()),
 <a href=#1444 id=1444 data-nosnippet>1444</a>                    );
 <a href=#1445 id=1445 data-nosnippet>1445</a>                    plan
 <a href=#1446 id=1446 data-nosnippet>1446</a>                };
