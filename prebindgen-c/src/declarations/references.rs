@@ -5,8 +5,9 @@ pub fn source_items<'a>(
     outputs: &[COutputConfig],
     errors: &[(syn::Type, String)],
     functions: impl IntoIterator<Item = &'a DeclCFunction>,
-) -> Vec<String> {
-    fn input(tree: &CInputConfig, names: &mut Vec<String>) {
+) -> prebindgen_declarations::SourceItems {
+    fn input(tree: &CInputConfig, items: &mut prebindgen_declarations::SourceItems) {
+        let names = &mut items.names;
         match tree {
             CInputConfig::Leaf(CInputLeafOp::ConfigConversion(declaration)) => {
                 prebindgen_declarations::conversion_source_items(declaration, names)
@@ -31,9 +32,10 @@ pub fn source_items<'a>(
             } => names.push(function.clone()),
             _ => {}
         }
-        prebindgen_declarations::input_children(tree, names, &mut input, &mut output);
+        prebindgen_declarations::input_children(tree, items, &mut input, &mut output);
     }
-    fn output(tree: &COutputConfig, names: &mut Vec<String>) {
+    fn output(tree: &COutputConfig, items: &mut prebindgen_declarations::SourceItems) {
+        let names = &mut items.names;
         if let COutputConfig::Leaf(COutputLeafOp::ConfigConversion(declaration)) = tree {
             prebindgen_declarations::conversion_source_items(declaration, names)
         }
@@ -49,14 +51,14 @@ pub fn source_items<'a>(
             COutputConfig::Unary {
                 operation: COutputUnary::Getter { function } | COutputUnary::Into { function },
                 ..
-            } => names.push(function.clone()),
+            } => items.getter(function),
             COutputConfig::Unary {
                 operation: COutputUnary::Result { error: Some(name) },
                 ..
             } => names.push(name.clone()),
             _ => {}
         }
-        prebindgen_declarations::output_children(tree, names, &mut input, &mut output);
+        prebindgen_declarations::output_children(tree, items, &mut input, &mut output);
     }
     prebindgen_declarations::collect_source_items(
         inputs,

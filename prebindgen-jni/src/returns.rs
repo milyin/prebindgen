@@ -337,15 +337,8 @@ pub(crate) fn binding_failure(
         TokenStream::new()
     };
     quote! {
-        if domain_output.is_none() && matches!(#env.exception_check(), Ok(false)) {
-            let reported = ::prebindgen_runtime::boundary(|| {
-                let message = ::prebindgen_jni_runtime::text_object(&mut #env, &e)?;
-                unsafe { ::prebindgen_jni_runtime::invoke_error_callback(&mut #env, &#sink, "bindingError", "(Ljava/lang/String;Z)V", &[
-                    ::prebindgen_jni_runtime::jni::sys::jvalue { l: message.as_raw() },
-                    ::prebindgen_jni_runtime::jni::sys::jvalue { z: u8::from(success_transferred) },
-                ]) }
-            });
-            if let Err(message) = reported { ::prebindgen_jni_runtime::fail(&mut #env, &message); }
+        if domain_output.is_none() {
+            unsafe { ::prebindgen_jni_runtime::report_binding_error(&mut #env, &#sink, e, success_transferred) }
         }
         #result
     }
@@ -408,7 +401,7 @@ mod tests {
                 "{name}: {code}"
             );
             assert!(!code.contains("valueOf"), "{name}: {code}");
-            assert!(code.contains("bindingError"));
+            assert!(code.contains("report_binding_error"));
             assert!(!quote!(#function).to_string().contains("jobjectArray {"));
         }
         let kotlin = &generation.kotlin["test/Functions.kt"];
@@ -419,6 +412,17 @@ mod tests {
             "{kotlin}"
         );
         assert!(kotlin.contains("if (returnCapture.discardSuccess)"));
+        let owned = kotlin
+            .split("public fun owned(")
+            .nth(1)
+            .unwrap()
+            .split("public fun ")
+            .next()
+            .unwrap();
+        assert!(owned.contains("returnCapture.bindingError(failure.message, false); 0L"));
+        assert!(owned.contains("output0 = test.Handle(nativeResult)"));
+        assert!(owned.contains("if (owner != null) owner.close() else test.JNINative.drop_Handle_"));
+        assert!(owned.contains("throw failure"));
         // Scalar and handle functions with the same error payload share one pool.
         let captures = generation
             .kotlin

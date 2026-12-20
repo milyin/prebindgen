@@ -579,21 +579,24 @@ impl JniGenBuilder {
                 }
             }
         }
+        let functions = self.packages.iter().flat_map(|p| {
+            p.functions.iter().chain(
+                p.classes
+                    .iter()
+                    .flat_map(|c| c.members().iter().map(|(_, f)| f)),
+            )
+        });
         let mut references = crate::declarations::source_items(
             &self.inputs,
             &self.outputs,
             &self.error_mappers,
-            self.packages.iter().flat_map(|p| {
-                p.functions.iter().chain(
-                    p.classes
-                        .iter()
-                        .flat_map(|c| c.members().iter().map(|(_, f)| f)),
-                )
-            }),
+            functions.clone(),
         );
-        references.extend(self.conversions.iter().flat_map(|c| c.functions()));
+        references
+            .names
+            .extend(self.conversions.iter().flat_map(|c| c.functions()));
         let constants = self.packages.iter().flat_map(|p| &p.constants);
-        references.extend(
+        references.names.extend(
             constants
                 .clone()
                 .filter_map(DeclJniConstant::source_function),
@@ -611,14 +614,20 @@ impl JniGenBuilder {
                     .iter()
                     .flat_map(|c| std::iter::once(c.ty.clone()).chain(c.representation_types())),
             )
+            .chain(functions.flat_map(DeclJniFunction::signature_types))
+            .chain(references.getter_types())
             .chain(constants.filter_map(DeclJniConstant::explicit_type))
             .chain(self.error_classes.iter().map(|(ty, _)| ty.clone()))
             .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
             .collect();
         let select = |items: Vec<_>, module| -> Result<_> {
             let callbacks = callback::source_parameters(&items);
-            let flat =
-                Flat::parse_selected_with_constants(items, &references, &types, &source_constants)?;
+            let flat = Flat::parse_selected_with_constants(
+                items,
+                &references.names,
+                &types,
+                &source_constants,
+            )?;
             Ok((flat, callbacks, module))
         };
         let (mut flat, mut callback_sources, source_module) =
@@ -647,6 +656,7 @@ impl JniGenBuilder {
                     )
                 }
             };
+        references.prepare_getters(&mut flat)?;
         validate_package(&self.prefix)?;
         flat.metadata = JniModule {
             package: self.prefix,
@@ -716,9 +726,10 @@ impl JniGenBuilder {
                     name,
                     representation,
                 };
-                for (kind, f) in members {
+                for (kind, mut f) in members {
+                    let rust_name = f.prepare_callable(&mut flat)?;
                     let name = f.foreign.clone().unwrap_or_else(|| {
-                        let default = camel(&f.name);
+                        let default = camel(&rust_name);
                         match &self.method_name_mangle {
                             Some(mangle) => mangle(&pkg, &class.name, &default),
                             None => default,
@@ -743,8 +754,9 @@ impl JniGenBuilder {
                 }
                 flat.type_metadata_mut(&ty)?.class = Some(std::rc::Rc::new(class));
             }
-            for f in p.functions {
-                let name = f.foreign.clone().unwrap_or_else(|| camel(&f.name));
+            for mut f in p.functions {
+                let rust_name = f.prepare_callable(&mut flat)?;
+                let name = f.foreign.clone().unwrap_or_else(|| camel(&rust_name));
                 validate_name(&name)?;
                 bindings::install(
                     &mut flat,
@@ -2091,7 +2103,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let method = handles::drop_method(ty, &mut names)?;
         let sym = symbol(prefix, &method);
         rust.extend(quote!{#[doc = "# Safety\nOnly generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor."]
-#[no_mangle]pub unsafe extern "system" fn #sym(mut env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,_class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,id:i64){if let Err(e)=::prebindgen_runtime::boundary(||unsafe {::prebindgen_jni_runtime::drop_pointer::<#ty>(id)}){::prebindgen_jni_runtime::fail(&mut env,&e);}}});
+#[no_mangle]pub unsafe extern "system" fn #sym(env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,_class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,id:i64){unsafe {::prebindgen_jni_runtime::drop_handle::<#ty>(env,id)}}});
         native.push_str(&format!("    @JvmStatic external fun {method}(id: Long)\n"));
         let base = if c.gc_managed() {
             format!("{prefix}.GcNativeHandle(raw, {{ {prefix}.JNINative.{method}(it) }})")
@@ -2141,9 +2153,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 ));
             }
         }
-        let input_slots: usize = crate::group::function_parameters(f)?
-            .map(|w| w.kind.parameter_slots())
-            .sum();
+        let parameters = crate::group::function_parameters(f)?;
+        let parameters = parameters.as_slice();
+        let input_slots: usize = parameters.iter().map(|w| w.kind.parameter_slots()).sum();
         let kotlin_context = KotlinContext {
             package: prefix,
             source_types: &flat.types,
@@ -2252,60 +2264,6 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         returns::prepare(f.output_conversion()?, &mut context)?;
         let source = format_ident!("source_value");
 
-        let capture_name = if let Some(kind) = &native_return {
-            let success = if matches!(kind, returns::NativeReturn::Callback) {
-                crate::group::result_packet_fields(logical).collect::<Vec<_>>()
-            } else {
-                Vec::new()
-            };
-            let domain = outcomes
-                .source_error
-                .as_ref()
-                .map(|node| crate::group::result_packet_fields(node).collect::<Vec<_>>())
-                .unwrap_or_default();
-            let signature = |fields: &[&prebindgen_conversions::Wire<JniWire>]| {
-                fields
-                    .iter()
-                    .map(|w| w.kind.jvm_descriptor())
-                    .collect::<String>()
-            };
-            let label = |fields: &[&prebindgen_conversions::Wire<JniWire>]| {
-                if fields.is_empty() {
-                    "Empty".into()
-                } else {
-                    format!(
-                        "{}{}",
-                        fields
-                            .iter()
-                            .take(3)
-                            .map(|w| w.kind.kotlin_type().trim_end_matches('?'))
-                            .collect::<Vec<_>>()
-                            .join("_"),
-                        fields.len()
-                    )
-                }
-            };
-            let short = names.name(
-                "Return",
-                &format!("{}_Error{}", label(&success), label(&domain)),
-                &[&signature(&success), &signature(&domain)],
-            )?;
-            let content = format!(
-                "package {prefix}\n\n{}",
-                returns::capture(&short, &success, &domain)
-            );
-            if let Some(previous) = files.insert(
-                format!("{}/{}.kt", prefix.replace('.', "/"), short),
-                content.clone(),
-            ) {
-                if previous != content {
-                    return Err("return capture class collision".into());
-                }
-            }
-            Some(short)
-        } else {
-            None
-        };
         let mut params = Vec::new();
         let mut raw_params = Vec::new();
         let binding_name = if error.is_some() {
@@ -2317,7 +2275,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let mut kt_args = Vec::new();
         let mut setup = String::new();
         let mut consumed = Vec::new();
-        for w in crate::group::function_parameters(f)? {
+        for w in parameters {
             let n = &w.name;
             let rt = w.kind.rust_type();
             params.push(quote!(#n:#rt));
@@ -2400,7 +2358,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
             consumed.extend(code.consumed);
         }
-        if kt_args.len() != crate::group::function_parameters(f)?.len() {
+        if kt_args.len() != parameters.len() {
             return Err("Kotlin input argument/parameter count differs".into());
         }
         let has_consumes = !consumed.is_empty();
@@ -2461,19 +2419,15 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             setup.push_str("val __pb_outputAccepted = BooleanArray(1)\n");
             kt_args.push("__pb_outputAccepted".into());
         }
-        if let Some(name) = &capture_name {
+        if native_return.is_some() {
             params.push(
                 quote!(#return_sink: ::prebindgen_jni_runtime::jni::objects::JObject<'local>),
             );
-            raw_params.push(format!("returns: {name}"));
-            kt_args.push("returnCapture".into());
         }
         let slots: usize = usize::from(has_consumes)
             + usize::from(native_return.is_some())
             + 2 * usize::from(callback)
-            + crate::group::function_parameters(f)?
-                .map(|w| w.kind.parameter_slots())
-                .sum::<usize>();
+            + input_slots;
         if slots > 255 {
             return Err(format!(
                 "`{source}` needs {slots} JVM parameter slots; the limit is 255"
@@ -2507,7 +2461,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             &context,
             &source,
             &native_result_type,
-            &crate::group::function_parameters(f)?
+            &parameters
+                .iter()
                 .map(|w| w.name.clone())
                 .collect::<Vec<_>>(),
         )?;
@@ -2571,6 +2526,77 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         if delivered.len() != result_types.len() {
             return Err("Kotlin output expression/type count differs".into());
         }
+        // The native error callback is synchronous. For one shared borrow
+        // returning only a scalar, its only job is to signal failure. Keep
+        // the usual frame for domain errors, cleanup and other call shapes.
+        let scalar_read = matches!(
+            native_return,
+            Some(returns::NativeReturn::Direct(JniWire::RScalar { .. }))
+        ) && error.is_none()
+            && !callback
+            && cleanup.is_empty()
+            && matches!(parameters, [wire] if matches!(&wire.kind,
+                JniWire::RHandle { handle, .. } if handle.access == Access::Shared));
+        let capture_name = if scalar_read {
+            raw_params.push("returns: HandleValidationFailure.Companion".into());
+            kt_args.push(format!("{prefix}.HandleValidationFailure"));
+            None
+        } else if let Some(kind) = &native_return {
+            let success = if matches!(kind, returns::NativeReturn::Callback) {
+                crate::group::result_packet_fields(logical).collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
+            let domain = outcomes
+                .source_error
+                .as_ref()
+                .map(|node| crate::group::result_packet_fields(node).collect::<Vec<_>>())
+                .unwrap_or_default();
+            let signature = |fields: &[&prebindgen_conversions::Wire<JniWire>]| {
+                fields
+                    .iter()
+                    .map(|w| w.kind.jvm_descriptor())
+                    .collect::<String>()
+            };
+            let label = |fields: &[&prebindgen_conversions::Wire<JniWire>]| {
+                if fields.is_empty() {
+                    "Empty".into()
+                } else {
+                    format!(
+                        "{}{}",
+                        fields
+                            .iter()
+                            .take(3)
+                            .map(|w| w.kind.kotlin_type().trim_end_matches('?'))
+                            .collect::<Vec<_>>()
+                            .join("_"),
+                        fields.len()
+                    )
+                }
+            };
+            let short = names.name(
+                "Return",
+                &format!("{}_Error{}", label(&success), label(&domain)),
+                &[&signature(&success), &signature(&domain)],
+            )?;
+            let content = format!(
+                "package {prefix}\n\n{}",
+                returns::capture(&short, &success, &domain)
+            );
+            if let Some(previous) = files.insert(
+                format!("{}/{}.kt", prefix.replace('.', "/"), short),
+                content.clone(),
+            ) {
+                if previous != content {
+                    return Err("return capture class collision".into());
+                }
+            }
+            raw_params.push(format!("returns: {short}"));
+            kt_args.push("returnCapture".into());
+            Some(short)
+        } else {
+            None
+        };
         let failure = if let Some(kind) = &native_return {
             returns::binding_failure(&env, &return_sink, kind)
         } else {
@@ -2705,9 +2731,17 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             call
         };
-        // Catch local handle validation separately from the native invocation: pending JVM
-        // exceptions and exceptions from user callbacks must retain their original identity.
-        let call = format!("try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ return@run {binding_name}.run(failure.message) }}");
+        // A handler may return an existing owner. Joining that result with a
+        // fresh wrapper on the JNI exception edge prevents HotSpot from scalar
+        // replacing the wrapper even when validation never fails. Share the
+        // capture's normal binding-error branch instead. No pointer transferred.
+        let validation_failure = match native_return {
+            Some(returns::NativeReturn::Direct(JniWire::RHandle { .. })) => {
+                "returnCapture.bindingError(failure.message, false); 0L".to_owned()
+            }
+            _ => format!("return@run {binding_name}.run(failure.message)"),
+        };
+        let call = format!("try {{ {call} }} catch (failure: {prefix}.HandleValidationFailure) {{ {validation_failure} }}");
         let domain = if let Some(error) = error {
             let mut delivery = errors::delivery(error, &kotlin_context)?;
             if native_return.is_some() {
@@ -2731,7 +2765,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             String::new()
         };
-        let native_call = if native_return.is_some() {
+        let native_call = if scalar_read {
+            format!("val nativeResult = {call}\n    {end}")
+        } else if native_return.is_some() {
             let callback_discard = if callback_cleanup {
                 "if (__pb_outputAccepted[0]) __pb_discard(IllegalArgumentException(returnCapture.message));"
             } else {

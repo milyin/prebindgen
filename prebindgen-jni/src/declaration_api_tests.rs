@@ -326,3 +326,104 @@ fn local_constructor_arguments_use_the_same_raw_identifier_names_as_functions() 
         .unwrap();
     assert!(header(&generated.kotlin["test/Functions.kt"], "accept").contains("String"));
 }
+
+#[test]
+fn binding_local_getter_preserves_captured_names_and_explicit_copy() {
+    let source = "pub type Owner = String;
+        pub fn read(v: &Owner) -> i64 {}
+        pub fn make() -> Owner {}";
+    let generated = JniGen::builder()
+        .items(items(source))
+        .set_package_prefix("test")
+        .expand(expand_return!(Owner).field(fun!(read)))
+        .package(
+            package!().class(ptr_class!(Owner)).fun(
+                fun!(make).expand_return(
+                    expand_return!(Owner)
+                        .field(fun!(read))
+                        .field(
+                            fun!(crate::local::read)
+                                .sig(sig!((v: &Owner) -> i64))
+                                .name("size"),
+                        )
+                        .field(
+                            fun!(crate::maybe)
+                                .sig(sig!((v: &Owner) -> Option<&Owner>))
+                                .expand_return(expand_return!(Owner).field_self_cloned())
+                                .name("handle"),
+                        ),
+                ),
+            ),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    assert!(
+        functions.contains("Long, size: Long, handle: test.Owner?"),
+        "{functions}"
+    );
+    assert!(generated.rust.contains("crate::read(&"));
+    assert!(generated.rust.contains("crate::local::read(&"));
+    assert!(generated.rust.contains("crate::maybe(&"));
+    assert!(generated
+        .rust
+        .contains("const _: fn(&crate::Owner) -> i64 = crate::local::read;"));
+}
+
+#[test]
+fn binding_local_getter_rejects_invalid_signatures_and_moves() {
+    let source = "pub type Owner = String; pub fn make() -> Owner {}";
+    for (getter, expected) in [
+        (fun!(crate::read), "explicit signature"),
+        (fun!(crate::read).sig(sig!(() -> i64)), "must take exactly"),
+        (
+            fun!(crate::read).sig(sig!((v: Owner) -> i64)),
+            "must take exactly",
+        ),
+        (
+            fun!(crate::read).sig(sig!((v: &Owner, x: i64) -> i64)),
+            "must take exactly",
+        ),
+        (
+            fun!(crate::read).sig(sig!((v: &Owner) -> Missing)),
+            "Missing",
+        ),
+        (
+            fun!(crate::read)
+                .sig(sig!((v: &Owner) -> Option<&Owner>))
+                .expand_return(expand_return!(Owner).field_self_into()),
+            "owned projection cannot consume",
+        ),
+    ] {
+        let error = JniGen::builder()
+            .items(items(source))
+            .set_package_prefix("test")
+            .package(
+                package!()
+                    .class(ptr_class!(Owner))
+                    .fun(fun!(make).expand_return(expand_return!(Owner).field(getter))),
+            )
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn binding_local_getter_selects_signature_types_without_captured_namesake() {
+    let source = "pub type Owner = String; pub type Leaf = String;
+        pub fn make() -> Owner {} pub unsafe fn maybe() {}";
+    let flat = JniGen::builder()
+        .items(items(source))
+        .set_package_prefix("test")
+        .expand(
+            expand_return!(Owner).field(fun!(crate::maybe).sig(sig!((v: &Owner) -> Option<&Leaf>))),
+        )
+        .package(package!().fun(fun!(make)))
+        .configure()
+        .unwrap();
+    assert_eq!(flat.functions.len(), 2);
+    assert!(!flat.functions.contains_key("maybe"));
+    assert!(flat.type_info(&syn::parse_quote!(crate::Leaf)).is_ok());
+}

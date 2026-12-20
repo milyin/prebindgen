@@ -260,6 +260,31 @@ fn gc_managed_is_opt_in_and_preserves_native_call_generation() {
     let managed_flat = generate_handle(true);
     let managed = generate(&managed_flat.clone()).unwrap();
     assert_eq!(plain.rust, managed.rust);
+    let functions = &plain.kotlin["example/Functions.kt"];
+    let read = functions
+        .split_once("public fun read(")
+        .unwrap()
+        .1
+        .split("public fun ")
+        .next()
+        .unwrap();
+    assert!(read.contains("example.withHandleLocks(__pb_handle0)"));
+    assert!(read.contains("try { example.HandleValidationFailure }"));
+    assert!(read.contains("return@run onError.run(failure.message)"));
+    assert!(!read.contains("returnCapture"));
+    let native = &plain.kotlin["example/JNINative.kt"];
+    assert_eq!(
+        native
+            .matches("returns: HandleValidationFailure.Companion")
+            .count(),
+        1
+    );
+    assert!(native
+        .lines()
+        .any(|line| line.contains("call_consume_") && line.contains("returns: Return_")));
+    assert!(plain.rust.contains("validate_pointer"));
+    assert!(managed.kotlin["example/GcNativeHandle.kt"]
+        .contains("finally { Reference.reachabilityFence(handle) }"));
     assert_eq!(
         plain.kotlin["example/Functions.kt"],
         managed.kotlin["example/Functions.kt"].replace("withGcHandleLocks", "withHandleLocks")

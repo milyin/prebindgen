@@ -19,7 +19,7 @@ fn nested_callback_fields_and_result_are_visible_without_request_specific_recurs
         &[],
         std::iter::empty(),
     );
-    assert_eq!(names, ["packet_view", "observe", "construct"]);
+    assert_eq!(names.names, ["packet_view", "observe", "construct"]);
 }
 #[test]
 fn partial_enum_branches_expose_their_field_recipes_to_generic_traversal() {

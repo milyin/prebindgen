@@ -100,3 +100,10 @@ pub fn plain_resource_new(id: u64, value: u64) -> PlainResource {
 pub fn plain_resource_value(value: &PlainResource) -> u64 {
     value.value
 }
+
+/// Move the first owner back to Kotlin, dropping the second on the native side.
+#[prebindgen]
+pub fn plain_resource_keep(first: PlainResource, second: PlainResource) -> PlainResource {
+    drop(second);
+    first
+}

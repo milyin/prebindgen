@@ -48,9 +48,7 @@ impl<IC, OC, I, O> ConfiguredCall<IC, OC, I, O> {
         previous: Option<Self>,
     ) -> Result<Self> {
         if decl.signature.is_some() {
-            return Err(
-                "binding-local callable signatures are supported for conversion helpers".into(),
-            );
+            return Err("prepare the binding-local callable before configuring an export".into());
         }
         if decl.callback_return.is_some() {
             return Err("normalize callback delivery before configuring a binding".into());

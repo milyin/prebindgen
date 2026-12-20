@@ -23,7 +23,7 @@ pub enum CallbackReturn {
     Only,
 }
 
-/// An explicit Rust signature for a binding-local conversion helper.
+/// An explicit Rust signature for a binding-local function.
 ///
 /// Parameter names are optional. The types are interpreted during preparation,
 /// so they need not be in scope in the build script.
@@ -50,7 +50,7 @@ pub struct DeclFunction<InTree, OutTree, Extension = std::convert::Infallible> {
     pub result_value: bool,
     /// Also emit an explicit callback-delivery variant for a sequence return.
     pub callback_return: Option<CallbackReturn>,
-    /// Unqualified source function name, or path for a binding-local conversion.
+    /// Unqualified source function name, or path for a binding-local function.
     pub name: String,
     pub(crate) signature: Option<Box<syn::TypeBareFn>>,
     /// Explicit destination name; supported by JNI, currently rejected by C.
@@ -67,11 +67,14 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
     ///
     /// `name` is the function's unqualified source name.
     pub fn new(name: syn::Ident) -> Self {
+        Self::from_name(name.to_string())
+    }
+    pub(crate) fn from_name(name: String) -> Self {
         Self {
             extension: None,
             result_value: false,
             callback_return: None,
-            name: name.to_string(),
+            name,
             signature: None,
             foreign: None,
             params: BTreeMap::new(),
@@ -79,14 +82,12 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
             error: None,
         }
     }
-    /// Reference a Rust path for use as a conversion helper with [`Self::sig`].
+    /// Reference a Rust path for use with [`Self::sig`].
     pub fn new_path(path: &str) -> Self {
-        let parsed: syn::Path = syn::parse_str(path).expect("conversion helper path");
-        let mut decl = Self::new(parsed.segments.last().expect("helper name").ident.clone());
-        decl.name = path.into();
-        decl
+        syn::parse_str::<syn::Path>(path).expect("binding-local function path");
+        Self::from_name(path.into())
     }
-    /// Declare a binding-local conversion helper's signature instead of capturing it.
+    /// Declare a binding-local function's signature instead of capturing it.
     ///
     /// The helper's path must be accessible from the generated Rust module.
     /// Use [`crate::sig!`] to write the signature in a build script.
@@ -117,7 +118,7 @@ impl<InTree, OutTree, Extension> DeclFunction<InTree, OutTree, Extension> {
     pub fn reference_name(self, allow_name: bool) -> String {
         assert!(
             self.signature.is_none() && syn::parse_str::<syn::Ident>(&self.name).is_ok(),
-            "binding-local callable signatures are supported for conversion helpers"
+            "this helper requires a captured function name"
         );
         self.conversion_reference_name(allow_name)
     }
@@ -247,7 +248,7 @@ impl<InTree, OutTree, Extension> From<String> for DeclFunction<InTree, OutTree, 
 /// Parse signature syntax without requiring its types to be in scope in build.rs.
 #[doc(hidden)]
 pub fn parse_signature(text: &str) -> syn::TypeBareFn {
-    syn::parse_str(text).expect("conversion helper signature syntax")
+    syn::parse_str(text).expect("binding-local signature syntax")
 }
 
 /// Parse source type syntax without requiring it to be in scope in build.rs.

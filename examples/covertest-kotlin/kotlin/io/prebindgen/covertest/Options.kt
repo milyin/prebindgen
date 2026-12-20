@@ -3,7 +3,12 @@ package io.prebindgen.covertest
 import io.prebindgen.covertest.analytics.SummaryValue
 import io.prebindgen.covertest.analytics.archiveLatest
 import io.prebindgen.covertest.analytics.archiveNew
+import io.prebindgen.covertest.analytics.archiveReading
+import io.prebindgen.covertest.analytics.archiveReadingMaybe
+import io.prebindgen.covertest.analytics.archiveSetReading
 import io.prebindgen.covertest.analytics.archiveStore
+import io.prebindgen.covertest.enums.Priority
+import io.prebindgen.covertest.model.Reading
 import io.prebindgen.covertest.options.*
 import io.prebindgen.covertest.resources.ownedResourceDrops
 
@@ -41,6 +46,38 @@ private fun checkArchiveReplacement() {
     }
 }
 
+private fun checkArchiveReadings() {
+    val variants = listOf(
+        Reading.Missing,
+        Reading.Exact(42L),
+        Reading.Range(low = 1L, high = 9L),
+        // The current bindings keep the Rust names (0.5.1 used Tagged and HIGH).
+        Reading.Labeled("warm", Priority.High),
+        Reading.Companion(5L),
+    )
+    val retained = archiveNew().use { archive ->
+        fun read(): Pair<Reading, Reading?> = archiveReading(archive) to archiveReadingMaybe(archive)
+
+        val empty = Reading.Missing to null
+        check(read() == empty)
+        val snapshots = variants.mapIndexed { which, expected ->
+            archiveSetReading(archive, which)
+            val first = read()
+            check(first == (expected to expected)) { "Expected $expected from both getters, got $first" }
+            check(read() == first)
+            first
+        }
+        archiveSetReading(archive, -1)
+        check(read() == empty)
+        archiveSetReading(archive, 0)
+        check(read() == (Reading.Missing to Reading.Missing))
+        snapshots
+    }
+
+    // Both getters return values that survive replacement and closure of their owner.
+    check(retained == variants.map { it to it }) { "Readings after archive close: $retained" }
+}
+
 fun checkOptions() {
     for (v in listOf(-1L, -2L, -3L)) {
         try { optionNestedU32(true, v) { _, _ -> Unit }; error("invalid nested u32 accepted") }
@@ -74,6 +111,7 @@ fun checkOptions() {
     }
     stored.close()
     checkArchiveReplacement()
+    checkArchiveReadings()
 
     for (v in listOf(null, 0L, Long.MIN_VALUE, Long.MAX_VALUE)) check(optionI64(v) == v)
     for (v in listOf(null, 0, 0x10ffff)) check(optionChar(v) == v)
