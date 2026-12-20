@@ -1,11 +1,19 @@
 package io.prebindgen.covertest
 
+import io.prebindgen.covertest.collections.Payload
+import io.prebindgen.covertest.enums.Priority
+import io.prebindgen.covertest.model.Annotated
 import io.prebindgen.covertest.model.BlobValue
 import io.prebindgen.covertest.model.ChunkGroups
 import io.prebindgen.covertest.model.ChunkList
 import io.prebindgen.covertest.model.ChunkScores
 import io.prebindgen.covertest.model.Stamp
 import io.prebindgen.covertest.model.Unsigned
+import io.prebindgen.covertest.model.annotatedAlternateValue
+import io.prebindgen.covertest.model.annotatedNew
+import io.prebindgen.covertest.model.annotatedPayloadValue
+import io.prebindgen.covertest.model.annotatedPriority
+import io.prebindgen.covertest.model.annotatedTtl
 import io.prebindgen.covertest.model.blobValueEcho
 import io.prebindgen.covertest.model.blobValueNew
 import io.prebindgen.covertest.model.chunkListEcho
@@ -38,6 +46,34 @@ private fun checkStamps() {
     check(stampSeries(-1).isEmpty())
     check(stampSeries(3) == series)
     println("Kotlin Stamp values and ordered series PASS")
+}
+
+private fun checkAnnotated() {
+    val primary = Payload(4_294_967_303L, -7, 2.5, true)
+    val alternates = listOf(null, Payload(0, 0, 0.0, false), Payload(3, 5, 11.0, true))
+
+    fun checkReads(record: Annotated) {
+        val original = record.copy(payload = record.payload.copy(), alternate = record.alternate?.copy())
+        repeat(2) {
+            check(annotatedPayloadValue(record) == original.payload.value) { "Primary in $original" }
+            check(annotatedAlternateValue(record) == original.alternate?.value) { "Alternate in $original" }
+            check(annotatedTtl(record) == original.ttl) { "TTL in $original" }
+            check(annotatedPriority(record) == original.priority) { "Priority in $original" }
+            check(record == original) { "Changed $original to $record" }
+        }
+    }
+
+    for (ttl in listOf(null, 0L, 30L, Long.MAX_VALUE)) {
+        for (priority in listOf(null, Priority.Low, Priority.High)) {
+            val result = annotatedNew(primary.id, primary.seq, primary.value, primary.flag, ttl, priority)
+            check(result == Annotated(primary, null, ttl, priority)) { "Unexpected constructor result: $result" }
+            checkReads(result)
+            for (alternate in alternates) {
+                checkReads(Annotated(primary, alternate, ttl, priority))
+            }
+        }
+    }
+    println("Kotlin Annotated constructor and independent optional fields PASS")
 }
 
 private fun checkByteLists() {
@@ -141,6 +177,7 @@ private fun checkUnsigned() {
 
 fun checkDataClasses() {
     checkStamps()
+    checkAnnotated()
     checkUnsigned()
     checkByteLists()
     checkChunkScores()

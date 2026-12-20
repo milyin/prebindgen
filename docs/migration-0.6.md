@@ -52,6 +52,7 @@ and ran external cbindgen to produce [the header](https://github.com/milyin/preb
 Use the [current builder](../examples/example-cbindgen/build.rs) to write both files directly.
 Here is a minimal build script for [Foo](../examples/example-flat/src/lib.rs).
 
+<!-- migration: foo-build -->
 ```rust
 use prebindgen_c::{fun, Cbindgen};
 use syn::parse_quote as pq;
@@ -73,6 +74,7 @@ fn main() {
 Replace `foo_get_id(foo_new(UINT64_MAX))` with the [smoke client's](../examples/example-cbindgen/c/smoke.c)
 prefixed calls. Compile against this build's `bindings.h` and link `example_cbindgen`.
 
+<!-- migration: foo-client -->
 ```c
 #include "bindings.h"
 #include <assert.h>
@@ -104,6 +106,7 @@ can keep calling `storagePutByTake` and reading a nullable `Payload`. Move the
 build script selects just those functions and the constructor from the
 [current Rust source](../examples/perftest-flat/src/lib.rs).
 
+<!-- migration: storage-build -->
 ```rust
 use prebindgen_jni::{data_class, fun, package, ptr_class, JniGen};
 
@@ -141,6 +144,7 @@ Use `.name("...")` on a declaration for a specific override. For named calls,
 use the Rust parameter names in camelCase. The current source omits `Payload.label`, so remove the fifth argument for an unlabeled
 payload. A caller that needs labels cannot use this reduced example as-is.
 
+<!-- migration: storage-client -->
 ```kotlin
 import io.prebindgen.perftest.*
 import io.prebindgen.perftest.storage.*
@@ -168,6 +172,58 @@ It expands `Payload` with `payload_new` and `payload_to_struct`, so
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
+### Retain a Storage callback and keep a delivered owner
+
+In the [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1493-L1511),
+replace `st.len(boom)` with `storageLen(st)` and `st.isClosed()` with
+`st.isClosed`. The [covertest declarations](../examples/covertest-kotlin/build.rs)
+put `storageHandlerNew`, `storageEmit` and `storageLen` in the base package.
+Register once with `storageHandlerNew({ st -> … })` and reuse the handler
+across calls to `storageEmit(n, handler)`.
+
+The proxy closes each original when the callback returns or throws. JNI
+reports and clears the exception, so the handler can receive another call.
+To keep a delivery, save the owner returned by `st.take()` inside the callback.
+This closes the original immediately. Scope the handler with `use` and
+close the taken owner separately after its last read, even if the handler
+has already closed. [RetainedStorage.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/RetainedStorage.kt)
+checks both lifetimes and uses `finally` for cleanup.
+
+## Kotlin — borrow the same list as a slice and a vector
+
+For the [0.5.1 ID sums](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1632-L1639),
+import `Payload`, `sliceIdSum` and `refVecIdSum` from
+`io.prebindgen.covertest.collections`. Construct each row with `id`, `seq`,
+`value` and `flag`, omitting the old label argument. For example, define
+`val rows = listOf(Payload(1, 0, 0.5, true), Payload(2, 1, 1.5, false))`
+and reuse this `List<Payload>` for both calls. `sliceIdSum(rows)` and
+`refVecIdSum(rows)` each return `3L` and use the default throwing handler
+for binding errors.
+
+Compile both [Rust calls](../examples/perftest-flat/src/ext.rs) in the generated
+binding. Rust can coerce `&Vec<Payload>` to `&[Payload]` but cannot reverse that
+conversion. A wrapper that always passes a slice would compile for
+`slice_id_sum` and fail for `ref_vec_id_sum` ([#384](https://github.com/milyin/prebindgen/issues/384)).
+The [collection checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Collections.kt)
+also verify that each call leaves all four fields unchanged.
+
+## Kotlin — read optional fields in Annotated
+
+To migrate the [0.5.1 Annotated caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1514-L1535),
+import `io.prebindgen.covertest.collections.Payload`,
+`io.prebindgen.covertest.enums.Priority` and `io.prebindgen.covertest.model.*`.
+The [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/DataClasses.kt)
+uses the four-field payload and the default throwing error handler.
+
+For a primary payload `p`, call
+`annotatedNew(p.id, p.seq, p.value, p.flag, 30L, Priority.High)`.
+This returns an `Annotated` with a null alternate. To supply a second payload,
+construct the record directly with `Annotated(p, alternate, 0L, Priority.Low)`.
+Pass either record to `annotatedPayloadValue`, `annotatedAlternateValue`,
+`annotatedTtl` and `annotatedPriority` as often as needed. Each optional field
+uses `null` independently. An all-zero alternate returns `0.0`, and both
+`0L` and `Priority.Low` remain present.
+
 ## Kotlin — construct and borrow a Summary
 
 Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the
@@ -193,6 +249,18 @@ SummaryValue.fromMean(4L, 2.5) { error(it) }.use { summary ->
     check(summary.mean() == 2.5)
 }
 ```
+
+To retain the [0.5.1 cleanup behavior](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1832-L1884),
+declare `ptr_class!(Summary).gc_managed().name("SummaryValue")`. Use `use` as
+above or call `close()` for immediate release. Repeated closes are harmless.
+The JVM Cleaner runs asynchronously if a live owner becomes unreachable.
+There is no deadline for that fallback.
+
+Read `isClosed` as a property. After `take()`, only the returned wrapper owns
+the value. Passing a live owner to `summaryTotalRaw(1, 0L, 0.0, summary)`
+moves it into Rust. Both operations close the source wrapper. The
+[cleanup checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/GcHandles.kt)
+verify that collecting those wrappers causes no further native release.
 
 The factory uses `.field_self()` to return an owner. For `describeSummary`,
 declare the two alternatives on `&Summary` explicitly. Selector 0 reconstructs
@@ -239,6 +307,43 @@ empty storage. If the builder throws, the wrapper closes the owner and
 rethrows the exception. On success, close the owner or transfer it to a
 consuming call. The [client check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/SummaryReturns.kt)
 verifies both batches, zero clones, retry after failure and repeated close.
+
+## Kotlin — compare storage with a Summary
+
+The [0.5.1 comparisons](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1233-L1249)
+still use the `analytics` package. In the [JNI builder](../examples/covertest-kotlin/build.rs),
+`storageMatchesSummary` uses the default `Summary` expansion and
+`storageExpectSummary` declares the same variants with `.expand_param("expected", …)`.
+Both use `.split_on_param("expected")` to generate count/total and consuming
+handle overloads alongside the public selector.
+
+Compile [ManualOverloads.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/analytics/ManualOverloads.kt)
+with the generated sources as [check.py](../examples/check.py) does. In the same
+package, the handwritten overload can call the generated one by widening
+`count` to `Long`. It forwards the required error handler. The generated
+overloads also allow omitting it to throw on binding errors.
+
+```kotlin
+val rows = listOf(Payload(1, 0, 10.0, false), Payload(2, 0, 30.0, true))
+storageNew().use { storage ->
+    storagePutSlice(storage, rows)
+    val count: Int = rows.size
+    check(storageExpectSummary(storage, count, 40.0) { error("comparison failed: $it") })
+    check(storageExpectSummary(storage, count.toLong(), 40.0))
+    SummaryValue.fromMean(2L, 20.0) { error(it) }.use { expected ->
+        check(storageMatchesSummary(storage, 1, 0L, 0.0, expected))
+        check(expected.isClosed)
+    }
+}
+```
+
+Use the four-field `collections.Payload` without a label. For the old
+`Summary.of(2L, 40.0, …)` example, `SummaryValue.fromMean` takes the **mean**
+20.0. Selector 0 takes count, total and a nullable handle. Selector 1 takes
+primitive placeholders `0L, 0.0` in place of the old nulls and consumes the
+handle even on a mismatch. The [client checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/StorageComparisons.kt)
+also show that an invalid selector preserves the handle and both comparisons
+leave storage reusable.
 
 ## Kotlin — keep a Summary only for nonempty storage
 
@@ -299,6 +404,7 @@ Replace the outer `close()` with a `use` scope for each handle. Put the work
 inside all three scopes so even an exception on the first read releases all
 three. This helper belongs to the caller.
 
+<!-- migration: cleanup -->
 ```kotlin
 import io.prebindgen.covertest.resources.*
 
@@ -332,6 +438,25 @@ native drops even after closing the tail again. It tests failed callback
 delivery separately. Run the stock boundary suite below and look for
 `covertest-kotlin PASS`.
 
+### Keep a Summary from a Lookup
+
+Use `lookupOf(count, total).use { … }` for a direct result. Closing
+`Lookup.Found` releases its Summary. Closing `Failed` or `Absent` does
+nothing. Where 0.5.1 used `verdict.close()` or `dossier.close()`, scope
+the same work inside `verdict.outcome.use { … }` or
+`dossier.holder.summary.use { … }`. A shallow copy shares that owner.
+
+For each direct `lookupEach` callback, the proxy closes the supplied
+`Lookup` when the callback returns or throws. Saving `found.v0` leaves
+you with a closed Summary. Call `found.v0.take()` inside the callback
+and close the returned owner after its last use. The expanded `probeEach`
+and `ledgerEach` callbacks transfer their outcomes to you, so you must
+arrange cleanup even if you throw.
+
+[Lookups.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Lookups.kt)
+checks both records through copies and reads a taken Summary after delivery
+continues past a callback exception.
+
 ### Read optional Ledger reports and close their outcomes
 
 In 0.5.1 the `ledgerNew` builder inspected nullable tags. Now both the builder
@@ -358,6 +483,21 @@ rethrows the same exception. A throwing `ledgerEach` callback must still
 release its outcomes because JNI reports and clears the exception and
 delivery continues.
 
+## Kotlin — read both fields of an Observation
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L457-L564)
+used `Reading.Tagged("warm", Priority.HIGH)`. The current bindings keep the Rust
+names, so use `Reading.Labeled("warm", Priority.High)` in constructors and
+match `is Reading.Labeled` in a `when` expression. Import `Reading` and
+`Observation` from `io.prebindgen.covertest.model` and `Priority` from
+`io.prebindgen.covertest.enums`.
+
+Only `fallback` is nullable. As [Readings.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Readings.kt)
+shows, `observationNew(4, true)` pairs `Reading.Companion(5L)` with a present
+`Reading.Missing`. Passing `false` leaves the same required reading and sets
+the fallback to `null`. Likewise, `readingMaybe(0)` returns `Reading.Missing`
+and `readingMaybe(-1)` returns `null`.
+
 ## Kotlin — pass a nullable Holder
 
 The [0.5.1 call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1658-L1666)
@@ -372,6 +512,67 @@ For a present holder, scope the handle with `use` as in
 [InputContracts.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/InputContracts.kt).
 A successful call consumes it. Passing the same holder again invokes
 `onError`. Supply a fresh handle for the next call.
+
+## Kotlin — distinguish a missing span from a missing delay
+
+Keep the one-day range on the captured `Duration` alias in the
+[covertest binding](../examples/covertest-kotlin/build.rs). Change the
+millisecond output helper from taking `Duration` by value to
+`fn to_millis(value: &Duration) -> Result<u64, String>` and update its
+`sig!` to match. The `span_holder_span` accessor returns `Option<&Span>`,
+and the generated projection borrows the fields of `span_to_struct`.
+The same helper can read the owned echo result.
+
+Replace the 0.5.1 `.jobject_input()` declaration with
+`data_class!(DurationBoundary)` and apply
+`.expand_param("value", expand_param!(&DurationBoundary).reconstruct())`
+to the echo. Kotlin callers still pass a record with `ULong` and `ULong?`
+properties. JNI passes two primitive longs and Rust borrows the reconstructed
+record for the call. Both the echo and the span projection return two primitive
+longs through the generated success callback, replacing the old record
+`fromParts` factory.
+
+The [span builder](../examples/covertest-kotlin/generated/kotlin/io/prebindgen/covertest/model/Functions.kt)
+now takes a presence Boolean before the two nullable values. For example,
+the [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt)
+checks a present span with no delay like this.
+
+```kotlin
+spanHolderNew(0L, 5uL, -1L) { present, required, delay ->
+    check(present && required == 5uL && delay == null)
+}
+```
+
+A negative sequence yields `(false, null, null)`. Zero milliseconds is valid
+in both fields. Kotlin derives presence from the first result slot. The marker
+`86_400_001` there means the span is absent. In a present span the same marker
+in the second slot means only the delay is absent. Pass `null` for a missing
+record delay. An explicit millisecond value above `86_400_000` in either
+record field or either projected field reaches `onError`, even when it equals
+the marker.
+
+## Kotlin — pass optional milliseconds and receive a Duration callback
+
+Import `durationOptional`, `durationEmit` and `durationOutOfRange` from
+`io.prebindgen.covertest.model`. Omit the explicit throwing handler used in
+0.5.1 to get the default `IllegalArgumentException`. Pass `null` for absence
+and `0uL` for zero milliseconds.
+Both the input and result of `durationOptional` are still `ULong?` in Kotlin
+and primitive `long` in JNI. Only the wire representation uses `86_400_001`
+for absence.
+
+Use `durationEmit(12_345uL, DurationCallback { received += it })` with
+`DurationCallback` from `io.prebindgen.covertest`. The callback receives the
+whole duration as a single `ULong` in milliseconds. An invalid input skips
+the callback.
+
+To recover, pass a `JniErrorHandler` as `onError`. The optional wrapper
+rejects an explicit `86_400_001uL` with `invalid option payload`. Larger
+values and any value above one day passed to `durationEmit` report
+`conversion representation outside valid_range`. Rust also checks present
+results before encoding absence. In the [covertest](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt),
+`durationOutOfRange(onError = JniErrorHandler { 17uL })` recovers with
+`17uL` when Rust returns a duration equal to the marker.
 
 ## Handle failures
 
@@ -443,8 +644,9 @@ KT
 </details>
 
 For the new callers, run the following from the checkout containing this guide.
-It checks the cleanup helper against the stock test, then extracts the C and
-storage snippets into a fresh copy of
+The [extractor](extract_migration.py) reads only examples marked with a
+`migration` comment. It checks the cleanup helper against the stock test,
+then writes the C and storage examples into a fresh copy of
 [the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
 Both runs should return zero. C checks `UINT64_MAX` and Kotlin checks absence,
 then IDs 42 and 7 with the other fields unchanged.
@@ -456,18 +658,7 @@ then IDs 42 and 7 with the other fields unchanged.
 set -eu
 new=$(mktemp -d)
 git archive da931f3dbf041cfa6f9765da19aa9863a4a55323 | tar -x -C "$new"
-python3 - "$new" <<'PYTHON'
-import pathlib, re, sys
-guide = pathlib.Path("docs/migration-0.6.md").read_text()
-files = ["examples/example-cbindgen/build.rs", "read.c",
-         "examples/perftest-kotlin/build.rs", "Read.kt"]
-*blocks, cleanup = re.findall(r"^```(?:rust|c|kotlin)\n(.*?)^```", guide, re.M | re.S)
-test = pathlib.Path("examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt")
-assert cleanup in test.read_text()
-assert len(blocks) == len(files)
-for name, code in zip(files, blocks):
-    pathlib.Path(sys.argv[1], name).write_text(code)
-PYTHON
+python3 docs/extract_migration.py "$new"
 (
   cd "$new"
   cargo build -p example-cbindgen -p perftest-kotlin

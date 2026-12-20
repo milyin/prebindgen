@@ -18,7 +18,15 @@ public abstract class NativeHandle internal constructor(raw: Long) : AutoCloseab
     }
 }
 
-internal class HandleValidationFailure(message: String) : IllegalStateException(message)
+internal class HandleValidationFailure(message: String) : IllegalStateException(message) {
+    // A borrowed scalar read has nothing to discard on failure. JNI calls
+    // this stateless sink only on error. The wrapper catches the exception
+    // outside the monitor and reachability fence before running user code.
+    companion object {
+        @Suppress("UNUSED_PARAMETER")
+        fun bindingError(message: String, committed: Boolean) { throw HandleValidationFailure(message) }
+    }
+}
 
 // Monitors serialize threads and allow same-thread reentry. Callers
 // must respect Rust borrows and must not close or move a value still in use.

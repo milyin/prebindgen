@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
+subprocess.run([sys.executable, "-B", "docs/test_migration.py"], check=True)
 metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--offline", "--no-deps", "--format-version=1"]))
 ids = {p["id"]: p["name"] for p in metadata["packages"]}
 build = Path(metadata["target_directory"]) / "boundary-tests"
@@ -159,8 +160,9 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
-        if "java.lang.IllegalStateException: expected Ledger callback failure" not in result:
-            raise RuntimeError("The Ledger callback exception was not reported")
+        for callback in ("Lookup", "Ledger", "retained Storage"):
+            if f"java.lang.IllegalStateException: expected {callback} callback failure" not in result:
+                raise RuntimeError(f"The {callback} callback exception was not reported")
         # Kotlin emits distinct JVM names even when primitive carriers match.
         bytecode = subprocess.check_output(
             ["javap", "-s", "-classpath", str(jar), "io.prebindgen.covertest.scopedinputs.FunctionsKt"],
