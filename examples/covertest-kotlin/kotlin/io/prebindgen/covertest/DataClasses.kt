@@ -9,12 +9,31 @@ import io.prebindgen.covertest.model.Unsigned
 import io.prebindgen.covertest.model.blobValueEcho
 import io.prebindgen.covertest.model.blobValueNew
 import io.prebindgen.covertest.model.chunkListEcho
+import io.prebindgen.covertest.model.stampNew
+import io.prebindgen.covertest.model.stampSeries
 import io.prebindgen.covertest.values.*
 import java.math.BigInteger
 
 private fun invalidData(action: () -> Unit) {
     try { action() } catch (_: IllegalArgumentException) { return }
     error("expected data conversion failure")
+}
+
+private fun checkStamps() {
+    val stamp = stampNew(7, 42, build = ::Stamp)
+    val same = stampNew(7, 42, build = ::Stamp)
+    check(stamp.secs == 7L && stamp.nanos == 42L)
+    check(stamp == same && stamp.hashCode() == same.hashCode())
+    check(hashSetOf(stamp, same).size == 1)
+    check(stamp != Stamp(8, 42) && stamp != Stamp(7, 43))
+    check(stamp.toString() == "Stamp(secs=7, nanos=42)")
+
+    val series: List<Stamp> = stampSeries(3)
+    check(series == listOf(Stamp(0, 0), Stamp(1, 0), Stamp(2, 0)))
+    check(stampSeries(0).isEmpty())
+    check(stampSeries(-1).isEmpty())
+    check(stampSeries(3) == series)
+    println("Kotlin Stamp values and ordered series PASS")
 }
 
 private fun checkByteLists() {
@@ -81,6 +100,7 @@ private fun checkChunkScores() {
 }
 
 fun checkDataClasses() {
+    checkStamps()
     checkByteLists()
     checkChunkScores()
     val bytes = byteArrayOf(0, -1, 127, -128)
