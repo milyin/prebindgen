@@ -264,7 +264,7 @@
 <a href=#264 id=264 data-nosnippet>264</a>            </span><span class="kw">fn </span>getter(name: <span class="kw">impl </span>Into&lt;String&gt;, output: <span class="self">Self</span>) -&gt; <span class="self">Self </span>{
 <a href=#265 id=265 data-nosnippet>265</a>                <span class="self">Self</span>::Unary {
 <a href=#266 id=266 data-nosnippet>266</a>                    operation: COutputUnary::Getter {
-<a href=#267 id=267 data-nosnippet>267</a>                        function: name.into(),
+<a href=#267 id=267 data-nosnippet>267</a>                        function: name.into().into(),
 <a href=#268 id=268 data-nosnippet>268</a>                    },
 <a href=#269 id=269 data-nosnippet>269</a>                    child: Box::new(output),
 <a href=#270 id=270 data-nosnippet>270</a>                }
