@@ -160,8 +160,9 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
-        if "java.lang.IllegalStateException: expected Ledger callback failure" not in result:
-            raise RuntimeError("The Ledger callback exception was not reported")
+        for callback in ("Lookup", "Ledger"):
+            if f"java.lang.IllegalStateException: expected {callback} callback failure" not in result:
+                raise RuntimeError(f"The {callback} callback exception was not reported")
         # Kotlin emits distinct JVM names even when primitive carriers match.
         bytecode = subprocess.check_output(
             ["javap", "-s", "-classpath", str(jar), "io.prebindgen.covertest.scopedinputs.FunctionsKt"],

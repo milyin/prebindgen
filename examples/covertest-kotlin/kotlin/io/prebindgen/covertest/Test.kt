@@ -66,6 +66,7 @@ fun main(args: Array<String>) {
     checkOptions()
     checkEnums()
     checkPayloadEnums()
+    checkLookups()
     checkProbe()
     checkReports()
     for (text in listOf("", "ordinary", "héllo 世界", "embedded\u0000nul")) {
