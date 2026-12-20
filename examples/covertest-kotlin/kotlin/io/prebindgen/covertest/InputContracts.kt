@@ -5,6 +5,7 @@ import io.prebindgen.covertest.analytics.archiveLatest
 import io.prebindgen.covertest.analytics.archiveNew
 import io.prebindgen.covertest.analytics.archiveStore
 import io.prebindgen.covertest.inputcontracts.durationMillis
+import io.prebindgen.covertest.model.holderTagOr
 import java.time.Duration
 import io.prebindgen.covertest.scopedinputs.*
 
@@ -206,6 +207,24 @@ private fun checkSummaryHelpers() {
         fun summary(count: Long, total: Double): SummaryValue {
             archiveStore(archive, 0, count, total, null)
             return requireNotNull(archiveLatest(archive))
+        }
+
+        // A null Holder leaves a zero pointer that must never be decoded.
+        check(holderTagOr(null, -9L) == -9L)
+        summary(4, 8.0).use { held ->
+            val holder = Holder(3L, held)
+            check(holderTagOr(holder, -9L) == 7L)
+            check(held.isClosed)
+            val rejected = holderTagOr(holder, -9L) { message ->
+                check(message == "null or misaligned allocation pointer")
+                -10L
+            }
+            check(rejected == -10L)
+        }
+        check(holderTagOr(null, -9L) == -9L)
+        summary(5, 12.0).use { fresh ->
+            check(holderTagOr(Holder(6L, fresh), -9L) == 11L)
+            check(fresh.isClosed)
         }
 
         summary(3, 99.0).use { fallback ->

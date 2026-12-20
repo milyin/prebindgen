@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
+subprocess.run([sys.executable, "-B", "docs/test_migration.py"], check=True)
 metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--offline", "--no-deps", "--format-version=1"]))
 ids = {p["id"]: p["name"] for p in metadata["packages"]}
 build = Path(metadata["target_directory"]) / "boundary-tests"
@@ -79,6 +80,17 @@ for helper in ["summary_total_opt", "summary_prefer"]:
     if f"cov_helpers::{helper}(" not in kotlin_rust:
         raise RuntimeError(f"covertest-kotlin missing call to cov_helpers::{helper}")
 
+# The Kotlin clone counter checks the live calls. Check the actual owner allocation
+# too, including the absence of a transfer action on the empty path.
+probe = next((body for body in kotlin_rust.split("\n}") if "crate::summary_if_nonempty(" in body), "")
+before, _, branch = probe.partition("if let Some(")
+present, _, absent = branch.partition("} else {")
+if ("perftest_flat::storage_summary(" not in before
+        or probe.count("Box::new(") != 1 or "Box::new(" not in present
+        or "Clone::clone(" not in present or "Box::into_raw(" not in present
+        or "std::ptr::null_mut()" not in absent or "None" not in absent.partition("};")[0]):
+    raise RuntimeError("storageSummaryProbe must allocate and transfer only a present Summary")
+
 # This independent workspace is outside the root build and has its own dependencies.
 adapter = ROOT / "examples/adapter-minimal"
 subprocess.run(["cargo", "fetch"], cwd=adapter, check=True)
@@ -148,6 +160,9 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
     if name == "covertest-kotlin":
+        for callback in ("Lookup", "Ledger"):
+            if f"java.lang.IllegalStateException: expected {callback} callback failure" not in result:
+                raise RuntimeError(f"The {callback} callback exception was not reported")
         # Kotlin emits distinct JVM names even when primitive carriers match.
         bytecode = subprocess.check_output(
             ["javap", "-s", "-classpath", str(jar), "io.prebindgen.covertest.scopedinputs.FunctionsKt"],

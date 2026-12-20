@@ -13,10 +13,12 @@ private fun expectInvalid(action: () -> Unit) {
 
 // Exercises the active subset of the migrated source and build declarations.
 fun main(args: Array<String>) {
+    if (args.contentEquals(arrayOf("handle-lifecycle"))) { checkGcHandles(); return }
     if (args.contentEquals(arrayOf("handle-lock-stack"))) { checkHandleLockStack(); return }
     if (args.contentEquals(arrayOf("payload-bench"))) { benchmarkPayloadEnums(); return }
     if (args.contentEquals(arrayOf("selector-allocations"))) { checkSelectorAllocations(); return }
     if (args.contentEquals(arrayOf("bounded-duration"))) { checkBoundedDuration(); println("checked bounded Duration"); return }
+    if (args.contentEquals(arrayOf("summary-probe"))) { checkConditionalSummary(); return }
     if (args.contentEquals(arrayOf("members"))) { checkMembers(); return }
     checkMembers()
     check(COVER_MAGIC == 0xC0FFEEL)
@@ -34,6 +36,7 @@ fun main(args: Array<String>) {
     checkInputContracts()
     checkOutputContracts()
     checkRowMetadata()
+    checkConditionalSummary()
     checkTypeInputs()
     checkParameterNames()
     checkInputNullability()
@@ -64,6 +67,9 @@ fun main(args: Array<String>) {
     checkOptions()
     checkEnums()
     checkPayloadEnums()
+    checkLookups()
+    checkProbe()
+    checkReports()
     for (text in listOf("", "ordinary", "héllo 世界", "embedded\u0000nul")) {
         check(stringNew(text) == text)
         // Explicit reconstruction borrows the decoded Rust String temporary.
@@ -123,6 +129,7 @@ fun main(args: Array<String>) {
     summaryNew(Long.MAX_VALUE, -1.25) { count, total -> check(count == Long.MAX_VALUE && total == -1.25) }
     check(summaryTotalRaw(0, 42, -1.25, null) == -1.25)
     checkOwnership()
+    checkStorageRaces()
     checkPrimitives()
     checkReturnTransport()
     checkDataClasses()

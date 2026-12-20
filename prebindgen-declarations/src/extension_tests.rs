@@ -66,7 +66,7 @@ fn returned() -> Return {
         |function| {
             getter_view(
                 function,
-                |name, result| result.unwrap_or(Output::Leaf(name)),
+                |name, result| result.unwrap_or_else(|| Output::Leaf(name.key().to_owned())),
                 |name, child| Output::Unary {
                     operation: name,
                     child: Box::new(child),
