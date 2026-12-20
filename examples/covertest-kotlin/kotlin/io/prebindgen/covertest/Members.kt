@@ -2,6 +2,8 @@ package io.prebindgen.covertest
 
 import io.prebindgen.covertest.analytics.SummaryValue
 import io.prebindgen.covertest.analytics.describeSummary
+import io.prebindgen.covertest.bulk.bulkDrops
+import io.prebindgen.covertest.esc_pkg.Esc_Probe
 import io.prebindgen.covertest.members.model.Key
 import io.prebindgen.covertest.members.model.Row
 import io.prebindgen.covertest.members.model.asStr
@@ -28,7 +30,20 @@ private fun checkLocalSummaryFunctions() {
     check(summary.mean(onError = { -1.0 }) == -1.0)
 }
 
+private fun checkJniPackageEscaping() {
+    val drops = bulkDrops()
+    val probe = Esc_Probe.escapeProbeNew(7L)
+    check(!probe.isClosed)
+    check(probe.escapeProbeValue() == 7L)
+    probe.close()
+    check(probe.isClosed && bulkDrops() == drops + 1uL)
+    probe.close()
+    check(bulkDrops() == drops + 1uL)
+    check(runCatching { probe.escapeProbeValue() }.exceptionOrNull() is IllegalArgumentException)
+}
+
 internal fun checkMembers() {
+    checkJniPackageEscaping()
     checkLocalSummaryFunctions()
     val key = Key.newKey("borrowed")
     key.use {

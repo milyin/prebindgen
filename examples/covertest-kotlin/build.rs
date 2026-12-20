@@ -36,7 +36,7 @@
 //! | `DeclJniFunction::split_on_param` (#52)  | `storageMatchesSummary` (type default), `storageExpectSummary` (per-function override) and `summaryPrefer` (two parameters) |
 //! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
-//! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — underscored subpackage + class (escaped `freePtr` symbol) + hook-mangled `escape_probe_value` harness extern |
+//! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — factory, read and release through `esc_pkg.JNINative` |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
 //! | `expand_return!` `.fields_into(fields!(…))` | `Probe` moves its optional `Lookup` into the builder or callback, including any owned `Summary` |
@@ -1776,23 +1776,6 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
 .class(ptr_class!(PayloadVecHandler))
 */,
         )
-        // ── JNI native-symbol escaping probe (#86) ──────────────────────────
-        // Underscores in EVERY symbol component: the `esc_pkg` subpackage and
-        // the `Esc_Probe` class name put `_1` escapes into the `freePtr`
-        // destructor symbol (`Java_…_esc_1pkg_Esc_1Probe_freePtr`), and the
-        // method-mangle hook above puts one into the accessor's harness
-        // extern (`…_escape_1probe_1value`). Kotlin names stay verbatim; the
-        // JVM only resolves these if the generator escapes per the JNI spec.
-        .package(
-            package!("esc_pkg")/* Unsupported: this class kind or its binding is not available yet.
-.class(
-                ptr_class!(EscapeProbe)
-                    .name("Esc_Probe")
-                    .constructor(fun!(escape_probe_new))
-                    .method(fun!(escape_probe_value)),
-            )
-*/,
-        )
         // ── Free functions, grouped by subpackage ───────────────────────────
         // model: value-class return, Vec<value> and Option<scalar>.
         // Enum entry points are bound in the `enums` package above.
@@ -2397,6 +2380,28 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .kotlin
         .remove("io/prebindgen/covertest/typeinputs/TypeInputHolder.kt")
         .is_some());
+    // In 0.6 the prefix's JNINative owns both calls and drops. A subpackage
+    // under the main builder would put only Esc_Probe there, leaving the
+    // native symbols without the escaped package component.
+    let escaping = JniGen::builder()
+        .source(perftest_flat::PREBINDGEN_OUT_DIR)
+        .set_package_prefix("io.prebindgen.covertest.esc_pkg")
+        .set_jni_native_init("io.prebindgen.covertest.NativeLibrary.ensureLoaded()")
+        .package(
+            package!().class(
+                ptr_class!(BulkHandle)
+                    .name("Esc_Probe")
+                    .constructor(fun!(bulk_handle_new).name("escapeProbeNew"))
+                    .method(fun!(bulk_handle_value).name("escapeProbeValue")),
+            ),
+        )
+        .build()
+        .expect("generate JNI package escaping probe");
+    jni.rust
+        .push_str(&format!("\nmod escaping {{ {} }}\n", escaping.rust));
+    for (path, source) in escaping.kotlin {
+        assert!(jni.kotlin.insert(path, source).is_none());
+    }
     // Class/function placement survives moving the native runtime to another root.
     let relocated = JniGen::builder()
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
