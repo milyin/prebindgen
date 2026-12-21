@@ -16,6 +16,9 @@ host. Keep the five losses for separate investigation and matched
 reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
+See the [borrowed slice follow-up](slice/README.md) for the packed input change,
+its remaining null-label gap and the other storage controls.
+
 ## Measurements
 
 The [protocol commit](https://github.com/milyin/prebindgen/commit/9ec02df601d10ae44a8ecde21aae910648730cbe)
