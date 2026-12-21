@@ -1,4 +1,4 @@
-"""Generate diagnostics in a disposable archive of the reviewed implementation."""
+"""Generate diagnostics in a disposable archive of either packed implementation."""
 from pathlib import Path
 import sys
 
@@ -36,6 +36,10 @@ for mode, cut, observed in (
     call = send
     if cut:
         prefix = entry[:entry.index(cut)]
+        # Stop before reconstruction, including any untyped row temporaries.
+        if mode == "transfer" and "let mut p1_w2_buffer" in prefix:
+            start = prefix.index("let mut p1_w2_buffer")
+            prefix = prefix[:start] + prefix[prefix.index("let p1_w2;") + len("let p1_w2;"):]
         suffix = entry[entry.index("let _: () = {"):]
         rust += (prefix + f"std::hint::black_box({observed});\n" + suffix).replace(
             symbol, "Java_ProbeKt_" + mode) + "\n"

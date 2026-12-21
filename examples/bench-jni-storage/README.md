@@ -17,7 +17,8 @@ reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
 See the [borrowed slice follow-up](slice/README.md) for the packed input change,
-its remaining null-label gap and the other storage controls.
+then the [native buffer comparison](slice/recovery/README.md) for the
+null-label gap and the other storage controls.
 
 ## Measurements
 

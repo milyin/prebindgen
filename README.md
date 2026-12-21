@@ -1707,6 +1707,11 @@ arrays exposed as Kotlin lists.
   arguments within the JVM parameter limit.
 
 The public Kotlin type stays `List<Row>`. Kotlin snapshots the list once.
+For a packed shared slice, native code can use two independent 1 KiB stack
+buffers per argument, one for frame bytes and one for reconstructed rows.
+Each spills to the heap when needed. Individual fields such as boxed text
+can still allocate. The temporary slice lives through the Rust call.
+
 The packed rows and text must fit in one JVM byte array. Malformed UTF-16
 reaches the input error handler. To keep ordinary object rows for one input,
 declare its representation explicitly without `.bulk()`. For a `Vec<Row>`

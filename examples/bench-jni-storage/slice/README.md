@@ -1,5 +1,9 @@
 # Borrowed JNI storage input with optional boxed labels
 
+> These results cover the first packed implementation. See the
+> [follow-up measurements](recovery/README.md) for the revised slice
+> buffers and the repeat of all controls.
+
 **Slice replacement was about 6% slower with null labels and 55% faster
 with text.** These are 16-row `storagePutSlice` calls against 0.5.1 on
 one host. Kotlin still takes a list snapshot and Rust still clones

@@ -2,9 +2,10 @@
 # Diagnostic only. Do not reuse the instrumented build for storage timing.
 set -euo pipefail
 bench=examples/bench-jni-storage
+mkdir -p "$(dirname "$1")"
 mkdir "$1"
 out=$(realpath "$1")
-git archive 4be38bb7b77e1fcd0c1acedf3fa806ae992315e7 | tar -x -C "$out"
+git archive "${2:-4be38bb7b77e1fcd0c1acedf3fa806ae992315e7}" | tar -x -C "$out"
 cp "$bench/B.lock.snapshot" "$out/Cargo.lock"
 python3 "$bench/slice/recovery/probe.py" "$out"
 cd "$out"
