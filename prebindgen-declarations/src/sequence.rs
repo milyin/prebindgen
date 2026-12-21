@@ -359,6 +359,34 @@ pub fn input<C: Codec>(
         bulk,
         false,
     )?;
+    // A materialized slice only needs its rows until the call returns.
+    // Keep conditional storage on the usual path (it may never be initialized).
+    if bulk && view == SequenceView::Slice && active.0.is_empty() {
+        let buffer = format_ident!("{var}_buffer");
+        let spill = format_ident!("{var}_spill");
+        let rows = format_ident!("{var}_rows");
+        let mut plan = InputPlan::new(
+            node,
+            quote! {
+                #open
+                let mut #rows = #buffer.rows(&mut #spill, #length);
+                for #index in 0..#length {
+                    #build
+                    #rows.push(#element_value);
+                }
+                #var = #rows;
+            },
+            quote!(#var.as_slice()),
+        );
+        plan.storage = quote! {
+            let mut #buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut #spill = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let #var;
+        };
+        plan.fallible = fallible;
+        return Ok(plan);
+    }
     let condition = active.rust();
     let array = match ty {
         syn::Type::Reference(r) => r.elem.as_ref(),

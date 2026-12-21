@@ -1132,12 +1132,14 @@ impl Codec for JniCodec {
     fn bulk_input(
         &self,
         flat: &JniBindings,
-        _: &syn::Type,
+        ty: &syn::Type,
         _: &(),
         w: syn::Ident,
         child: JniInputPlan<JniWire>,
     ) -> Result<JniInputPlan<JniWire>> {
-        bulk::input(w, child, &flat.types)
+        let slice = prebindgen_flat::sequence_parts(ty)
+            .is_some_and(|(_, view)| view == prebindgen_flat::SequenceView::Slice);
+        bulk::input(w, child, &flat.types, slice)
     }
     fn bulk_output(
         &self,

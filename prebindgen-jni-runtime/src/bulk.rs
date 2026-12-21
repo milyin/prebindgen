@@ -320,28 +320,80 @@ impl Drop for Writer {
         }
     }
 }
+/// Temporary byte storage for a packed slice. Larger frames spill to a vector.
+pub struct InputFrame {
+    local: [std::mem::MaybeUninit<u8>; 1024],
+    spill: Vec<u8>,
+}
+
+impl Default for InputFrame {
+    #[inline]
+    fn default() -> Self {
+        Self {
+            local: [std::mem::MaybeUninit::uninit(); 1024],
+            spill: Vec::new(),
+        }
+    }
+}
+
+impl InputFrame {
+    /// Retain the checked copy until all borrowed rows have been consumed.
+    pub fn read(
+        &mut self,
+        env: &mut jni::JNIEnv<'_>,
+        array: &jni::objects::JByteArray<'_>,
+        length: i32,
+    ) -> Result<&[u8]> {
+        read_frame(env, array, length, &mut self.local, &mut self.spill)
+    }
+}
+
 /// Copy only the initialized portion of a JVM frame, preserving spare writer capacity.
 pub fn input(
     env: &mut jni::JNIEnv<'_>,
     array: &jni::objects::JByteArray<'_>,
     length: i32,
 ) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    read_frame(env, array, length, &mut [], &mut bytes)?;
+    Ok(bytes)
+}
+
+#[inline(always)]
+fn read_frame<'a>(
+    env: &mut jni::JNIEnv<'_>,
+    array: &jni::objects::JByteArray<'_>,
+    length: i32,
+    local: &'a mut [std::mem::MaybeUninit<u8>],
+    spill: &'a mut Vec<u8>,
+) -> Result<&'a [u8]> {
     if length < 0 || array.is_null() {
         return Err("invalid bulk frame".into());
     }
-    let actual = env.get_array_length(array).map_err(|e| e.to_string())?;
+    let table = env.get_native_interface();
+    // The JNIEnv and non-null byte array are live on this thread. Validate
+    // the used length before reserving storage or requesting the region.
+    let actual = unsafe {
+        ((**table).GetArrayLength.ok_or("missing JNI array length")?)(table, array.as_raw())
+    };
     if length > actual {
         return Err("bulk length exceeds byte array".into());
     }
     if length == 0 {
-        return Ok(Vec::new());
+        return Ok(&[]);
     }
-    let mut bytes = Vec::<u8>::with_capacity(length as usize);
-    // GetByteArrayRegion initializes the entire checked range on success.
-    // Pass spare capacity directly, without creating an initialized slice or
-    // zero-filling a frame that JNI immediately overwrites.
+    let len = length as usize;
+    let fits = len <= local.len();
+    let dst = if fits {
+        local
+    } else {
+        spill.clear();
+        spill.reserve_exact(len);
+        spill.spare_capacity_mut()
+    };
+    // Both destinations have room for len bytes. Only expose the prefix
+    // initialized by GetByteArrayRegion after checking for an exception.
     unsafe {
-        let table = env.get_native_interface();
         ((**table)
             .GetByteArrayRegion
             .ok_or("missing JNI byte array access")?)(
@@ -349,14 +401,22 @@ pub fn input(
             array.as_raw(),
             0,
             length,
-            bytes.as_mut_ptr().cast(),
+            dst.as_mut_ptr().cast(),
         );
-        if env.exception_check().map_err(|e| e.to_string())? {
+        if ((**table)
+            .ExceptionCheck
+            .ok_or("missing JNI exception check")?)(table)
+            != 0
+        {
             return Err("cannot read bulk byte array".into());
         }
-        bytes.set_len(length as usize);
+        if fits {
+            Ok(std::slice::from_raw_parts(dst.as_ptr().cast(), len))
+        } else {
+            spill.set_len(len);
+            Ok(spill)
+        }
     }
-    Ok(bytes)
 }
 
 #[cfg(test)]
