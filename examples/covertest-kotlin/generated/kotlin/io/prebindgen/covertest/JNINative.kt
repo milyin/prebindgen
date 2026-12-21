@@ -675,6 +675,7 @@ internal object JNINative {
     @JvmStatic external fun call_ledger_new_810328d3ffcb4342(p0_w1: Long, returns: Return_Long_Double_Int22_ErrorEmpty_fde8d74757652f53): Unit
     @JvmStatic external fun call_ledger_each_3fd9f7522f287bfb(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_span_holder_new_5cc90ca1a4c082ad(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
+    @JvmStatic external fun call_boxed_note_echo_2bd8cbcc1f0a3487(p0_w4: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_wrapped_fields_sum_030620cb9267aa06(p0_w1_f0: Long, p0_w1_f1_present: Int, p0_w1_f1_some: Long, p0_w1_f2_present: Int, p0_w1_f2_some: Long, p0_w1_f3: Int, p0_w1_f4: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_boxed_payload_id_cdcd7e48aaef262c(p0_w2_f0: Long, p0_w2_f1: Int, p0_w2_f2: Double, p0_w2_f3: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -683,6 +684,7 @@ internal object JNINative {
     @JvmStatic external fun call_boxed_elem_id_sum_ddf3f1a9580fbf27(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_boxed_run_id_sum_092ec12d9fb96664(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_holder_tag_or_f80857272da5508d(p0_w1: Int, p0_w3_f0: Long, p0_w3_f1: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_boxed_latest_9807f9c8f21095d0(p0_w1: Long, returns: Return_Int_Long_Double3_ErrorEmpty_ba200782d080575f): Unit
     @JvmStatic external fun call_hold_echo_07978a47dfc23797(p0_w1_tag: Int, p0_w1_a1_f0: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_hold_policy_echo_085c82d4fb2701f0(p0_w1_f0_tag: Int, p0_w1_f0_a1_f0: Long, p0_w1_f1_some_tag: Int, p0_w1_f1_some_a1_f0: Long, returns: Return_Int_Long_Int4_ErrorEmpty_36006a8dacac5e29): Unit
     @JvmStatic external fun call_unsigned_round_trip_b59be7bd92f5b575(p0_w1: Int, p1_w1: Int, p2_w1: Long, p3_w1: Long, p4_w1: Int, p4_w3: Long, returns: Return_Int_Int_Long6_ErrorEmpty_b3ecce38dd00826e): Unit
@@ -694,6 +696,7 @@ internal object JNINative {
     @JvmStatic external fun call_chunk_list_echo_5e33acc4984ddacd(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_blob_value_echo_711e78e87dab6447(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, p0_w2: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
     @JvmStatic external fun call_duration_optional_50d68bb7891d1c4d(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_boxed_duration_echo_7224155f50e2988b(p0_w4: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_duration_boundary_echo_1f8fcd49aa634be5(p0_w2_f0: Long, p0_w2_f1_some: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_duration_emit_024b9a6b1b27b65b(p0_w3: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_duration_out_of_range_93e8327625245d1e(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

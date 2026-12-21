@@ -683,6 +683,44 @@ results before encoding absence. In the [covertest](../examples/covertest-kotlin
 `durationOutOfRange(onError = JniErrorHandler { 17uL })` recovers with
 `17uL` when Rust returns a duration equal to the marker.
 
+## Kotlin — read boxed Rust returns
+
+Import `boxedDurationEcho`, `boxedNoteEcho` and `boxedLatest` from
+`io.prebindgen.covertest.model`. Omit the 0.5.1 `boom` argument to use the
+default throwing handler. The boxes stay on the Rust side.
+
+- `boxedDurationEcho` takes and returns a required `ULong` in milliseconds.
+  It uses the same one-day conversion as `durationOptional`. Passing
+  `86_400_001uL` reports a range error. The [duration check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt)
+  recovers with `onError` and immediately echoes the maximum again.
+- `boxedNoteEcho` takes and returns `String?`, just like `plainNoteEcho`.
+  An empty string stays distinct from `null` through both output boxes.
+
+For the [0.5.1 archive call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1603-L1608),
+register `.fun(fun!(boxed_latest))` with the existing
+Summary getters. An empty archive returns `null` without calling the builder.
+A present Summary supplies a required `Long` and `Double` once per read,
+even when both are zero.
+
+Import `archiveNew`, `archiveStore` and `archiveLatest` from
+`io.prebindgen.covertest.analytics`. Selector 0 constructs a Summary from
+the two fields. The final `null` leaves the handle alternative unused.
+
+```kotlin
+archiveNew().use { archive ->
+    fun read(): Pair<Long, Double>? = boxedLatest(archive) { count, total -> count to total }
+    check(read() == null)
+    archiveStore(archive, 0, 5L, 100.0, null)
+    check(read() == (5L to 100.0))
+}
+```
+
+The [archive check](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Options.kt)
+reads an owned snapshot and leaves the stored Summary in place. Only the
+archive needs closing here. If you need a separate owner, `archiveLatest(archive)`
+still clones the borrowed value into a `SummaryValue?`. Close each returned
+owner with `use`.
+
 ## Handle failures
 
 These Kotlin calls still accept a `JniErrorHandler` as `onError`.

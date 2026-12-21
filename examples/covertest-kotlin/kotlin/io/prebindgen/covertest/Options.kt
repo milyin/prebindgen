@@ -9,8 +9,32 @@ import io.prebindgen.covertest.analytics.archiveSetReading
 import io.prebindgen.covertest.analytics.archiveStore
 import io.prebindgen.covertest.collections.Payload
 import io.prebindgen.covertest.model.Reading
+import io.prebindgen.covertest.model.boxedLatest
+import io.prebindgen.covertest.model.boxedNoteEcho
+import io.prebindgen.covertest.model.plainNoteEcho
 import io.prebindgen.covertest.options.*
 import io.prebindgen.covertest.resources.ownedResourceDrops
+
+private fun checkBoxedLatest() {
+    archiveNew().use { archive ->
+        var builds = 0
+        fun read(): Pair<Long, Double>? = boxedLatest(archive) { count, total ->
+            builds++
+            count to total
+        }
+
+        val empty = read()
+        check(builds == 0 && empty == null) { "Empty archive: calls=$builds, result=$empty" }
+        archiveStore(archive, 0, 0L, 0.0, null)
+        check(read() == (0L to 0.0) && builds == 1)
+
+        archiveStore(archive, 0, 5L, 100.0, null)
+        repeat(2) { index ->
+            check(read() == (5L to 100.0))
+            check(builds == index + 2)
+        }
+    }
+}
 
 private fun checkArchiveReplacement() {
     // Merging with zero exposes both fields and consumes just this copy.
@@ -90,7 +114,11 @@ fun checkOptions() {
         requireNotNull(b).close()
     })
 
-    for (v in listOf(null, "", "héllo\u0000世界")) check(io.prebindgen.covertest.model.plainNoteEcho(v) == v)
+    for (note in listOf(null, "", "héllo\u0000世界")) {
+        val plain = plainNoteEcho(note)
+        check(plain == note)
+        check(boxedNoteEcho(note) == plain)
+    }
     for (v in listOf(null, 0UL, ULong.MAX_VALUE)) {
         check(io.prebindgen.covertest.model.unsignedOptional(v) == v)
         check(io.prebindgen.covertest.model.unsignedRoundTrip(0, 0, 0, 0UL, v).maybe_long == v)
@@ -101,6 +129,7 @@ fun checkOptions() {
     check(io.prebindgen.covertest.storage.storagePutOpt(stored, true, 42, 7, 1.5, false))
     check(io.prebindgen.covertest.storage.storageGet(stored, build = ::Payload) == Payload(42L, 7, 1.5, false))
     stored.close()
+    checkBoxedLatest()
     checkArchiveReplacement()
     checkArchiveReadings()
 
