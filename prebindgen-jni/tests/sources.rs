@@ -108,7 +108,7 @@ fn qualified_return_selects_the_record_from_a_hyphenated_package() {
         .configure()
         .unwrap();
     let result = &flat.function("make").unwrap().ret.ty;
-    assert_eq!(flat.record(result).unwrap().fields[0].name, "n");
+    assert_eq!(flat.record(result).unwrap().fields[0].key(), "n");
 }
 
 #[test]

@@ -37,6 +37,7 @@
 //! | Handwritten overload (#52) | `ManualOverloads.kt` forwards an `Int` count and error handler to the generated `storageExpectSummary` with a `Long` count |
 //! | split × builder-delivered return (#87) | `summaryMerge` — cartesian split + generic `<R>` wrapper; every overload re-declares `<R>` |
 //! | JNI native-symbol escaping (#86)      | `esc_pkg.Esc_Probe` — factory, read and release through `esc_pkg.JNINative` |
+//! | `Option<Payload>` | `storageGet` skips the builder on empty storage and passes four required fields on success. |
 //! | `expand_return!` `.field()` (+`_self`) | `Summary` fields + `StampError` `message` + self (error handle → `onError`) |
 //! | `expand_return!` `.fields(fields!(…))` (#213) | `Report` — boundary DERIVED from the value form instead of restated; covers every per-field rule (spliced `Summary`, inlined `Stamp`, `Option<data class>`, a sum with a handle payload, a plain leaf) |
 //! | `expand_return!` `.fields_into(fields!(…))` | `Probe` moves its optional `Lookup` into the builder or callback, including any owned `Summary` |
@@ -323,6 +324,11 @@ fn main() {
             .fun(fun!(wire_result_echo).result_as_value())
             .fun(fun!(wire_result_callback).result_as_value()))
         .convert(
+            convert!(Millis)
+                .input(fun!(millis_from_long))
+                .output(fun!(millis_value)),
+        )
+        .convert(
             convert!(CanonMillis)
                 .input(fun!(canonical_millis_new))
                 .output(fun!(canonical_millis_value)),
@@ -352,6 +358,8 @@ fn main() {
         .expand(expand_return!(CanonError).field(fun!(canonical_error_code)))
         .package(
             package!("canonical")
+                .class(data_class!(MillisPair))
+                .fun(fun!(millis_accumulate))
                 .class(data_class!(CanonSettings))
                 .class(data_class!(CanonOutput))
                 .class(data_class!(CanonView))
@@ -1479,6 +1487,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(option_resource_pair)).fun(fun!(resource_choice_id))
             .fun(fun!(optional_pair_new).expand_return(expand_return!(OptionalPair).fields_into(fields!(optional_pair_into).field("present",expand_return!(OwnedResource).field_self_into()))))
             .fun(fun!(option_projection_views).expand_return(expand_return!(ProjectionHandle).field_self_into().field_self_cloned()))
+            .fun(fun!(option_projection_views).name("optionProjectionViewsBulk").expand_return(
+                expand_return!(ProjectionHandle).field_self_into().field_self_cloned().bulk(),
+            ))
             .class(data_class!(OptionalFields))
             .class(data_class!(OptionalBytes)).fun(fun!(optional_bytes_echo))
             .fun(fun!(option_resource_mut)).fun(fun!(option_projection_ref)
@@ -1986,6 +1997,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!("storage")
                 .fun(fun!(storage_new))
                 .fun(fun!(storage_get))
+                .fun(fun!(storage_get).name("storageGetBulk").expand_return(
+                    expand_return!(Payload).fields(fields!(payload_to_struct)).bulk(),
+                ))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_put_by_take))
 */
@@ -2030,9 +2044,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 // `.name(...)`: per-function Kotlin rename override. The default name
                 // would be `millisAdd`; force it to `addMillis` to exercise the
                 // override path (the Rust symbol/extern is unaffected).
-                /* Unsupported: the signature or function options need unsupported conversions.
-.fun(fun!(millis_add).name("addMillis"))
-*/,
+                .fun(fun!(millis_add).name("addMillis")),
         )
         // Plain String return, declared in the BASE package (mirroring the
         // base-package classes).

@@ -689,24 +689,25 @@ pub fn storage_with_payload(payload: Payload) -> Storage {
 // Millis — a newtype crossing as a plain `Long` via a custom wrapper.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A duration in milliseconds. The binding registers a custom
-// /// `input_wrapper`/`output_wrapper` mapping it to a plain `Long` (no generated
-// /// class), so it never appears as a Kotlin type of its own. It is intentionally
-// /// **not** `#[prebindgen]`: the wrapper fully owns its boundary conversion, and
-// /// marking it would make the Kotlin emitter try to render this tuple struct as a
-// /// data class.
-// #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// #[prebindgen]
-// pub struct Millis(pub u64);
+/// A duration exposed as a signed 64-bit count through conversion helpers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[prebindgen]
+pub struct Millis(pub u64);
 
-// Disabled: unsupported by the current binding subset
-// /// Sum two durations (exercises the custom wrapper on both a **parameter** and
-// /// the **return**).
-// #[prebindgen]
-// pub fn millis_add(a: Millis, b: Millis) -> Millis {
-//     Millis(a.0 + b.0)
-// }
+#[prebindgen]
+pub fn millis_add(a: Millis, b: Millis) -> Millis {
+    Millis(a.0 + b.0)
+}
+
+/// Two independent positions, each using the scalar Millis conversion.
+#[prebindgen]
+pub struct MillisPair(pub Millis, pub Millis);
+
+/// Change only the first position so a reversed input and output cannot cancel.
+#[prebindgen]
+pub fn millis_accumulate(pair: MillisPair) -> MillisPair {
+    MillisPair(millis_add(pair.0, pair.1), pair.1)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Duration — std semantic type crossing as bounded u64 milliseconds.
@@ -834,9 +835,7 @@ pub fn hold_policy_echo(p: HoldPolicy) -> HoldPolicy {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// convert! source-kind fixtures — one type per conversion source. Like
-// `Millis`, none of these types is `#[prebindgen]`-marked: each crosses the
-// boundary only through its declared canonical conversion.
+// convert! source-kind fixtures — one type per conversion source.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Disabled: unsupported by the current binding subset

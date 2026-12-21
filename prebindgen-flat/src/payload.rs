@@ -37,32 +37,6 @@ pub struct PayloadVariant<V = (), F = ()> {
     pub fields: Vec<PayloadField<F>>,
 }
 
-/// One named or positional enum payload member.
-#[derive(Clone, Debug, PartialEq)]
-pub struct PayloadField<F = ()> {
-    /// Generator field metadata, as on record fields.
-    pub metadata: F,
-    /// Source member: a named field or tuple position.
-    pub member: syn::Member,
-    /// Qualified source type.
-    pub ty: Type,
-}
-impl<F> PayloadField<F> {
-    /// Source field key used by occurrence overrides.
-    pub fn key(&self) -> String {
-        match &self.member {
-            syn::Member::Named(name) => name.to_string().trim_start_matches("r#").into(),
-            syn::Member::Unnamed(index) => index.index.to_string(),
-        }
-    }
-    /// Public default property name, using `v0`, `v1`, ... for tuple fields.
-    pub fn property(&self) -> String {
-        match &self.member {
-            syn::Member::Named(_) => self.key(),
-            syn::Member::Unnamed(index) => format!("v{}", index.index),
-        }
-    }
-}
 impl<V, F, M> PayloadEnum<V, F, M> {
     /// Spell a source constructor or pattern with the supplied field expressions.
     /// A standard Result uses its generic constructor path with inferred arguments.

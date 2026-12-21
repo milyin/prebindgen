@@ -855,7 +855,7 @@ fn data_class_array_fields_preserve_primitive_arrays_inside_lists() {
 #[test]
 fn data_classes_reject_unsupported_shapes_before_emission() {
     for (source, expected) in [
-        ("pub type Value = String;", "named-field record"),
+        ("pub type Value = String;", "requires a record"),
         ("pub struct Value {}", "at least one field"),
         (
             "pub type Handle = String; pub struct Value { pub handle: Handle }",
@@ -1152,6 +1152,123 @@ fn explicit_projection_checks_fields_and_never_moves_from_a_borrow() {
         ))
     ))))
     .contains("does not support field projection overrides"));
+}
+
+fn summary_return_wrappers(bulk: bool) -> (String, String) {
+    let source = "
+        pub struct Summary { pub count: i64, pub total: f64 }
+        pub fn count(s: &Summary) -> i64 {}
+        pub fn total(s: &Summary) -> f64 {}
+        pub fn latest() -> Box<Option<Summary>> {}
+        pub fn other() -> Summary {}
+    ";
+    let summary = expand_return!(Summary)
+        .field(fun!(count))
+        .field(fun!(total));
+    let mut model = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .expand(if bulk { summary.bulk() } else { summary })
+        .package(package!().fun(fun!(latest)).fun(fun!(other)))
+        .prepare()
+        .unwrap();
+    let render = |model: &JniBindings| generate(model).unwrap().kotlin["test/Functions.kt"].clone();
+    let ordinary = render(&model);
+    let output = &mut model.function_mut("latest").unwrap().metadata[0]
+        .call_mut()
+        .unwrap()
+        .output;
+    *output = output.clone().packet_only();
+    (ordinary, render(&model))
+}
+
+#[test]
+fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
+    let (kt, packet) = summary_return_wrappers(false);
+    assert!(
+        kt.contains("latest(onError: test.JniErrorHandler<R?>"),
+        "{kt}"
+    );
+    assert!(kt.contains("build: (Long, Double) -> R): R?"), "{kt}");
+    let (_, present) = kt
+        .split_once("if (!(returnCapture.s0 == 1)) return@run null")
+        .unwrap();
+    assert!(
+        present
+            .trim_start()
+            .starts_with("build(returnCapture.s1, returnCapture.s2)"),
+        "{kt}"
+    );
+    assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
+
+    assert!(
+        packet.contains("if (!(result[1] == 1)) return@run null"),
+        "{packet}"
+    );
+    assert!(
+        packet.contains("build(result[2] as Long, result[3] as Double)"),
+        "{packet}"
+    );
+}
+
+#[test]
+fn bulk_optional_builder_checks_presence_after_opening_the_frame() {
+    let (direct, packet) = summary_return_wrappers(true);
+    for (kt, reader) in [(direct, "nativeResult"), (packet, "result[1]")] {
+        assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
+        let (_, latest) = kt.split_once("build: (Long, Double) -> R): R?").unwrap();
+        let (_, frame) = latest
+            .split_once(&format!("test.BulkReader({reader} as ByteArray)"))
+            .unwrap();
+        let (guard, present) = frame.split_once("return@run null").unwrap();
+        assert!(guard.contains("offsets[0]"), "{kt}");
+        assert!(present.trim_start().starts_with("build("), "{kt}");
+    }
+}
+
+#[test]
+fn optional_builder_keeps_inner_nullability_and_guards_owner_cleanup() {
+    let source = "
+        pub struct Summary { pub total: Option<f64> }
+        pub fn total(s: &Summary) -> Option<f64> {}
+        pub fn read() -> Result<Option<Summary>, i64> {}
+    ";
+    let generated = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .package(
+            package!().class(ptr_class!(Summary)).fun(
+                fun!(read).expand_return(
+                    expand_return!(Summary)
+                        .field(fun!(total).name("total"))
+                        .field_self(),
+                ),
+            ),
+        )
+        .build()
+        .unwrap();
+    let kt = &generated.kotlin["test/Functions.kt"];
+    assert!(
+        kt.contains("build: (total: Double?, test.Summary) -> R): R?"),
+        "{kt}"
+    );
+    // The total's flag reserves -1 for an absent Summary. Zero means
+    // a present Summary with no total, which still transfers its owner.
+    assert!(
+        kt.contains("if (!(returnCapture.s0 != -1)) return@run null"),
+        "{kt}"
+    );
+    assert!(
+        kt.contains("build(if (returnCapture.s0 == 1) returnCapture.s1 else null,"),
+        "{kt}"
+    );
+    // Both failed transfer and a thrown builder must guard cleanup.
+    assert_eq!(
+        kt.matches("if (returnCapture.s0 != -1) {").count(),
+        2,
+        "{kt}"
+    );
+    assert_eq!(kt.matches("owner.close()").count(), 2, "{kt}");
 }
 
 #[test]

@@ -12,6 +12,12 @@ pub struct LabelledPayload {
     pub label: Option<Box<String>>,
 }
 
+/// UTF-8 byte length, or None when the label is absent.
+#[prebindgen]
+pub fn labelled_payload_label_len(p: &LabelledPayload) -> Option<i64> {
+    p.label.as_ref().map(|s| s.len() as i64)
+}
+
 #[prebindgen]
 pub type LabelledStorage = Vec<LabelledPayload>;
 
@@ -77,4 +83,20 @@ pub fn labelled_storage_callback(s: &LabelledStorage, handler: &LabelledPayloadH
     for payload in s {
         handler(payload);
     }
+}
+
+#[prebindgen]
+pub type LabelledPayloadVecHandler = Box<dyn Fn(&[LabelledPayload]) + Send + Sync>;
+
+#[prebindgen]
+pub fn labelled_payload_vec_handler_new(
+    f: impl Fn(&[LabelledPayload]) + Send + Sync + 'static,
+) -> LabelledPayloadVecHandler {
+    Box::new(f)
+}
+
+/// Deliver the entire borrowed slice once, even when storage is empty.
+#[prebindgen]
+pub fn labelled_storage_callback_vec(s: &LabelledStorage, handler: &LabelledPayloadVecHandler) {
+    handler(s);
 }

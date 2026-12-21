@@ -18,19 +18,36 @@ pub fn record_input<C: Codec>(
     var: syn::Ident,
     fields: impl IntoIterator<Item = Result<(syn::Ident, CodecInputPlan<C>)>>,
 ) -> Result<CodecInputPlan<C>> {
+    input_members(
+        codec,
+        ty,
+        var,
+        fields
+            .into_iter()
+            .map(|field| field.map(|(name, plan)| (syn::Member::Named(name), plan))),
+    )
+}
+
+pub(super) fn input_members<C: Codec>(
+    codec: &C,
+    ty: &Type,
+    var: syn::Ident,
+    fields: impl IntoIterator<Item = Result<(syn::Member, CodecInputPlan<C>)>>,
+) -> Result<CodecInputPlan<C>> {
     let mut plans = Vec::new();
-    let mut values = Vec::new();
+    let mut members = Vec::new();
     let mut names = std::collections::BTreeSet::new();
     let mut storage = TokenStream::new();
     let mut fallible = false;
     for (index, field) in fields.into_iter().enumerate() {
-        let (name, mut child) = field?;
+        let (member, mut child) = field?;
+        let name = prebindgen_flat::member_ident(&member);
         check_field(&mut names, &name)?;
         codec.prefix_input(&mut child.node, ComponentSegment::Field(name.to_string()));
         fallible |= child.fallible;
         storage.extend(std::mem::take(&mut child.storage));
         let target = format_ident!("{var}_field_{index}");
-        values.push(quote!(#name:#target));
+        members.push(member);
         child.node = WireNode::Annotation {
             meta: codec
                 .input_field(&name)
@@ -39,9 +56,15 @@ pub fn record_input<C: Codec>(
         };
         plans.push((target, child));
     }
+    let targets = plans.iter().map(|(target, _)| target);
+    let constructor = if matches!(members.first(), Some(syn::Member::Unnamed(_))) {
+        quote!(#ty(#(#targets),*))
+    } else {
+        quote!(#ty { #(#members: #targets),* })
+    };
     let mut out = InputPlan::new(
         WireNode::default(),
-        quote!(let #var:#ty=#ty{#(#values),*};),
+        quote!(let #var:#ty=#constructor;),
         quote!(#var),
     );
     for (target, child) in plans.iter().rev() {
@@ -72,50 +95,16 @@ pub fn record_output<C: Codec>(
     var: syn::Ident,
     value: TokenStream,
     fields: impl IntoIterator<Item = syn::Ident>,
-    mut convert: impl FnMut(usize, TokenStream) -> Result<CodecOutputPlan<C>>,
+    convert: impl FnMut(usize, TokenStream) -> Result<CodecOutputPlan<C>>,
 ) -> Result<CodecOutputPlan<C>> {
-    let mut fields = fields.into_iter().peekable();
-    let binding = if fields.peek().is_some() {
-        quote!(let #var = &(#value);)
-    } else {
-        quote!(let _ = &(#value);)
-    };
-    let mut out = OutputPlan {
-        fallible: false,
-        context: Default::default(),
-        delivery: Default::default(),
-        commit: TokenStream::new(),
-        outcomes: prebindgen_conversions::Outcomes {
-            success: WireNode::Branch {
-                controls: vec![],
-                children: vec![],
-                meta: codec.output_group(GroupKind::Fields)?,
-            },
-            source_error: None,
-            binding_failure: None,
-        },
-        statements: binding,
-        values: Vec::new(),
-    };
-    let mut names = std::collections::BTreeSet::new();
-    for (index, name) in fields.enumerate() {
-        check_field(&mut names, &name)?;
-        let mut child =
-            convert(index, quote!(&#var.#name)).map_err(|e| format!("field `{name}`: {e}"))?;
-        codec.prefix_output(
-            &mut child.outcomes.success,
-            ComponentSegment::Field(name.to_string()),
-        );
-        child.outcomes.success = WireNode::Annotation {
-            meta: codec
-                .output_field(&name)
-                .map_err(|e| format!("field `{name}`: {e}"))?,
-            child: Box::new(std::mem::take(&mut child.outcomes.success)),
-        };
-        append(&mut out, child)?;
-    }
-
-    Ok(out)
+    output_members(
+        codec,
+        var,
+        value,
+        fields.into_iter().map(syn::Member::Named),
+        false,
+        convert,
+    )
 }
 
 /// Decompose an owned record into field conversions in declaration order.
@@ -132,13 +121,36 @@ pub fn record_output_owned<C: Codec>(
     var: syn::Ident,
     value: TokenStream,
     fields: impl IntoIterator<Item = syn::Ident>,
+    convert: impl FnMut(usize, TokenStream) -> Result<CodecOutputPlan<C>>,
+) -> Result<CodecOutputPlan<C>> {
+    output_members(
+        codec,
+        var,
+        value,
+        fields.into_iter().map(syn::Member::Named),
+        true,
+        convert,
+    )
+}
+
+pub(super) fn output_members<C: Codec>(
+    codec: &C,
+    var: syn::Ident,
+    value: TokenStream,
+    fields: impl IntoIterator<Item = syn::Member>,
+    owned: bool,
     mut convert: impl FnMut(usize, TokenStream) -> Result<CodecOutputPlan<C>>,
 ) -> Result<CodecOutputPlan<C>> {
     let mut fields = fields.into_iter().peekable();
-    let binding = if fields.peek().is_some() {
-        quote!(let #var = #value;)
+    let target = if fields.peek().is_some() {
+        quote!(#var)
     } else {
-        quote!(let _ = #value;)
+        quote!(_)
+    };
+    let binding = if owned {
+        quote!(let #target = #value;)
+    } else {
+        quote!(let #target = &(#value);)
     };
     let mut out = OutputPlan {
         fallible: false,
@@ -158,10 +170,15 @@ pub fn record_output_owned<C: Codec>(
         values: Vec::new(),
     };
     let mut names = std::collections::BTreeSet::new();
-    for (index, name) in fields.enumerate() {
+    for (index, member) in fields.enumerate() {
+        let name = prebindgen_flat::member_ident(&member);
         check_field(&mut names, &name)?;
-        let mut child =
-            convert(index, quote!(#var.#name)).map_err(|e| format!("field `{name}`: {e}"))?;
+        let projection = if owned {
+            quote!(#var.#member)
+        } else {
+            quote!(&#var.#member)
+        };
+        let mut child = convert(index, projection).map_err(|e| format!("field `{name}`: {e}"))?;
         codec.prefix_output(
             &mut child.outcomes.success,
             ComponentSegment::Field(name.to_string()),

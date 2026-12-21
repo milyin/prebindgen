@@ -273,12 +273,12 @@ pub(crate) fn input_kotlin(
     );
     Ok(out)
 }
-pub(crate) fn output_kotlin(
+fn output_payload(
     nodes: &JniOutputWireNode,
     o: &JniPresence,
     context: &KotlinContext<'_>,
     owners: Option<&str>,
-) -> Result<KotlinOutput> {
+) -> Result<(String, KotlinOutput)> {
     let wires = kotlin::leaf_wires(nodes);
     let flag = usize::from(matches!(o, JniPresence::Flag(_)));
     let p = if let Some(n) = o.niche() {
@@ -298,8 +298,49 @@ pub(crate) fn output_kotlin(
     };
     let mut c = kotlin::output_kotlin_scoped(nodes, &ctx, owners)?;
     kotlin::remap_output(&mut c, &local, context.result, flag, wires.len());
+    // Discard after a failed transfer can run without materialization.
+    if !c.cleanup.is_empty() {
+        c.cleanup = format!("            if ({p}) {{\n{}            }}\n", c.cleanup);
+    }
+    Ok((p, c))
+}
+
+/// Only the outer successful return can skip a builder. A nested Option
+/// still describes fields of its parent, including any presence argument
+/// needed to distinguish None from Some(None).
+pub(crate) fn return_kotlin(
+    nodes: &JniOutputWireNode,
+    presence: &JniPresence,
+    context: &KotlinContext<'_>,
+) -> Result<KotlinOutput> {
+    let (present, mut payload) = output_payload(nodes, presence, context, None)?;
+    if payload.delivered.len() > 1 {
+        // This runs after any enclosing frame initializes its reader and
+        // before any payload owner is materialized. Discard has its own guard.
+        payload.nullable_builder = true;
+        payload
+            .materialize
+            .insert_str(0, &format!("if (!({present})) return@run null\n"));
+        Ok(payload)
+    } else {
+        Ok(nullable_fields(nodes, present, payload))
+    }
+}
+
+pub(crate) fn output_kotlin(
+    nodes: &JniOutputWireNode,
+    o: &JniPresence,
+    context: &KotlinContext<'_>,
+    owners: Option<&str>,
+) -> Result<KotlinOutput> {
+    let (p, c) = output_payload(nodes, o, context, owners)?;
+    Ok(nullable_fields(nodes, p, c))
+}
+
+fn nullable_fields(nodes: &JniOutputWireNode, p: String, mut c: KotlinOutput) -> KotlinOutput {
     let mut out = KotlinOutput {
         output_locals: c.output_locals,
+        cleanup: c.cleanup,
         ..Default::default()
     };
     if c.delivered.is_empty() || kotlin::has_optional(nodes) {
@@ -308,9 +349,6 @@ pub(crate) fn output_kotlin(
         out.result_names.push(None);
     }
     out.materialize = format!("            if ({p}) {{\n{}            }}\n", c.materialize);
-    if !c.cleanup.is_empty() {
-        out.cleanup = format!("            if ({p}) {{\n{}            }}\n", c.cleanup);
-    }
     c.result_names.resize(c.result_types.len(), None);
     out.result_names.extend(c.result_names);
     for (v, t) in c.delivered.into_iter().zip(c.result_types) {
@@ -318,7 +356,7 @@ pub(crate) fn output_kotlin(
         out.result_types
             .push(format!("{}?", t.trim_end_matches('?')));
     }
-    Ok(out)
+    out
 }
 
 /// A wire value excluded from the representation of a present value.

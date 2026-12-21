@@ -303,8 +303,9 @@ pub fn __type(s: &str) -> syn::Type {
 /// placement are resolved before wrapper emission. Data classes map supported
 /// record fields to Kotlin properties, including owning handle members in returns.
 /// Handle classes own native allocations.
-/// Selectors keep all alternatives
-/// in one native signature; multiple outputs use a Kotlin builder callback.
+/// Selectors keep all alternatives in one native signature. Multiple outputs
+/// use a Kotlin builder callback. See [`expand_return!`] for a worked example
+/// of required and optional results.
 ///
 /// ```
 /// use prebindgen_jni::{JniInput, JniOutput, JniGen, package, ptr_class, fun};
@@ -2530,8 +2531,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 "constant `{pkg}.{name}` must return one Kotlin value"
             ));
         }
+        if kotlin_output.nullable_builder && kotlin_output.delivered.len() < 2 {
+            return Err("a nullable builder return requires multiple Kotlin results".into());
+        }
         let build_parameters = kotlin_output.callback_type_parameters()?;
         let KotlinOutput {
+            nullable_builder,
             delivered,
             result_types,
             output_locals,
@@ -2686,7 +2691,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 kt_params.push(format!("build: ({build_parameters}) -> R"));
                 (
                     "<R> ",
-                    "R".into(),
+                    if nullable_builder { "R?" } else { "R" }.into(),
                     format!("build({})", delivered.join(", ")),
                 )
             }

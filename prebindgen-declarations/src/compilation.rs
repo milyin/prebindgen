@@ -202,7 +202,7 @@ impl<C: Codec> Compiler<'_, C> {
             }
             let wire =
                 grouped.then(|| names.map(|(w, _)| w.clone()).unwrap_or_else(|| self.name()));
-            let mut plan = record_input(
+            let mut plan = record::input_members(
                 self.codec,
                 ty,
                 var.clone(),
@@ -225,8 +225,8 @@ impl<C: Codec> Compiler<'_, C> {
                         } else {
                             self.input(&field.ty, child, extra, active)
                         }
-                        .map_err(|e| format!("field `{}`: {e}", field.name))?;
-                        Ok((field.name.clone(), plan))
+                        .map_err(|e| format!("field `{}`: {e}", field.key()))?;
+                        Ok((field.member.clone(), plan))
                     }),
             )?;
             if let Some(wire) = wire {
@@ -576,23 +576,14 @@ impl<C: Codec> Compiler<'_, C> {
                 .unwrap_or_else(|| self.name());
             let mut plan = self.with_copy_permission(explicit_copy, || {
                 self.with_temporary_receiver(!owned && !borrowed, || {
-                    if owned {
-                        record_output_owned(
-                            self.codec,
-                            var,
-                            value,
-                            r.fields.iter().map(|f| f.name.clone()),
-                            convert,
-                        )
-                    } else {
-                        record_output(
-                            self.codec,
-                            var,
-                            value,
-                            r.fields.iter().map(|f| f.name.clone()),
-                            convert,
-                        )
-                    }
+                    record::output_members(
+                        self.codec,
+                        var,
+                        value,
+                        r.fields.iter().map(|f| f.member.clone()),
+                        owned,
+                        convert,
+                    )
                 })
             })?;
             if let Some(wire) = wire {
