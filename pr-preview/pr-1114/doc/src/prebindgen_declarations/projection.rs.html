@@ -10,17 +10,17 @@
 <a href=#10 id=10 data-nosnippet>10</a>    <span class="doccomment">/// Transfer the owned value to its converter.
 <a href=#11 id=11 data-nosnippet>11</a>    </span>Owned,
 <a href=#12 id=12 data-nosnippet>12</a>}
-<a href=#13 id=13 data-nosnippet>13</a><span class="doccomment">/// Explicit output policy, with optional overrides for named record fields.
+<a href=#13 id=13 data-nosnippet>13</a><span class="doccomment">/// Explicit output policy, with optional overrides for record fields.
 <a href=#14 id=14 data-nosnippet>14</a>///
 <a href=#15 id=15 data-nosnippet>15</a>/// The chosen mode applies recursively unless a field overrides it. Policies
 <a href=#16 id=16 data-nosnippet>16</a>/// never depend on whether the record contains handles. A borrowed parent cannot
-<a href=#17 id=17 data-nosnippet>17</a>/// supply an owned child. Adapters without named-record conversion reject field
+<a href=#17 id=17 data-nosnippet>17</a>/// supply an owned child. Adapters without record conversion reject field
 <a href=#18 id=18 data-nosnippet>18</a>/// overrides. Rust checks required `Clone` bounds and whether field moves are legal.
 <a href=#19 id=19 data-nosnippet>19</a></span><span class="attr">#[derive(Clone, Debug)]
 <a href=#20 id=20 data-nosnippet>20</a></span><span class="kw">pub struct </span>Projection {
 <a href=#21 id=21 data-nosnippet>21</a>    <span class="doccomment">/// Policy for this occurrence and all descendants without an override.
 <a href=#22 id=22 data-nosnippet>22</a>    </span><span class="kw">pub </span>mode: ProjectionMode,
-<a href=#23 id=23 data-nosnippet>23</a>    <span class="doccomment">/// Overrides keyed by source field name.
+<a href=#23 id=23 data-nosnippet>23</a>    <span class="doccomment">/// Overrides keyed by source field name or decimal tuple index.
 <a href=#24 id=24 data-nosnippet>24</a>    </span><span class="kw">pub </span>fields: BTreeMap&lt;String, Projection&gt;,
 <a href=#25 id=25 data-nosnippet>25</a>}
 <a href=#26 id=26 data-nosnippet>26</a><span class="kw">impl </span>Projection {
@@ -39,7 +39,7 @@
 <a href=#39 id=39 data-nosnippet>39</a>            fields: BTreeMap::new(),
 <a href=#40 id=40 data-nosnippet>40</a>        }
 <a href=#41 id=41 data-nosnippet>41</a>    }
-<a href=#42 id=42 data-nosnippet>42</a>    <span class="doccomment">/// Override one named field, including any nested policies.
+<a href=#42 id=42 data-nosnippet>42</a>    <span class="doccomment">/// Override a field by name or decimal tuple index, including any nested policies.
 <a href=#43 id=43 data-nosnippet>43</a>    ///
 <a href=#44 id=44 data-nosnippet>44</a>    /// # Panics
 <a href=#45 id=45 data-nosnippet>45</a>    /// Panics if the field already has an override. Unknown fields are rejected
