@@ -1035,7 +1035,7 @@
 <a href=#1035 id=1035 data-nosnippet>1035</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>output_kotlin(
 <a href=#1036 id=1036 data-nosnippet>1036</a>    child: <span class="kw-2">&amp;</span>JniOutputWireNode,
 <a href=#1037 id=1037 data-nosnippet>1037</a>    context: <span class="kw-2">&amp;</span>KotlinContext&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#1038 id=1038 data-nosnippet>1038</a>    owners: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#1038 id=1038 data-nosnippet>1038</a>    project: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;</span>JniOutputWireNode, <span class="kw-2">&amp;</span>KotlinContext&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;KotlinOutput&gt;,
 <a href=#1039 id=1039 data-nosnippet>1039</a>) -&gt; <span class="prelude-ty">Result</span>&lt;KotlinOutput&gt; {
 <a href=#1040 id=1040 data-nosnippet>1040</a>    <span class="kw">let </span>token = <span class="macro">format!</span>(<span class="string">"{}bulkRow"</span>, context.output_prefix);
 <a href=#1041 id=1041 data-nosnippet>1041</a>    <span class="kw">let </span>reader_state = <span class="macro">format!</span>(<span class="string">"{}bulkReader"</span>, context.output_prefix);
@@ -1045,7 +1045,7 @@
 <a href=#1045 id=1045 data-nosnippet>1045</a>        result: <span class="kw-2">&amp;</span>token,
 <a href=#1046 id=1046 data-nosnippet>1046</a>        ..<span class="kw-2">*</span>context
 <a href=#1047 id=1047 data-nosnippet>1047</a>    };
-<a href=#1048 id=1048 data-nosnippet>1048</a>    <span class="kw">let </span><span class="kw-2">mut </span>output = <span class="kw">crate</span>::kotlin::output_kotlin_scoped(child, <span class="kw-2">&amp;</span>ctx, owners)<span class="question-mark">?</span>;
+<a href=#1048 id=1048 data-nosnippet>1048</a>    <span class="kw">let </span><span class="kw-2">mut </span>output = project(child, <span class="kw-2">&amp;</span>ctx)<span class="question-mark">?</span>;
 <a href=#1049 id=1049 data-nosnippet>1049</a>    remap(<span class="kw-2">&amp;mut </span>output, child, <span class="kw-2">&amp;</span>token, <span class="kw-2">&amp;</span>reader, <span class="string">"0"</span>, context)<span class="question-mark">?</span>;
 <a href=#1050 id=1050 data-nosnippet>1050</a>    <span class="kw">for </span>text <span class="kw">in </span>output.code_mut() {
 <a href=#1051 id=1051 data-nosnippet>1051</a>        <span class="kw-2">*</span>text = text.replace(<span class="string">"__PB_BULK_READER__"</span>, <span class="kw-2">&amp;</span>reader);
@@ -1115,7 +1115,7 @@
 <a href=#1115 id=1115 data-nosnippet>1115</a>        String::new()
 <a href=#1116 id=1116 data-nosnippet>1116</a>    };
 <a href=#1117 id=1117 data-nosnippet>1117</a>    <span class="prelude-val">Ok</span>(KotlinOutput {
-<a href=#1118 id=1118 data-nosnippet>1118</a>        builder_presence: <span class="prelude-val">None</span>,
+<a href=#1118 id=1118 data-nosnippet>1118</a>        nullable_builder: <span class="bool-val">false</span>,
 <a href=#1119 id=1119 data-nosnippet>1119</a>        result_names: <span class="macro">vec!</span>[<span class="prelude-val">None</span>],
 <a href=#1120 id=1120 data-nosnippet>1120</a>        result_types: <span class="macro">vec!</span>[<span class="macro">format!</span>(<span class="string">"kotlin.collections.List&lt;{ty}&gt;"</span>)],
 <a href=#1121 id=1121 data-nosnippet>1121</a>        delivered: <span class="macro">vec!</span>[<span class="macro">format!</span>(<span class="string">"requireNotNull({list})"</span>)],
