@@ -790,7 +790,7 @@ fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
 #[test]
 fn data_classes_reject_unsupported_shapes_before_emission() {
     for (source, expected) in [
-        ("pub type Value = String;", "named-field record"),
+        ("pub type Value = String;", "requires a record"),
         ("pub struct Value {}", "at least one field"),
         (
             "pub type Handle = String; pub struct Value { pub handle: Handle }",

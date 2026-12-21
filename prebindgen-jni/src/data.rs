@@ -6,7 +6,8 @@ use std::rc::Rc;
 
 /// A Kotlin data class whose fields are converted across the JNI boundary.
 ///
-/// Supports owned public named-field records containing scalars, `String`,
+/// Tuple structs use properties `v0`, `v1`, etc. Field overrides use `"0"`, `"1"`, etc.
+/// Supports owned public records containing scalars, `String`,
 /// vectors and fixed-size arrays, other declared data classes,
 /// declared opaque handles, and optional fields. Records containing handles,
 /// including through collections, require explicit input field ownership, such as
@@ -385,19 +386,13 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
             let mut fields = Vec::new();
             for arm in &source.variants {
                 starts.insert(fields.len());
-                for f in &arm.fields {
-                    fields.push(prebindgen_flat::Field {
-                        name: format_ident!("{}", f.property()),
-                        ty: f.ty.clone(),
-                        metadata: f.metadata.clone(),
-                    });
-                }
+                fields.extend(arm.fields.iter().cloned());
             }
             fields
         } else {
             let record = flat
                 .record_by_key(key)
-                .ok_or_else(|| format!("data class `{key}` requires a named-field record"))?;
+                .ok_or_else(|| format!("data class `{key}` requires a record"))?;
             if record.fields.is_empty() {
                 return Err(format!("data class `{key}` must have at least one field"));
             }
@@ -411,8 +406,8 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
             if starts.contains(&index) {
                 getters = BTreeSet::from(["getClass".to_string()]);
             }
-            let source_name = f.name.to_string();
-            let name = source_name.trim_start_matches("r#");
+            let source_name = f.property();
+            let name = source_name.as_str();
             validate_name(name).map_err(|e| format!("data class `{key}` field `{name}`: {e}"))?;
             let getter = if name.starts_with("is")
                 && name.len() > 2
@@ -684,7 +679,7 @@ pub(crate) fn render_record<I: KotlinInputConversion, O: KotlinOutputConversion>
     let record = flat.record(ty)?;
     render_record_fields(
         class,
-        record.fields.iter().map(|f| (field_name(f), &f.metadata)),
+        record.fields.iter().map(|f| (f.property(), &f.metadata)),
         body,
     )
 }
@@ -803,9 +798,6 @@ pub(crate) fn render_record_fields<'a>(
     }
     out.push('\n');
     Ok(out)
-}
-fn field_name(field: &prebindgen_flat::Field<JniField>) -> String {
-    field.name.to_string().trim_start_matches("r#").into()
 }
 
 pub(super) fn mark<
@@ -929,7 +921,7 @@ pub(crate) fn record_fields<
         return Err("record occurrence differs from its source fields".into());
     }
     Ok(source.fields.iter().zip(nodes).map(|(source, node)| {
-        if field(node)? != &source.name {
+        if field(node)? != &prebindgen_flat::member_ident(&source.member) {
             return Err("record occurrence differs from its source fields".into());
         }
         Ok((source, node))
@@ -961,7 +953,7 @@ pub(crate) fn input_kotlin(
         // must not let a nullable property feed a required conversion.
         let child = kotlin::input_kotlin(node, context)?;
         check_property_input(&field.metadata.kotlin_type, &child.parameters)
-            .map_err(|error| format!("{class_name}.{}: {error}", field.name))?;
+            .map_err(|error| format!("{class_name}.{}: {error}", field.property()))?;
         let child = if active == "true" {
             child
         } else {
@@ -994,7 +986,7 @@ pub(crate) fn input_kotlin(
     };
     for (index, (p, field)) in c.parameters.iter().zip(&record.fields).enumerate() {
         let name = p.split_once(": ").unwrap().0;
-        let property = kotlin_identifier(field.name.to_string().trim_start_matches("r#"));
+        let property = kotlin_identifier(&field.property());
         // Retain each field of a handle-bearing record once. Controls and
         // handle values then describe the same input, even for handwritten
         // property getters. Primitive locals stay unboxed in inactive arms.
@@ -1098,7 +1090,7 @@ pub(crate) fn output_kotlin(
     let mut c = kotlin::output_components_checked(nodes, context, owners, |child| {
         let (field, _) = fields.next().ok_or("missing record field")??;
         check_property_output(&field.metadata.kotlin_type, &child.result_types)
-            .map_err(|error| format!("{class_name}.{}: {error}", field.name))
+            .map_err(|error| format!("{class_name}.{}: {error}", field.property()))
     })?;
     if c.delivered.len() != record.fields.len() {
         return Err("incomplete data-class output occurrence".into());

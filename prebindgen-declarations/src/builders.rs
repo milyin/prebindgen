@@ -118,7 +118,7 @@ impl<In, F, E> DeclExpandParam<In, F, E> {
         self.input.push(input.into());
         self
     }
-    /// Construct a record from named field conversions. Unspecified fields use their defaults.
+    /// Construct a record from field conversions. Unspecified fields use their defaults.
     pub fn variant_fields(self, fields: DeclFields<In>) -> Self {
         self.variant_with(fields.into_recipe())
     }
@@ -209,7 +209,7 @@ impl<Out, F, E> DeclExpandReturn<Out, F, E> {
         self.views.push((self.getter)(function.into()));
         self
     }
-    /// Append named fields of the source record or an accessor result as separate outputs.
+    /// Append fields of the source record or an accessor result as separate outputs.
     pub fn fields<FE>(self, fields: DeclFields<Out, FE>) -> Self {
         self.view(fields.into_output())
     }
@@ -291,7 +291,8 @@ impl<Out, E> DeclFields<Out, E> {
         self.extension = Some(extension);
         self
     }
-    /// Replace a field conversion; the adapter recognizes empty-expansion omission.
+    /// Replace a field conversion by source name or decimal tuple index (e.g. `"0"`).
+    /// The adapter recognizes empty-expansion omission.
     pub fn field(self, name: impl AsRef<str>, output: impl Into<Out>) -> Self {
         self.field_override(name.as_ref().to_owned(), output)
     }

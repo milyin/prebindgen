@@ -69,6 +69,22 @@ fn main() {
         .function(fun!(wire_result_callback).result_as_value())
         .panic()
         .convert(
+            convert!(Millis)
+                .input(fun!(millis_from_long))
+                .output(fun!(millis_value)),
+        )
+        .function(fun!(millis_add))
+        .panic()
+        .function(
+            fun!(millis_accumulate)
+                .expand_param(
+                    "pair",
+                    expand_param!(MillisPair).variant_fields(prebindgen_c::param_fields!()),
+                )
+                .expand_return(expand_return!(MillisPair).fields(fields!())),
+        )
+        .panic()
+        .convert(
             convert!(CanonMillis)
                 .input(fun!(canonical_millis_new))
                 .output(fun!(canonical_millis_value)),

@@ -13,7 +13,7 @@ pub use map::MapAttachments;
 mod type_ref;
 pub use type_ref::TypeRef;
 mod payload;
-pub use payload::{PayloadEnum, PayloadField, PayloadVariant, VariantStyle};
+pub use payload::{PayloadEnum, PayloadVariant, VariantStyle};
 
 mod primitive;
 pub use primitive::Primitive;
@@ -142,7 +142,7 @@ pub struct Constant {
     /// Captured source location.
     pub location: SourceLocation,
 }
-/// A named-field record available for field construction and projection.
+/// A named or tuple struct available for field construction and projection.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record<F = (), M = ()> {
     /// Consumer data specific to this record definition.
@@ -152,15 +152,41 @@ pub struct Record<F = (), M = ()> {
     /// Public fields in declaration order.
     pub fields: Vec<Field<F>>,
 }
-/// A named record field, independent of function input and output data.
+/// A named or positional member of a record or enum payload.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field<M = ()> {
     /// Generator-owned declaration information for this field.
     pub metadata: M,
-    /// Source field name.
-    pub name: syn::Ident,
+    /// Rust field name or zero-based tuple index.
+    pub member: syn::Member,
     /// Qualified source type.
     pub ty: Type,
+}
+/// Enum payloads and records share the same source member representation.
+pub use Field as PayloadField;
+
+impl<M> Field<M> {
+    /// Source key for field overrides, such as `"type"` for `r#type` or `"0"` for `.0`.
+    pub fn key(&self) -> String {
+        match &self.member {
+            syn::Member::Named(name) => name.unraw().to_string(),
+            syn::Member::Unnamed(index) => index.index.to_string(),
+        }
+    }
+
+    /// Public default property name, using `v0`, `v1`, ... for tuple fields.
+    pub fn property(&self) -> String {
+        member_ident(&self.member).unraw().to_string()
+    }
+}
+
+/// Identifier for a field annotation. Keep raw Rust names and give positional
+/// members the same identifiers as tuple enum properties.
+pub fn member_ident(member: &syn::Member) -> syn::Ident {
+    match member {
+        syn::Member::Named(name) => name.clone(),
+        syn::Member::Unnamed(index) => quote::format_ident!("v{}", index.index),
+    }
 }
 /// A fieldless Rust enum, retaining source discriminant expressions.
 #[derive(Clone, Debug, PartialEq)]
@@ -406,7 +432,7 @@ impl<M: Schema> Flat<M> {
         }))
     }
 
-    /// Read captured free functions, named constants, named records, exhaustive enums and opaque aliases.
+    /// Read captured free functions, named constants, records, exhaustive enums and opaque aliases.
     /// Payload enums preserve source variant/field structure independently of ABI tags.
     /// Rejects duplicate names, non-public declarations, unsupported
     /// signatures and types, and inaccessible record fields.
@@ -540,22 +566,33 @@ impl<M: Schema> Flat<M> {
                     if !s.generics.params.is_empty() || s.generics.where_clause.is_some() {
                         return Err("generic records are unsupported".into());
                     }
-                    let syn::Fields::Named(fields) = s.fields else {
+                    if matches!(s.fields, syn::Fields::Unit) {
                         return Err(
-                            "only named records are supported; use an alias for an opaque type"
-                                .into(),
+                            "unit structs are unsupported; use an alias for an opaque type".into(),
                         );
-                    };
+                    }
                     let ty = flat.types[&source_key(&s.ident)].ty.clone();
                     let mut out = Vec::new();
-                    for field in fields.named {
+                    for (index, field) in s.fields.into_iter().enumerate() {
+                        // A conditional tuple field could renumber every following member.
+                        if field.ident.is_none()
+                            && field
+                                .attrs
+                                .iter()
+                                .any(|a| a.path().is_ident("cfg") || a.path().is_ident("cfg_attr"))
+                        {
+                            return Err("conditional tuple fields are unsupported".into());
+                        }
                         if !matches!(field.vis, syn::Visibility::Public(_)) {
                             return Err("record fields must be public".into());
                         }
                         validate_input_lifetimes(&field.ty)?;
                         out.push(Field {
                             metadata: Default::default(),
-                            name: field.ident.unwrap(),
+                            member: field
+                                .ident
+                                .map(syn::Member::Named)
+                                .unwrap_or_else(|| index.into()),
                             ty: flat.resolve_type(&field.ty)?,
                         });
                     }
@@ -834,7 +871,7 @@ impl<M: Schema> Flat<M> {
             .get_mut(name.trim_start_matches("r#"))
             .ok_or_else(|| format!("unknown function `{name}`"))
     }
-    /// Look up a named record by its qualified type syntax, `ty`.
+    /// Look up a record by its qualified type syntax, `ty`.
     ///
     /// Use [`Self::resolve_type`] first for an unqualified declaration name. Opaque
     /// aliases have no record entry and return an error.

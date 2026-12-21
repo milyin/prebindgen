@@ -13135,6 +13135,97 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1millis_1accumulate_1deb92bc2a8e7fdcd<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_f0: i64,
+    p0_w1_f1: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0_f0_repr_decoded: i64 = ::core::convert::Into::into(p0_w1_f0);
+            let p0_w0_f0_repr = p0_w0_f0_repr_decoded;
+            let p0_w0_f0: perftest_flat::Millis = cov_helpers::millis_from_long(
+                p0_w0_f0_repr,
+            );
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w0_f1_repr_decoded: i64 = ::core::convert::Into::into(p0_w1_f1);
+            let p0_w0_f1_repr = p0_w0_f1_repr_decoded;
+            let p0_w0_f1: perftest_flat::Millis = cov_helpers::millis_from_long(
+                p0_w0_f1_repr,
+            );
+            let p0_w0_field_1 = p0_w0_f1;
+            let p0_w0: perftest_flat::MillisPair = perftest_flat::MillisPair(
+                p0_w0_field_0,
+                p0_w0_field_1,
+            );
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::millis_accumulate(__prebindgen_argument_0);
+            let ret_w0_record = source_value;
+            let ret_w1 = ret_w0_record.0;
+            let ret_w2 = cov_helpers::millis_value(&ret_w1);
+            let ret_w3 = ret_w2;
+            let ret_w4 = ret_w0_record.1;
+            let ret_w5 = cov_helpers::millis_value(&ret_w4);
+            let ret_w6 = ret_w5;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "(JJ)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w3,
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                j: ret_w6,
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canonical_1millis_1borrow_1785f06d63a7833ec<
     'local,
 >(
@@ -116862,6 +116953,78 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1stora
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1millis_1add_16588fd30d26e701e<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w3: i64,
+    p1_w3: i64,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> i64 {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: i64 = Default::default();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w2: i64 = ::core::convert::Into::into(p0_w3);
+            let p0_w1_repr = p0_w2;
+            let p0_w1: perftest_flat::Millis = cov_helpers::millis_from_long(p0_w1_repr);
+            let __prebindgen_argument_0 = p0_w1;
+            let p1_w2: i64 = ::core::convert::Into::into(p1_w3);
+            let p1_w1_repr = p1_w2;
+            let p1_w1: perftest_flat::Millis = cov_helpers::millis_from_long(p1_w1_repr);
+            let __prebindgen_argument_1 = p1_w1;
+            let source_value = perftest_flat::millis_add(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = source_value;
+            let ret_w1 = cov_helpers::millis_value(&ret_w0);
+            let ret_w2 = ret_w1;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    j: ret_w2,
+                })
+                    .j
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1string_1new_1e13dcae0deb5ba72<
     'local,
 >(
@@ -133094,6 +133257,14 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::Marker > () != 0,
     "flat object `Marker` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Millis > () != 0,
+    "flat object `Millis` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::MillisPair > () != 0,
+    "flat object `MillisPair` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::NativeBulkNested > () != 0,

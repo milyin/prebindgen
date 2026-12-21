@@ -541,7 +541,7 @@ fn binding_keeps_helpers_records_locations_and_guards() {
     let record = before.records().next().unwrap();
     let retained = flat.record(&record.ty).unwrap();
     assert_eq!(retained.ty, record.ty);
-    assert_eq!(retained.fields[0].name, record.fields[0].name);
+    assert_eq!(retained.fields[0].member, record.fields[0].member);
     assert_eq!(retained.fields[0].ty, record.fields[0].ty);
     assert_eq!(flat.guards, before.guards);
     assert_eq!(flat.types, before.types);

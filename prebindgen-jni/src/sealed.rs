@@ -685,10 +685,7 @@ fn close_member<S: prebindgen_flat::Schema<Field = data::JniField, Type = JniTyp
                 close_member(
                     flat,
                     &f.ty,
-                    &format!(
-                        "{value}.{}",
-                        kotlin_identifier(f.name.to_string().trim_start_matches("r#"))
-                    ),
+                    &format!("{value}.{}", kotlin_identifier(&f.property())),
                     depth + 1,
                 )
             })
