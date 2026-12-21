@@ -393,3 +393,85 @@ fn policies_cannot_overwrite_tag_files_shadow_close_or_duplicate_facades() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn callback_only_keeps_independent_ordinary_exports() {
+    fn generate(member: bool, reverse: bool, hook: bool) -> JniGen {
+        let mut declarations = [fun!(rows).name("read"), fun!(rows).callback_return_only()];
+        if reverse {
+            declarations.reverse();
+        }
+        let [first, second] = declarations;
+        let mut binding = if member {
+            builder("pub type Key = String; pub fn rows(k: &Key) -> Vec<i64> {}")
+                .package(package!().class(ptr_class!(Key).method(first).method(second)))
+        } else {
+            builder("pub fn rows() -> Vec<i64> {}").package(package!().fun(first).fun(second))
+        };
+        if hook {
+            binding = binding
+                .set_fun_name_mangle(|_, _| "read".into())
+                .set_method_name_mangle(|_, _, _| "read".into());
+        }
+        binding.build().unwrap()
+    }
+
+    for member in [false, true] {
+        let baseline = generate(member, false, false);
+        let file = if member {
+            "sdk/Key.kt"
+        } else {
+            "sdk/Functions.kt"
+        };
+        let expected = exports(&baseline);
+        assert_eq!(expected.len(), if member { 5 } else { 4 });
+        for hook in [false, true] {
+            let forward = generate(member, false, hook);
+            let reverse = generate(member, true, hook);
+            let wrappers = &forward.kotlin[file];
+            assert!(wrappers.contains("fun read("));
+            assert!(wrappers.contains(if hook { "readFold(" } else { "rowsFold(" }));
+            assert_eq!(wrappers, &reverse.kotlin[file]);
+            for actual in [&forward, &reverse] {
+                assert_eq!(
+                    actual.kotlin["sdk/JNINative.kt"],
+                    baseline.kotlin["sdk/JNINative.kt"]
+                );
+                assert_eq!(exports(actual), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn callback_only_does_not_inherit_a_prepared_literal_alias() {
+    let flat = builder("pub fn rows() -> Vec<i64> {}")
+        .package(package!().fun(fun!(rows).name("read")))
+        .prepare()
+        .unwrap();
+    let binding = JniGen::builder()
+        .flat(flat)
+        .set_package_prefix("sdk")
+        .set_fun_name_mangle(|_, _| "read".into())
+        .package(package!().fun(fun!(rows).callback_return_only()))
+        .build()
+        .unwrap();
+    let wrappers = &binding.kotlin["sdk/Functions.kt"];
+    assert!(wrappers.contains("fun read("));
+    assert!(wrappers.contains("readFold("));
+}
+
+#[test]
+fn callback_only_and_ordinary_declarations_can_share_the_same_base() {
+    let binding = builder("pub fn rows() -> Vec<i64> {}")
+        .package(
+            package!()
+                .fun(fun!(rows))
+                .fun(fun!(rows).callback_return_only()),
+        )
+        .build()
+        .unwrap();
+    let wrappers = &binding.kotlin["sdk/Functions.kt"];
+    assert!(wrappers.contains("fun rows("));
+    assert!(wrappers.contains("rowsFold("));
+}
