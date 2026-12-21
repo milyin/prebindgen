@@ -218,7 +218,10 @@ pub(crate) fn input(
         let scoped = ownership == prebindgen_declarations::CallbackArgumentOwnership::Scoped;
         let output = prebindgen_declarations::compile_callback_argument(
             flat,
-            &JniCodec::declared(),
+            &JniCodec {
+                callback_argument: true,
+                ..JniCodec::declared()
+            },
             &ty,
             recipe,
             i,
@@ -364,17 +367,22 @@ impl JniCallback {
         let mut params = vec![];
         let mut slots = 0;
         let mut needs_frame = false;
+        let mut has_text = false;
         for (index, argument) in self.arguments.iter().enumerate() {
             // An external converter can create temporary locals even when
             // every argument passed to the actual JNI method is primitive.
             needs_frame |= argument.custom_converter;
+            // Nested strings also use the encoder, inside the container's frame.
+            let node = &argument.output.output_outcomes().success;
+            has_text |= prebindgen_conversions::wire_definitions([node])
+                .any(|w| matches!(w.kind, JniWire::KString { .. }));
             let source = format_ident!("callback_value_{index}");
             let param = format_ident!("callback_source_{index}");
             let ty = &argument.source_type;
             params.push(quote!(#param: #ty));
             let value = &argument.value;
             source_bindings.extend(quote!(let #source = #value;));
-            let fields = group::callback_parameters(&argument.output.output_outcomes().success);
+            let fields = group::callback_parameters(node);
             let bindings = argument.output.callback_arguments(&context, &source)?;
             let assignments = prebindgen_conversions::match_output_fields(fields, &bindings)?;
             for (position, (field, value)) in assignments.into_iter().enumerate() {
@@ -382,7 +390,8 @@ impl JniCallback {
                 slots += field.kind.parameter_slots();
                 // Use the actual JNI encoding. A borrowed record can be all
                 // primitive while a single i128 needs a local byte array.
-                needs_frame |= field.kind.is_reference();
+                needs_frame |=
+                    field.kind.is_reference() && !matches!(field.kind, JniWire::KString { .. });
                 let local = format_ident!("callback_java_{index}_{position}");
                 let code = field.kind.output_argument(value, &local);
                 encode.extend(render(&context, &code.statements, &source)?);
@@ -453,11 +462,19 @@ impl JniCallback {
                 quote!(let #retained = #retained.expect("validated active callback");),
             )
         };
-        let upcall = quote!(|#environment| { let mut #environment = #environment; #source_bindings #invoke });
+        let locals = has_text.then(|| {
+            quote!(let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();)
+        });
+        let upcall = quote!(|#environment| { let mut #environment = #environment; #locals #source_bindings #invoke });
         let invocation = if self.return_value.is_some() {
             quote!(#retained.with_env_result(#capacity, #upcall).unwrap_or_else(|error| panic!("callback failed: {}", error)))
         } else if needs_frame {
             quote!(#retained.with_env(#capacity, #upcall);)
+        } else if has_text {
+            quote!(#retained.with_text_args(#capacity, |#environment, callback_locals| {
+                let mut #environment = #environment;
+                #source_bindings #invoke
+            });)
         } else {
             quote!(#retained.with_primitive_args(#upcall);)
         };

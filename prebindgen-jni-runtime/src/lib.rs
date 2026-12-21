@@ -20,7 +20,7 @@ pub use output_row::{OutputRowConstructor, OutputRowType};
 mod sequence;
 pub use sequence::*;
 mod callback;
-pub use callback::Callback;
+pub use callback::{Callback, CallbackLocals};
 
 /// Copy the Java string `value` into an owned Rust string. JNI failures become messages.
 pub fn text(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String> {

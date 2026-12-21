@@ -6756,6 +6756,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         20i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 #[allow(non_camel_case_types)]
@@ -6824,12 +6825,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                                             '_,
                                         > = {
                                             let callback_arg_0_w1_a2_f0 = __callback_arg_0_w1_a2_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w1_a2_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w1_a2_f0),
+                                                    )
+                                            }?
                                         };
                                         let values = (
                                             std::ptr::null_mut(),
@@ -9582,6 +9586,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         25i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 #[allow(non_camel_case_types)]
@@ -9650,12 +9655,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                                             '_,
                                         > = {
                                             let callback_arg_0_w1_a2_f0 = __callback_arg_0_w1_a2_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w1_a2_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w1_a2_f0),
+                                                    )
+                                            }?
                                         };
                                         let values = (
                                             std::ptr::null_mut(),
@@ -13030,6 +13038,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                         22i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 #[allow(non_camel_case_types)]
@@ -13057,12 +13066,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1wire_
                                             '_,
                                         > = {
                                             let callback_arg_0_w1_a1_f0 = __callback_arg_0_w1_a1_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w1_a1_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w1_a1_f0),
+                                                    )
+                                            }?
                                         };
                                         let values = (callback_arg_0_w1_a1_f0,);
                                         (
@@ -15718,6 +15730,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                         27i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_record = callback_value_0;
@@ -15807,10 +15820,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1canon
                                     '_,
                                 > = {
                                     let callback_arg_0_w16 = callback_arg_0_w15;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w16),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w16),
+                                            )
+                                    }?
                                 };
                                 let callback_java_0_3 = match (callback_arg_0_w7).as_ref() {
                                     Some(value) => {
@@ -51073,6 +51089,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                         20i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             let callback_value_2 = callback_source_2;
@@ -51082,10 +51099,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                                     '_,
                                 > = {
                                     let callback_arg_0_w0 = callback_value_0;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
+                                            )
+                                    }?
                                 };
                                 let callback_arg_1_w0: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
@@ -51105,10 +51125,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                                         '_,
                                     > = {
                                         let callback_arg_2_w2 = callback_arg_2_w1;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_2_w2),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_2_w2),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_2_w0_values = (callback_arg_2_w2,);
                                     (1i32, callback_arg_2_w0_values, Some(move || {}))
@@ -51248,6 +51271,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                         19i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             let callback_value_2 = callback_source_2;
@@ -51259,10 +51283,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                                     '_,
                                 > = {
                                     let callback_arg_1_w0 = callback_value_1;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0),
+                                            )
+                                    }?
                                 };
                                 let callback_arg_2_w0: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
@@ -51370,6 +51397,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             {
@@ -51377,10 +51405,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                                     '_,
                                 > = {
                                     let callback_arg_0_w0 = callback_value_0;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
+                                            )
+                                    }?
                                 };
                                 let callback_arg_1_w0: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
@@ -51475,6 +51506,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let (
@@ -51489,10 +51521,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1jni_1
                                         '_,
                                     > = {
                                         let callback_arg_0_w3 = callback_arg_0_w2;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w3),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w3),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w4 = perftest_flat::jni_buffer_row_bytes(
                                         &callback_arg_0_w1,
@@ -52563,6 +52598,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gette
                         25i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0 = perftest_flat::getter_owner_child(
@@ -52580,10 +52616,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gette
                                     '_,
                                 > = {
                                     let callback_arg_0_w4 = callback_arg_0_w3;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4),
+                                            )
+                                    }?
                                 };
                                 let callback_arg_0_w5 = perftest_flat::getter_owner_optional(
                                     callback_value_0,
@@ -52605,10 +52644,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gette
                                         '_,
                                     > = {
                                         let callback_arg_0_w11 = callback_arg_0_w10;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w11),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w11),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w6_values = (
                                         callback_arg_0_w9,
@@ -52643,12 +52685,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1gette
                                         '_,
                                     > = {
                                         let callback_arg_0_w15_f1 = &callback_arg_0_w15_record.text;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<
-                                                str,
-                                            >::as_ref(&callback_arg_0_w15_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<
+                                                        str,
+                                                    >::as_ref(&callback_arg_0_w15_f1),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w13_values = (
                                         callback_arg_0_w15_f0,
@@ -67481,16 +67526,20 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
                                 > = {
                                     let callback_arg_0_w0 = callback_value_0;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
+                                            )
+                                    }?
                                 };
                                 let callback_java_0_0 = callback_arg_0_w0;
                                 let arguments = [
@@ -68156,6 +68205,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         21i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_record = callback_value_0;
@@ -68164,10 +68214,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     '_,
                                 > = {
                                     let callback_arg_0_w0_f1 = callback_arg_0_w0_record.label;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0_f1),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0_f1),
+                                            )
+                                    }?
                                 };
                                 let callback_java_0_1 = callback_arg_0_w0_f1;
                                 let arguments = [
@@ -73311,6 +73364,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1typed
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: ::std::vec::Vec<
@@ -73353,10 +73407,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1typed
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = &callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: ::core::clone::Clone::clone(
@@ -80493,6 +80550,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: &::std::vec::Vec<
@@ -80539,10 +80597,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = &callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w0_row_argument_1 = callback_arg_0_w4_f1;
                                     let callback_arg_0_w0_row = unsafe {
@@ -81606,6 +81667,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: ::std::vec::Vec<
@@ -81648,10 +81710,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = &callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: ::core::clone::Clone::clone(
@@ -81799,6 +81864,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let (
@@ -81855,10 +81921,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                 '_,
                                             > = {
                                                 let callback_arg_0_w8_f1 = &callback_arg_0_w8_record.label;
-                                                ::prebindgen_jni_runtime::text_object(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w8_f1),
-                                                )?
+                                                unsafe {
+                                                    callback_locals
+                                                        .text(
+                                                            &mut callback_environment,
+                                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w8_f1),
+                                                        )
+                                                }?
                                             };
                                             let mut callback_arg_0_w8_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                                 value: ::core::clone::Clone::clone(
@@ -82051,6 +82120,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: ::std::vec::Vec<
@@ -82136,12 +82206,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                             > = {
                                                 let callback_arg_0_w10_f0_f1 = callback_arg_0_w10_f0_record
                                                     .label;
-                                                ::prebindgen_jni_runtime::text_object(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<
-                                                        str,
-                                                    >::as_ref(&callback_arg_0_w10_f0_f1),
-                                                )?
+                                                unsafe {
+                                                    callback_locals
+                                                        .text(
+                                                            &mut callback_environment,
+                                                            ::core::convert::AsRef::<
+                                                                str,
+                                                            >::as_ref(&callback_arg_0_w10_f0_f1),
+                                                        )
+                                                }?
                                             };
                                             let mut callback_arg_0_w10_f0_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                                 value: callback_arg_0_w10_f0_record.second,
@@ -82189,12 +82262,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                                 > = {
                                                     let callback_arg_0_w10_f1_some_f1 = callback_arg_0_w10_f1_some_record
                                                         .note;
-                                                    ::prebindgen_jni_runtime::text_object(
-                                                        &mut callback_environment,
-                                                        ::core::convert::AsRef::<
-                                                            str,
-                                                        >::as_ref(&callback_arg_0_w10_f1_some_f1),
-                                                    )?
+                                                    unsafe {
+                                                        callback_locals
+                                                            .text(
+                                                                &mut callback_environment,
+                                                                ::core::convert::AsRef::<
+                                                                    str,
+                                                                >::as_ref(&callback_arg_0_w10_f1_some_f1),
+                                                            )
+                                                    }?
                                                 };
                                                 let callback_arg_0_w10_f1_present_values = (
                                                     callback_arg_0_w10_f1_some_f0_present_value0,
@@ -82451,6 +82527,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             {
@@ -82494,10 +82571,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = &callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: ::core::clone::Clone::clone(
@@ -82592,10 +82672,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_1_w4_f1 = &callback_arg_1_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_1_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: ::core::clone::Clone::clone(
@@ -82758,6 +82841,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: ::std::vec::Vec<
@@ -82798,10 +82882,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: callback_arg_0_w4_record.second,
@@ -82947,6 +83034,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             {
@@ -82988,10 +83076,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: callback_arg_0_w4_record.second,
@@ -83084,10 +83175,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_1_w4_f1 = &callback_arg_1_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_1_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: ::core::clone::Clone::clone(
@@ -84877,6 +84971,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         17i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             {
                                 let callback_arg_0_w0_source: ::std::vec::Vec<
@@ -84917,10 +85012,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: callback_arg_0_w4_record.second,
@@ -85066,6 +85164,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         18i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             {
@@ -85107,10 +85206,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                         '_,
                                     > = {
                                         let callback_arg_0_w4_f1 = callback_arg_0_w4_record.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w4_f1),
+                                                )
+                                        }?
                                     };
                                     let mut callback_arg_0_w4_f2 = Box::new(::prebindgen_jni_runtime::Allocation {
                                         value: callback_arg_0_w4_record.second,
@@ -87542,9 +87644,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: &perftest_flat::CallbackRecord|
             {
                 p0_w2_retained
-                    .with_env(
+                    .with_text_args(
                         19i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
@@ -87558,10 +87660,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     '_,
                                 > = {
                                     let callback_arg_1_w0_f1 = &callback_arg_1_w0_record.text;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0_f1),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0_f1),
+                                            )
+                                    }?
                                 };
                                 let callback_java_1_1 = callback_arg_1_w0_f1;
                                 let arguments = [
@@ -88412,9 +88517,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_1: &perftest_flat::CallbackRecord|
             {
                 p0_callback_retained
-                    .with_env(
+                    .with_text_args(
                         19i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
@@ -88428,10 +88533,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     '_,
                                 > = {
                                     let callback_arg_1_w0_f1 = &callback_arg_1_w0_record.text;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0_f1),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_1_w0_f1),
+                                            )
+                                    }?
                                 };
                                 let callback_java_1_1 = callback_arg_1_w0_f1;
                                 let arguments = [
@@ -89758,6 +89866,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                         19i32,
                         |callback_environment| {
                             let mut callback_environment = callback_environment;
+                            let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();
                             let callback_value_0 = callback_source_0;
                             let callback_value_1 = callback_source_1;
                             let callback_value_2 = callback_source_2;
@@ -89766,10 +89875,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     '_,
                                 > = {
                                     let callback_arg_0_w0 = callback_value_0;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0),
+                                            )
+                                    }?
                                 };
                                 let callback_arg_1_w0: ::prebindgen_jni_runtime::jni::objects::JObject<
                                     '_,
@@ -90028,9 +90140,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                 callback_source_0: perftest_flat::CallbackEnvelope|
             {
                 p0_callback_retained
-                    .with_env(
+                    .with_text_args(
                         18i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -90042,10 +90154,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1callb
                                     '_,
                                 > = {
                                     let callback_arg_0_w0_f1 = callback_arg_0_w0_record.label;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0_f1),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w0_f1),
+                                            )
+                                    }?
                                 };
                                 let callback_java_0_1 = callback_arg_0_w0_f1;
                                 let arguments = [
@@ -111293,9 +111408,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1readi
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move |callback_source_0: perftest_flat::Reading| {
                 p1_callback_retained
-                    .with_env(
+                    .with_text_args(
                         23i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -111380,12 +111495,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1readi
                                             '_,
                                         > = {
                                             let callback_arg_0_w1_a3_f0 = __callback_arg_0_w1_a3_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w1_a3_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w1_a3_f0),
+                                                    )
+                                            }?
                                         };
                                         let callback_arg_0_w1_a3_f1: i32 = match &(__callback_arg_0_w1_a3_b1) {
                                             perftest_flat::Priority::Low => 0i32,
@@ -111667,9 +111785,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1looku
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move |callback_source_0: perftest_flat::Lookup| {
                 p2_callback_retained
-                    .with_env(
+                    .with_text_args(
                         19i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -111725,12 +111843,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1looku
                                             '_,
                                         > = {
                                             let callback_arg_0_w1_a2_f0 = __callback_arg_0_w1_a2_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w1_a2_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w1_a2_f0),
+                                                    )
+                                            }?
                                         };
                                         let values = (
                                             std::ptr::null_mut(),
@@ -112074,9 +112195,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1repor
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move |callback_source_0: perftest_flat::Report| {
                 p1_callback_retained
-                    .with_env(
+                    .with_text_args(
                         27i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -112176,12 +112297,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1repor
                                             '_,
                                         > = {
                                             let callback_arg_0_w17_a2_f0 = __callback_arg_0_w17_a2_b0;
-                                            ::prebindgen_jni_runtime::text_object(
-                                                &mut callback_environment,
-                                                ::core::convert::AsRef::<
-                                                    str,
-                                                >::as_ref(&callback_arg_0_w17_a2_f0),
-                                            )?
+                                            unsafe {
+                                                callback_locals
+                                                    .text(
+                                                        &mut callback_environment,
+                                                        ::core::convert::AsRef::<
+                                                            str,
+                                                        >::as_ref(&callback_arg_0_w17_a2_f0),
+                                                    )
+                                            }?
                                         };
                                         let values = (
                                             std::ptr::null_mut(),
@@ -112198,10 +112322,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1repor
                                     '_,
                                 > = {
                                     let callback_arg_0_w18 = callback_arg_0_w1.label;
-                                    ::prebindgen_jni_runtime::text_object(
-                                        &mut callback_environment,
-                                        ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w18),
-                                    )?
+                                    unsafe {
+                                        callback_locals
+                                            .text(
+                                                &mut callback_environment,
+                                                ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w18),
+                                            )
+                                    }?
                                 };
                                 let callback_java_0_9 = __callback_arg_0_w17_a2_value0;
                                 let callback_java_0_10 = callback_arg_0_w18;
@@ -112494,9 +112621,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1probe
             #[allow(unused_mut, clippy::collapsible_if)]
             let p2_callback_value = move |callback_source_0: perftest_flat::Probe| {
                 p2_callback_retained
-                    .with_env(
+                    .with_text_args(
                         20i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -112568,12 +112695,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1probe
                                                 '_,
                                             > = {
                                                 let callback_arg_0_w6_a2_f0 = __callback_arg_0_w6_a2_b0;
-                                                ::prebindgen_jni_runtime::text_object(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<
-                                                        str,
-                                                    >::as_ref(&callback_arg_0_w6_a2_f0),
-                                                )?
+                                                unsafe {
+                                                    callback_locals
+                                                        .text(
+                                                            &mut callback_environment,
+                                                            ::core::convert::AsRef::<
+                                                                str,
+                                                            >::as_ref(&callback_arg_0_w6_a2_f0),
+                                                        )
+                                                }?
                                             };
                                             let values = (
                                                 std::ptr::null_mut(),
@@ -113134,9 +113264,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledge
             #[allow(unused_mut, clippy::collapsible_if)]
             let p1_callback_value = move |callback_source_0: perftest_flat::Ledger| {
                 p1_callback_retained
-                    .with_env(
+                    .with_text_args(
                         38i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -113260,12 +113390,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledge
                                                 '_,
                                             > = {
                                                 let callback_arg_0_w20_a2_f0 = __callback_arg_0_w20_a2_b0;
-                                                ::prebindgen_jni_runtime::text_object(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<
-                                                        str,
-                                                    >::as_ref(&callback_arg_0_w20_a2_f0),
-                                                )?
+                                                unsafe {
+                                                    callback_locals
+                                                        .text(
+                                                            &mut callback_environment,
+                                                            ::core::convert::AsRef::<
+                                                                str,
+                                                            >::as_ref(&callback_arg_0_w20_a2_f0),
+                                                        )
+                                                }?
                                             };
                                             let values = (
                                                 std::ptr::null_mut(),
@@ -113282,10 +113415,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledge
                                         '_,
                                     > = {
                                         let callback_arg_0_w21 = &callback_arg_0_w4.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w21),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w21),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w1_values = (
                                         callback_arg_0_w6,
@@ -113450,12 +113586,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledge
                                                 '_,
                                             > = {
                                                 let callback_arg_0_w42_a2_f0 = __callback_arg_0_w42_a2_b0;
-                                                ::prebindgen_jni_runtime::text_object(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<
-                                                        str,
-                                                    >::as_ref(&callback_arg_0_w42_a2_f0),
-                                                )?
+                                                unsafe {
+                                                    callback_locals
+                                                        .text(
+                                                            &mut callback_environment,
+                                                            ::core::convert::AsRef::<
+                                                                str,
+                                                            >::as_ref(&callback_arg_0_w42_a2_f0),
+                                                        )
+                                                }?
                                             };
                                             let values = (
                                                 std::ptr::null_mut(),
@@ -113472,10 +113611,13 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1ledge
                                         '_,
                                     > = {
                                         let callback_arg_0_w43 = callback_arg_0_w26.label;
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w43),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<str>::as_ref(&callback_arg_0_w43),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w23_values = (
                                         callback_arg_0_w28,

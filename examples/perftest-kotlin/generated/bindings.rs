@@ -1426,9 +1426,9 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                 callback_source_0: &perftest_flat::LabelledPayload|
             {
                 p0_callback_retained
-                    .with_env(
+                    .with_text_args(
                         21i32,
-                        |callback_environment| {
+                        |callback_environment, callback_locals| {
                             let mut callback_environment = callback_environment;
                             let callback_value_0 = callback_source_0;
                             {
@@ -1459,12 +1459,15 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                                         let callback_arg_0_w0_f4_some = ::core::ops::Deref::deref(
                                             callback_arg_0_w0_f4_payload,
                                         );
-                                        ::prebindgen_jni_runtime::text_object(
-                                            &mut callback_environment,
-                                            ::core::convert::AsRef::<
-                                                str,
-                                            >::as_ref(&callback_arg_0_w0_f4_some),
-                                        )?
+                                        unsafe {
+                                            callback_locals
+                                                .text(
+                                                    &mut callback_environment,
+                                                    ::core::convert::AsRef::<
+                                                        str,
+                                                    >::as_ref(&callback_arg_0_w0_f4_some),
+                                                )
+                                        }?
                                     };
                                     let callback_arg_0_w0_f4_present_values = (
                                         callback_arg_0_w0_f4_some,

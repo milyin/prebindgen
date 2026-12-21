@@ -6,6 +6,40 @@ use jni::{
 };
 use prebindgen_runtime::{boundary, Result};
 
+/// Local frame for generated callback arguments. Only the text-only path
+/// defers pushing its frame until the first string is actually materialized.
+pub struct CallbackLocals<'local> {
+    capacity: Option<i32>,
+    frame: Option<LocalFrame<'local>>,
+}
+
+impl<'local> CallbackLocals<'local> {
+    /// Other conversions already require a frame around the whole call.
+    pub fn framed() -> Self {
+        Self {
+            capacity: None,
+            frame: None,
+        }
+    }
+
+    /// Encode a string, keeping the local reference until the upcall completes.
+    ///
+    /// # Safety
+    /// Use only the environment of this invocation. Neither this reference
+    /// nor any subsequently created local may outlive the invocation.
+    #[inline]
+    pub unsafe fn text(
+        &mut self,
+        env: &mut JNIEnv<'local>,
+        value: &str,
+    ) -> Result<JObject<'local>> {
+        if let Some(capacity) = self.capacity.take() {
+            self.frame = Some(LocalFrame::new(env, capacity)?);
+        }
+        crate::text_object(env, value)
+    }
+}
+
 /// A JVM callback retained until its owning Rust closure is dropped.
 ///
 /// The object pins its class, so the method resolved at registration remains valid
@@ -82,6 +116,23 @@ impl Callback {
     #[inline]
     pub fn with_primitive_args(&self, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
         let _ = self.run(None, call);
+    }
+
+    /// Run a void callback whose only local references are created by
+    /// [`CallbackLocals::text`]. Absent strings require no frame.
+    #[inline]
+    pub fn with_text_args(
+        &self,
+        capacity: i32,
+        call: impl for<'local> FnOnce(&mut JNIEnv<'local>, &mut CallbackLocals<'local>) -> Result<()>,
+    ) {
+        let _ = self.run(None, |env| {
+            let mut locals = CallbackLocals {
+                capacity: Some(capacity),
+                frame: None,
+            };
+            call(env, &mut locals)
+        });
     }
 
     /// Run a callback returning an owned Rust value inside its JNI local frame.

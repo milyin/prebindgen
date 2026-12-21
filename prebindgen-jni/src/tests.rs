@@ -2438,13 +2438,17 @@ fn callback_instance_signature_counts_receiver_slots() {
 }
 
 #[test]
-fn retained_void_callbacks_skip_frames_only_for_primitive_jni_arguments() {
+fn retained_callbacks_choose_frames_from_jni_arguments_and_return() {
     for (signature, method) in [
         ("()", "with_primitive_args"),
         ("(i64)", "with_primitive_args"),
         ("(&Record)", "with_primitive_args"),
         ("(Owner)", "with_primitive_args"),
-        ("(i64, String)", "with_env"),
+        ("(i64, String)", "with_text_args"),
+        ("(&Labelled)", "with_text_args"),
+        ("(Option<String>, Option<String>)", "with_text_args"),
+        ("(String, Vec<u8>)", "with_env"),
+        ("(String) -> i64", "with_env_result"),
         ("(Vec<u8>)", "with_env"),
         ("(i128)", "with_env"),
         ("(Vec<Record>)", "with_env"),
@@ -2454,6 +2458,7 @@ fn retained_void_callbacks_skip_frames_only_for_primitive_jni_arguments() {
         let generated = JniGen::builder()
             .flat(flat(&format!(
                 "pub type Owner=String; pub struct Record {{pub x:i64,pub y:i64}}
+                 pub struct Labelled {{pub id:i64,pub label:Option<Box<String>>}}
                  pub fn register(cb:impl Fn{signature}) {{}}"
             )))
             .set_package_prefix("test")
@@ -2461,12 +2466,16 @@ fn retained_void_callbacks_skip_frames_only_for_primitive_jni_arguments() {
                 package!()
                     .class(ptr_class!(Owner))
                     .class(data_class!(Record))
+                    .class(data_class!(Labelled))
                     .fun(fun!(register)),
             )
             .build()
             .unwrap();
         assert!(
-            generated.rust.contains(&format!(".{method}(")),
+            generated.rust.contains(&format!(".{method}("))
+                && (method != "with_text_args"
+                    || generated.rust.contains("callback_locals")
+                        && !generated.rust.contains("::text_object(")),
             "{signature}"
         );
     }

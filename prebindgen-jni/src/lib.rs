@@ -1002,15 +1002,30 @@ fn foreign_name_exists(flat: &JniBindings, name: &str) -> bool {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JniCodec {
     declared: bool,
+    callback_argument: bool,
 }
 impl JniCodec {
     /// Preserve manual low-level conversion, without declaration reinterpretation.
     pub const fn raw() -> Self {
-        Self { declared: false }
+        Self {
+            declared: false,
+            callback_argument: false,
+        }
     }
     /// Honor representation declarations stored in Flat.
     pub const fn declared() -> Self {
-        Self { declared: true }
+        Self {
+            declared: true,
+            callback_argument: false,
+        }
+    }
+    // A projection may switch to raw value conversion within an upcall.
+    // Keep using the enclosing callback's local-reference scope.
+    fn without_declarations(self) -> Self {
+        Self {
+            declared: false,
+            ..self
+        }
     }
     fn require_resolved_classes(&self, flat: &JniBindings) -> Result<()> {
         if self.declared {
@@ -1342,6 +1357,13 @@ impl Codec for JniCodec {
         if let Some(value_kind @ (Value::Text | Value::Bytes)) = output_value_kind(ty) {
             let env = prebindgen_conversions::template_parameter("environment");
             let (encode, kind) = match value_kind {
+                Value::Text if self.callback_argument => (
+                    // SAFETY: the upcall owns callback_locals until after invocation.
+                    // No prepared object escapes that closure.
+                    quote!(unsafe { callback_locals.text(
+                        &mut #env, ::core::convert::AsRef::<str>::as_ref(&#w)) }?),
+                    JniWire::text(),
+                ),
                 Value::Text => (
                     quote!(::prebindgen_jni_runtime::text_object(
                         &mut #env, ::core::convert::AsRef::<str>::as_ref(&#w))?),
@@ -1380,7 +1402,7 @@ impl Codec for JniCodec {
                 return Err("mutable-reference outputs are unsupported".into());
             }
             let value = if borrowed { quote!(*#v) } else { v };
-            return JniCodec::raw().output_leaf(OutputLeaf::new(
+            return self.without_declarations().output_leaf(OutputLeaf::new(
                 _flat,
                 &reference.elem,
                 &(),
@@ -1446,7 +1468,7 @@ impl Codec for JniCodec {
                 return Err("bulk leaf projection has field overrides".into());
             }
             if output_value_kind(ty).is_none() && primitive_array::fixed(ty).is_none() {
-                JniCodec::raw().output_projected(
+                self.without_declarations().output_projected(
                     OutputLeaf::new(
                         flat,
                         ty,
@@ -1462,7 +1484,7 @@ impl Codec for JniCodec {
                     projection,
                 )
             } else {
-                JniCodec::raw().output_leaf(OutputLeaf {
+                self.without_declarations().output_leaf(OutputLeaf {
                     representation: Representation::Bulk,
                     ..OutputLeaf::new(
                         flat,
@@ -1508,7 +1530,7 @@ impl Codec for JniCodec {
             {
                 // The explicit projection, rather than the existence of a borrow,
                 // authorizes cloning into the Kotlin handle's owned allocation.
-                return JniCodec::raw().output_leaf(OutputLeaf::new(
+                return self.without_declarations().output_leaf(OutputLeaf::new(
                     flat,
                     payload,
                     &(),
@@ -1517,7 +1539,7 @@ impl Codec for JniCodec {
                     ValueAccess::Owned,
                 ));
             }
-            JniCodec::raw().output_leaf(OutputLeaf::new(
+            self.without_declarations().output_leaf(OutputLeaf::new(
                 flat,
                 payload,
                 &(),
