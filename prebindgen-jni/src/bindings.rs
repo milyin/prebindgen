@@ -248,19 +248,36 @@ pub(crate) fn compile_with(flat: &mut JniBindings, codec: &JniCodec, extra: &())
     Ok(())
 }
 
+// A naming hook changes only the Kotlin spelling. Disambiguate repeated
+// exports by the declaration that would have been installed without hooks.
+fn declared_destination<'a>(m: &'a JniFunction, default: &str) -> (&'a JniPlacement, String) {
+    if let Some((placement, literal)) = &m.declaration {
+        let name = match literal {
+            None => default.to_owned(),
+            // A hook can free the original spelling for a separate literal alias.
+            Some(name) if name == default => format!("{name}:literal"),
+            Some(name) => name.clone(),
+        };
+        return (placement, name);
+    }
+    let name = if m.callback_return {
+        m.name.strip_suffix("Fold").unwrap_or(&m.name)
+    } else {
+        &m.name
+    };
+    (&m.placement, name.to_owned())
+}
+
 pub(crate) fn canonicalize_names(flat: &mut JniBindings) -> Result<()> {
     let mut names = crate::names::Names::default();
     for source in flat.functions.values_mut() {
+        let default = camel(&source.name.to_string());
         let family = |m: &JniFunction| {
-            let name = if m.callback_return {
-                m.name.strip_suffix("Fold").unwrap_or(&m.name)
-            } else {
-                &m.name
-            };
-            match m.placement {
+            let (placement, name) = declared_destination(m, &default);
+            match placement {
                 JniPlacement::Package => format!("{}.{name}", m.package),
                 _ => {
-                    let (scope, class) = m.placement.identity();
+                    let (scope, class) = placement.identity();
                     format!("{}.{class}.{name}:{scope}", m.package)
                 }
             }
@@ -300,13 +317,14 @@ pub(crate) fn canonicalize_names(flat: &mut JniBindings) -> Result<()> {
         for binding in &mut source.metadata {
             if counts[&binding.name.to_string()] > 1 {
                 let path = crate::names::path_identity(&source.path);
-                let mut identity = vec![
-                    path.as_str(),
-                    &binding.metadata.package,
-                    &binding.metadata.name,
-                ];
-                if binding.metadata.placement != JniPlacement::Package {
-                    let (scope, class) = binding.metadata.placement.identity();
+                let (placement, mut name) =
+                    declared_destination(&binding.metadata, &camel(&source.name.to_string()));
+                if binding.metadata.callback_return {
+                    name.push_str("Fold");
+                }
+                let mut identity = vec![path.as_str(), &binding.metadata.package, &name];
+                if *placement != JniPlacement::Package {
+                    let (scope, class) = placement.identity();
                     identity.extend([scope, class]);
                 }
                 binding.name = prebindgen_declarations::ident(&names.name(

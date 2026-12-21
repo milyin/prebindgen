@@ -692,7 +692,7 @@ impl JniGenBuilder {
                         "generic sealed_class declarations require an explicit .name(...)".into(),
                     );
                 }
-                let name = self.naming.class(&pkg, &c)?;
+                let (declared_class, name) = self.naming.class(&pkg, &c)?;
                 validate_class_name(&name)?;
                 if !class_types.insert(type_key(&ty)) {
                     return Err("duplicate class for source type".into());
@@ -732,45 +732,35 @@ impl JniGenBuilder {
                 };
                 for (kind, mut f) in members {
                     let rust_name = f.prepare_callable(&mut flat)?;
-                    let name = f.foreign.clone().unwrap_or_else(|| {
-                        self.naming.function(&pkg, Some(&class.name), &rust_name)
-                    });
-                    let placement = match kind {
-                        members::Kind::Method => JniPlacement::Method(class.name.clone()),
-                        members::Kind::Companion => JniPlacement::Companion(class.name.clone()),
+                    let placement = |owner: String| match kind {
+                        members::Kind::Method => JniPlacement::Method(owner),
+                        members::Kind::Companion => JniPlacement::Companion(owner),
                     };
-                    bindings::install(
-                        &mut flat,
-                        f,
-                        Some(JniFunction {
-                            package: pkg.clone(),
-                            name,
-                            placement,
-                            order,
-                            ..Default::default()
-                        }),
-                    )?;
+                    let metadata = self.naming.function(
+                        &pkg,
+                        placement(class.name.clone()),
+                        placement(declared_class.clone()),
+                        &rust_name,
+                        f.foreign.as_deref(),
+                        order,
+                    );
+                    bindings::install(&mut flat, f, Some(metadata))?;
                     order += 1;
                 }
                 flat.type_metadata_mut(&ty)?.class = Some(std::rc::Rc::new(class));
             }
             for mut f in p.functions {
                 let rust_name = f.prepare_callable(&mut flat)?;
-                let name = f
-                    .foreign
-                    .clone()
-                    .unwrap_or_else(|| self.naming.function(&pkg, None, &rust_name));
-                validate_name(&name)?;
-                bindings::install(
-                    &mut flat,
-                    f,
-                    Some(JniFunction {
-                        package: pkg.clone(),
-                        name,
-                        order,
-                        ..Default::default()
-                    }),
-                )?;
+                let metadata = self.naming.function(
+                    &pkg,
+                    JniPlacement::Package,
+                    JniPlacement::Package,
+                    &rust_name,
+                    f.foreign.as_deref(),
+                    order,
+                );
+                validate_name(&metadata.name)?;
+                bindings::install(&mut flat, f, Some(metadata))?;
                 order += 1;
             }
             for constant in p.constants {
@@ -1853,6 +1843,9 @@ impl JniGen {
 }
 fn validate_class_name(name: &str) -> Result<()> {
     validate_name(name)?;
+    if name == "AutoCloseable" {
+        return Err("generated type `AutoCloseable` would shadow the Kotlin close contract".into());
+    }
     if [
         naming::DEFAULT_HARNESS,
         "Functions",
@@ -2133,11 +2126,14 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     if !init.is_empty() {
         native.push_str(&format!("    init {{ {init} }}\n"));
     }
+    let mut facades = interfaces::Facades::new(flat);
+    facades.register(prefix, "NativeHandle")?;
     files.insert(
         format!("{}/NativeHandle.kt", prefix.replace('.', "/")),
         native_handle(prefix, gc_managed),
     );
     if gc_managed {
+        facades.register(prefix, "GcNativeHandle")?;
         files.insert(
             format!("{}/GcNativeHandle.kt", prefix.replace('.', "/")),
             include_str!("gc_native_handle.kt").replace("PACKAGE", prefix),
@@ -2166,7 +2162,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         handle_files.push((c, text));
     }
     typed_rows::emit(flat, &mut rust, &mut native, &mut names, &mut row_captures)?;
-    sealed::emit_tags(flat, &mut rust, &mut native, &mut files)?;
+    sealed::emit_tags(flat, &mut rust, &mut native, &mut files, &mut facades)?;
     bulk::emit(flat, &mut rust, &mut native, &mut files)?;
     rust.extend(cleanup::emit(flat)?);
     callback::files(flat, &mut files)?;
@@ -2935,6 +2931,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         ));
     }
     for (pkg, body) in packages {
+        facades.register(&pkg, "Functions")?;
         let body = body.trim_end();
         let path = format!("{}/Functions.kt", pkg.replace('.', "/"));
         if files
@@ -2947,7 +2944,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             return Err("Kotlin file collision".into());
         }
     }
-    interfaces::validate_facades(flat, &files, class_members.keys().copied())?;
+    for &(pkg, class) in class_members.keys() {
+        facades.register(pkg, class)?;
+    }
     let guards = &flat.guards;
     let getters = &flat.metadata.constant_getters;
     rust.extend(quote!(#(#getters)* #(#guards)*));

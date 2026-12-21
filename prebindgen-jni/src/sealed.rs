@@ -731,6 +731,7 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
     rust: &mut TokenStream,
     native: &mut String,
     files: &mut BTreeMap<String, String>,
+    facades: &mut interfaces::Facades,
 ) -> Result<()> {
     fn visit<
         Chain: group::ChainMetadata,
@@ -835,13 +836,15 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
             catalogue.insert(identity, source);
         }
-        files.insert(
-            format!("{}/PayloadTags.kt", package.replace('.', "/")),
-            format!(
-                "package {package}\n\n{}",
-                constants.values().cloned().collect::<String>()
-            ),
-        );
+        let path = format!("{}/PayloadTags.kt", package.replace('.', "/"));
+        let std::collections::btree_map::Entry::Vacant(file) = files.entry(path) else {
+            return Err(format!("Kotlin file collision for `{package}.PayloadTags`"));
+        };
+        facades.register(&package, "PayloadTags")?;
+        file.insert(format!(
+            "package {package}\n\n{}",
+            constants.values().cloned().collect::<String>()
+        ));
     }
     let schema = catalogue
         .iter()

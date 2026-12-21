@@ -68,12 +68,6 @@ impl Declaration {
             .then(|| self.name.unwrap_or_else(|| naming.interface(pkg, class)));
         if let Some(name) = &generated {
             validate_class_name(name)?;
-            if name == "AutoCloseable" {
-                return Err(
-                    "generated interface `AutoCloseable` would shadow the Kotlin close contract"
-                        .into(),
-                );
-            }
         }
         let mut seen = BTreeSet::new();
         for name in generated.iter().chain(&self.implements) {
@@ -153,52 +147,33 @@ impl Class {
 
 // Top-level functions and properties create a JVM class named after the
 // capitalized file stem plus Kt. A file containing only types has no facade.
-pub(crate) fn validate_facades<'a, I, O>(
-    flat: &JniBindings<I, O>,
-    files: &BTreeMap<String, String>,
-    wrappers: impl Iterator<Item = (&'a str, &'a str)>,
-) -> Result<()> {
-    let mut names = BTreeSet::new();
-    let module = &flat.metadata;
-    let classes = flat
-        .types
-        .values()
-        .filter_map(|ty| ty.metadata.class.as_ref());
-    let declarations = classes.flat_map(|class| {
-        std::iter::once(&class.name)
-            .chain(&class.interfaces.generated)
-            .map(|name| (class.pkg.as_str(), name))
-    });
-    for (pkg, name) in
-        declarations.chain(std::iter::once((module.package.as_str(), &module.harness)))
-    {
-        let Some(stem) = name.strip_suffix("Kt") else {
-            continue;
-        };
-        if matches!(
-            stem,
-            "NativeHandle" | "GcNativeHandle" | "Functions" | "PayloadTags"
-        ) && files.contains_key(&format!("{}/{stem}.kt", pkg.replace('.', "/")))
-        {
-            return Err(facade_collision(pkg, stem));
-        }
-        names.insert((pkg, stem));
-    }
-    if !names.is_empty() {
-        for (pkg, class) in wrappers {
-            let mut stem = class.to_owned();
-            // The declaration validator accepts ASCII identifiers only.
-            stem[..1].make_ascii_uppercase();
-            if names.contains(&(pkg, stem.as_str())) {
-                return Err(facade_collision(pkg, &stem));
-            }
-        }
-    }
-    Ok(())
+pub(crate) struct Facades {
+    occupied: BTreeSet<String>,
 }
 
-fn facade_collision(pkg: &str, stem: &str) -> String {
-    format!("generated name `{pkg}.{stem}Kt` conflicts with the JVM file facade")
+impl Facades {
+    pub(crate) fn new<I, O>(flat: &JniBindings<I, O>) -> Self {
+        let mut occupied = BTreeSet::from([flat.metadata.harness_fqn()]);
+        for ty in flat.types.values() {
+            if let Some(class) = &ty.metadata.class {
+                occupied.extend(class.foreign_names());
+            }
+        }
+        Self { occupied }
+    }
+
+    pub(crate) fn register(&mut self, pkg: &str, file: &str) -> Result<()> {
+        // The declaration validator accepts ASCII identifiers only.
+        let mut stem = file.to_owned();
+        stem[..1].make_ascii_uppercase();
+        let name = format!("{pkg}.{stem}Kt");
+        if !self.occupied.insert(name.clone()) {
+            return Err(format!(
+                "JVM file facade `{name}` conflicts with another generated class"
+            ));
+        }
+        Ok(())
+    }
 }
 
 pub(crate) fn validate_method(api: &str, name: &str, params: &[String]) -> Result<()> {

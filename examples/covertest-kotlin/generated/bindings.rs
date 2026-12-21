@@ -136243,7 +136243,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_cal
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
-pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_call_1binding_1row_1new_12669baeff4262c91_17ccce29cb494d3a7<
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_members_JNINative_call_1binding_1row_1new_14e8f88eee72a9aee_1cce93b233176f5e5<
     'local,
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,

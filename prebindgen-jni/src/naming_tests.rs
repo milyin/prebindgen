@@ -259,3 +259,137 @@ fn naming_conflicts_fail_before_writing_files() {
         .build()
         .unwrap();
 }
+
+#[test]
+fn shared_source_exports_keep_their_native_names_under_each_policy() {
+    fn generate(reverse: bool, class: bool, method: bool, function: bool) -> JniGen {
+        let handle = package!().class(ptr_class!(Key).interface().method(fun!(key_read)));
+        let read = package!().fun(fun!(key_read));
+        let binding = builder("pub type Key = String; pub fn key_read(k: &Key) -> i64 {}");
+        let mut binding = if reverse {
+            binding.package(read).package(handle)
+        } else {
+            binding.package(handle).package(read)
+        };
+        if class {
+            binding = binding.set_ptr_class_name_mangle(|_, _| "Token".into());
+        }
+        if method {
+            binding = binding.set_method_name_mangle(|_, _, _| "read".into());
+        }
+        if function {
+            binding = binding.set_fun_name_mangle(|_, _| "inspect".into());
+        }
+        binding.build().unwrap()
+    }
+    let baseline = generate(false, false, false, false);
+    let native = |binding: &JniGen| {
+        binding.kotlin["sdk/JNINative.kt"]
+            .lines()
+            .filter(|line| line.contains("external fun "))
+            .map(str::to_owned)
+            .collect::<BTreeSet<_>>()
+    };
+    let expected = exports(&baseline);
+    assert_eq!(expected.len(), 3); // Package, member and destructor.
+    let member = "call_binding_key_read_259598bfe549d7ad_c6cab573821f7abd";
+    for reverse in [false, true] {
+        for (class, method, function) in [
+            (false, false, false),
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+            (true, true, true),
+        ] {
+            let actual = generate(reverse, class, method, function);
+            assert_eq!(native(&actual), native(&baseline));
+            assert_eq!(exports(&actual), expected);
+            let owner = if class { "Token" } else { "Key" };
+            let wrapper = &actual.kotlin[&format!("sdk/{owner}.kt")];
+            assert!(wrapper.contains(&format!("JNINative.{member}(")));
+            assert!(!actual.kotlin["sdk/Functions.kt"].contains(member));
+        }
+    }
+}
+
+#[test]
+fn literal_aliases_and_colliding_fold_labels_remain_distinct() {
+    let aliases = builder("pub fn key_read() -> i64 {}")
+        .package(
+            package!()
+                .fun(fun!(key_read))
+                .fun(fun!(key_read).name("keyRead")),
+        )
+        .set_fun_name_mangle(|_, _| "inspect".into())
+        .build()
+        .unwrap();
+    assert_eq!(exports(&aliases).len(), 2);
+
+    let folds = || {
+        builder("pub fn rows() -> Vec<i64> {} pub fn rows_fold() -> i64 {}").package(
+            package!()
+                .fun(fun!(rows).callback_return())
+                .fun(fun!(rows_fold).name("other")),
+        )
+    };
+    let default = folds().build().unwrap();
+    let renamed = folds()
+        .set_fun_name_mangle(|_, _| "readRows".into())
+        .build()
+        .unwrap();
+    assert_eq!(exports(&default), exports(&renamed));
+    assert_eq!(
+        default.kotlin["sdk/JNINative.kt"],
+        renamed.kotlin["sdk/JNINative.kt"]
+    );
+}
+
+#[test]
+fn policies_cannot_overwrite_tag_files_shadow_close_or_duplicate_facades() {
+    let events = || {
+        builder("pub enum Event { Empty, Value(i64) } pub fn event() -> Event {}")
+            .package(package!().class(sealed_class!(Event)).fun(fun!(event)))
+    };
+    let keys = || {
+        builder("pub type Key = String; pub fn key_read(k: &Key) -> i64 {}").package(
+            package!()
+                .class(ptr_class!(Key).interface().method(fun!(key_read)))
+                .fun(fun!(key_read)),
+        )
+    };
+    for (binding, expected) in [
+        (
+            events().set_enum_name_mangle(|_, _| "PayloadTags".into()),
+            "file collision for `sdk.PayloadTags`",
+        ),
+        (
+            keys().set_harness_name_mangle(|_| "AutoCloseable".into()),
+            "`AutoCloseable` would shadow",
+        ),
+        (
+            keys().set_ptr_class_name_mangle(|_, _| "AutoCloseable".into()),
+            "`AutoCloseable` would shadow",
+        ),
+        (
+            keys().set_ptr_class_name_mangle(|_, _| "functions".into()),
+            "file facade `sdk.FunctionsKt`",
+        ),
+    ] {
+        let error = binding.build().err().unwrap();
+        assert!(error.contains(expected), "{error}");
+    }
+
+    let ok = events()
+        .set_enum_name_mangle(|_, _| "WireEvent".into())
+        .build()
+        .unwrap();
+    assert!(ok.kotlin["sdk/WireEvent.kt"].contains("sealed interface WireEvent"));
+    assert!(ok.kotlin["sdk/PayloadTags.kt"].contains("EVENT_VALUE_TAG"));
+
+    // Class files without top-level wrappers do not emit JVM file facades.
+    builder("pub type Key = String; pub fn read() -> i64 {}")
+        .package(package!().class(ptr_class!(Key)).fun(fun!(read)))
+        .set_ptr_class_name_mangle(|_, _| "functions".into())
+        .build()
+        .unwrap();
+}

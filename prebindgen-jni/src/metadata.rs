@@ -138,6 +138,10 @@ pub struct JniFunction {
     pub placement: JniPlacement,
     /// Destination function name.
     pub name: String,
+    /// Placement and optional literal name before project naming policies.
+    /// Ordinary and fold bindings share this declaration. Low-level bindings
+    /// that leave it unset use their destination placement and name.
+    pub declaration: Option<(JniPlacement, Option<String>)>,
     /// Declaration order used when rendering functions.
     pub order: usize,
     /// Rust parameter names whose selector alternatives receive typed Kotlin overloads.

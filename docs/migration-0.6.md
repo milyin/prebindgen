@@ -370,13 +370,23 @@ class name plus `Api`. Callback interfaces and expansion labels keep their
 own declaration rules.
 
 In 0.6 the method hook applies to public members only. Internal calls and
-drops already have readable source labels and stable hash suffixes. The
-[escaping probe](../examples/covertest-kotlin/build.rs) uses `Cov_Native`
+drops have readable source labels and stable hash suffixes. If one Rust
+function appears as both a package function and a member, the native
+exports stay distinct when you rename the Kotlin class or either wrapper.
+The [escaping probe](../examples/covertest-kotlin/build.rs) uses `Cov_Native`
 in `esc_pkg`. JNI escapes both underscores as `_1` in the export prefix.
 Regenerate the Rust and Kotlin files and any `proguard_rules()` output
 together. Remove the old harness file when changing its name.
 Custom code constructing a `KotlinContext` supplies the short `harness`
 from `flat.metadata.harness`. The default remains `JNINative`.
+For a hand-built `JniFunction`, use `declaration: None` or
+`..Default::default()` to derive native names from its destination.
+
+Avoid names that shadow `AutoCloseable` or replace a generated file such as
+`PayloadTags.kt`. A class with member wrappers also generates a JVM class
+for its file-level functions. For example, `functions.kt` and `Functions.kt`
+would both contribute `FunctionsKt` in the same package. Generation rejects
+that collision.
 
 ## Kotlin — extend generated interfaces in your SDK
 

@@ -94,9 +94,9 @@ impl Naming {
             .map_or_else(|| DEFAULT_HARNESS.into(), |hook| hook(DEFAULT_HARNESS))
     }
 
-    pub(super) fn class(&self, pkg: &str, class: &DeclJniClass) -> Result<String> {
+    pub(super) fn class(&self, pkg: &str, class: &DeclJniClass) -> Result<(String, String)> {
         if let Some(name) = class.name() {
-            return Ok(name.clone());
+            return Ok((name.clone(), name.clone()));
         }
         let syn::Type::Path(path) = class.ty() else {
             return Err("class needs a name".into());
@@ -108,10 +108,11 @@ impl Naming {
             DeclJniClass::Enum(_) | DeclJniClass::Sealed(_) => &self.enumeration,
             DeclJniClass::Callback(_) => unreachable!("callbacks have their own naming rules"),
         };
-        Ok(match hook {
+        let name = match hook {
             Some(mangle) => mangle(pkg, &default),
-            None => default,
-        })
+            None => default.clone(),
+        };
+        Ok((default, name))
     }
 
     pub(super) fn interface(&self, pkg: &str, class: &str) -> String {
@@ -121,17 +122,30 @@ impl Naming {
         }
     }
 
-    pub(super) fn function(&self, pkg: &str, class: Option<&str>, rust_name: &str) -> String {
-        let default = camel(rust_name);
-        match class {
-            Some(owner) => match &self.member {
-                Some(mangle) => mangle(pkg, owner, &default),
-                None => default,
-            },
-            None => match &self.function {
-                Some(mangle) => mangle(pkg, &default),
-                None => default,
-            },
+    pub(super) fn function(
+        &self,
+        pkg: &str,
+        placement: JniPlacement,
+        declared: JniPlacement,
+        rust_name: &str,
+        literal: Option<&str>,
+        order: usize,
+    ) -> JniFunction {
+        let name = literal.map(str::to_owned).unwrap_or_else(|| {
+            let default = camel(rust_name);
+            match (placement.class(), &self.member, &self.function) {
+                (Some(class), Some(hook), _) => hook(pkg, class, &default),
+                (None, _, Some(hook)) => hook(pkg, &default),
+                _ => default,
+            }
+        });
+        JniFunction {
+            package: pkg.to_owned(),
+            name,
+            placement,
+            declaration: Some((declared, literal.map(str::to_owned))),
+            order,
+            ..Default::default()
         }
     }
 }
