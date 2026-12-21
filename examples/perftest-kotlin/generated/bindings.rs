@@ -618,11 +618,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                 &mut (*p0_w1_pointer).value
             };
             let __prebindgen_argument_0 = p0_w0;
+            let mut p1_w1_frame = ::prebindgen_jni_runtime::bulk::InputFrame::default();
             #[allow(clippy::needless_late_init)]
             let p1_w1_bytes;
-            let mut p1_w2: Vec<perftest_flat::LabelledPayload> = Vec::new();
+            let mut p1_w2_buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut p1_w2_spill = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p1_w2;
             #[allow(clippy::redundant_closure_call)]
-            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+            let bulk_value = (::prebindgen_jni_runtime::bulk::InputFrame::read)(
+                &mut p1_w1_frame,
                 &mut jni_environment,
                 &p1_w1,
                 p1_w1_length,
@@ -641,130 +646,103 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
             } else {
                 None
             };
-            if true {
-                let (p1_w3_start, p1_w4) = p1_w1_reader
-                    .rows(
-                        p1_w3,
+            let (p1_w3_start, p1_w4) = p1_w1_reader
+                .rows(
+                    p1_w3,
+                    ::core::mem::size_of::<__PbBulk_i64_i32_6d8fe0e27c2ccf61>(),
+                )?;
+            let mut p1_w2_rows = p1_w2_buffer.rows(&mut p1_w2_spill, p1_w4);
+            for p1_w5 in 0..p1_w4 {
+                let p1_w3_fields = p1_w1_reader
+                    .row(
+                        p1_w3_start
+                            + p1_w5
+                                * ::core::mem::size_of::<
+                                    __PbBulk_i64_i32_6d8fe0e27c2ccf61,
+                                >(),
                         ::core::mem::size_of::<__PbBulk_i64_i32_6d8fe0e27c2ccf61>(),
                     )?;
-                p1_w2.reserve_exact(p1_w4);
-                for p1_w5 in 0..p1_w4 {
-                    let p1_w3_fields = p1_w1_reader
-                        .row(
-                            p1_w3_start
-                                + p1_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_6d8fe0e27c2ccf61,
-                                    >(),
-                            ::core::mem::size_of::<__PbBulk_i64_i32_6d8fe0e27c2ccf61>(),
-                        )?;
-                    let p1_w7_f0 = p1_w3_fields
-                        .read::<
-                            i64,
-                        >(
+                let p1_w7_f0 = p1_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_6d8fe0e27c2ccf61, v0))?;
+                let p1_w7_f1 = p1_w3_fields
+                    .read::<
+                        i32,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_6d8fe0e27c2ccf61, v1))?;
+                let p1_w7_f2 = p1_w3_fields
+                    .read::<
+                        f64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_6d8fe0e27c2ccf61, v2))?;
+                let p1_w7_f3 = p1_w3_fields
+                    .read::<
+                        u8,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_6d8fe0e27c2ccf61, v3))?;
+                let p1_w7_f4_present = p1_w3_fields
+                    .read::<
+                        i32,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_6d8fe0e27c2ccf61, v4))?;
+                let p1_w7_f4_some = if (p1_w7_f4_present) == 1 {
+                    p1_w3_fields
+                        .range(
                             ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v0
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v5
                             ),
-                        )?;
-                    let p1_w7_f1 = p1_w3_fields
-                        .read::<
-                            i32,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v1
-                            ),
-                        )?;
-                    let p1_w7_f2 = p1_w3_fields
-                        .read::<
-                            f64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v2
-                            ),
-                        )?;
-                    let p1_w7_f3 = p1_w3_fields
-                        .read::<
-                            u8,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v3
-                            ),
-                        )?;
-                    let p1_w7_f4_present = p1_w3_fields
-                        .read::<
-                            i32,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v4
-                            ),
-                        )?;
-                    let p1_w7_f4_some = if (p1_w7_f4_present) == 1 {
-                        p1_w3_fields
-                            .range(
-                                ::core::mem::offset_of!(
-                                    __PbBulk_i64_i32_6d8fe0e27c2ccf61, v5
-                                ),
-                            )?
-                    } else {
-                        None
-                    };
-                    #[allow(clippy::redundant_closure_call)]
-                    let p1_w3_element_built = (|| -> ::core::result::Result<
-                        perftest_flat::LabelledPayload,
-                        String,
-                    > {
-                        {
-                            let p1_w6_f0: i64 = ::core::convert::Into::into(p1_w7_f0);
-                            let p1_w6_field_0 = p1_w6_f0;
-                            let p1_w6_f1: i32 = ::core::convert::Into::into(p1_w7_f1);
-                            let p1_w6_field_1 = p1_w6_f1;
-                            let p1_w6_f2: f64 = ::core::convert::Into::into(p1_w7_f2);
-                            let p1_w6_field_2 = p1_w6_f2;
-                            let p1_w6_f3: bool = ::core::convert::Into::into(
-                                (p1_w7_f3) != 0,
-                            );
-                            let p1_w6_field_3 = p1_w6_f3;
-                            if (p1_w7_f4_present) != 0 && (p1_w7_f4_present) != 1 {
-                                return Err("invalid option presence".into());
-                            }
-                            let p1_w6_f4 = if (p1_w7_f4_present) == 1i32 {
-                                {
-                                    let p1_w6_f4_some: String = ::core::convert::Into::into(
-                                        ::core::str::from_utf8(
-                                                p1_w1_reader
-                                                    .buffer_range(p1_w7_f4_some)?
-                                                    .ok_or("null bulk text")?,
-                                            )
-                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
-                                    );
-                                    let p1_w8 = p1_w6_f4_some;
-                                    let p1_w6_f4_payload = ::std::boxed::Box::new(p1_w8);
-                                    Some(p1_w6_f4_payload)
-                                }
-                            } else {
-                                None
-                            };
-                            let p1_w6_field_4 = p1_w6_f4;
-                            let p1_w6: perftest_flat::LabelledPayload = perftest_flat::LabelledPayload {
-                                id: p1_w6_field_0,
-                                seq: p1_w6_field_1,
-                                value: p1_w6_field_2,
-                                flag: p1_w6_field_3,
-                                label: p1_w6_field_4,
-                            };
-                            let p1_w3_row_value = p1_w6;
-                            Ok(p1_w3_row_value)
+                        )?
+                } else {
+                    None
+                };
+                #[allow(clippy::redundant_closure_call)]
+                let p1_w3_element_built = (|| -> ::core::result::Result<
+                    perftest_flat::LabelledPayload,
+                    String,
+                > {
+                    {
+                        let p1_w6_f0: i64 = ::core::convert::Into::into(p1_w7_f0);
+                        let p1_w6_field_0 = p1_w6_f0;
+                        let p1_w6_f1: i32 = ::core::convert::Into::into(p1_w7_f1);
+                        let p1_w6_field_1 = p1_w6_f1;
+                        let p1_w6_f2: f64 = ::core::convert::Into::into(p1_w7_f2);
+                        let p1_w6_field_2 = p1_w6_f2;
+                        let p1_w6_f3: bool = ::core::convert::Into::into(
+                            (p1_w7_f3) != 0,
+                        );
+                        let p1_w6_field_3 = p1_w6_f3;
+                        if (p1_w7_f4_present) != 0 && (p1_w7_f4_present) != 1 {
+                            return Err("invalid option presence".into());
                         }
-                    })();
-                    let element = p1_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p1_w2.len();
-                        p1_w2.as_mut_ptr().add(initialized).write(element);
-                        p1_w2.set_len(initialized + 1);
+                        let p1_w6_f4 = if (p1_w7_f4_present) == 1i32 {
+                            {
+                                let p1_w6_f4_some: String = ::core::convert::Into::into(
+                                    ::core::str::from_utf8(
+                                            p1_w1_reader
+                                                .buffer_range(p1_w7_f4_some)?
+                                                .ok_or("null bulk text")?,
+                                        )
+                                        .map_err(|_| "invalid UTF-8 in bulk text")?,
+                                );
+                                let p1_w8 = p1_w6_f4_some;
+                                let p1_w6_f4_payload = ::std::boxed::Box::new(p1_w8);
+                                Some(p1_w6_f4_payload)
+                            }
+                        } else {
+                            None
+                        };
+                        let p1_w6_field_4 = p1_w6_f4;
+                        let p1_w6: perftest_flat::LabelledPayload = perftest_flat::LabelledPayload {
+                            id: p1_w6_field_0,
+                            seq: p1_w6_field_1,
+                            value: p1_w6_field_2,
+                            flag: p1_w6_field_3,
+                            label: p1_w6_field_4,
+                        };
+                        let p1_w3_row_value = p1_w6;
+                        Ok(p1_w3_row_value)
                     }
-                }
+                })();
+                p1_w2_rows.push(p1_w3_element_built?);
             }
+            p1_w2 = p1_w2_rows;
             let __prebindgen_argument_1 = p1_w2.as_slice();
             let source_value = perftest_flat::labelled_storage_put_slice(
                 __prebindgen_argument_0,
@@ -2774,11 +2752,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1storag
                 &mut (*p0_w1_pointer).value
             };
             let __prebindgen_argument_0 = p0_w0;
+            let mut p1_w1_frame = ::prebindgen_jni_runtime::bulk::InputFrame::default();
             #[allow(clippy::needless_late_init)]
             let p1_w1_bytes;
-            let mut p1_w2: Vec<perftest_flat::Payload> = Vec::new();
+            let mut p1_w2_buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut p1_w2_spill = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p1_w2;
             #[allow(clippy::redundant_closure_call)]
-            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+            let bulk_value = (::prebindgen_jni_runtime::bulk::InputFrame::read)(
+                &mut p1_w1_frame,
                 &mut jni_environment,
                 &p1_w1,
                 p1_w1_length,
@@ -2797,90 +2780,67 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1storag
             } else {
                 None
             };
-            if true {
-                let (p1_w3_start, p1_w4) = p1_w1_reader
-                    .rows(
-                        p1_w3,
+            let (p1_w3_start, p1_w4) = p1_w1_reader
+                .rows(
+                    p1_w3,
+                    ::core::mem::size_of::<__PbBulk_i64_i32_7bf5c71332a16abd>(),
+                )?;
+            let mut p1_w2_rows = p1_w2_buffer.rows(&mut p1_w2_spill, p1_w4);
+            for p1_w5 in 0..p1_w4 {
+                let p1_w3_fields = p1_w1_reader
+                    .row(
+                        p1_w3_start
+                            + p1_w5
+                                * ::core::mem::size_of::<
+                                    __PbBulk_i64_i32_7bf5c71332a16abd,
+                                >(),
                         ::core::mem::size_of::<__PbBulk_i64_i32_7bf5c71332a16abd>(),
                     )?;
-                p1_w2.reserve_exact(p1_w4);
-                for p1_w5 in 0..p1_w4 {
-                    let p1_w3_fields = p1_w1_reader
-                        .row(
-                            p1_w3_start
-                                + p1_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i32_7bf5c71332a16abd,
-                                    >(),
-                            ::core::mem::size_of::<__PbBulk_i64_i32_7bf5c71332a16abd>(),
-                        )?;
-                    let p1_w7_f0 = p1_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_7bf5c71332a16abd, v0
-                            ),
-                        )?;
-                    let p1_w7_f1 = p1_w3_fields
-                        .read::<
-                            i32,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_7bf5c71332a16abd, v1
-                            ),
-                        )?;
-                    let p1_w7_f2 = p1_w3_fields
-                        .read::<
-                            f64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_7bf5c71332a16abd, v2
-                            ),
-                        )?;
-                    let p1_w7_f3 = p1_w3_fields
-                        .read::<
-                            u8,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i32_7bf5c71332a16abd, v3
-                            ),
-                        )?;
-                    #[allow(clippy::redundant_closure_call)]
-                    let p1_w3_element_built = (|| -> ::core::result::Result<
-                        perftest_flat::Payload,
-                        String,
-                    > {
-                        {
-                            let p1_w6_f0: i64 = ::core::convert::Into::into(p1_w7_f0);
-                            let p1_w6_field_0 = p1_w6_f0;
-                            let p1_w6_f1: i32 = ::core::convert::Into::into(p1_w7_f1);
-                            let p1_w6_field_1 = p1_w6_f1;
-                            let p1_w6_f2: f64 = ::core::convert::Into::into(p1_w7_f2);
-                            let p1_w6_field_2 = p1_w6_f2;
-                            let p1_w6_f3: bool = ::core::convert::Into::into(
-                                (p1_w7_f3) != 0,
-                            );
-                            let p1_w6_field_3 = p1_w6_f3;
-                            let p1_w6: perftest_flat::Payload = perftest_flat::Payload {
-                                id: p1_w6_field_0,
-                                seq: p1_w6_field_1,
-                                value: p1_w6_field_2,
-                                flag: p1_w6_field_3,
-                            };
-                            let p1_w3_row_value = p1_w6;
-                            Ok(p1_w3_row_value)
-                        }
-                    })();
-                    let element = p1_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p1_w2.len();
-                        p1_w2.as_mut_ptr().add(initialized).write(element);
-                        p1_w2.set_len(initialized + 1);
+                let p1_w7_f0 = p1_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_7bf5c71332a16abd, v0))?;
+                let p1_w7_f1 = p1_w3_fields
+                    .read::<
+                        i32,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_7bf5c71332a16abd, v1))?;
+                let p1_w7_f2 = p1_w3_fields
+                    .read::<
+                        f64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_7bf5c71332a16abd, v2))?;
+                let p1_w7_f3 = p1_w3_fields
+                    .read::<
+                        u8,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i32_7bf5c71332a16abd, v3))?;
+                #[allow(clippy::redundant_closure_call)]
+                let p1_w3_element_built = (|| -> ::core::result::Result<
+                    perftest_flat::Payload,
+                    String,
+                > {
+                    {
+                        let p1_w6_f0: i64 = ::core::convert::Into::into(p1_w7_f0);
+                        let p1_w6_field_0 = p1_w6_f0;
+                        let p1_w6_f1: i32 = ::core::convert::Into::into(p1_w7_f1);
+                        let p1_w6_field_1 = p1_w6_f1;
+                        let p1_w6_f2: f64 = ::core::convert::Into::into(p1_w7_f2);
+                        let p1_w6_field_2 = p1_w6_f2;
+                        let p1_w6_f3: bool = ::core::convert::Into::into(
+                            (p1_w7_f3) != 0,
+                        );
+                        let p1_w6_field_3 = p1_w6_f3;
+                        let p1_w6: perftest_flat::Payload = perftest_flat::Payload {
+                            id: p1_w6_field_0,
+                            seq: p1_w6_field_1,
+                            value: p1_w6_field_2,
+                            flag: p1_w6_field_3,
+                        };
+                        let p1_w3_row_value = p1_w6;
+                        Ok(p1_w3_row_value)
                     }
-                }
+                })();
+                p1_w2_rows.push(p1_w3_element_built?);
             }
+            p1_w2 = p1_w2_rows;
             let __prebindgen_argument_1 = p1_w2.as_slice();
             let source_value = perftest_flat::storage_put_slice(
                 __prebindgen_argument_0,

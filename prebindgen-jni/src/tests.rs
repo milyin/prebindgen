@@ -3408,6 +3408,10 @@ fn boxed_record_fields_pack_only_direct_values() {
         }
     }
     let generated = generate(&model).unwrap();
+    // Only the borrowed packed slice can lend temporary rows. The owned
+    // input must still build a Vec, and ordinary rows release local frames.
+    assert_eq!(generated.rust.matches("InputFrame::read").count(), 1);
+    assert_eq!(generated.rust.matches("InputBuffer::default").count(), 1);
     assert_eq!(generated.rust.matches("LocalFrame::new").count(), 2);
     assert_eq!(generated.rust.matches("drop(p0_w1_frame)").count(), 2);
 }
