@@ -228,6 +228,17 @@ fun checkOptions() {
     check(optionProjectionViews<Unit>(false) { _, _ -> error("absent views") } == null)
     try {optionProjectionViews(true) { _, _ -> error("delivery") }} catch (e: IllegalStateException) {check(e.message == "delivery");check(e.suppressed.isEmpty())}
     check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 2uL)
+    check(optionProjectionViewsBulk<Unit>(false) { _, _ -> error("absent packed views") } == null)
+    check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 2uL)
+    val rejected = IllegalStateException("packed delivery")
+    val thrown = runCatching {
+        optionProjectionViewsBulk<Unit>(true) { first, second ->
+            check(!first.isClosed && !second.isClosed)
+            throw rejected
+        }
+    }.exceptionOrNull()
+    check(thrown === rejected && rejected.suppressed.isEmpty())
+    check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 4uL)
     check(optionResourcePair(null, null) == 0L)
     // A closed first value leaves later owners unread; reversing them consumes the prefix.
     val livePair = checkNotNull(optionResourceNew(true))

@@ -1474,6 +1474,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(option_resource_pair)).fun(fun!(resource_choice_id))
             .fun(fun!(optional_pair_new).expand_return(expand_return!(OptionalPair).fields_into(fields!(optional_pair_into).field("present",expand_return!(OwnedResource).field_self_into()))))
             .fun(fun!(option_projection_views).expand_return(expand_return!(ProjectionHandle).field_self_into().field_self_cloned()))
+            .fun(fun!(option_projection_views).name("optionProjectionViewsBulk").expand_return(
+                expand_return!(ProjectionHandle).field_self_into().field_self_cloned().bulk(),
+            ))
             .class(data_class!(OptionalFields))
             .class(data_class!(OptionalBytes)).fun(fun!(optional_bytes_echo))
             .fun(fun!(option_resource_mut)).fun(fun!(option_projection_ref)
@@ -1981,6 +1984,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             package!("storage")
                 .fun(fun!(storage_new))
                 .fun(fun!(storage_get))
+                .fun(fun!(storage_get).name("storageGetBulk").expand_return(
+                    expand_return!(Payload).fields(fields!(payload_to_struct)).bulk(),
+                ))
                 /* Unsupported: the signature or function options need unsupported conversions.
 .fun(fun!(storage_put_by_take))
 */

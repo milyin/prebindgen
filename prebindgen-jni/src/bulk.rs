@@ -1035,7 +1035,7 @@ fn remap<
 pub(crate) fn output_kotlin(
     child: &JniOutputWireNode,
     context: &KotlinContext<'_>,
-    owners: Option<&str>,
+    project: impl FnOnce(&JniOutputWireNode, &KotlinContext<'_>) -> Result<KotlinOutput>,
 ) -> Result<KotlinOutput> {
     let token = format!("{}bulkRow", context.output_prefix);
     let reader_state = format!("{}bulkReader", context.output_prefix);
@@ -1045,7 +1045,7 @@ pub(crate) fn output_kotlin(
         result: &token,
         ..*context
     };
-    let mut output = crate::kotlin::output_kotlin_scoped(child, &ctx, owners)?;
+    let mut output = project(child, &ctx)?;
     remap(&mut output, child, &token, &reader, "0", context)?;
     for text in output.code_mut() {
         *text = text.replace("__PB_BULK_READER__", &reader);
@@ -1115,7 +1115,7 @@ pub(crate) fn output_list(
         String::new()
     };
     Ok(KotlinOutput {
-        builder_presence: None,
+        nullable_builder: false,
         result_names: vec![None],
         result_types: vec![format!("kotlin.collections.List<{ty}>")],
         delivered: vec![format!("requireNotNull({list})")],

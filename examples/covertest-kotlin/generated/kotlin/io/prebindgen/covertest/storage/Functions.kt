@@ -24,12 +24,28 @@ val nativeResult = try { run { run { val nativeArgument0 = try { returnCapture }
 public fun <R> storageGet(s: io.prebindgen.covertest.Storage, onError: io.prebindgen.covertest.JniErrorHandler<R?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Long, Int, Double, Boolean) -> R): R? = run {
     val returnCapture = io.prebindgen.covertest.Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0.acquire()
     try {
-val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_storage_get_b38090762950a015(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_binding_storage_get_41bad9d748153fcf_0b29d03824d3285d(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 
     if (!(returnCapture.s0 == 1)) return@run null
-    build(returnCapture.s1, returnCapture.s2, returnCapture.s3, returnCapture.s4)
+
+build(returnCapture.s1, returnCapture.s2, returnCapture.s3, returnCapture.s4)
+    } finally { returnCapture.release() }
+}
+
+public fun <R> storageGetBulk(s: io.prebindgen.covertest.Storage, onError: io.prebindgen.covertest.JniErrorHandler<R?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Long, Int, Double, Boolean) -> R): R? = run {
+    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+    try {
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.covertest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_binding_storage_get_b35fdbaba7d12d93_22b6f5a773960cf7(nativeArgument0, nativeArgument1) } } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    if (returnCapture.status == 2) {
+        return@run onError.run(returnCapture.message) }
+
+    var outputbulkReader: io.prebindgen.covertest.BulkReader? = null
+outputbulkReader = io.prebindgen.covertest.BulkReader(nativeResult as ByteArray)
+if (!((requireNotNull(outputbulkReader).int((0) + io.prebindgen.covertest.BulkLayouts.r49fb58b5ba447962.offsets[0])) == 1)) return@run null
+
+build((requireNotNull(outputbulkReader).long((0) + io.prebindgen.covertest.BulkLayouts.r49fb58b5ba447962.offsets[1])) as Long, (requireNotNull(outputbulkReader).int((0) + io.prebindgen.covertest.BulkLayouts.r49fb58b5ba447962.offsets[2])) as Int, (requireNotNull(outputbulkReader).double((0) + io.prebindgen.covertest.BulkLayouts.r49fb58b5ba447962.offsets[3])) as Double, ((requireNotNull(outputbulkReader).byte((0) + io.prebindgen.covertest.BulkLayouts.r49fb58b5ba447962.offsets[4]).toInt() != 0)) as Boolean)
     } finally { returnCapture.release() }
 }
 

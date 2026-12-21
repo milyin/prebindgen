@@ -137,6 +137,10 @@ macro_rules! expand_param {($($ty:tt)+)=>{$crate::expand_param($crate::__declara
 /// }
 /// ```
 ///
+/// Adding `.bulk()` to the expansion packs the fields into a byte frame.
+/// The Kotlin signature and builder calls stay the same. In the coverage
+/// example, `storageGetBulk(storage, build = ::Payload)` reads this packed form.
+///
 /// Transparent boxes such as `Box<Option<Summary>>` follow the same rule.
 /// A single nullable value inside another `Option` keeps an explicit presence
 /// argument so the caller can distinguish `None` from `Some(None)`.

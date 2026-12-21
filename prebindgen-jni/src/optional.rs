@@ -317,7 +317,12 @@ pub(crate) fn return_kotlin(
 ) -> Result<KotlinOutput> {
     let (present, mut payload) = output_payload(nodes, presence, context, None)?;
     if payload.delivered.len() > 1 {
-        payload.builder_presence = Some(present);
+        // This runs after any enclosing frame initializes its reader and
+        // before any payload owner is materialized. Discard has its own guard.
+        payload.nullable_builder = true;
+        payload
+            .materialize
+            .insert_str(0, &format!("if (!({present})) return@run null\n"));
         Ok(payload)
     } else {
         Ok(nullable_fields(nodes, present, payload))

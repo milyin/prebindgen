@@ -29,7 +29,8 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHa
         return@run onError.run(returnCapture.message) }
 
     if (!(returnCapture.s0 == 1)) return@run null
-    build(returnCapture.s1, returnCapture.s2, returnCapture.s3, returnCapture.s4)
+
+build(returnCapture.s1, returnCapture.s2, returnCapture.s3, returnCapture.s4)
     } finally { returnCapture.release() }
 }
 

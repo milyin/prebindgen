@@ -1089,8 +1089,7 @@ fn explicit_projection_checks_fields_and_never_moves_from_a_borrow() {
     .contains("does not support field projection overrides"));
 }
 
-#[test]
-fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
+fn summary_return_wrappers(bulk: bool) -> (String, String) {
     let source = "
         pub struct Summary { pub count: i64, pub total: f64 }
         pub fn count(s: &Summary) -> i64 {}
@@ -1098,19 +1097,29 @@ fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
         pub fn latest() -> Box<Option<Summary>> {}
         pub fn other() -> Summary {}
     ";
+    let summary = expand_return!(Summary)
+        .field(fun!(count))
+        .field(fun!(total));
     let mut model = JniGen::builder()
         .flat(flat(source))
         .set_package_prefix("test")
-        .expand(
-            expand_return!(Summary)
-                .field(fun!(count))
-                .field(fun!(total)),
-        )
+        .expand(if bulk { summary.bulk() } else { summary })
         .package(package!().fun(fun!(latest)).fun(fun!(other)))
         .prepare()
         .unwrap();
-    let generated = generate(&model).unwrap();
-    let kt = &generated.kotlin["test/Functions.kt"];
+    let render = |model: &JniBindings| generate(model).unwrap().kotlin["test/Functions.kt"].clone();
+    let ordinary = render(&model);
+    let output = &mut model.function_mut("latest").unwrap().metadata[0]
+        .call_mut()
+        .unwrap()
+        .output;
+    *output = output.clone().packet_only();
+    (ordinary, render(&model))
+}
+
+#[test]
+fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
+    let (kt, packet) = summary_return_wrappers(false);
     assert!(
         kt.contains("latest(onError: test.JniErrorHandler<R?>"),
         "{kt}"
@@ -1127,21 +1136,29 @@ fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
     );
     assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
 
-    let output = &mut model.function_mut("latest").unwrap().metadata[0]
-        .call_mut()
-        .unwrap()
-        .output;
-    *output = output.clone().packet_only();
-    let packet = generate(&model).unwrap();
-    let kt = &packet.kotlin["test/Functions.kt"];
     assert!(
-        kt.contains("if (!(result[1] == 1)) return@run null"),
-        "{kt}"
+        packet.contains("if (!(result[1] == 1)) return@run null"),
+        "{packet}"
     );
     assert!(
-        kt.contains("build(result[2] as Long, result[3] as Double)"),
-        "{kt}"
+        packet.contains("build(result[2] as Long, result[3] as Double)"),
+        "{packet}"
     );
+}
+
+#[test]
+fn bulk_optional_builder_checks_presence_after_opening_the_frame() {
+    let (direct, packet) = summary_return_wrappers(true);
+    for (kt, reader) in [(direct, "nativeResult"), (packet, "result[1]")] {
+        assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
+        let (_, latest) = kt.split_once("build: (Long, Double) -> R): R?").unwrap();
+        let (_, frame) = latest
+            .split_once(&format!("test.BulkReader({reader} as ByteArray)"))
+            .unwrap();
+        let (guard, present) = frame.split_once("return@run null").unwrap();
+        assert!(guard.contains("offsets[0]"), "{kt}");
+        assert!(present.trim_start().starts_with("build("), "{kt}");
+    }
 }
 
 #[test]

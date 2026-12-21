@@ -3,6 +3,7 @@ package io.prebindgen.covertest
 import io.prebindgen.covertest.collections.Payload
 import io.prebindgen.covertest.collections.storagePutSlice
 import io.prebindgen.covertest.storage.storageGet
+import io.prebindgen.covertest.storage.storageGetBulk
 import io.prebindgen.covertest.storage.storageNew
 
 internal fun checkOptionalBuilder() {
@@ -13,22 +14,30 @@ internal fun checkOptionalBuilder() {
         check(label == "empty")
 
         // The constructor requires all four fields. Only the result can be null.
-        val first: Payload? = storageGet(storage, build = ::Payload)
-        check(first == null)
-
         var calls = 0
-        fun read(): Payload? = storageGet(storage) { id, seq, value, flag ->
+        fun build(id: Long, seq: Int, value: Double, flag: Boolean): Payload {
             calls++
-            Payload(id, seq, value, flag)
+            return Payload(id, seq, value, flag)
         }
-        check(read() == null && calls == 0)
+        fun checkRead(expected: Payload?) {
+            check(storageGet(storage, build = ::Payload) == expected)
+            check(storageGetBulk(storage, build = ::Payload) == expected)
+
+            val expectedCalls = if (expected == null) 0 else 1
+            calls = 0
+            check(storageGet(storage, build = ::build) == expected && calls == expectedCalls)
+            calls = 0
+            check(storageGetBulk(storage, build = ::build) == expected && calls == expectedCalls)
+        }
+
+        checkRead(null)
         val zero = Payload(0L, 0, 0.0, false)
         storagePutSlice(storage, listOf(zero))
-        check(read() == zero && calls == 1)
+        checkRead(zero)
 
         val next = Payload(42L, 7, 1.5, true)
         storagePutSlice(storage, listOf(next))
-        check(read() == next && calls == 2)
+        checkRead(next)
         val failure = IllegalStateException("builder failed")
         val thrown = runCatching {
             storageGet<Unit>(storage) { _, _, _, _ ->

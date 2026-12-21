@@ -2520,12 +2520,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 "constant `{pkg}.{name}` must return one Kotlin value"
             ));
         }
-        if kotlin_output.builder_presence.is_some() && kotlin_output.delivered.len() < 2 {
-            return Err("builder presence requires multiple Kotlin results".into());
+        if kotlin_output.nullable_builder && kotlin_output.delivered.len() < 2 {
+            return Err("a nullable builder return requires multiple Kotlin results".into());
         }
         let build_parameters = kotlin_output.callback_type_parameters()?;
         let KotlinOutput {
-            builder_presence,
+            nullable_builder,
             delivered,
             result_types,
             output_locals,
@@ -2680,12 +2680,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 kt_params.push(format!("build: ({build_parameters}) -> R"));
                 (
                     "<R> ",
-                    if builder_presence.is_some() {
-                        "R?"
-                    } else {
-                        "R"
-                    }
-                    .into(),
+                    if nullable_builder { "R?" } else { "R" }.into(),
                     format!("build({})", delivered.join(", ")),
                 )
             }
@@ -2709,10 +2704,6 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
         } else {
             format!("{output_locals}        try {{\n{materialize}            {end}\n        }} catch ({failure}: Throwable) {{\n{cleanup}            throw {failure}\n        }}")
-        };
-        let end = match builder_presence {
-            Some(present) => format!("if (!({present})) return@run null\n    {end}"),
-            None => end,
         };
         let argument_locals = kt_args.iter().enumerate().map(|(i, arg)| format!("val nativeArgument{i} = try {{ {arg} }} catch (failure: IllegalArgumentException) {{ throw {prefix}.HandleValidationFailure(failure.message ?: \"invalid input\") }}")).collect::<Vec<_>>().join("; ");
         let argument_names = (0..kt_args.len())
