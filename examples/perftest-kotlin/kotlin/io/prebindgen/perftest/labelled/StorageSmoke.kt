@@ -114,3 +114,35 @@ internal fun checkRetainedLabelledPayloads() {
     check(received.count { it.label != null } == 10_000)
     check(received.sumOf { it.id } == 49_990_000L)
 }
+
+internal fun checkRetainedLabelledBatch() {
+    val original = listOf(
+        LabelledPayload(10, 1, 10.0, false, "a"),
+        LabelledPayload(20, 2, 20.0, true, null),
+        LabelledPayload(30, 3, 30.0, false, "ccc"),
+    )
+    val replacement = listOf(
+        LabelledPayload(30, -1, 0.5, true, ""),
+        LabelledPayload(10, 8, -1.25, false, null),
+    )
+    // Keep assertions outside the callback because JNI clears upcall exceptions.
+    val received = mutableListOf<List<LabelledPayload>>()
+    val storage = storageNew()
+    storage.use { s ->
+        val handler = payloadVecHandlerNew({ batch -> received.add(batch) })
+        handler.use { h ->
+            for (rows in listOf(original, replacement, emptyList())) {
+                storagePutSlice(s, rows)
+                check(received.isEmpty())
+                storageCallbackVec(s, h)
+                check(received == listOf(rows)) { "Expected one batch of $rows, got $received" }
+                received.clear()
+
+                check(storageGet(s) == rows.firstOrNull())
+                check(storageGetVec(s) == rows.ifEmpty { null })
+            }
+        }
+        check(handler.isClosed)
+    }
+    check(storage.isClosed)
+}

@@ -211,6 +211,25 @@ rows in order. Kotlin receives a `LabelledPayload` value for each row, with
 storage block. Check the collected values after delivery because JNI reports
 and clears exceptions thrown by the callback.
 
+For the [0.5.1 whole-batch callback](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/kotlin/io/prebindgen/perftest/Bench.kt#L88-L113),
+use `payloadVecHandlerNew` and `storageCallbackVec` from the same labelled
+package. Inside the storage block, register once and reuse the handler
+after replacing the rows.
+
+```kotlin
+val received = mutableListOf<List<LabelledPayload>>()
+payloadVecHandlerNew({ batch -> received.add(batch) }).use { handler ->
+    storageCallbackVec(s, handler)
+    storagePutSlice(s, emptyList())
+    storageCallbackVec(s, handler)
+    check(received.size == 2 && received.last().isEmpty())
+}
+```
+
+Rust borrows `&[LabelledPayload]` for each call. Kotlin receives one ordered
+list of values, preserving both `""` and `null` labels. Cleared storage
+delivers one empty list even though both getters return null.
+
 ### Retain a Storage callback and keep a delivered owner
 
 In the [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1493-L1511),
