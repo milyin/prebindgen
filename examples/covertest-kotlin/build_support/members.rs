@@ -34,6 +34,7 @@ pub fn generate() -> prebindgen_flat::Result<JniGen> {
                 )
                 .class(
                     data_class!(MemberRow)
+                        .interface()
                         .name("Row")
                         .method(fun!(row_offset))
                         .constructor(fun!(row_new).expand_param(

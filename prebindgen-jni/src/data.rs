@@ -41,6 +41,7 @@ use std::rc::Rc;
 /// ```
 #[derive(Clone)]
 pub struct DeclJniDataClass {
+    pub(crate) interfaces: interfaces::Declaration,
     /// Source record type, resolved against the selected flat model.
     pub ty: syn::Type,
     /// Literal Kotlin short name, or the source type's last path segment.
@@ -51,6 +52,7 @@ impl DeclJniDataClass {
     /// Declare a data class for the source record `ty`.
     pub fn new(ty: syn::Type) -> Self {
         Self {
+            interfaces: Default::default(),
             ty,
             name: None,
             members: Vec::new(),
@@ -680,13 +682,14 @@ pub(crate) fn render_record<I: KotlinInputConversion, O: KotlinOutputConversion>
     flat: &Flat<JniSchema<I, O>>,
     class: &Class,
     ty: &syn::Type,
-    body: &str,
+    members: &members::KotlinMembers,
 ) -> Result<String> {
     let record = flat.record(ty)?;
     render_record_fields(
         class,
         record.fields.iter().map(|f| (f.property(), &f.metadata)),
-        body,
+        &members.body(),
+        &members.contract,
     )
 }
 
@@ -740,25 +743,30 @@ pub(crate) fn render_record_fields<'a>(
     class: &Class,
     fields: impl Iterator<Item = (String, &'a JniField)> + Clone,
     body: &str,
+    methods: &str,
 ) -> Result<String> {
+    let mut contract = String::new();
     let parameters = fields
         .clone()
         .map(|(name, metadata)| {
-            format!(
-                "    public val {}: {}",
-                kotlin_identifier(&name),
-                metadata.kotlin_type
-            )
+            let property = format!("val {}: {}", kotlin_identifier(&name), metadata.kotlin_type);
+            if class.interfaces.generated.is_some() {
+                contract.push_str(&format!("    public {property}\n"));
+            }
+            format!("    public {}{property}", class.interfaces.modifier())
         })
         .collect::<Vec<_>>()
         .join(",\n");
+    contract.push_str(methods);
+    let interface = class.interfaces.render(false, &contract);
+    let supertypes = class.supertypes(None);
     let lifecycle = if class.has_handles() {
         "/** Close each handle member explicitly. Copies share the same handle objects. */\n"
     } else {
         ""
     };
     let mut out = format!(
-        "package {}\n\n{lifecycle}public data class {}(\n{parameters}\n)",
+        "package {}\n\n{interface}{lifecycle}public data class {}(\n{parameters}\n){supertypes}",
         class.pkg, class.name
     );
     let mut overrides = String::new();
@@ -1120,6 +1128,7 @@ mod group_tests {
             JniBindings::parse(items.into_iter().map(|i| (i, Default::default()))).unwrap();
         let ty = flat.resolve_type(&syn::parse_quote!(E)).unwrap();
         flat.type_metadata_mut(&ty).unwrap().class = Some(Rc::new(Class {
+            interfaces: Default::default(),
             pkg: "example".into(),
             name: "E".into(),
             representation: ClassRepresentation::ConfiguredEnum {
@@ -1182,6 +1191,7 @@ mod group_tests {
         for name in ["example.First", "example.Updated"] {
             let (pkg, short) = name.rsplit_once('.').unwrap();
             flat.type_metadata_mut(&ty).unwrap().class = Some(Rc::new(Class {
+                interfaces: Default::default(),
                 pkg: pkg.into(),
                 name: short.into(),
                 representation: ClassRepresentation::Enum(Rc::new(JniEnum {
@@ -1221,6 +1231,7 @@ mod group_tests {
         .unwrap();
         let ty = flat.resolve_type(&syn::parse_quote!(Record)).unwrap();
         flat.type_metadata_mut(&ty).unwrap().class = Some(Rc::new(Class {
+            interfaces: Default::default(),
             pkg: "example".into(),
             name: "Record".into(),
             representation: ClassRepresentation::Data { has_handles: false },
@@ -1453,6 +1464,7 @@ mod group_tests {
         let mut types = flat.types;
         // Zero-field records are only exercised by this direct wire-contract test.
         types.get_mut("Empty").unwrap().metadata.class = Some(Rc::new(Class {
+            interfaces: Default::default(),
             pkg: "example".into(),
             name: "Empty".into(),
             representation: ClassRepresentation::Data { has_handles: false },

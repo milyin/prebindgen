@@ -10,7 +10,9 @@ pub(crate) enum Kind {
     Companion,
 }
 
-pub(crate) fn class_types<I, O>(flat: &JniBindings<I, O>) -> BTreeMap<(&str, &str), &syn::Type> {
+pub(crate) fn class_types<I, O>(
+    flat: &JniBindings<I, O>,
+) -> BTreeMap<(&str, &str), (&syn::Type, &Class)> {
     flat.types
         .values()
         .filter_map(|ty| {
@@ -21,7 +23,10 @@ pub(crate) fn class_types<I, O>(flat: &JniBindings<I, O>) -> BTreeMap<(&str, &st
                     | ClassRepresentation::ConfiguredData
                     | ClassRepresentation::Data { .. }
             )
-            .then_some(((class.pkg.as_str(), class.name.as_str()), &ty.ty))
+            .then_some((
+                (class.pkg.as_str(), class.name.as_str()),
+                (&ty.ty, class.as_ref()),
+            ))
         })
         .collect()
 }
@@ -78,19 +83,29 @@ pub(crate) fn shared_record_receiver(
 
 #[derive(Default)]
 pub(crate) struct KotlinMembers {
+    pub(crate) contract: String,
     methods: String,
     companion: String,
     wrappers: String,
 }
 
+fn indent_lines(out: &mut String, indent: &str, text: &str) {
+    for line in text.lines() {
+        out.push_str(indent);
+        out.push_str(line);
+        out.push('\n');
+    }
+}
+
 impl KotlinMembers {
     pub(crate) fn push(
         &mut self,
+        class: &Class,
         function: KotlinFunction<'_>,
         wrapper_name: &str,
         receiver: Option<usize>,
         overloads: &[overloads::Overload],
-    ) {
+    ) -> Result<()> {
         let KotlinFunction {
             throws,
             generic,
@@ -141,25 +156,46 @@ impl KotlinMembers {
                 declaration.to_owned()
             });
         }
-        let public_params = public_params.join(", ");
-        let member = format!(
-            "{throws}public fun {generic}{}({public_params}): {ret} = {wrapper_name}({arguments})\n",
-            kotlin_identifier(name),
-        );
-        let (scope, indent) = if receiver.is_some() {
-            (&mut self.methods, "    ")
+        let name = kotlin_identifier(name);
+        let (scope, indent, interface) = if receiver.is_some() {
+            (
+                &mut self.methods,
+                "    ",
+                class.interfaces.generated.as_deref(),
+            )
         } else {
-            (&mut self.companion, "        ")
+            (&mut self.companion, "        ", None)
         };
-        let mut push_member = |member: &str| {
+        // One signature for both sides, after receiver removal, overload selection
+        // and return conversion. Kotlin overrides inherit defaults from the interface.
+        let mut push_member = |mut params: Vec<String>, call: String| -> Result<()> {
+            let signature = |params: &[String], modifier: &str| {
+                format!(
+                    "{throws}public {modifier}fun {generic}{name}({}): {ret}",
+                    params.join(", ")
+                )
+            };
+            let modifier = if let Some(api) = interface {
+                interfaces::validate_method(api, &name, &params)?;
+                indent_lines(&mut self.contract, "    ", &signature(&params, ""));
+                for param in &mut params {
+                    if let Some(at) = param.find(" = ") {
+                        param.truncate(at);
+                    }
+                }
+                "override "
+            } else {
+                ""
+            };
             scope.push('\n');
-            for line in member.lines() {
-                scope.push_str(indent);
-                scope.push_str(line);
-                scope.push('\n');
-            }
+            indent_lines(
+                scope,
+                indent,
+                &format!("{} = {call}", signature(&params, modifier)),
+            );
+            Ok(())
         };
-        push_member(&member);
+        push_member(public_params, format!("{wrapper_name}({arguments})"))?;
         for overload in overloads {
             let params = overload
                 .params
@@ -178,18 +214,14 @@ impl KotlinMembers {
                         None => param.clone(),
                     })
                 })
-                .collect::<Vec<_>>()
-                .join(", ");
-            let name = kotlin_identifier(name);
-            let arguments = &overload.arguments;
-            push_member(&format!(
-                "{throws}public fun {generic}{name}({params}): {ret} = this.{name}({arguments})"
-            ));
+                .collect();
+            push_member(params, format!("this.{name}({})", overload.arguments))?;
         }
         let wrapper_params = wrapper_params.join(", ");
         self.wrappers.push_str(&format!(
             "\nprivate fun {generic}{wrapper_name}({wrapper_params}): {ret} = run {{\n    {body}\n}}\n"
         ));
+        Ok(())
     }
 
     pub(crate) fn body(&self) -> String {

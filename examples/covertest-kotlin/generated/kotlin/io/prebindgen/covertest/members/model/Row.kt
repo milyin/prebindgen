@@ -1,10 +1,16 @@
 @file:Suppress("UNUSED_VARIABLE", "UNCHECKED_CAST", "UNNECESSARY_NOT_NULL_ASSERTION")
 package io.prebindgen.covertest.members.model
 
-public data class Row(
-    public val io: kotlin.Long,
+public interface RowApi {
+    public val io: kotlin.Long
     public val tag: kotlin.ByteArray
-) {
+    public fun offset(offset: Long, onError: io.prebindgen.covertest.members.JniErrorHandler<Long> = __pb_call_row_offset_52792c96363e763a_default_2()): Long
+}
+
+public data class Row(
+    public override val io: kotlin.Long,
+    public override val tag: kotlin.ByteArray
+) : RowApi {
     override fun equals(other: kotlin.Any?): kotlin.Boolean =
         this === other || (other is Row &&
             this.io == other.io &&
@@ -12,7 +18,7 @@ public data class Row(
     override fun hashCode(): kotlin.Int = 31 * (this.io.hashCode()) + this.tag.contentHashCode()
     override fun toString(): kotlin.String = "Row(io=${this.io}, tag=${this.tag.contentToString()})"
 
-    public fun offset(offset: Long, onError: io.prebindgen.covertest.members.JniErrorHandler<Long> = __pb_call_row_offset_52792c96363e763a_default_2()): Long = __pb_call_row_offset_52792c96363e763a(offset, this, onError)
+    public override fun offset(offset: Long, onError: io.prebindgen.covertest.members.JniErrorHandler<Long>): Long = __pb_call_row_offset_52792c96363e763a(offset, this, onError)
 
     public companion object {
         public fun fromText(`value`: String, tag: ByteArray, onError: io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row> = __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7_default_2()): io.prebindgen.covertest.members.model.Row = __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7(`value`, tag, onError)

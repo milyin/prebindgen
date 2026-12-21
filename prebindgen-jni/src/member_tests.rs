@@ -200,3 +200,182 @@ fn binding_local_invalid_declarations_fail_preparation() {
         .unwrap_err();
     assert!(error.contains("conflicting signatures"), "{error}");
 }
+
+#[test]
+fn contracts_use_final_names_and_converted_instance_signatures() {
+    let prepared = builder()
+        .package(
+            package!()
+                .class(
+                    ptr_class!(Key)
+                        .interface()
+                        .name("Token")
+                        .implements("Managed")
+                        .implements("sdk.Readable")
+                        .method(fun!(key_consume).name("size"))
+                        .constructor(fun!(key_new)),
+                )
+                .class(data_class!(Row).implements("sdk.Marker")),
+        )
+        .prepare()
+        .unwrap();
+    let generated = generate(&prepared).unwrap();
+    let (api, class) = generated.kotlin["test/Token.kt"]
+        .split_once("public class Token")
+        .unwrap();
+    assert!(api.contains("public interface TokenApi : AutoCloseable"));
+    assert!(api.contains("public fun take(): Token"));
+    assert!(api.contains("public fun size(onError: test.JniErrorHandler<ULong> = "));
+    assert!(!api.contains("keyNew"));
+    assert!(class.contains("test.NativeHandle(raw), TokenApi, Managed, sdk.Readable"));
+    assert!(class.contains("public override fun size(onError: test.JniErrorHandler<ULong>): ULong"));
+    assert!(class.contains("public fun keyNew(text: String, onError:"));
+    let row = &generated.kotlin["test/Row.kt"];
+    assert!(row.contains("public val `value`: kotlin.Long\n) : sdk.Marker"));
+    assert!(!row.contains("RowApi"));
+}
+
+#[test]
+fn interface_names_and_supertypes_are_checked_before_emission() {
+    for (class, expected) in [
+        (
+            ptr_class!(Key).interface_name("model.Api"),
+            "invalid Kotlin name",
+        ),
+        (ptr_class!(Key).interface_name("NativeHandle"), "reserved"),
+        (ptr_class!(Key).interface_name("Key"), "self"),
+        (
+            ptr_class!(Key).implements("sdk..Marker"),
+            "invalid Kotlin name",
+        ),
+        (ptr_class!(Key).implements("test.Key"), "self"),
+        (
+            ptr_class!(Key)
+                .implements("AutoCloseable")
+                .implements("java.lang.AutoCloseable"),
+            "duplicate",
+        ),
+        (
+            ptr_class!(Key).implements("Local").implements("test.Local"),
+            "duplicate",
+        ),
+        (
+            ptr_class!(Key).interface().implements("test.KeyApi"),
+            "duplicate",
+        ),
+        (
+            ptr_class!(Key).interface_name("Row"),
+            "duplicate foreign name",
+        ),
+        (
+            ptr_class!(Key).interface_name("RowApi"),
+            "duplicate foreign name",
+        ),
+        (
+            ptr_class!(Key).interface_name("wrongReturn"),
+            "duplicate foreign function",
+        ),
+    ] {
+        let error = builder()
+            .package(
+                package!()
+                    .class(class)
+                    .class(data_class!(Row).interface())
+                    .fun(fun!(wrong_return)),
+            )
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn interface_default_dispatch_counts_converted_jvm_slots() {
+    for (count, accepted) in [(124, true), (125, false)] {
+        let params = (0..count)
+            .map(|i| format!("p{i}: i64"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let source = syn::parse_file(&format!(
+            "pub type Key = String; pub fn read(key: &Key, {params}) -> i64 {{ 0 }}"
+        ))
+        .unwrap();
+        let result = JniGen::builder()
+            .items(
+                source
+                    .items
+                    .into_iter()
+                    .map(|item| (item, Default::default())),
+            )
+            .set_package_prefix("test")
+            .package(package!().class(ptr_class!(Key).interface().method(fun!(read))))
+            .build();
+        if accepted {
+            result.unwrap();
+        } else {
+            let error = result.err().unwrap();
+            assert!(
+                error.contains("KeyApi.read") && error.contains("257 JVM"),
+                "{error}"
+            );
+        }
+    }
+}
+
+#[test]
+fn interface_names_cannot_shadow_close_or_generated_file_facades() {
+    for name in [
+        "AutoCloseable",
+        "KeyKt",
+        "NativeHandleKt",
+        "GcNativeHandleKt",
+        "FunctionsKt",
+    ] {
+        let error = builder()
+            .package(
+                package!()
+                    .class(
+                        ptr_class!(Key)
+                            .gc_managed()
+                            .interface_name(name)
+                            .method(fun!(key_consume).name("size")),
+                    )
+                    .fun(fun!(wrong_return)),
+            )
+            .build()
+            .err()
+            .unwrap();
+        assert!(error.contains(name), "{error}");
+        let expected = if name == "AutoCloseable" {
+            "shadow"
+        } else {
+            "file facade"
+        };
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn interface_facade_checks_follow_actual_wrappers_and_packages() {
+    // A companion factory also needs a private file-level wrapper. Kotlin
+    // capitalizes the first letter of the filename when naming its facade.
+    let key = ptr_class!(Key).name("token").constructor(fun!(key_new));
+    let row = data_class!(Row).interface_name("TokenKt");
+    let error = builder()
+        .package(package!().class(row.clone()).class(key.clone()))
+        .build()
+        .err()
+        .unwrap();
+    assert!(error.contains("test.TokenKt"), "{error}");
+
+    builder()
+        .package(package!().class(key))
+        .package(package!("other").class(row))
+        .build()
+        .unwrap();
+    builder()
+        .package(package!().class(ptr_class!(Key).interface_name("KeyKt")))
+        .build()
+        .unwrap();
+}

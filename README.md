@@ -517,8 +517,8 @@ drops unpublished resources; Kotlin delivery failure closes transferred handles,
 including nested members. Inputs containing handles use explicit record-field declarations.
 
 Reference fields, data-class aliases, recursive records and invalid Kotlin field
-names are rejected with generation errors. Methods and direct
-`jobject` input are not part of this increment. Field layouts use their declared
+names are rejected with generation errors. Use `.method(...)` for instance calls.
+Direct `jobject` input remains unsupported. Field layouts use their declared
 value types; type-wide expansions apply to boundary occurrences, not to the
 properties inside a data class. Borrowed projections clone strings and byte
 vectors; owned projections move them. The shared helpers `record_output` and
@@ -553,6 +553,27 @@ C uses `Cbindgen::builder().source(...)`, `.expand(...)`, `.function(fun!(...))`
 `.prefix(...)` and `.opaque_ptr(name, type)`. Opaque declarations generate distinct
 C pointer types and typed destructors. Its old naming and cbindgen postprocessing
 settings remain commented out in the example manifests.
+
+### Kotlin interfaces on generated classes
+
+On `ptr_class!`, `data_class!`, `enum_class!` and `sealed_class!`,
+`.interface()` emits an interface in the class file named after the final
+class plus `Api`. Use `.interface_name("PriorityKind")` to enable it with a
+literal short name. The contract contains the converted instance methods and
+properties. Companion factories and variant-specific fields stay on their
+declaring types. Overrides inherit default arguments from the interface.
+
+Choose an interface name that leaves `AutoCloseable` and generated JVM file
+facades available. For example, a method on `Key` adds file-level helpers to
+`Key.kt`, so Kotlin uses `KeyKt` in that package. A sealed type with handle
+owners already inherits `AutoCloseable`. Declaring it explicitly still emits
+the close obligation once.
+
+Add `.implements("CovResource")` for a same-package SDK interface or use a
+fully qualified name. Repeat for multiple interfaces. This also works alone
+for markers and independent defaults. To call generated members from SDK
+defaults, extend the generated interface and compile both sources together.
+See the [SDK migration and ownership examples](docs/migration-0.6.md#kotlin--extend-generated-interfaces-in-your-sdk).
 
 ## Exported constants
 

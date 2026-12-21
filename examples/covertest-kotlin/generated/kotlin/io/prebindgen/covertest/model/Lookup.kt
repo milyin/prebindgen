@@ -1,6 +1,9 @@
 package io.prebindgen.covertest.model
 
-public sealed interface Lookup : AutoCloseable {
+public interface LookupApi : AutoCloseable {
+}
+
+public sealed interface Lookup : LookupApi {
 public data object Absent : io.prebindgen.covertest.model.Lookup { override fun close() {} }
 public data class Found(
     public val v0: io.prebindgen.covertest.analytics.SummaryValue

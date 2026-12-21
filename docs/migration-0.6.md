@@ -333,6 +333,32 @@ Pass either record to `annotatedPayloadValue`, `annotatedAlternateValue`,
 uses `null` independently. An all-zero alternate returns `0.0`, and both
 `0L` and `Priority.Low` remain present.
 
+## Kotlin — extend generated interfaces in your SDK
+
+The [covertest declarations](../examples/covertest-kotlin/build.rs) keep the
+[0.5.1 SDK pattern](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CovResource.kt).
+For example, declare `ptr_class!(Storage).interface().implements("CovResource")`
+and add `.method(fun!(storage_len).name("len"))`. Compile your
+[SDK interfaces](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/CovResource.kt)
+with the generated Kotlin. The compiler checks default methods against the
+converted parameters, overloads and return types.
+
+- In `io.prebindgen.covertest`, `CovResource : StorageApi` calls `len()`
+  with the default throwing handler. `summary { count, total -> count to total }`
+  builds a pair from the two projected fields. Both calls borrow the same
+  storage. Use the `isClosed` property in place of `isClosed()` and `peek()`.
+  The interface shares the owner. Calling `close()` closes it for all views,
+  and `take()` transfers ownership to a new `Storage` that you must close.
+- Import `collections.PayloadApi` under that root for `Timestamped`.
+  Read `seq` as an `Int` from the four-field payload. A data interface
+  shares all property values, including arrays and any handle owners.
+- Import `enums.PriorityKind` for `Ranked`. The literal
+  `.interface_name("PriorityKind")` enables generation. Compare `wireValue`
+  in place of `value`, using `Priority.High` and `Priority.Low`.
+- A sealed interface exposes only the common contract. For example,
+  `model.LookupApi` inherits `AutoCloseable` because `Lookup.Found` holds
+  an owner. Closing it releases the handle. Match on `Lookup` for variant fields.
+
 ## Kotlin — construct and borrow a Summary
 
 Keep the three [Rust helpers](../examples/covertest-kotlin/src/lib.rs) in the

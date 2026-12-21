@@ -6,6 +6,7 @@ import io.prebindgen.covertest.bulk.bulkDrops
 import io.prebindgen.covertest.esc_pkg.Esc_Probe
 import io.prebindgen.covertest.members.model.Key
 import io.prebindgen.covertest.members.model.Row
+import io.prebindgen.covertest.members.model.RowApi
 import io.prebindgen.covertest.members.model.asStr
 import io.prebindgen.covertest.members.model.rowNew
 
@@ -43,6 +44,7 @@ private fun checkJniPackageEscaping() {
 }
 
 internal fun checkMembers() {
+    checkInterfaces()
     checkJniPackageEscaping()
     checkLocalSummaryFunctions()
     val key = Key.newKey("borrowed")
@@ -57,7 +59,9 @@ internal fun checkMembers() {
     }
 
     val row = Row.fromText("41", byteArrayOf(1, 2))
-    check(row.offset(1) == 42L)
+    val view: RowApi = row
+    check(view.io == 41L && view.tag === row.tag)
+    check(view.offset(1) == 42L)
     check(row.offset(-1) == 40L)
     check(row == rowNew(41L, byteArrayOf(1, 2)))
     println("Kotlin instance methods and companion factories passed")

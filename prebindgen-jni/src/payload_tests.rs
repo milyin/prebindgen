@@ -237,3 +237,40 @@ fn grouped_enum_fields_reject_multiple_logical_output_values() {
         "{error}"
     );
 }
+
+#[test]
+fn sealed_owner_inherits_auto_closeable_once() {
+    let source = "pub type Resource = String;
+                  pub enum Event { Ready(Resource), None }
+                  pub fn event() -> Event {}";
+    for name in [
+        "AutoCloseable",
+        "java.lang.AutoCloseable",
+        "kotlin.AutoCloseable",
+    ] {
+        for api in [false, true] {
+            let event = sealed_class!(Event)
+                .implements(name)
+                .implements("java.io.Serializable");
+            let generated = build(source)
+                .package(
+                    package!()
+                        .class(ptr_class!(Resource))
+                        .class(if api { event.interface() } else { event })
+                        .fun(fun!(event)),
+                )
+                .build()
+                .unwrap();
+            let text = &generated.kotlin["test/Event.kt"];
+            assert_eq!(text.matches("AutoCloseable").count(), 1, "{text}");
+            let base = if api { "EventApi" } else { "AutoCloseable" };
+            assert!(
+                text.contains(&format!(
+                    "sealed interface Event : {base}, java.io.Serializable"
+                )),
+                "{text}"
+            );
+            assert!(text.contains("this.v0.close()"), "{text}");
+        }
+    }
+}

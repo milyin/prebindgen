@@ -69,6 +69,29 @@ fn value_properties_ignore_boundary_defaults_and_accept_local_overrides() {
     assert!(functions.contains("fun local(v: Short"));
 }
 #[test]
+fn contracts_follow_property_conversion_and_enum_member_disambiguation() {
+    let source = format!("{VALUE} pub struct Row {{ pub items: Vec<Option<Value>> }} pub enum Kind {{ wireValue, Other }}");
+    let generated = builder(&source)
+        .convert(conversion())
+        .package(
+            package!()
+                .class(data_class!(Row).interface())
+                .class(enum_class!(Kind).interface_name("Rank")),
+        )
+        .build()
+        .unwrap();
+    let row = &generated.kotlin["test/Row.kt"];
+    assert_eq!(
+        row.matches("val items: kotlin.collections.List<kotlin.Long?>")
+            .count(),
+        2
+    );
+    let kind = &generated.kotlin["test/Kind.kt"];
+    assert!(kind.contains("interface Rank {\n    public val _wireValue: kotlin.Int"));
+    assert!(kind.contains("class Kind(public override val _wireValue: kotlin.Int) : Rank"));
+}
+
+#[test]
 fn element_conversion_to_u8_keeps_record_collections_as_lists() {
     let generated = builder(
         "pub struct Octet { pub value: u8 }
