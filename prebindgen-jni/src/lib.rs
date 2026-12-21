@@ -19,9 +19,16 @@
 //! | Explicit declaration name | `.name(...)` sets the spelling for that declaration. A function override applies to that export alone and bypasses the member naming hook. For example, `.method(fun!(key_as_str).name("asStr"))` emits `Key.asStr`. A separate `.fun(...)` declaration chooses its own name. Classes with no override normally take the last segment of the declared Rust type. |
 //! | Member names in output expansions | Record projections use the source record's field names. Getter labels are local to the expansion occurrence, independent of any Kotlin method name declared elsewhere for the same Rust function. For example, `expand_return!(T).field(fun!(getter).name("label"))` supplies `label` for a generated callback parameter, such as a builder or domain error handler parameter. Unnamed getter outputs use positional labels such as `v0`. |
 //! | Contextual prefix stripping | Prefix stripping is opt-in. The default retains the full Rust function name in camel case, so `storage_len` on `Storage` becomes `Storage.storageLen`. To expose `Storage.len`, return `len` from the member hook for the appropriate package and class, or use `.name("len")` on the method declaration. |
-//! | Placement-aware mangling | The old per-kind naming hooks for harnesses, package functions, class types, enums, and interfaces are obsolete. [`JniGenBuilder::set_method_name_mangle`] applies to instance methods and companion factories without `.name(...)`. It receives the qualified Kotlin package, the final short class name (including any class `.name(...)`), and the full camel-cased Rust function name. For example, a hook receiving `("test.model", "RenamedRow", "rowValue")` can emit `RenamedRow.readValue`. A package-level `.fun(...)` defaults directly to the camel-cased name. |
+//! | Package functions | [`JniGenBuilder::set_fun_name_mangle`] receives the qualified package and camel-cased Rust name for `.fun(...)`. |
+//! | Classes | [`JniGenBuilder::set_ptr_class_name_mangle`], [`JniGenBuilder::set_data_class_name_mangle`] and [`JniGenBuilder::set_enum_name_mangle`] receive the qualified package and short Rust type name. The enum hook includes payload enums. |
+//! | Contracts | [`JniGenBuilder::set_interface_name_mangle`] receives the qualified package and final class name for `.interface()`. The default appends `Api`. A literal `.interface_name(...)` takes precedence. |
+//! | Members | [`JniGenBuilder::set_method_name_mangle`] receives the qualified package, final class name and camel-cased Rust name for instance methods and companion factories. |
+//! | Native object | [`JniGenBuilder::set_harness_name_mangle`] receives `JNINative`. JNI symbols escape the chosen name. Internal call and drop names retain their source identities. |
 //! | Package resolution | [`JniGenBuilder::set_package_prefix`] sets the root. [`package!`] with no argument uses that root, while `package!("model")` appends `.model`. Package and class declarations determine placement before the member hook runs. The resolved package qualifies the chosen short name. |
 //!
+//! Hooks return short names. Register them before or after the packages. Each
+//! explicit `.name(...)` bypasses the corresponding hook. Use deterministic
+//! mappings so that reordering declarations preserves the same names.
 //! Preparation and emission validate Kotlin names and reject conflicting
 //! declarations, including duplicate named output parameters.
 #![warn(missing_docs)]
@@ -37,6 +44,9 @@ mod bindings;
 mod bulk;
 mod interfaces;
 mod metadata;
+mod naming;
+#[cfg(test)]
+mod naming_tests;
 pub use metadata::{JniBinding, JniFunction, JniModule, JniPlacement, JniSchema, JniType};
 mod data;
 mod enums;
@@ -348,7 +358,6 @@ impl JniGen {
         JniGenBuilder::default()
     }
 }
-type MethodNameMangle = Box<dyn Fn(&str, &str, &str) -> String + Send + Sync>;
 type ConfigureHook = Box<dyn FnOnce(&mut JniBindings) -> Result<()>>;
 /// Collect declarations before resolving a JNI/Kotlin binding.
 ///
@@ -358,7 +367,7 @@ type ConfigureHook = Box<dyn FnOnce(&mut JniBindings) -> Result<()>>;
 #[derive(Default)]
 pub struct JniGenBuilder {
     configure_hooks: Vec<ConfigureHook>,
-    method_name_mangle: Option<MethodNameMangle>,
+    naming: naming::Naming,
     flat: Option<JniBindings>,
     sources: prebindgen::Sources,
     items: Option<Vec<(syn::Item, prebindgen::SourceLocation)>>,
@@ -373,18 +382,6 @@ pub struct JniGenBuilder {
     bulk_collection_outputs: Option<bool>,
 }
 impl JniGenBuilder {
-    /// Set the default name policy for instance methods and companion factories.
-    ///
-    /// The arguments are the qualified Kotlin package, final short class name,
-    /// and camel-cased Rust function name. Explicit `.name(...)` takes precedence.
-    pub fn set_method_name_mangle(
-        mut self,
-        mangle: impl Fn(&str, &str, &str) -> String + Send + Sync + 'static,
-    ) -> Self {
-        self.method_name_mangle = Some(Box::new(mangle));
-        self
-    }
-
     /// Create an empty builder; equivalent to [`JniGen::builder`].
     pub fn new() -> Self {
         Self::default()
@@ -535,7 +532,7 @@ impl JniGenBuilder {
         self.prefix = prefix.into();
         self
     }
-    /// Set Kotlin statements for the generated `JNINative` object's initialization.
+    /// Set Kotlin statements for the generated native object's initialization.
     ///
     /// Typically loads the native library, e.g. `System.loadLibrary("bindings")`.
     /// The text is emitted verbatim and checked by the Kotlin compiler.
@@ -666,6 +663,7 @@ impl JniGenBuilder {
         validate_package(&self.prefix)?;
         flat.metadata = JniModule {
             package: self.prefix,
+            harness: self.naming.take_harness(),
             native_init: self.init,
             bulk_collection_outputs: self.bulk_collection_outputs.unwrap_or(true),
             constant_getters: flat.metadata.constant_getters,
@@ -687,13 +685,6 @@ impl JniGenBuilder {
                     continue;
                 }
                 let ty = flat.resolve_type(c.ty())?;
-                let name = match c.name() {
-                    Some(n) => n.clone(),
-                    None => match c.ty() {
-                        syn::Type::Path(p) => p.path.segments.last().unwrap().ident.to_string(),
-                        _ => return Err("class needs a name".into()),
-                    },
-                };
                 if matches!(&c,DeclJniClass::Sealed(d) if d.name.is_none())
                     && matches!(&ty,syn::Type::Path(p) if p.path.segments.iter().any(|s|!matches!(s.arguments,syn::PathArguments::None)))
                 {
@@ -701,6 +692,7 @@ impl JniGenBuilder {
                         "generic sealed_class declarations require an explicit .name(...)".into(),
                     );
                 }
+                let (declared_class, name) = self.naming.class(&pkg, &c)?;
                 validate_class_name(&name)?;
                 if !class_types.insert(type_key(&ty)) {
                     return Err("duplicate class for source type".into());
@@ -733,53 +725,42 @@ impl JniGenBuilder {
                     DeclJniClass::Callback(_) => unreachable!(),
                 };
                 let class = Class {
-                    interfaces: interfaces.resolve(&pkg, &name)?,
+                    interfaces: interfaces.resolve(&pkg, &name, &self.naming)?,
                     pkg: pkg.clone(),
                     name,
                     representation,
                 };
                 for (kind, mut f) in members {
                     let rust_name = f.prepare_callable(&mut flat)?;
-                    let name = f.foreign.clone().unwrap_or_else(|| {
-                        let default = camel(&rust_name);
-                        match &self.method_name_mangle {
-                            Some(mangle) => mangle(&pkg, &class.name, &default),
-                            None => default,
-                        }
-                    });
-                    let placement = match kind {
-                        members::Kind::Method => JniPlacement::Method(class.name.clone()),
-                        members::Kind::Companion => JniPlacement::Companion(class.name.clone()),
+                    let placement = |owner: String| match kind {
+                        members::Kind::Method => JniPlacement::Method(owner),
+                        members::Kind::Companion => JniPlacement::Companion(owner),
                     };
-                    bindings::install(
-                        &mut flat,
-                        f,
-                        Some(JniFunction {
-                            package: pkg.clone(),
-                            name,
-                            placement,
-                            order,
-                            ..Default::default()
-                        }),
-                    )?;
+                    let metadata = self.naming.function(
+                        &pkg,
+                        placement(class.name.clone()),
+                        placement(declared_class.clone()),
+                        &rust_name,
+                        f.foreign.as_deref(),
+                        order,
+                    );
+                    bindings::install(&mut flat, f, Some(metadata))?;
                     order += 1;
                 }
                 flat.type_metadata_mut(&ty)?.class = Some(std::rc::Rc::new(class));
             }
             for mut f in p.functions {
                 let rust_name = f.prepare_callable(&mut flat)?;
-                let name = f.foreign.clone().unwrap_or_else(|| camel(&rust_name));
-                validate_name(&name)?;
-                bindings::install(
-                    &mut flat,
-                    f,
-                    Some(JniFunction {
-                        package: pkg.clone(),
-                        name,
-                        order,
-                        ..Default::default()
-                    }),
-                )?;
+                let metadata = self.naming.function(
+                    &pkg,
+                    JniPlacement::Package,
+                    JniPlacement::Package,
+                    &rust_name,
+                    f.foreign.as_deref(),
+                    order,
+                );
+                validate_name(&metadata.name)?;
+                bindings::install(&mut flat, f, Some(metadata))?;
                 order += 1;
             }
             for constant in p.constants {
@@ -925,6 +906,7 @@ impl Class {
 }
 /// Validate the declarations currently held by Flat, including configuration edits.
 fn validate_declaration_names(flat: &JniBindings) -> Result<()> {
+    validate_harness(flat)?;
     let mut names = BTreeSet::new();
     let member_classes = members::class_types(flat);
     for ty in flat.types.values() {
@@ -979,8 +961,21 @@ fn validate_declaration_names(flat: &JniBindings) -> Result<()> {
     }
     Ok(())
 }
-/// Check a prospective generated declaration against canonical class, function and handler names.
+fn validate_harness<I, O>(flat: &JniBindings<I, O>) -> Result<()> {
+    if flat.metadata.harness != naming::DEFAULT_HARNESS {
+        validate_class_name(&flat.metadata.harness)?;
+    }
+    let name = flat.metadata.harness_fqn();
+    if declared_name_exists(flat, &name) {
+        return Err(format!("duplicate foreign name `{name}` for JNI harness"));
+    }
+    Ok(())
+}
+/// Check a prospective generated declaration against the harness, classes and functions.
 fn foreign_name_exists(flat: &JniBindings, name: &str) -> bool {
+    name == flat.metadata.harness_fqn() || declared_name_exists(flat, name)
+}
+fn declared_name_exists<I, O>(flat: &JniBindings<I, O>, name: &str) -> bool {
     flat.types.values().any(|t| {
         t.metadata
             .class
@@ -1811,15 +1806,24 @@ impl JniGen {
     /// cover generated raw row storage and its native registration entry point;
     /// retain the project's other JNI rules as well.
     pub fn proguard_rules(&self) -> String {
-        self.kotlin.iter().filter_map(|(path, text)| {
-            let package=path.strip_suffix("/JNINative.kt")?.replace('/', ".");
-            if !text.contains("internal class SequenceRow_") { return None; }
-            let mut rules=format!("-keep class {package}.JNINative {{ *; }}\n-keep class {package}.JNINative$SequenceRow_* {{ *; }}\n");
-            if text.contains("internal class SequenceCollector_") {
-                rules.push_str(&format!("-keep class {package}.JNINative$SequenceSink_* {{ *; }}\n-keep class {package}.JNINative$SequenceCollector_* {{ *; }}\n-keep interface {package}.JNINative$SequenceCapacity {{ *; }}\n"));
+        let mut rules = String::new();
+        // One generation can combine Kotlin trees from several binding modules.
+        for (path, text) in &self.kotlin {
+            if !text.contains("internal class SequenceRow_") {
+                continue;
             }
-            Some(rules)
-        }).collect()
+            let Some(stem) = path.strip_suffix(".kt") else {
+                continue;
+            };
+            let owner = stem.replace('/', ".");
+            rules.push_str(&format!(
+                "-keep class {owner} {{ *; }}\n-keep class {owner}$SequenceRow_* {{ *; }}\n"
+            ));
+            if text.contains("internal class SequenceCollector_") {
+                rules.push_str(&format!("-keep class {owner}$SequenceSink_* {{ *; }}\n-keep class {owner}$SequenceCollector_* {{ *; }}\n-keep interface {owner}$SequenceCapacity {{ *; }}\n"));
+            }
+        }
+        rules
     }
     /// Write all Kotlin files beneath `root`, creating package directories.
     ///
@@ -1839,8 +1843,11 @@ impl JniGen {
 }
 fn validate_class_name(name: &str) -> Result<()> {
     validate_name(name)?;
+    if name == "AutoCloseable" {
+        return Err("generated type `AutoCloseable` would shadow the Kotlin close contract".into());
+    }
     if [
-        "JNINative",
+        naming::DEFAULT_HARNESS,
         "Functions",
         "NativeHandle",
         "GcNativeHandle",
@@ -2015,12 +2022,8 @@ fn escape(s: &str) -> String {
     }
     out
 }
-fn symbol(pkg: &str, method: &str) -> syn::Ident {
-    format_ident!(
-        "Java_{}_{}",
-        escape(&format!("{pkg}.JNINative")),
-        escape(method)
-    )
+fn symbol(module: &JniModule, method: &str) -> syn::Ident {
+    format_ident!("Java_{}_{}", escape(&module.harness_fqn()), escape(method))
 }
 
 /// Resolve class properties and enum mappings, then callback and export recipes.
@@ -2059,6 +2062,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     flat: &Flat<JniSchema<I, O>>,
 ) -> Result<JniGen> {
     data::validate_resolved(flat)?;
+    validate_harness(flat)?;
+    let harness = &flat.metadata.harness;
     let prefix = &flat.metadata.package;
     validate_package(prefix)?;
     let mut functions = bindings::views(flat)?;
@@ -2117,15 +2122,18 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
     let mut rust = TokenStream::new();
     let mut packages: BTreeMap<String, String> = BTreeMap::new();
     errors::interfaces(prefix, &mut files)?;
-    let mut native = format!("package {prefix}\n\ninternal object JNINative {{\n");
+    let mut native = format!("package {prefix}\n\ninternal object {harness} {{\n");
     if !init.is_empty() {
         native.push_str(&format!("    init {{ {init} }}\n"));
     }
+    let mut facades = interfaces::Facades::new(flat);
+    facades.register(prefix, "NativeHandle")?;
     files.insert(
         format!("{}/NativeHandle.kt", prefix.replace('.', "/")),
         native_handle(prefix, gc_managed),
     );
     if gc_managed {
+        facades.register(prefix, "GcNativeHandle")?;
         files.insert(
             format!("{}/GcNativeHandle.kt", prefix.replace('.', "/")),
             include_str!("gc_native_handle.kt").replace("PACKAGE", prefix),
@@ -2139,22 +2147,22 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let id = handles::allocation_type_id(ty);
         let handle_type = wire::jvm::long_literal(id);
         let method = handles::drop_method(ty, &mut names)?;
-        let sym = symbol(prefix, &method);
+        let sym = symbol(&flat.metadata, &method);
         rust.extend(quote!{#[doc = "# Safety\nOnly generated Kotlin ownership release paths may call this entry point. The pointer must be a live allocation of the declared type with no outstanding native access; an opted-in Cleaner may release an unreachable wrapper without its monitor."]
 #[no_mangle]pub unsafe extern "system" fn #sym(env: ::prebindgen_jni_runtime::jni::JNIEnv<'_>,_class: ::prebindgen_jni_runtime::jni::objects::JClass<'_>,id:i64){unsafe {::prebindgen_jni_runtime::drop_handle::<#ty>(env,id)}}});
         native.push_str(&format!("    @JvmStatic external fun {method}(id: Long)\n"));
         let base = if c.gc_managed() {
-            format!("{prefix}.GcNativeHandle(raw, {{ {prefix}.JNINative.{method}(it) }})")
+            format!("{prefix}.GcNativeHandle(raw, {{ {prefix}.{harness}.{method}(it) }})")
         } else {
             format!("{prefix}.NativeHandle(raw)")
         };
         let base = c.supertypes(Some(&base));
         let modifier = c.interfaces.modifier();
-        let text=format!("public class {} internal constructor(raw: Long){base} {{\n    override val handleType: Long get() = {handle_type}\n    public {modifier}fun take(): {} = synchronized(this) {{ check(!isClosed) {{ \"closed or consumed handle\" }}; val owner = {}(raw); markConsumed(); owner }}\n    override fun freeNative(raw: Long) {{ {prefix}.JNINative.{method}(raw) }}\n",c.name,c.name,c.name);
+        let text=format!("public class {} internal constructor(raw: Long){base} {{\n    override val handleType: Long get() = {handle_type}\n    public {modifier}fun take(): {} = synchronized(this) {{ check(!isClosed) {{ \"closed or consumed handle\" }}; val owner = {}(raw); markConsumed(); owner }}\n    override fun freeNative(raw: Long) {{ {prefix}.{harness}.{method}(raw) }}\n",c.name,c.name,c.name);
         handle_files.push((c, text));
     }
     typed_rows::emit(flat, &mut rust, &mut native, &mut names, &mut row_captures)?;
-    sealed::emit_tags(flat, &mut rust, &mut native, &mut files)?;
+    sealed::emit_tags(flat, &mut rust, &mut native, &mut files, &mut facades)?;
     bulk::emit(flat, &mut rust, &mut native, &mut files)?;
     rust.extend(cleanup::emit(flat)?);
     callback::files(flat, &mut files)?;
@@ -2162,6 +2170,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         &errors,
         &KotlinContext {
             package: prefix,
+            harness,
             source_types: &flat.types,
             bulk: false,
             result: "result",
@@ -2198,6 +2207,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let input_slots: usize = parameters.iter().map(|w| w.kind.parameter_slots()).sum();
         let kotlin_context = KotlinContext {
             package: prefix,
+            harness,
             source_types: &flat.types,
             bulk: false,
             result: "result",
@@ -2390,7 +2400,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             identity.push("kotlin-handle-preflight-v1");
         }
         let method = names.name("call", &function_identity, &identity)?;
-        let sym = symbol(prefix, &method);
+        let sym = symbol(&flat.metadata, &method);
         for code in kotlin_inputs {
             kt_params.extend(code.parameters);
             kt_args.extend(code.arguments);
@@ -2417,7 +2427,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         }
         if callback {
             if !capacity_registered {
-                sequence_callback::emit_capacity(prefix, &mut rust, &mut native, &mut names)?;
+                sequence_callback::emit_capacity(
+                    &flat.metadata,
+                    &mut rust,
+                    &mut native,
+                    &mut names,
+                )?;
                 capacity_registered = true;
             }
             let sink = names.name(
@@ -2453,7 +2468,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 "    internal interface {sink} : SequenceCapacity {{ fun run({}) }}\n    internal class {collector} : {sink} {{\n        @JvmField val rows = kotlin.collections.ArrayList<{storage}>()\n        override fun reserve(capacity: Int) {{ rows.ensureCapacity(capacity) }}\n        override fun run({}) {{ rows.add({storage}({arguments})) }}\n    }}\n",
                 fields.join(", "), fields.join(", ")
             ));
-            setup.push_str(&format!("val __pb_sink = {prefix}.JNINative.{collector}()\nval __pb_rows = __pb_sink.rows\n"));
+            setup.push_str(&format!("val __pb_sink = {prefix}.{harness}.{collector}()\nval __pb_rows = __pb_sink.rows\n"));
             kt_args.push("__pb_sink".into());
             params.push(quote!(__pb_output_accepted: ::prebindgen_jni_runtime::jni::objects::JBooleanArray<'local>));
             raw_params.push("outputAccepted: BooleanArray".into());
@@ -2746,7 +2761,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .collect::<Vec<_>>()
             .join(", ");
         let call =
-            format!("run {{ {argument_locals}; {prefix}.JNINative.{method}({argument_names}) }}");
+            format!("run {{ {argument_locals}; {prefix}.{harness}.{method}({argument_names}) }}");
         let call = if has_consumes {
             {
                 let consume = consumed.join("; ");
@@ -2909,8 +2924,14 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         }
     }
     native.push_str("}\n");
-    files.insert(format!("{}/JNINative.kt", prefix.replace('.', "/")), native);
+    let native_path = format!("{}/{harness}.kt", prefix.replace('.', "/"));
+    if files.insert(native_path, native).is_some() {
+        return Err(format!(
+            "Kotlin file collision for JNI harness `{prefix}.{harness}`"
+        ));
+    }
     for (pkg, body) in packages {
+        facades.register(&pkg, "Functions")?;
         let body = body.trim_end();
         let path = format!("{}/Functions.kt", pkg.replace('.', "/"));
         if files
@@ -2923,7 +2944,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             return Err("Kotlin file collision".into());
         }
     }
-    interfaces::validate_facades(flat, &files, class_members.keys().copied())?;
+    for &(pkg, class) in class_members.keys() {
+        facades.register(pkg, class)?;
+    }
     let guards = &flat.guards;
     let getters = &flat.metadata.constant_getters;
     rust.extend(quote!(#(#getters)* #(#guards)*));

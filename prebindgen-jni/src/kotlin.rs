@@ -58,6 +58,8 @@ impl KotlinReturnContext<'_> {
 pub struct KotlinContext<'a> {
     /// Root package of this binding module and its bulk runtime.
     pub package: &'a str,
+    /// Short name of the native object in the root package.
+    pub harness: &'a str,
     /// Canonical source declarations and JNI type/field metadata, borrowed from Flat.
     pub source_types: &'a BTreeMap<String, prebindgen_flat::TypeInfo<JniType, JniField>>,
     /// Inherited packed encoding, set by an enclosing input/output Bulk chain while
@@ -96,7 +98,10 @@ impl KotlinContext<'_> {
     pub fn drop_handle(&self, ty: &syn::Type, value: &str) -> Result<String> {
         let (ty, _) = crate::metadata::source_handle(self.source_types, ty)?;
         let method = crate::handles::drop_method(ty, &mut names::Names::default())?;
-        Ok(format!("{}.JNINative.{method}({value})", self.package))
+        Ok(format!(
+            "{}.{}.{method}({value})",
+            self.package, self.harness
+        ))
     }
 }
 /// A prepared local binding, evaluated before collecting handle locks.
@@ -1193,6 +1198,7 @@ mod tests {
             .configure()
             .unwrap();
         let context = KotlinContext {
+            harness: naming::DEFAULT_HARNESS,
             package: "example",
             source_types: &flat.types,
             bulk: false,

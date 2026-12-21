@@ -21,7 +21,7 @@ public data class Row(
     public override fun offset(offset: Long, onError: io.prebindgen.covertest.members.JniErrorHandler<Long>): Long = __pb_call_row_offset_52792c96363e763a(offset, this, onError)
 
     public companion object {
-        public fun fromText(`value`: String, tag: ByteArray, onError: io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row> = __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7_default_2()): io.prebindgen.covertest.members.model.Row = __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7(`value`, tag, onError)
+        public fun fromText(`value`: String, tag: ByteArray, onError: io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row> = __pb_call_binding_row_new_4e8f88eee72a9aee_cce93b233176f5e5_default_2()): io.prebindgen.covertest.members.model.Row = __pb_call_binding_row_new_4e8f88eee72a9aee_cce93b233176f5e5(`value`, tag, onError)
     }
 }
 
@@ -38,12 +38,12 @@ val nativeResult = try { run { run { val nativeArgument0 = try { offset } catch 
     } finally { returnCapture.release() }
 }
 
-private fun __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7_default_2(): io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row> = io.prebindgen.covertest.members.JniErrorHandler { message -> throw IllegalArgumentException(message) }
+private fun __pb_call_binding_row_new_4e8f88eee72a9aee_cce93b233176f5e5_default_2(): io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row> = io.prebindgen.covertest.members.JniErrorHandler { message -> throw IllegalArgumentException(message) }
 
-private fun __pb_call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7(`value`: String, tag: ByteArray, onError: io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row>): io.prebindgen.covertest.members.model.Row = run {
+private fun __pb_call_binding_row_new_4e8f88eee72a9aee_cce93b233176f5e5(`value`: String, tag: ByteArray, onError: io.prebindgen.covertest.members.JniErrorHandler<io.prebindgen.covertest.members.model.Row>): io.prebindgen.covertest.members.model.Row = run {
     val returnCapture = io.prebindgen.covertest.members.Return_Long_ByteArray2_ErrorEmpty_ba4ae63caa9287c1.acquire()
     try {
-val nativeResult = try { run { run { val nativeArgument0 = try { `value` } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { tag } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.members.JNINative.call_binding_row_new_2669baeff4262c91_7ccce29cb494d3a7(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: io.prebindgen.covertest.members.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { run { val nativeArgument0 = try { `value` } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { tag } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.members.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.members.JNINative.call_binding_row_new_4e8f88eee72a9aee_cce93b233176f5e5(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: io.prebindgen.covertest.members.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 
