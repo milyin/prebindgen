@@ -154,6 +154,18 @@ impl JniSourceResolver {
                 ) => (ty, child.as_ref()),
                 _ => (&field.ty, op),
             };
+            // SourceBox allocates after decoding and adds no wire fields.
+            // Check the resolved child too, so a custom conversion stays ordinary.
+            let (ty, op) = match (prebindgen_flat::box_inner(ty), op) {
+                (
+                    Some(inner),
+                    JniInput::Unary {
+                        operation: JniInputUnary::SourceBox,
+                        child,
+                    },
+                ) => (inner, child.as_ref()),
+                _ => (ty, op),
+            };
             matches!(op, JniInput::Leaf(JniInputLeafOp::Value))
                 && matches!(Value::of(ty), Some(Value::Scalar(_) | Value::Text))
         })
