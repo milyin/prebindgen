@@ -287,12 +287,12 @@ project's existing JNI rules. These generated rules preserve the raw row
 constructors and fields used by native code.
 
 Kotlin `data_class!(T)` emits a data class for a public named-field Rust record.
-Supported fields are scalars, `String`, `Vec<u8>`, other declared data classes,
-and declared opaque handles. Records without handle fields support owned inputs
+Supported fields include scalars, `String`, vectors, fixed arrays, other declared
+data classes and declared opaque handles. Records without handle fields support owned inputs
 and outputs as ordinary Kotlin values, without `close()`. Nested classes
 may be declared in any order and in different packages; `.name(...)` changes the
-Kotlin class name. Equality, hashing and display use byte content for both
-`ByteArray` and arrays nested in lists such as `List<ByteArray>`. List order
+Kotlin class name. Equality, hashing and display use array content for
+primitive arrays, including those nested in lists such as `List<LongArray>`. List order
 matters. Arrays remain mutable, and Kotlin's generated `copy()` is shallow.
 
 ```rust,ignore
@@ -524,11 +524,28 @@ properties inside a data class. Borrowed projections clone strings and byte
 vectors; owned projections move them. The shared helpers `record_output` and
 `record_output_owned` implement the respective access modes. `Option` fields are
 supported. Fixed-size array fields use the same Kotlin types and input length checks
-as standalone fixed arrays. Byte vectors and fixed-size byte arrays use `ByteArray`.
-Other fixed-size arrays use Kotlin lists. Bring any array-length
-constants into scope where the generated Rust is included. The low-level
-`JniCodec::raw()` ignores data-class declarations: it binds records
-as handles. Using it in an `on_configure(...)` callback for a type declared only as a data class
+as standalone fixed arrays. The default mapping for an owned or shared fixed
+array also applies when packing the whole value with `.bulk()`.
+
+| Rust element of `[T; N]` | Kotlin type |
+| --- | --- |
+| `i8`, `u8` | `ByteArray` |
+| `i16`, `u16` | `ShortArray` |
+| `i32`, `u32` | `IntArray` |
+| `i64`, `u64` | `LongArray` |
+| `f32` | `FloatArray` |
+| `f64` | `DoubleArray` |
+| `bool` | `BooleanArray` |
+
+For example, pass `intArrayOf(1, 2, 3, 4)` for `[i32; 4]`. Unsigned elements
+use the signed carrier's raw bits, so `longArrayOf(-1L, 0L)` represents
+`[u64::MAX, 0]`. A wrong length reaches the binding error handler.
+Bring array-length constants into scope where the generated Rust is included.
+Other fixed arrays and explicit element conversions use lists. Vectors and
+slices keep their existing representations, including `ByteArray` for bytes.
+
+The low-level `JniCodec::raw()` ignores data-class declarations and binds
+records as handles. Using it in an `on_configure(...)` callback for a type declared only as a data class
 therefore fails with a missing handle-class error unless an explicit expansion
 replaces that slot. Use data-class declarations for automatic value-record conversion.
 
@@ -2536,11 +2553,16 @@ the representations in the table above. Foreign-language predicate rendering and
 transport stability remain adapter responsibilities.
 
 Kotlin exposes a single converted value as `T?`, including nullable data classes
-and their optional fields. Expanded payloads with multiple parameters retain an
-explicit Boolean presence parameter; nested options and unit similarly retain
-explicit presence where Kotlin nullability alone would lose states. Multiple
-output views use the existing builder lambda, with nullable payload values and
-an outer Boolean for nested options. For example, `Option<Option<i64>>` returns
+and their optional fields. Expanded optional inputs with multiple parameters
+retain an explicit Boolean presence parameter. For an optional return whose
+payload expands to multiple Kotlin values, the wrapper returns `R?`. It skips
+the builder for `None` and calls it once for `Some` with each field's own type.
+For example, [`storageGet(s, build = ::Payload)`](examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OptionalBuilder.kt)
+returns `Payload?` and the constructor takes four required arguments.
+Required results keep returning `R`.
+
+Nested options and unit retain explicit presence where Kotlin nullability
+alone would lose states. For example, `Option<Option<i64>>` returns
 `(present: Boolean, value: Long?)`: `(false, null)`, `(true, null)` and `(true, n)`
 are distinct. Data-class declarations reject directly nested options; expose
 those through explicit field expansions instead. Recursive records and

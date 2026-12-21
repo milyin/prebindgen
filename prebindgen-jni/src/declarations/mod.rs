@@ -23,34 +23,6 @@ pub type DeclJniFunction =
 #[derive(Clone, Debug, Default)]
 pub struct JniFunctionOptions {
     pub(crate) split_parameters: Vec<String>,
-    pub(crate) build_if_present: bool,
-}
-
-/// Configure the Kotlin builder for a projected function result.
-///
-/// For example, if `Summary` expands to a count and a total, a function
-/// returning `Box<Option<Summary>>` normally takes `build: (Long?, Double?) -> R`.
-/// The following declaration gives it `build: (Long, Double) -> R` and returns
-/// `R?`. A present summary with two zero fields still calls the builder.
-///
-/// ```
-/// use prebindgen_jni::{fun, prelude::*};
-/// let _ = fun!(boxed_latest).build_if_present();
-/// ```
-pub trait JniReturnBuilder: Sized {
-    /// For an outer Option whose payload projects to multiple values, return
-    /// `R?` and invoke the builder only for Some. Its arguments keep the
-    /// payload's own nullability. By default the builder also runs for None
-    /// with nullable fields. Transparent boxes do not affect this choice.
-    fn build_if_present(self) -> Self;
-}
-impl JniReturnBuilder for DeclJniFunction {
-    fn build_if_present(mut self) -> Self {
-        self.extension
-            .get_or_insert_with(Default::default)
-            .build_if_present = true;
-        self
-    }
 }
 
 /// Generate typed Kotlin overloads for an exported function.
@@ -90,7 +62,88 @@ pub(crate) use references::source_items;
 /// Start a typed input declaration using the production builder API.
 macro_rules! expand_param {($($ty:tt)+)=>{$crate::expand_param($crate::__declaration_type(stringify!($($ty)+)))};}
 #[macro_export]
-/// Start a typed output declaration using the production builder API.
+/// Choose which values a Kotlin caller receives from a Rust result.
+///
+/// When the expansion produces multiple values, Kotlin passes them to a
+/// caller-supplied `build` function. A required result returns `R`. For an
+/// outer `Option`, the wrapper returns `R?` and calls `build` once for `Some`
+/// and zero times for `None`. Each field keeps its own type. For example,
+/// `Option<i64>` inside the payload still becomes `Long?`.
+///
+/// # Read an optional record
+///
+/// In the Kotlin coverage example, `storage_get(s: &Storage) -> Option<Payload>`
+/// returns the first stored item. The accessor `payload_to_struct` exposes
+/// four required fields in order, `id`, `seq`, `value` and `flag`.
+///
+/// ```
+/// use prebindgen_jni::{expand_return, fields, fun, package, prelude::*};
+///
+/// let payload = expand_return!(Payload).fields(fields!(payload_to_struct));
+/// let storage = package!("storage").fun(fun!(storage_get));
+/// # use prebindgen_jni::{JniGen, ptr_class};
+/// # let source = syn::parse_file("
+/// #     pub type Storage = String;
+/// #     pub struct Payload { pub id: i64, pub seq: i32, pub value: f64, pub flag: bool }
+/// #     pub fn storage_get(s: &Storage) -> Option<Payload> {}
+/// #     pub fn payload_to_struct(value: &Payload) -> Payload {}
+/// # ")?;
+/// # let builder = JniGen::builder()
+/// #     .items(source.items.into_iter().map(|item| (item, Default::default())))
+/// #     .set_package_prefix("example")
+/// #     .package(package!().class(ptr_class!(Storage)));
+///
+/// // Add these declarations to the builder configured with your Rust source.
+/// let generated = builder.expand(payload).package(storage).build()?;
+/// # let kotlin = &generated.kotlin["example/storage/Functions.kt"];
+/// # assert!(kotlin.lines().any(|line| line.contains("storageGet(")
+/// #     && line.contains("build: (Long, Int, Double, Boolean) -> R): R? =")));
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// The generated Kotlin signature omits package qualifiers and the default
+/// error handler here.
+///
+/// ```kotlin
+/// fun <R> storageGet(
+///     s: Storage,
+///     build: (Long, Int, Double, Boolean) -> R
+/// ): R?
+/// ```
+///
+/// | Rust result | Kotlin result | Builder calls |
+/// | --- | --- | --- |
+/// | `None` | `null` | 0 |
+/// | `Some` with three zeros and a false flag | `build(0L, 0, 0.0, false)` | 1 |
+///
+/// Pass the constructor directly to read a `Payload?`. To display a fallback
+/// for empty storage, use `?:` on the result. A closed handle instead invokes
+/// `onError: JniErrorHandler<R?>`, which throws by default.
+///
+/// ```kotlin
+/// import io.prebindgen.covertest.collections.Payload
+/// import io.prebindgen.covertest.collections.storagePutSlice
+/// import io.prebindgen.covertest.storage.*
+///
+/// fun main() = storageNew().use { storage ->
+///     val first: Payload? = storageGet(storage, build = ::Payload)
+///     check(first == null)
+///     val label = storageGet(storage) { id, _, _, _ -> id.toString() } ?: "empty"
+///     check(label == "empty")
+///
+///     val zero = Payload(0L, 0, 0.0, false)
+///     storagePutSlice(storage, listOf(zero))
+///     check(storageGet(storage, build = ::Payload) == zero)
+/// }
+/// ```
+///
+/// Adding `.bulk()` to the expansion packs the fields into a byte frame.
+/// The Kotlin signature and builder calls stay the same. In the coverage
+/// example, `storageGetBulk(storage, build = ::Payload)` reads this packed form.
+///
+/// Transparent boxes such as `Box<Option<Summary>>` follow the same rule.
+/// A single nullable value inside another `Option` keeps an explicit presence
+/// argument so the caller can distinguish `None` from `Some(None)`.
 macro_rules! expand_return {($($ty:tt)+)=>{$crate::expand_return($crate::__declaration_type(stringify!($($ty)+)))};}
 #[macro_export]
 /// Declare named output fields of the source record, or of a selected accessor result.

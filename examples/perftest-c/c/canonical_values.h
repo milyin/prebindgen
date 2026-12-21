@@ -16,6 +16,12 @@ static perftest_canonical_token *canonical_owned_callback(void *context, perftes
     return perftest_canonical_token_new(54);
 }
 static void check_canonical_values(void) {
+    assert(perftest_millis_add(100, 50) == 150);
+    assert(perftest_millis_add(0, 0) == 0);
+    assert(perftest_millis_add(INT64_MAX, 1) == INT64_MIN);
+    int64_t second_millis = 0;
+    assert(perftest_millis_accumulate(11, 7, &second_millis) == 18);
+    assert(second_millis == 7);
     const int64_t values[] = {INT64_MIN, -1, 0, INT64_MAX};
     for (size_t i = 0; i < sizeof(values)/sizeof(*values); ++i) {
         assert(perftest_canonical_millis_echo(values[i]) == values[i]);

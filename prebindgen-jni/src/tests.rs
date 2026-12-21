@@ -760,7 +760,72 @@ fn data_class_selector_validates_receiver_before_list_snapshot() {
 }
 
 #[test]
-fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
+fn primitive_arrays_are_single_jni_values_and_explicit_elements_still_use_lists() {
+    for (element, kotlin, method) in [
+        ("i8", "ByteArray", "byte"),
+        ("i16", "ShortArray", "short"),
+        ("u16", "ShortArray", "short"),
+        ("i32", "IntArray", "int"),
+        ("u32", "IntArray", "int"),
+        ("i64", "LongArray", "long"),
+        ("u64", "LongArray", "long"),
+        ("f32", "FloatArray", "float"),
+        ("f64", "DoubleArray", "double"),
+        ("bool", "BooleanArray", "boolean"),
+    ] {
+        let generated = JniGen::builder()
+            .flat(flat(&format!(
+                "pub const WIDTH: usize = 4;
+                pub fn echo(v: [core::primitive::{element}; WIDTH]) -> [{element}; WIDTH] {{}}"
+            )))
+            .set_package_prefix("test")
+            .package(package!().fun(fun!(echo)))
+            .build()
+            .unwrap();
+        let functions = &generated.kotlin["test/Functions.kt"];
+        assert!(
+            functions.contains(&format!("fun echo(v: {kotlin},")),
+            "{functions}"
+        );
+        assert!(functions.contains(&format!("): {kotlin} =")), "{functions}");
+        assert!(generated
+            .rust
+            .contains(&format!("get_{method}_array_region")));
+        assert!(generated
+            .rust
+            .contains(&format!("set_{method}_array_region")));
+    }
+
+    let generated = JniGen::builder()
+        .flat(flat("pub fn echo(v: [i32; 4]) -> [i32; 4] {}"))
+        .set_package_prefix("test")
+        .package(
+            package!().fun(
+                fun!(echo)
+                    .expand_param(
+                        "v",
+                        expand_param!([i32; 4]).element(expand_param!(i32).variant_self()),
+                    )
+                    .expand_return(
+                        expand_return!([i32; 4]).element_objects(expand_return!(i32).field_self()),
+                    ),
+            ),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    assert!(
+        functions.contains("fun echo(v: kotlin.collections.List<Int>,"),
+        "{functions}"
+    );
+    assert!(
+        functions.contains("): kotlin.collections.List<Int> ="),
+        "{functions}"
+    );
+}
+
+#[test]
+fn data_class_array_fields_preserve_primitive_arrays_inside_lists() {
     let source = syn::parse_file(
         "pub const WIDTH: usize = 16;
          pub struct NodeId { pub bytes: [u8; WIDTH], pub samples: Option<[[i64; 2]; 3]> }
@@ -781,7 +846,7 @@ fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
     let node = &generated.kotlin["test/NodeId.kt"];
     assert!(node.contains("bytes: kotlin.ByteArray"), "{node}");
     assert!(
-        node.contains("kotlin.collections.List<kotlin.collections.List<kotlin.Long>>?"),
+        node.contains("kotlin.collections.List<kotlin.LongArray>?"),
         "{node}"
     );
     assert!(generated.rust.contains("wrong fixed array length"));
@@ -790,7 +855,7 @@ fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
 #[test]
 fn data_classes_reject_unsupported_shapes_before_emission() {
     for (source, expected) in [
-        ("pub type Value = String;", "named-field record"),
+        ("pub type Value = String;", "requires a record"),
         ("pub struct Value {}", "at least one field"),
         (
             "pub type Handle = String; pub struct Value { pub handle: Handle }",
@@ -1089,32 +1154,37 @@ fn explicit_projection_checks_fields_and_never_moves_from_a_borrow() {
     .contains("does not support field projection overrides"));
 }
 
-#[test]
-fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
+fn summary_return_wrappers(bulk: bool) -> (String, String) {
     let source = "
         pub struct Summary { pub count: i64, pub total: f64 }
         pub fn count(s: &Summary) -> i64 {}
         pub fn total(s: &Summary) -> f64 {}
         pub fn latest() -> Box<Option<Summary>> {}
-        pub fn other() -> Option<Summary> {}
+        pub fn other() -> Summary {}
     ";
+    let summary = expand_return!(Summary)
+        .field(fun!(count))
+        .field(fun!(total));
     let mut model = JniGen::builder()
         .flat(flat(source))
         .set_package_prefix("test")
-        .expand(
-            expand_return!(Summary)
-                .field(fun!(count))
-                .field(fun!(total)),
-        )
-        .package(
-            package!()
-                .fun(fun!(latest).build_if_present())
-                .fun(fun!(other)),
-        )
+        .expand(if bulk { summary.bulk() } else { summary })
+        .package(package!().fun(fun!(latest)).fun(fun!(other)))
         .prepare()
         .unwrap();
-    let generated = generate(&model).unwrap();
-    let kt = &generated.kotlin["test/Functions.kt"];
+    let render = |model: &JniBindings| generate(model).unwrap().kotlin["test/Functions.kt"].clone();
+    let ordinary = render(&model);
+    let output = &mut model.function_mut("latest").unwrap().metadata[0]
+        .call_mut()
+        .unwrap()
+        .output;
+    *output = output.clone().packet_only();
+    (ordinary, render(&model))
+}
+
+#[test]
+fn optional_builder_uses_outer_presence_before_delivering_required_fields() {
+    let (kt, packet) = summary_return_wrappers(false);
     assert!(
         kt.contains("latest(onError: test.JniErrorHandler<R?>"),
         "{kt}"
@@ -1129,27 +1199,35 @@ fn build_if_present_uses_outer_presence_before_delivering_required_fields() {
             .starts_with("build(returnCapture.s1, returnCapture.s2)"),
         "{kt}"
     );
-    assert!(kt.contains("build: (Long?, Double?) -> R): R "), "{kt}");
+    assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
 
-    let output = &mut model.function_mut("latest").unwrap().metadata[0]
-        .call_mut()
-        .unwrap()
-        .output;
-    *output = output.clone().packet_only();
-    let packet = generate(&model).unwrap();
-    let kt = &packet.kotlin["test/Functions.kt"];
     assert!(
-        kt.contains("if (!(result[1] == 1)) return@run null"),
-        "{kt}"
+        packet.contains("if (!(result[1] == 1)) return@run null"),
+        "{packet}"
     );
     assert!(
-        kt.contains("build(result[2] as Long, result[3] as Double)"),
-        "{kt}"
+        packet.contains("build(result[2] as Long, result[3] as Double)"),
+        "{packet}"
     );
 }
 
 #[test]
-fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
+fn bulk_optional_builder_checks_presence_after_opening_the_frame() {
+    let (direct, packet) = summary_return_wrappers(true);
+    for (kt, reader) in [(direct, "nativeResult"), (packet, "result[1]")] {
+        assert!(kt.contains("build: (Long, Double) -> R): R "), "{kt}");
+        let (_, latest) = kt.split_once("build: (Long, Double) -> R): R?").unwrap();
+        let (_, frame) = latest
+            .split_once(&format!("test.BulkReader({reader} as ByteArray)"))
+            .unwrap();
+        let (guard, present) = frame.split_once("return@run null").unwrap();
+        assert!(guard.contains("offsets[0]"), "{kt}");
+        assert!(present.trim_start().starts_with("build("), "{kt}");
+    }
+}
+
+#[test]
+fn optional_builder_keeps_inner_nullability_and_guards_owner_cleanup() {
     let source = "
         pub struct Summary { pub total: Option<f64> }
         pub fn total(s: &Summary) -> Option<f64> {}
@@ -1160,7 +1238,7 @@ fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
         .set_package_prefix("test")
         .package(
             package!().class(ptr_class!(Summary)).fun(
-                fun!(read).build_if_present().expand_return(
+                fun!(read).expand_return(
                     expand_return!(Summary)
                         .field(fun!(total).name("total"))
                         .field_self(),
@@ -1191,25 +1269,6 @@ fn build_if_present_keeps_inner_nullability_and_guards_owner_cleanup() {
         "{kt}"
     );
     assert_eq!(kt.matches("owner.close()").count(), 2, "{kt}");
-}
-
-#[test]
-fn build_if_present_requires_an_optional_builder_result() {
-    for (ty, message) in [
-        ("i64", "outer Option"),
-        ("Option<i64>", "multi-value payload"),
-    ] {
-        let error = fail(
-            JniGen::builder()
-                .flat(flat(&format!("pub fn read() -> {ty} {{}}")))
-                .set_package_prefix("test")
-                .package(package!().fun(fun!(read).build_if_present())),
-        );
-        assert!(
-            error.contains("build_if_present") && error.contains(message),
-            "{error}"
-        );
-    }
 }
 
 #[test]
@@ -3561,7 +3620,7 @@ fn nested_folds_remain_available_and_primitive_array_types_do_not_change() {
         assert!(generated.kotlin["test/Functions.kt"].contains("rowsFold("));
     }
     for (ty, kotlin, bulk) in [
-        ("[i64;4]", "kotlin.collections.List<Long>", true),
+        ("[i64;4]", "LongArray", false),
         ("[u8;16]", "ByteArray", false),
     ] {
         for enabled in [false, true] {

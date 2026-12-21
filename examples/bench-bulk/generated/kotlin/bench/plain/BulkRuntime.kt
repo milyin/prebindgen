@@ -29,6 +29,14 @@ internal open class BulkWriter(initial: Int, capacity: Int = initial) {
         val end = start + count.toLong() * layout.size
         grow(end); length = end.toInt(); return start.toInt()
     }
+    fun primitiveRows(at: Int, count: Int, stride: Int): Int {
+        val start = length
+        val end = start + count.toLong() * stride
+        grow(end)
+        length = end.toInt()
+        range(at, start, count)
+        return start
+    }
     fun range(at: Int, start: Int, count: Int) { view.putLong(at, start.toLong()); view.putLong(at + 8, count.toLong()) }
     fun absent(at: Int) { view.putLong(at, -1L); view.putLong(at + 8, 0L) }
     fun bytes(at: Int, value: ByteArray?) {

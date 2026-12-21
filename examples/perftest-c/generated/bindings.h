@@ -1916,6 +1916,12 @@ bool perftest_getter_owner_try_optional_mut(perftest_getter_owner * p0_w1, int32
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 const perftest_getter_child * perftest_getter_static_child(perftest_buffer p0_w2);
 perftest_getter_leaf * perftest_getter_two_clones_new(perftest_getter_leaf * *out1);
+/* Field pair.v0: p0_w4. */
+/* Field pair.v1: p0_w8. */
+/* Field return.v0: return value. */
+/* Field return.v1: *out1. */
+int64_t perftest_millis_accumulate(int64_t p0_w4, int64_t p0_w8, int64_t *out1);
+int64_t perftest_millis_add(int64_t p0_w3, int64_t p1_w3);
 uintptr_t perftest_mutable_bytes_address(const perftest_mutable_bytes * p0_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 perftest_buffer_view_mut perftest_mutable_bytes_boxed(perftest_mutable_bytes * p0_w1);

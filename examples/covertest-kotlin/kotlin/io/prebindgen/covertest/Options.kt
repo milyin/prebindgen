@@ -7,6 +7,7 @@ import io.prebindgen.covertest.analytics.archiveReading
 import io.prebindgen.covertest.analytics.archiveReadingMaybe
 import io.prebindgen.covertest.analytics.archiveSetReading
 import io.prebindgen.covertest.analytics.archiveStore
+import io.prebindgen.covertest.collections.Payload
 import io.prebindgen.covertest.model.Reading
 import io.prebindgen.covertest.model.boxedLatest
 import io.prebindgen.covertest.model.boxedNoteEcho
@@ -106,9 +107,12 @@ fun checkOptions() {
     check(nicheChoiceId(true, 0, 65, null) == 65L)
     val nicheHandle = nicheChoiceNew(66)
     check(nicheChoiceId(true, 1, -2, nicheHandle) == 66L && nicheHandle.isClosed)
-    optionNestedProjectionViews(false, false) { present, a, b -> check(!present && a == null && b == null) }
-    optionNestedProjectionViews(true, false) { present, a, b -> check(present && a == null && b == null) }
-    optionNestedProjectionViews(true, true) { present, a, b -> check(present); requireNotNull(a).close(); requireNotNull(b).close() }
+    check(optionNestedProjectionViews<Unit>(false, false) { _, _ -> error("absent outer value") } == null)
+    check(optionNestedProjectionViews(true, false) { a, b -> a == null && b == null } == true)
+    checkNotNull(optionNestedProjectionViews(true, true) { a, b ->
+        requireNotNull(a).close()
+        requireNotNull(b).close()
+    })
 
     for (note in listOf(null, "", "héllo\u0000世界")) {
         val plain = plainNoteEcho(note)
@@ -120,14 +124,10 @@ fun checkOptions() {
         check(io.prebindgen.covertest.model.unsignedRoundTrip(0, 0, 0, 0UL, v).maybe_long == v)
     }
     val stored = io.prebindgen.covertest.storage.storageNew()
-    io.prebindgen.covertest.storage.storageGet(stored) { id, seq, value, flag ->
-        check(id == null && seq == null && value == null && flag == null)
-    }
+    check(io.prebindgen.covertest.storage.storageGet(stored, build = ::Payload) == null)
     check(!io.prebindgen.covertest.storage.storagePutOpt(stored, false, 0, 0, 0.0, false))
     check(io.prebindgen.covertest.storage.storagePutOpt(stored, true, 42, 7, 1.5, false))
-    io.prebindgen.covertest.storage.storageGet(stored) { id, seq, value, flag ->
-        check(id == 42L && seq == 7 && value == 1.5 && flag == false)
-    }
+    check(io.prebindgen.covertest.storage.storageGet(stored, build = ::Payload) == Payload(42L, 7, 1.5, false))
     stored.close()
     checkBoxedLatest()
     checkArchiveReplacement()
@@ -182,28 +182,28 @@ fun checkOptions() {
             check(packet[0] is String)
         }
     }
-    check(optionTripleText(false, true, "ignored") { outer, inner, v -> !outer && inner == null && v == null })
-    check(optionTripleText(true, false, "ignored") { outer, inner, v -> outer && inner == false && v == null })
-    check(optionTripleText(true, true, null) { outer, inner, v -> outer && inner == true && v == null })
+    check(optionTripleText<Unit>(false, true, "ignored") { _, _ -> error("absent outer value") } == null)
+    check(optionTripleText(true, false, "ignored") { inner, v -> !inner && v == null } == true)
+    check(optionTripleText(true, true, null) { inner, v -> inner && v == null } == true)
     for (text in listOf("", "héllo\u0000世界")) {
-        check(optionTripleText(true, true, text) { outer, inner, v -> outer && inner == true && v == text })
+        check(optionTripleText(true, true, text) { inner, v -> inner && v == text } == true)
     }
-    check(optionTripleBytes(false, true, byteArrayOf(9)) { outer, inner, v -> !outer && inner == null && v == null })
-    check(optionTripleBytes(true, false, byteArrayOf(9)) { outer, inner, v -> outer && inner == false && v == null })
-    check(optionTripleBytes(true, true, null) { outer, inner, v -> outer && inner == true && v == null })
+    check(optionTripleBytes<Unit>(false, true, byteArrayOf(9)) { _, _ -> error("absent outer value") } == null)
+    check(optionTripleBytes(true, false, byteArrayOf(9)) { inner, v -> !inner && v == null } == true)
+    check(optionTripleBytes(true, true, null) { inner, v -> inner && v == null } == true)
     for (bytes in listOf(byteArrayOf(), byteArrayOf(0, -1, 127))) {
-        check(optionTripleBytes(true, true, bytes) { outer, inner, v -> outer && inner == true && v!!.contentEquals(bytes) })
+        check(optionTripleBytes(true, true, bytes) { inner, v -> inner && v!!.contentEquals(bytes) } == true)
     }
-    check(optionTripleI64(false, true, 9) { outer, inner, v -> !outer && inner == null && v == null })
-    check(optionTripleI64(true, false, 9) { outer, inner, v -> outer && inner == false && v == null })
-    check(optionTripleI64(true, true, null) { outer, inner, v -> outer && inner == true && v == null })
+    check(optionTripleI64<Unit>(false, true, 9) { _, _ -> error("absent outer value") } == null)
+    check(optionTripleI64(true, false, 9) { inner, v -> !inner && v == null } == true)
+    check(optionTripleI64(true, true, null) { inner, v -> inner && v == null } == true)
     for (v in listOf(Long.MIN_VALUE, 0L, Long.MAX_VALUE)) {
-        check(optionTripleI64(true, true, v) { outer, inner, value -> outer && inner == true && value == v })
+        check(optionTripleI64(true, true, v) { inner, value -> inner && value == v } == true)
     }
-    check(optionTripleUnit(false, true, true) { outer, inner, unit -> !outer && inner == null && unit == null })
-    check(optionTripleUnit(true, false, true) { outer, inner, unit -> outer && inner == false && unit == null })
-    check(optionTripleUnit(true, true, false) { outer, inner, unit -> outer && inner == true && unit == false })
-    check(optionTripleUnit(true, true, true) { outer, inner, unit -> outer && inner == true && unit == true })
+    check(optionTripleUnit<Unit>(false, true, true) { _, _ -> error("absent outer value") } == null)
+    check(optionTripleUnit(true, false, true) { inner, unit -> !inner && unit == null } == true)
+    check(optionTripleUnit(true, true, false) { inner, unit -> inner && unit == false } == true)
+    check(optionTripleUnit(true, true, true) { inner, unit -> inner && unit == true } == true)
     check(nestedNicheChoiceId(false, true, 0, 65, null) == -3L)
     check(nestedNicheChoiceId(true, false, 0, 65, null) == -2L)
     check(nestedNicheChoiceId(true, true, 0, null, null) == -1L)
@@ -254,9 +254,20 @@ fun checkOptions() {
     optionProjectionRef(borrowedSource.first, true)!!.close()
     borrowedSource.first.close(); borrowedSource.second.close()
     val viewDrops = io.prebindgen.covertest.resources.projectionDrops()
-    optionProjectionViews(false) { a, b -> check(a == null && b == null) }
+    check(optionProjectionViews<Unit>(false) { _, _ -> error("absent views") } == null)
     try {optionProjectionViews(true) { _, _ -> error("delivery") }} catch (e: IllegalStateException) {check(e.message == "delivery");check(e.suppressed.isEmpty())}
     check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 2uL)
+    check(optionProjectionViewsBulk<Unit>(false) { _, _ -> error("absent packed views") } == null)
+    check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 2uL)
+    val rejected = IllegalStateException("packed delivery")
+    val thrown = runCatching {
+        optionProjectionViewsBulk<Unit>(true) { first, second ->
+            check(!first.isClosed && !second.isClosed)
+            throw rejected
+        }
+    }.exceptionOrNull()
+    check(thrown === rejected && rejected.suppressed.isEmpty())
+    check(io.prebindgen.covertest.resources.projectionDrops() == viewDrops + 4uL)
     check(optionResourcePair(null, null) == 0L)
     // A closed first value leaves later owners unread; reversing them consumes the prefix.
     val livePair = checkNotNull(optionResourceNew(true))

@@ -112,8 +112,6 @@ impl JniPlacement {
 pub struct JniFunction {
     /// This export delivers a returned sequence through a visitor/folder.
     pub callback_return: bool,
-    /// Skip the Kotlin builder for an absent optional result.
-    pub build_if_present: bool,
     /// Emit this nullary export as a lazy Kotlin property.
     pub constant: bool,
     /// Fully qualified destination package.

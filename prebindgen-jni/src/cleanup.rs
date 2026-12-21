@@ -164,7 +164,9 @@ impl Row {
                 | JniWire::REnumTag { .. }
                 | JniWire::SelectorTag { .. }
                 | JniWire::KString { .. }
+                | JniWire::KPrimitiveArray { .. }
                 | JniWire::KByteArray { .. }
+                | JniWire::FramePrimitiveArray(_)
                 | JniWire::FrameBytes
                 | JniWire::FrameUtf8
                 | JniWire::FrameInt128 { .. } => continue,

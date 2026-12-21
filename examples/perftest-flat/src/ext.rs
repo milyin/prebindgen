@@ -401,35 +401,41 @@ pub struct ChunkGroups {
     pub groups: Option<Vec<Option<Vec<Option<Vec<u8>>>>>>,
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Fixed-size arrays of every JNI-primitive element type.
-// ///
-// /// Each crosses as the matching Kotlin primitive array — bulk-copied, nothing
-// /// boxed — rather than through the `Vec<T>` -> `List<T>` path. The wider
-// /// unsigned field (`raw`) pins the raw-bit-pattern rule: `[u64; N]` carries its
-// /// bits in a `LongArray`, exactly as a scalar `u64` crosses as a raw `jlong`.
-// ///
-// /// `flags` is the one element type that is NOT a cast: a `jboolean` is a `u8`,
-// /// and reinterpreting an out-of-range byte as a Rust `bool` would be undefined
-// /// behavior, so the decode normalizes instead.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Arrays {
-//     pub bytes: [u8; 4],
-//     pub shorts: [i16; 2],
-//     pub ints: [i32; 3],
-//     pub longs: [i64; 2],
-//     pub doubles: [f64; 2],
-//     pub flags: [bool; 3],
-//     pub raw: [u64; 2],
-// }
+/// Fixed primitive arrays, including a signed JVM carrier for the u64 bits.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Arrays {
+    pub bytes: [u8; 4],
+    pub shorts: [i16; 2],
+    pub ints: [i32; 3],
+    pub longs: [i64; 2],
+    pub doubles: [f64; 2],
+    pub flags: [bool; 3],
+    pub raw: [u64; 2],
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip every fixed-size array shape, both directions.
-// #[prebindgen]
-// pub fn arrays_echo(a: Arrays) -> Arrays {
-//     a
-// }
+#[prebindgen]
+pub fn arrays_echo(a: Arrays) -> Arrays {
+    a
+}
+
+#[prebindgen]
+pub struct ArrayEdges {
+    pub signed: [i8; 2],
+    pub shorts: [u16; 2],
+    pub floats: Option<[f32; 2]>,
+    pub rows: Vec<[u32; 2]>,
+}
+
+#[prebindgen]
+pub fn array_edges_echo(value: ArrayEdges) -> ArrayEdges {
+    value
+}
+
+#[prebindgen]
+pub fn fixed_ints_echo(value: &[i32; 4]) -> [i32; 4] {
+    *value
+}
 
 // Round-trip a BlobValue through the generated field conversions.
 #[prebindgen]
@@ -683,24 +689,25 @@ pub fn storage_with_payload(payload: Payload) -> Storage {
 // Millis — a newtype crossing as a plain `Long` via a custom wrapper.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A duration in milliseconds. The binding registers a custom
-// /// `input_wrapper`/`output_wrapper` mapping it to a plain `Long` (no generated
-// /// class), so it never appears as a Kotlin type of its own. It is intentionally
-// /// **not** `#[prebindgen]`: the wrapper fully owns its boundary conversion, and
-// /// marking it would make the Kotlin emitter try to render this tuple struct as a
-// /// data class.
-// #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// #[prebindgen]
-// pub struct Millis(pub u64);
+/// A duration exposed as a signed 64-bit count through conversion helpers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[prebindgen]
+pub struct Millis(pub u64);
 
-// Disabled: unsupported by the current binding subset
-// /// Sum two durations (exercises the custom wrapper on both a **parameter** and
-// /// the **return**).
-// #[prebindgen]
-// pub fn millis_add(a: Millis, b: Millis) -> Millis {
-//     Millis(a.0 + b.0)
-// }
+#[prebindgen]
+pub fn millis_add(a: Millis, b: Millis) -> Millis {
+    Millis(a.0 + b.0)
+}
+
+/// Two independent positions, each using the scalar Millis conversion.
+#[prebindgen]
+pub struct MillisPair(pub Millis, pub Millis);
+
+/// Change only the first position so a reversed input and output cannot cancel.
+#[prebindgen]
+pub fn millis_accumulate(pair: MillisPair) -> MillisPair {
+    MillisPair(millis_add(pair.0, pair.1), pair.1)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Duration — std semantic type crossing as bounded u64 milliseconds.
@@ -821,9 +828,7 @@ pub fn hold_policy_echo(p: HoldPolicy) -> HoldPolicy {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// convert! source-kind fixtures — one type per conversion source. Like
-// `Millis`, none of these types is `#[prebindgen]`-marked: each crosses the
-// boundary only through its declared canonical conversion.
+// convert! source-kind fixtures — one type per conversion source.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Disabled: unsupported by the current binding subset

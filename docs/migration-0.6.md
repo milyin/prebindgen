@@ -168,8 +168,21 @@ For explicit lifecycle checks, change `s.isClosed()` to `s.isClosed`.
 
 The [repository build script](../examples/perftest-kotlin/build.rs) uses a
 different configuration for [Smoke.kt](../examples/perftest-kotlin/kotlin/io/prebindgen/perftest/Smoke.kt).
-It expands `Payload` with `payload_new` and `payload_to_struct`, so
-`storageGet(s) { id, seq, value, flag -> ... }` receives four nullable fields.
+It expands `Payload` with `payload_new` and `payload_to_struct`. The
+[generated wrapper](../examples/perftest-kotlin/generated/kotlin/io/prebindgen/perftest/storage/Functions.kt)
+takes `build: (Long, Int, Double, Boolean) -> R` and returns `R?`. Empty storage
+returns null without invoking the builder. Pass the constructor directly and
+move any fallback outside the lambda, as in the
+[checked example](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OptionalBuilder.kt).
+
+```kotlin
+val first: Payload? = storageGet(s, build = ::Payload)
+val label = storageGet(s) { id, _, _, _ -> id.toString() } ?: "empty"
+```
+
+A present payload with all zeros and a false flag still invokes the builder
+once. If a payload field is optional in Rust, its Kotlin argument stays nullable.
+
 Its [storage_put_opt](../examples/perftest-flat/src/ext.rs) appends when present.
 Keep the declarations above if the caller relies on replacement.
 
@@ -193,6 +206,42 @@ is a present row. `storageLabels(s)` skips only absent labels, keeping empty
 strings and duplicates in order. After `storagePutSlice(s, emptyList())`,
 both `storageGet(s)` and `storageGetVec(s)` return null and `storageLabels(s)`
 returns an empty list.
+
+The [0.5.1 length call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1034-L1038)
+still works as `row.labelLen(boom)` with a `JniErrorHandler<Long?>`, or
+`val bytes: Long? = row.labelLen()` with the default handler. Declare
+`.method(fun!(labelled_payload_label_len).name("labelLen"))` on
+`data_class!(LabelledPayload)`. Rust borrows the reconstructed receiver
+for the call. You can reuse the same row, including one from `storageGet`.
+An absent label returns null without invoking the handler. Empty text
+returns `0L` and `"é"` returns `2L` because Rust counts UTF-8 bytes.
+
+For the [0.5.1 per-item callback](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1811-L1829),
+register once with `payloadHandlerNew({ row -> received.add(row) })` in the
+same labelled package. Each `storageCallback(s, handler)` borrows the stored
+rows in order. Kotlin receives a `LabelledPayload` value for each row, with
+`row.label` set to the text or null. Scope the handler with `use` inside the
+storage block. Check the collected values after delivery because JNI reports
+and clears exceptions thrown by the callback.
+
+For the [0.5.1 whole-batch callback](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/kotlin/io/prebindgen/perftest/Bench.kt#L88-L113),
+use `payloadVecHandlerNew` and `storageCallbackVec` from the same labelled
+package. Inside the storage block, register once and reuse the handler
+after replacing the rows.
+
+```kotlin
+val received = mutableListOf<List<LabelledPayload>>()
+payloadVecHandlerNew({ batch -> received.add(batch) }).use { handler ->
+    storageCallbackVec(s, handler)
+    storagePutSlice(s, emptyList())
+    storageCallbackVec(s, handler)
+    check(received.size == 2 && received.last().isEmpty())
+}
+```
+
+Rust borrows `&[LabelledPayload]` for each call. Kotlin receives one ordered
+list of values, preserving both `""` and `null` labels. Cleared storage
+delivers one empty list even though both getters return null.
 
 ### Retain a Storage callback and keep a delivered owner
 
@@ -251,6 +300,21 @@ conversion. A wrapper that always passes a slice would compile for
 `slice_id_sum` and fail for `ref_vec_id_sum` ([#384](https://github.com/milyin/prebindgen/issues/384)).
 The [collection checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Collections.kt)
 also verify that each call leaves all four fields unchanged.
+
+## Kotlin — pass fixed primitive arrays
+
+Import `Arrays` and `arraysEcho` from `io.prebindgen.covertest.bulk`. Keep the
+[0.5.1 constructor arguments](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L986-L994)
+including `longArrayOf(-1L, 0L)` for the raw unsigned bits. Call
+`arraysEcho(input)` to use the default throwing handler. To recover from a
+wrong length, pass `JniErrorHandler { message -> input }` from
+`io.prebindgen.covertest` as the second argument. The handler receives
+`"wrong fixed array length"`.
+
+The [array checks](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/PrimitiveArrays.kt)
+compare records with `==` and individual arrays with `contentEquals`. Kotlin
+`copy()` shares the mutable arrays. Avoid changing their contents while using
+the record as a map key.
 
 ## Kotlin — read optional fields in Annotated
 
@@ -633,11 +697,10 @@ default throwing handler. The boxes stay on the Rust side.
   An empty string stays distinct from `null` through both output boxes.
 
 For the [0.5.1 archive call](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1603-L1608),
-register `.fun(fun!(boxed_latest).build_if_present())` with the existing
+register `.fun(fun!(boxed_latest))` with the existing
 Summary getters. An empty archive returns `null` without calling the builder.
 A present Summary supplies a required `Long` and `Double` once per read,
-even when both are zero. Other projections such as `storageGet` still pass
-nullable fields to their builders.
+even when both are zero.
 
 Import `archiveNew`, `archiveStore` and `archiveLatest` from
 `io.prebindgen.covertest.analytics`. Selector 0 constructs a Summary from

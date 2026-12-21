@@ -18,10 +18,21 @@ pub(crate) struct JniBulkRecord {
 }
 pub(crate) fn field_type(w: &JniWire) -> Result<syn::Type> {
     Ok(match w {
-        JniWire::FrameBytes | JniWire::FrameUtf8|JniWire::FrameRowRange{..}=>syn::parse_quote!(::prebindgen_jni_runtime::bulk::Range),
-        JniWire::FrameInt128{..}=>syn::parse_quote!([u8;16]),
-        JniWire::RScalar{primitive:Primitive::I128|Primitive::U128,..}|JniWire::KString{..}|JniWire::KByteArray{..}|JniWire::KRowArray{..}|JniWire::KBulkBytes{..}|JniWire::KCallback{..}=>return Err("bulk fields require native scalar/buffer/row encodings; callback objects cannot be packed".into()),
-        _=>w.rust_type(),
+        JniWire::FramePrimitiveArray(_)
+        | JniWire::FrameBytes
+        | JniWire::FrameUtf8
+        | JniWire::FrameRowRange { .. } => syn::parse_quote!(::prebindgen_jni_runtime::bulk::Range),
+        JniWire::FrameInt128 { .. } => syn::parse_quote!([u8; 16]),
+        JniWire::RScalar { primitive: Primitive::I128 | Primitive::U128, .. }
+        | JniWire::KString { .. }
+        | JniWire::KPrimitiveArray { .. }
+        | JniWire::KByteArray { .. }
+        | JniWire::KRowArray { .. }
+        | JniWire::KBulkBytes { .. }
+        | JniWire::KCallback { .. } => {
+            return Err("bulk fields require native scalar/buffer/row encodings; callback objects cannot be packed".into())
+        }
+        _ => w.rust_type(),
     })
 }
 pub(crate) fn record<
@@ -39,7 +50,8 @@ pub(crate) fn record<
         .collect::<Result<Vec<_>>>()?;
     let mut widths = crate::group::row_fields(node)
         .map(|wire| match wire.kind {
-            JniWire::FrameBytes
+            JniWire::FramePrimitiveArray(_)
+            | JniWire::FrameBytes
             | JniWire::FrameUtf8
             | JniWire::FrameRowRange { .. }
             | JniWire::FrameInt128 { .. } => Ok(16),
@@ -111,7 +123,9 @@ pub(crate) fn native_read(
         quote!((#base)+#field_offset)
     };
     Ok(match w.kind {
-        JniWire::FrameBytes | JniWire::FrameUtf8 => quote!(#reader.range(#offset)?),
+        JniWire::FramePrimitiveArray(_) | JniWire::FrameBytes | JniWire::FrameUtf8 => {
+            quote!(#reader.range(#offset)?)
+        }
         JniWire::FrameRowRange { .. } => quote!(#reader.range(#offset)?),
         _ => {
             let ty = field_type(&w.kind)?;
@@ -134,7 +148,10 @@ fn native_store(
         quote!((#base)+#field_offset)
     };
     Ok(match w.kind {
-        JniWire::FrameBytes | JniWire::FrameUtf8 | JniWire::FrameRowRange { .. } => {
+        JniWire::FramePrimitiveArray(_)
+        | JniWire::FrameBytes
+        | JniWire::FrameUtf8
+        | JniWire::FrameRowRange { .. } => {
             quote!(#writer.range(#offset,#value)?;)
         }
         _ => {
@@ -564,9 +581,10 @@ fn patch_handles(
                 let at = format!("({base}) + {layout}.offsets[{i}]");
                 let kind = &wires[i].kind;
                 let accessor = match kind {
-                    JniWire::FrameBytes | JniWire::FrameUtf8 | JniWire::FrameRowRange { .. } => {
-                        "long"
-                    }
+                    JniWire::FramePrimitiveArray(_)
+                    | JniWire::FrameBytes
+                    | JniWire::FrameUtf8
+                    | JniWire::FrameRowRange { .. } => "long",
                     _ => kind.bulk_scalar_access()?.0,
                 };
                 let value = format!("{accessor}({at})");
@@ -577,7 +595,8 @@ fn patch_handles(
                     Ok(
                         if matches!(
                             kind,
-                            JniWire::FrameBytes
+                            JniWire::FramePrimitiveArray(_)
+                                | JniWire::FrameBytes
                                 | JniWire::FrameUtf8
                                 | JniWire::FrameRowRange { .. }
                         ) {
@@ -778,6 +797,22 @@ fn pack(
         let arg = format!("{}.InputValidation.value {{ {arg} }}", context.package);
         let at = format!("({base}) + {layout}.offsets[{i}]");
         match &w.kind {
+            JniWire::FramePrimitiveArray(kind) => {
+                let (method, stride) = JniWire::scalar(kind.scalar()).bulk_scalar_access()?;
+                let value = if *kind == JniArrayKind::Boolean {
+                    "if (items[i]) 1 else 0"
+                } else {
+                    "items[i]"
+                };
+                writeln!(
+                    code,
+                    "{arg}?.let {{ items ->
+val start = {writer}.primitiveRows({at}, items.size, {stride})
+for (i in items.indices) {writer}.{method}(start + i * {stride}, {value})
+}} ?: {writer}.absent({at})"
+                )
+                .unwrap();
+            }
             JniWire::FrameUtf8 | JniWire::FrameBytes => code.push_str(&format!(
                 "{writer}.{}({at}, {arg})\n",
                 if matches!(w.kind, JniWire::FrameUtf8) {
@@ -991,6 +1026,15 @@ fn unpack_expression(w: &Wire<JniWire>, reader: &str, at: &str) -> Result<String
                 }
             )
         }
+        JniWire::FramePrimitiveArray(kind) => {
+            let (method, stride) = JniWire::scalar(kind.scalar()).bulk_scalar_access()?;
+            let decode = if *kind == JniArrayKind::Boolean {
+                ".toInt() != 0"
+            } else {
+                ""
+            };
+            format!("{reader}.rows({reader}.range({at}), {stride}).let {{ r -> {}(r.length) {{ i -> {reader}.{method}(r.offset + i * {stride}){decode} }} }}", kind.kotlin())
+        }
         JniWire::FrameInt128 { .. } => format!("{reader}.wide({at})"),
         JniWire::FrameRowRange { .. } => format!("{reader}.range({at})"),
         JniWire::RHandle { .. } => format!("{reader}.long({at})"),
@@ -1026,11 +1070,7 @@ fn remap<
         let from = format!("{token}[{i}]");
         let expression =
             unpack_expression(w, reader, &format!("({base}) + {schema}.offsets[{i}]"))?;
-        for text in output.delivered.iter_mut().chain([
-            &mut output.output_locals,
-            &mut output.materialize,
-            &mut output.cleanup,
-        ]) {
+        for text in output.code_mut() {
             *text = text.replace(&from, &format!("({expression})"));
         }
     }
@@ -1039,7 +1079,7 @@ fn remap<
 pub(crate) fn output_kotlin(
     child: &JniOutputWireNode,
     context: &KotlinContext<'_>,
-    owners: Option<&str>,
+    project: impl FnOnce(&JniOutputWireNode, &KotlinContext<'_>) -> Result<KotlinOutput>,
 ) -> Result<KotlinOutput> {
     let token = format!("{}bulkRow", context.output_prefix);
     let reader_state = format!("{}bulkReader", context.output_prefix);
@@ -1049,13 +1089,9 @@ pub(crate) fn output_kotlin(
         result: &token,
         ..*context
     };
-    let mut output = crate::kotlin::output_kotlin_scoped(child, &ctx, owners)?;
+    let mut output = project(child, &ctx)?;
     remap(&mut output, child, &token, &reader, "0", context)?;
-    for text in output.delivered.iter_mut().chain([
-        &mut output.output_locals,
-        &mut output.materialize,
-        &mut output.cleanup,
-    ]) {
+    for text in output.code_mut() {
         *text = text.replace("__PB_BULK_READER__", &reader);
     }
     let initialize = format!(
@@ -1123,6 +1159,7 @@ pub(crate) fn output_list(
         String::new()
     };
     Ok(KotlinOutput {
+        nullable_builder: false,
         result_names: vec![None],
         result_types: vec![format!("kotlin.collections.List<{ty}>")],
         delivered: vec![format!("requireNotNull({list})")],
@@ -1340,6 +1377,7 @@ fn schema<
             }
             JniWire::FrameUtf8 => "text".into(),
             JniWire::FrameBytes => "bytes".into(),
+            JniWire::FramePrimitiveArray(kind) => format!("array:{}", kind.kotlin()),
             JniWire::FrameRowRange { .. } => "rows".into(),
             JniWire::SelectorTag { .. } => "selector".into(),
             JniWire::REnumTag { enum_type, .. } => format!(

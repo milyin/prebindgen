@@ -16,9 +16,14 @@ import io.prebindgen.covertest.model.durationOutOfRange
 import io.prebindgen.covertest.model.holdEcho
 import io.prebindgen.covertest.model.holdPolicyEcho
 import io.prebindgen.covertest.model.spanHolderNew
+import io.prebindgen.covertest.storage.addMillis
 
 fun checkCanonicalValues() {
     checkBoundedDuration()
+    check(addMillis(100L, 50L) == 150L)
+    check(addMillis(0L, 0L) == 0L)
+    check(addMillis(Long.MAX_VALUE, 1L) == Long.MIN_VALUE)
+    check(millisAccumulate(MillisPair(v0 = 11L, v1 = 7L)) == MillisPair(18L, 7L))
     for (millis in listOf(0UL, 1UL, Long.MAX_VALUE.toULong() + 1UL, ULong.MAX_VALUE)) {
         check(localDurationEcho(millis) == millis)
     }

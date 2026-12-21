@@ -40,6 +40,9 @@ impl JniWire {
             Self::SelectorTag { .. } | Self::REnumTag { .. } => JvmType::Int,
             Self::KString { .. } => JvmType::Text,
             Self::KByteArray { .. } => JvmType::Bytes,
+            Self::KPrimitiveArray { kind, .. } | Self::FramePrimitiveArray(kind) => {
+                JvmType::Array(*kind)
+            }
             Self::KRowArray { .. } => JvmType::Rows,
             Self::KCallback { .. } => JvmType::Object,
         }
@@ -132,7 +135,7 @@ impl JniWire {
             JvmType::Bytes if matches!(self, Self::RScalar { .. }) => {
                 quote!(::prebindgen_jni_runtime::bytes_object(&mut #env, &(#value))?)
             }
-            JvmType::Bytes => quote!(#value),
+            JvmType::Array(_) | JvmType::Bytes => quote!(#value),
             JvmType::Object => quote!(#env.new_local_ref(&(#value)).map_err(|e|e.to_string())?),
             JvmType::Rows => {
                 quote!(match (#value).as_ref(){Some(value)=>#env.new_local_ref(value).map_err(|e|e.to_string())?,None=>::prebindgen_jni_runtime::jni::objects::JObject::null()})
@@ -197,7 +200,7 @@ impl JniWire {
 impl WireKind for JniWire {
     fn rust_type(&self) -> syn::Type {
         match self {
-            Self::FrameBytes | Self::FrameUtf8 => {
+            Self::FramePrimitiveArray(_) | Self::FrameBytes | Self::FrameUtf8 => {
                 syn::parse_quote!(Option<::prebindgen_jni_runtime::bulk::Range>)
             }
             Self::FrameRowRange { .. } => {

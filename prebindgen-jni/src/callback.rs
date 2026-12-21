@@ -896,10 +896,7 @@ fn returned_handle_cleanup(
             let (record, class) = crate::metadata::source_data_class(context.source_types, r_type)?;
             for pair in crate::data::record_fields(children, record)? {
                 let (field, child) = pair?;
-                let expr = format!(
-                    "{local}.{}",
-                    kotlin_identifier(field.name.to_string().trim_start_matches("r#"))
-                );
+                let expr = format!("{local}.{}", kotlin_identifier(&field.property()));
                 body.push_str(&returned_handle_cleanup(
                     child, &expr, prefix, next, context,
                 )?);

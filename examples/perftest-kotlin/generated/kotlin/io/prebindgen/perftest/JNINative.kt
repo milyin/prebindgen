@@ -2,11 +2,14 @@ package io.prebindgen.perftest
 
 internal object JNINative {
     init { io.prebindgen.perftest.NativeLibrary.ensureLoaded() }
+    @JvmStatic external fun drop_LabelledPayloadHandler_e8dc1950fce1ddc1(id: Long)
+    @JvmStatic external fun drop_LabelledPayloadVecHandler_68a8fdbbd22d5995(id: Long)
     @JvmStatic external fun drop_LabelledStorage_3ad31ad267509dc5(id: Long)
     @JvmStatic external fun drop_PayloadHandler_8f188783a3c63cb5(id: Long)
     @JvmStatic external fun drop_PayloadVecHandler_f1e2cc74851fd7f9(id: Long)
     @JvmStatic external fun drop_Storage_9651261943550368(id: Long)
     @JvmStatic external fun bulkLayouts(): LongArray
+    @JvmStatic external fun call_labelled_payload_label_len_833a8ddd6778f33d(p0_w2_f0: Long, p0_w2_f1: Int, p0_w2_f2: Double, p0_w2_f3: Boolean, p0_w2_f4_some: String?, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_labelled_storage_new_c52c85b24869dc43(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_labelled_storage_put_by_take_6addd7c6a396ddbb(p0_w1: Long, p1_w1_f0: Long, p1_w1_f1: Int, p1_w1_f2: Double, p1_w1_f3: Boolean, p1_w1_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_labelled_storage_put_by_read_081e4f43a32d306f(p0_w1: Long, p1_w2_f0: Long, p1_w2_f1: Int, p1_w2_f2: Double, p1_w2_f3: Boolean, p1_w2_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -15,6 +18,10 @@ internal object JNINative {
     @JvmStatic external fun call_labelled_storage_get_vec_30f2c7af991c197f(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_labelled_storage_labels_4428e6bfa4f3b950(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_labelled_storage_put_opt_edf8f581428e2ccb(p0_w1: Long, p1_w1: Int, p1_w3_f0: Long, p1_w3_f1: Int, p1_w3_f2: Double, p1_w3_f3: Boolean, p1_w3_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
+    @JvmStatic external fun call_labelled_payload_handler_new_c1aa82311837331b(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_labelled_storage_callback_d06e0b81f5e3e10a(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_labelled_payload_vec_handler_new_c2268a9ac5cac9be(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_labelled_storage_callback_vec_0dea659162c6fb9c(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_storage_new_a15b46920214a065(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_get_b38090762950a015(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
     @JvmStatic external fun call_payload_handler_new_8f0187f8ce08f8e1(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

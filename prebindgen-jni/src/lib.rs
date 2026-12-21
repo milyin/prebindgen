@@ -59,6 +59,7 @@ mod typed_rows;
 pub use callback::JniCallback;
 pub use optional::JniNiche;
 mod group;
+mod primitive_array;
 mod returns;
 mod scalar;
 pub use data::{DeclJniClass, DeclJniDataClass, JniField};
@@ -70,6 +71,7 @@ pub use group::{
 use prebindgen_conversions::boxed::BoxedWire;
 use prebindgen_conversions::value::Value;
 use prebindgen_flat::Primitive;
+pub use primitive_array::JniArrayKind;
 mod wire;
 use prebindgen_conversions::Access;
 use prebindgen_declarations::{
@@ -301,8 +303,9 @@ pub fn __type(s: &str) -> syn::Type {
 /// placement are resolved before wrapper emission. Data classes map supported
 /// record fields to Kotlin properties, including owning handle members in returns.
 /// Handle classes own native allocations.
-/// Selectors keep all alternatives
-/// in one native signature; multiple outputs use a Kotlin builder callback.
+/// Selectors keep all alternatives in one native signature. Multiple outputs
+/// use a Kotlin builder callback. See [`expand_return!`] for a worked example
+/// of required and optional results.
 ///
 /// ```
 /// use prebindgen_jni::{JniInput, JniOutput, JniGen, package, ptr_class, fun};
@@ -1283,6 +1286,9 @@ impl Codec for JniCodec {
             representation,
         } = request;
         let borrowed = access.is_shared();
+        if let Some(array) = primitive_array::fixed(ty) {
+            return Ok(array.output(w, v, representation));
+        }
         if representation == Representation::Bulk {
             if let Some(e) = self.enum_type(_flat, ty) {
                 if matches!(ty,syn::Type::Reference(r) if r.mutability.is_some()) {
@@ -1418,7 +1424,7 @@ impl Codec for JniCodec {
             if !projection.fields.is_empty() {
                 return Err("bulk leaf projection has field overrides".into());
             }
-            if output_value_kind(ty).is_none() {
+            if output_value_kind(ty).is_none() && primitive_array::fixed(ty).is_none() {
                 JniCodec::raw().output_projected(
                     OutputLeaf::new(
                         flat,
@@ -1475,7 +1481,10 @@ impl Codec for JniCodec {
                 payload = &reference.elem;
                 value = quote!(*(#value));
             }
-            if borrowed && output_value_kind(payload).is_none() {
+            if borrowed
+                && output_value_kind(payload).is_none()
+                && primitive_array::fixed(payload).is_none()
+            {
                 // The explicit projection, rather than the existence of a borrow,
                 // authorizes cloning into the Kotlin handle's owned allocation.
                 return JniCodec::raw().output_leaf(OutputLeaf::new(
@@ -1647,6 +1656,9 @@ impl JniCodec {
             representation,
             ..
         } = request;
+        if let Some(array) = primitive_array::fixed(ty) {
+            return Ok(array.input(wire, var, representation));
+        }
         if representation == Representation::Bulk {
             if let Some(e) = self.enum_type(flat, ty) {
                 return e.input(ty, wire, var, active);
@@ -2511,11 +2523,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             delivery: context.return_delivery,
             values: &return_values,
             sequence: fold.as_ref().map(|fold| &fold.output),
-            build_if_present: placement.build_if_present,
         })?;
-        if placement.build_if_present && (callback || kotlin_output.delivered.len() < 2) {
-            return Err(format!("`{pkg}.{name}`: build_if_present requires a multi-value payload for a return builder"));
-        }
         if placement.constant
             && (kotlin_output.delivered.len() != 1 || kotlin_output.result_types == ["Unit"])
         {
@@ -2523,8 +2531,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 "constant `{pkg}.{name}` must return one Kotlin value"
             ));
         }
+        if kotlin_output.nullable_builder && kotlin_output.delivered.len() < 2 {
+            return Err("a nullable builder return requires multiple Kotlin results".into());
+        }
         let build_parameters = kotlin_output.callback_type_parameters()?;
         let KotlinOutput {
+            nullable_builder,
             delivered,
             result_types,
             output_locals,
@@ -2679,12 +2691,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 kt_params.push(format!("build: ({build_parameters}) -> R"));
                 (
                     "<R> ",
-                    if placement.build_if_present {
-                        "R?"
-                    } else {
-                        "R"
-                    }
-                    .into(),
+                    if nullable_builder { "R?" } else { "R" }.into(),
                     format!("build({})", delivered.join(", ")),
                 )
             }
@@ -2972,7 +2979,7 @@ macro_rules! fun {
 pub mod prelude {
     pub use crate::{
         JniBulkExpansion, JniFunctionOverloads, JniInputConfigExt, JniInputExpansion, JniInputExt,
-        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt, JniReturnBuilder,
+        JniInputOverloads, JniOutputConfigExt, JniOutputExpansion, JniOutputExt,
     };
 }
 
