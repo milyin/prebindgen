@@ -208,6 +208,9 @@ include both repeats and both orders.
 
 The storage runs use `bench.jar` and `libperftest_kotlin.so` only.
 The other files are additional controls. C uses D jars and B libraries.
+The three supplemental `libcallback_bench.so` files embed build paths.
+Their hashes identify the measured files and can change when rebuilt
+in a different directory with the same locks, generated Rust and jars.
 
 ```
 fa102f4eead3441359064cb0eecc752bcb8292ef199cfa6671482afd830b4ebe  A/bench.jar
