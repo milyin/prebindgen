@@ -7662,11 +7662,16 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1sum_1d4a5ecf
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
+            let mut p0_w1_frame = ::prebindgen_jni_runtime::bulk::InputFrame::default();
             #[allow(clippy::needless_late_init)]
             let p0_w1_bytes;
-            let mut p0_w2: Vec<bench_flat::Row> = Vec::new();
+            let mut p0_w2_buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut p0_w2_spill = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w2;
             #[allow(clippy::redundant_closure_call)]
-            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+            let bulk_value = (::prebindgen_jni_runtime::bulk::InputFrame::read)(
+                &mut p0_w1_frame,
                 &mut jni_environment,
                 &p0_w1,
                 p0_w1_length,
@@ -7685,132 +7690,93 @@ pub unsafe extern "system" fn Java_bench_bulk_JNINative_call_1rows_1sum_1d4a5ecf
             } else {
                 None
             };
-            if true {
-                let (p0_w3_start, p0_w4) = p0_w1_reader
-                    .rows(
-                        p0_w3,
+            let (p0_w3_start, p0_w4) = p0_w1_reader
+                .rows(
+                    p0_w3,
+                    ::core::mem::size_of::<__PbBulk_i64_i64_789cd54eb117685f>(),
+                )?;
+            let mut p0_w2_rows = p0_w2_buffer.rows(&mut p0_w2_spill, p0_w4);
+            for p0_w5 in 0..p0_w4 {
+                let p0_w3_fields = p0_w1_reader
+                    .row(
+                        p0_w3_start
+                            + p0_w5
+                                * ::core::mem::size_of::<
+                                    __PbBulk_i64_i64_789cd54eb117685f,
+                                >(),
                         ::core::mem::size_of::<__PbBulk_i64_i64_789cd54eb117685f>(),
                     )?;
-                p0_w2.reserve_exact(p0_w4);
-                for p0_w5 in 0..p0_w4 {
-                    let p0_w3_fields = p0_w1_reader
-                        .row(
-                            p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_i64_789cd54eb117685f,
-                                    >(),
-                            ::core::mem::size_of::<__PbBulk_i64_i64_789cd54eb117685f>(),
-                        )?;
-                    let p0_w7_f0 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v0
-                            ),
-                        )?;
-                    let p0_w7_f1 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v1
-                            ),
-                        )?;
-                    let p0_w7_f2 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v2
-                            ),
-                        )?;
-                    let p0_w7_f3 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v3
-                            ),
-                        )?;
-                    let p0_w7_f4 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v4
-                            ),
-                        )?;
-                    let p0_w7_f5 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v5
-                            ),
-                        )?;
-                    let p0_w7_f6 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v6
-                            ),
-                        )?;
-                    let p0_w7_f7 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_i64_789cd54eb117685f, v7
-                            ),
-                        )?;
-                    #[allow(clippy::redundant_closure_call)]
-                    let p0_w3_element_built = (|| -> ::core::result::Result<
-                        bench_flat::Row,
-                        String,
-                    > {
-                        {
-                            let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
-                            let p0_w6_field_0 = p0_w6_f0;
-                            let p0_w6_f1: i64 = ::core::convert::Into::into(p0_w7_f1);
-                            let p0_w6_field_1 = p0_w6_f1;
-                            let p0_w6_f2: i64 = ::core::convert::Into::into(p0_w7_f2);
-                            let p0_w6_field_2 = p0_w6_f2;
-                            let p0_w6_f3: i64 = ::core::convert::Into::into(p0_w7_f3);
-                            let p0_w6_field_3 = p0_w6_f3;
-                            let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
-                            let p0_w6_field_4 = p0_w6_f4;
-                            let p0_w6_f5: i64 = ::core::convert::Into::into(p0_w7_f5);
-                            let p0_w6_field_5 = p0_w6_f5;
-                            let p0_w6_f6: i64 = ::core::convert::Into::into(p0_w7_f6);
-                            let p0_w6_field_6 = p0_w6_f6;
-                            let p0_w6_f7: i64 = ::core::convert::Into::into(p0_w7_f7);
-                            let p0_w6_field_7 = p0_w6_f7;
-                            let p0_w6: bench_flat::Row = bench_flat::Row {
-                                a: p0_w6_field_0,
-                                b: p0_w6_field_1,
-                                c: p0_w6_field_2,
-                                d: p0_w6_field_3,
-                                e: p0_w6_field_4,
-                                f: p0_w6_field_5,
-                                g: p0_w6_field_6,
-                                h: p0_w6_field_7,
-                            };
-                            let p0_w3_row_value = p0_w6;
-                            Ok(p0_w3_row_value)
-                        }
-                    })();
-                    let element = p0_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p0_w2.len();
-                        p0_w2.as_mut_ptr().add(initialized).write(element);
-                        p0_w2.set_len(initialized + 1);
+                let p0_w7_f0 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v0))?;
+                let p0_w7_f1 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v1))?;
+                let p0_w7_f2 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v2))?;
+                let p0_w7_f3 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v3))?;
+                let p0_w7_f4 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v4))?;
+                let p0_w7_f5 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v5))?;
+                let p0_w7_f6 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v6))?;
+                let p0_w7_f7 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_i64_789cd54eb117685f, v7))?;
+                #[allow(clippy::redundant_closure_call)]
+                let p0_w3_element_built = (|| -> ::core::result::Result<
+                    bench_flat::Row,
+                    String,
+                > {
+                    {
+                        let p0_w6_f0: i64 = ::core::convert::Into::into(p0_w7_f0);
+                        let p0_w6_field_0 = p0_w6_f0;
+                        let p0_w6_f1: i64 = ::core::convert::Into::into(p0_w7_f1);
+                        let p0_w6_field_1 = p0_w6_f1;
+                        let p0_w6_f2: i64 = ::core::convert::Into::into(p0_w7_f2);
+                        let p0_w6_field_2 = p0_w6_f2;
+                        let p0_w6_f3: i64 = ::core::convert::Into::into(p0_w7_f3);
+                        let p0_w6_field_3 = p0_w6_f3;
+                        let p0_w6_f4: i64 = ::core::convert::Into::into(p0_w7_f4);
+                        let p0_w6_field_4 = p0_w6_f4;
+                        let p0_w6_f5: i64 = ::core::convert::Into::into(p0_w7_f5);
+                        let p0_w6_field_5 = p0_w6_f5;
+                        let p0_w6_f6: i64 = ::core::convert::Into::into(p0_w7_f6);
+                        let p0_w6_field_6 = p0_w6_f6;
+                        let p0_w6_f7: i64 = ::core::convert::Into::into(p0_w7_f7);
+                        let p0_w6_field_7 = p0_w6_f7;
+                        let p0_w6: bench_flat::Row = bench_flat::Row {
+                            a: p0_w6_field_0,
+                            b: p0_w6_field_1,
+                            c: p0_w6_field_2,
+                            d: p0_w6_field_3,
+                            e: p0_w6_field_4,
+                            f: p0_w6_field_5,
+                            g: p0_w6_field_6,
+                            h: p0_w6_field_7,
+                        };
+                        let p0_w3_row_value = p0_w6;
+                        Ok(p0_w3_row_value)
                     }
-                }
+                })();
+                p0_w2_rows.push(p0_w3_element_built?);
             }
+            p0_w2 = p0_w2_rows;
             let __prebindgen_argument_0 = p0_w2.as_slice();
             let source_value = bench_flat::rows_sum(__prebindgen_argument_0);
             let ret_w0 = source_value;
