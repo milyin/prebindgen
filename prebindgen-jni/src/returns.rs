@@ -186,11 +186,7 @@ pub(crate) fn remap(
     offset: usize,
     values: &[String],
 ) {
-    for text in output.delivered.iter_mut().chain([
-        &mut output.output_locals,
-        &mut output.materialize,
-        &mut output.cleanup,
-    ]) {
+    for text in output.code_mut() {
         for (i, (wire, value)) in fields.iter().zip(values).enumerate().rev() {
             let old = format!("{result}[{}]", offset + i);
             if !wire.kind.is_reference() {

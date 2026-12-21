@@ -186,6 +186,9 @@ impl KotlinInput {
 /// Kotlin result conversion and rollback code owned by the result slot.
 #[derive(Default, Clone)]
 pub struct KotlinOutput {
+    /// Whether a multi-value function returns `R?` because `materialize`
+    /// can return null before invoking the builder.
+    pub nullable_builder: bool,
     /// Expressions delivered to the caller, in result order.
     pub delivered: Vec<String>,
     /// Public Kotlin result types.
@@ -200,6 +203,15 @@ pub struct KotlinOutput {
     pub cleanup: String,
 }
 impl KotlinOutput {
+    /// All code fragments that may refer to a wire during transport remapping.
+    pub(crate) fn code_mut(&mut self) -> impl Iterator<Item = &mut String> {
+        self.delivered.iter_mut().chain([
+            &mut self.output_locals,
+            &mut self.materialize,
+            &mut self.cleanup,
+        ])
+    }
+
     fn checked_names(&self) -> Result<Vec<String>> {
         if self.result_names.len() > self.result_types.len() {
             return Err("more output names than result values".into());
@@ -599,6 +611,16 @@ impl KotlinOutputConversion for PlanOutput {
         validate_layout_in(&self.output_outcomes().success, context.bulk)?;
         output_kotlin(&self.output_outcomes().success, context)
     }
+    fn kotlin_return(&self, context: &KotlinReturnContext<'_>) -> Result<KotlinOutput> {
+        let outcomes = self.output_outcomes();
+        let output = if let Some(sequence) = context.sequence {
+            sequence.clone()
+        } else {
+            validate_layout_in(&outcomes.success, context.kotlin.bulk)?;
+            return_kotlin(&outcomes.success, context.kotlin)?
+        };
+        context.project(outcomes, output)
+    }
     fn delivery_policy(&self) -> prebindgen_conversions::DeliveryPolicy {
         self.rust.delivery.policy
     }
@@ -697,6 +719,7 @@ pub(crate) fn output_leaves(
         }
     }
     Ok(KotlinOutput {
+        nullable_builder: false,
         result_names: vec![None; result_types.len()],
         delivered,
         result_types,
@@ -938,11 +961,7 @@ pub(crate) fn remap_output(
     offset: usize,
     count: usize,
 ) {
-    for text in
-        c.delivered
-            .iter_mut()
-            .chain([&mut c.output_locals, &mut c.materialize, &mut c.cleanup])
-    {
+    for text in c.code_mut() {
         for i in (0..count).rev() {
             *text = text.replace(
                 &format!("{local}[{i}]"),
@@ -951,6 +970,25 @@ pub(crate) fn remap_output(
         }
     }
 }
+/// A bulk frame changes the transport but preserves the return boundary.
+/// Fields, collection rows and other nested values use ordinary projection.
+fn return_kotlin(node: &JniOutputWireNode, context: &KotlinContext<'_>) -> Result<KotlinOutput> {
+    use prebindgen_conversions::WireNode;
+    match node {
+        WireNode::Container {
+            meta: JniOutputWireContainer::BulkFrame,
+            child,
+            ..
+        } => crate::bulk::output_kotlin(child, context, return_kotlin),
+        WireNode::Chain {
+            meta: JniOutputWireChain::ROption { presence },
+            child,
+            ..
+        } => optional::return_kotlin(child, presence, context),
+        _ => output_kotlin(node, context),
+    }
+}
+
 pub(crate) fn output_kotlin(
     node: &JniOutputWireNode,
     context: &KotlinContext<'_>,
@@ -990,7 +1028,9 @@ pub(crate) fn output_kotlin_scoped(
             meta: JniOutputWireContainer::BulkFrame,
             child,
             ..
-        } => crate::bulk::output_kotlin(child, context, owners),
+        } => crate::bulk::output_kotlin(child, context, |node, ctx| {
+            output_kotlin_scoped(node, ctx, owners)
+        }),
         prebindgen_conversions::WireNode::Container {
             child: element,
             meta:

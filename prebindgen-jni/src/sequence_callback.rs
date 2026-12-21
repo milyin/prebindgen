@@ -251,6 +251,7 @@ pub(crate) fn fold<O: KotlinOutputConversion>(
         parameter: format!("fold: (A, {types}) -> A"),
         discard,
         output: KotlinOutput {
+            nullable_builder: false,
             result_names: vec![None],
             delivered: vec![if optional { "__pb_accumulator".into() } else { "__pb_accumulator as A".into() }],
             result_types: vec![if optional { "A?".into() } else { "A".into() }],

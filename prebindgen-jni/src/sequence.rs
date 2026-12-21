@@ -307,6 +307,7 @@ pub(crate) fn output_list(
         .map(|target| format!("{target} = {failure}"))
         .unwrap_or_default();
     Ok(KotlinOutput {
+        nullable_builder: false,
         result_names: vec![None],
         delivered: vec![format!("requireNotNull({output})")],
         result_types: vec![format!("kotlin.collections.List<{ty}>")],
