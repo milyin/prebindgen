@@ -44,11 +44,32 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHa
 }
 
 public fun storagePutSlice(s: io.prebindgen.perftest.labelled.LabelledStorage, payloads: kotlin.collections.List<io.prebindgen.perftest.labelled.LabelledPayload>, onError: io.prebindgen.perftest.JniErrorHandler<Unit> = io.prebindgen.perftest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Unit = run {
-    val p1_w1_elements = try { if (true) payloads?.toList()?.let { p1_w1_snapshot -> kotlin.Array<kotlin.Any?>(p1_w1_snapshot.size) { p1_w1_index -> val p1_w5 = p1_w1_snapshot[p1_w1_index]
-kotlin.arrayOf<kotlin.Any?>(io.prebindgen.perftest.InputValidation.value { p1_w5.id }, io.prebindgen.perftest.InputValidation.value { p1_w5.seq }, io.prebindgen.perftest.InputValidation.value { p1_w5.`value` }, io.prebindgen.perftest.InputValidation.value { p1_w5.flag }, io.prebindgen.perftest.InputValidation.value { if (p1_w5.label != null) requireNotNull(requireNotNull(p1_w5.label)) { "invalid option payload" } else null }) } } else null } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
+    val p1_w3_elements = try { if (true) payloads?.toList() else null } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val p1_w1_writer_state = try { if (true) run { val p1_w1_writer = io.prebindgen.perftest.BulkWriter.forRows(io.prebindgen.perftest.BulkLayouts.r5368cecd8a9ce035.size, (p1_w3_elements)?.size ?: 0, io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61)
+val p1_w3_bulkList = io.prebindgen.perftest.InputValidation.value { p1_w3_elements }
+if (p1_w3_bulkList == null) { p1_w1_writer.absent((0) + io.prebindgen.perftest.BulkLayouts.r5368cecd8a9ce035.offsets[0]) } else {
+val p1_w3_bulkStart = p1_w1_writer.rows(p1_w3_bulkList.size, io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61)
+p1_w1_writer.range((0) + io.prebindgen.perftest.BulkLayouts.r5368cecd8a9ce035.offsets[0], p1_w3_bulkStart, p1_w3_bulkList.size)
+var p1_w3_hasText = false
+p1_w3_bulkList.forEachIndexed { p1_w3_bulkIndex, p1_w7 ->
+p1_w1_writer.long((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[0], io.prebindgen.perftest.InputValidation.value { p1_w7.id })
+p1_w1_writer.int((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[1], io.prebindgen.perftest.InputValidation.value { p1_w7.seq })
+p1_w1_writer.double((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[2], io.prebindgen.perftest.InputValidation.value { p1_w7.`value` })
+p1_w1_writer.byte((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[3], (if (io.prebindgen.perftest.InputValidation.value { p1_w7.flag }) 1 else 0).toByte())
+p1_w1_writer.int((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[4], io.prebindgen.perftest.InputValidation.value { (if (p1_w7.label != null) 1 else 0) })
+if (((if (p1_w7.label != null) 1 else 0)) == 1) p1_w3_hasText = true
+}
+if (p1_w3_hasText) p1_w3_bulkList.forEachIndexed { p1_w3_bulkIndex, p1_w7 ->
+if (((if (p1_w7.label != null) 1 else 0)) == 1) {
+p1_w1_writer.text((p1_w3_bulkStart + p1_w3_bulkIndex * io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.size) + io.prebindgen.perftest.BulkLayouts.r6d8fe0e27c2ccf61.offsets[5], io.prebindgen.perftest.InputValidation.value { if (p1_w7.label != null) requireNotNull(p1_w7.label) else null })
+}
+}
+}
+
+p1_w1_writer } else null } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = io.prebindgen.perftest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
-val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.perftest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p1_w1_elements } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.perftest.JNINative.call_labelled_storage_put_slice_80045d16fb6b2c09(nativeArgument0, nativeArgument1, nativeArgument2) } } } } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { val __pb_handle0: io.prebindgen.perftest.NativeHandle? = try { s } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid handle") }; io.prebindgen.perftest.withHandleLocks(__pb_handle0) { run { val nativeArgument0 = try { __pb_handle0?.raw ?: 0L } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p1_w1_writer_state?.array } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { p1_w1_writer_state?.length ?: 0 } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument3 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.perftest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.perftest.JNINative.call_labelled_storage_put_slice_80045d16fb6b2c09(nativeArgument0, nativeArgument1, nativeArgument2, nativeArgument3) } } } } catch (failure: io.prebindgen.perftest.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 

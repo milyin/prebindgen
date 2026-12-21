@@ -65,6 +65,41 @@ internal fun checkLabelledStorage() {
         check(!storagePutOpt(s, null))
         checkStored(batch + appended, labels + "café")
 
+        val rows = List(5_000) { i ->
+            val text = when (i % 4) {
+                0 -> null
+                1 -> ""
+                2 -> "世界\u0000🦀$i"
+                else -> "café$i"
+            }
+            LabelledPayload(i.toLong(), -i, i + 0.5, i % 2 == 0, text)
+        }
+        val expected = rows.map { it.copy() }
+        val once = object : AbstractList<LabelledPayload>() {
+            private val seen = BooleanArray(rows.size)
+            override val size get() = rows.size
+            override fun get(index: Int): LabelledPayload {
+                check(!seen[index])
+                seen[index] = true
+                return rows[index]
+            }
+        }
+        storagePutSlice(s, once)
+        val texts = expected.mapNotNull { it.label }
+        checkStored(expected, texts)
+
+        // A late packing error must leave the previous batch and handle usable.
+        var errors = 0
+        storagePutSlice(s, rows + taken.copy(label = "\uD800")) { message ->
+            check(message?.contains("UTF-16") == true)
+            errors++
+        }
+        check(errors == 1)
+        checkStored(expected, texts)
+        storagePutSlice(s, rows)
+        check(rows == expected)
+        checkStored(expected, texts)
+
         storagePutSlice(s, emptyList())
         checkStored(null, emptyList())
     }

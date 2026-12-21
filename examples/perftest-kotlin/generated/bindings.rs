@@ -599,7 +599,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
     p0_w1: i64,
-    p1_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p1_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p1_w1_length: i32,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) {
     #[allow(unused_mut)]
@@ -617,142 +618,154 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                 &mut (*p0_w1_pointer).value
             };
             let __prebindgen_argument_0 = p0_w0;
-            let mut p1_w0: Vec<perftest_flat::LabelledPayload> = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p1_w1_bytes;
+            let mut p1_w2: Vec<perftest_flat::LabelledPayload> = Vec::new();
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p1_w1,
+                p1_w1_length,
+            )?;
+            p1_w1_bytes = bulk_value;
+            let p1_w1_bytes = &p1_w1_bytes;
+            let p1_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p1_w1_bytes);
+            if p1_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_5368cecd8a9ce035>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p1_w3 = if true {
+                p1_w1_reader
+                    .range(::core::mem::offset_of!(__PbBulk_Range_5368cecd8a9ce035, v0))?
+            } else {
+                None
+            };
             if true {
-                if p1_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p1_w2 = jni_environment
-                    .get_array_length(&p1_w1)
-                    .map_err(|e| e.to_string())? as usize;
-                p1_w0.reserve_exact(p1_w2);
-                for p1_w3 in 0..p1_w2 {
-                    let p1_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(
-                            &jni_environment,
-                            13i32,
-                        )
-                    }?;
-                    let p1_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p1_w1,
+                let (p1_w3_start, p1_w4) = p1_w1_reader
+                    .rows(
                         p1_w3,
-                        5usize,
+                        ::core::mem::size_of::<__PbBulk_i64_i32_6d8fe0e27c2ccf61>(),
                     )?;
-                    let p1_w5_f0 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p1_w1_row),
-                        0usize,
-                    );
-                    if p1_w5_f0.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p1_w5_f1 = ::prebindgen_jni_runtime::row_i32(
-                        &mut jni_environment,
-                        &(p1_w1_row),
-                        1usize,
-                    );
-                    if p1_w5_f1.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p1_w5_f2 = ::prebindgen_jni_runtime::row_f64(
-                        &mut jni_environment,
-                        &(p1_w1_row),
-                        2usize,
-                    );
-                    if p1_w5_f2.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p1_w5_f3 = ::prebindgen_jni_runtime::row_bool(
-                            &mut jni_environment,
-                            &(p1_w1_row),
-                            3usize,
-                        )
-                        .map(u8::from);
-                    if p1_w5_f3.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    let p1_w5_f4_some = ::prebindgen_jni_runtime::row_text(
-                        &mut jni_environment,
-                        &(p1_w1_row),
-                        4usize,
-                    );
-                    if p1_w5_f4_some.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
+                p1_w2.reserve_exact(p1_w4);
+                for p1_w5 in 0..p1_w4 {
+                    let p1_w3_fields = p1_w1_reader
+                        .row(
+                            p1_w3_start
+                                + p1_w5
+                                    * ::core::mem::size_of::<
+                                        __PbBulk_i64_i32_6d8fe0e27c2ccf61,
+                                    >(),
+                            ::core::mem::size_of::<__PbBulk_i64_i32_6d8fe0e27c2ccf61>(),
+                        )?;
+                    let p1_w7_f0 = p1_w3_fields
+                        .read::<
+                            i64,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v0
+                            ),
+                        )?;
+                    let p1_w7_f1 = p1_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v1
+                            ),
+                        )?;
+                    let p1_w7_f2 = p1_w3_fields
+                        .read::<
+                            f64,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v2
+                            ),
+                        )?;
+                    let p1_w7_f3 = p1_w3_fields
+                        .read::<
+                            u8,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v3
+                            ),
+                        )?;
+                    let p1_w7_f4_present = p1_w3_fields
+                        .read::<
+                            i32,
+                        >(
+                            ::core::mem::offset_of!(
+                                __PbBulk_i64_i32_6d8fe0e27c2ccf61, v4
+                            ),
+                        )?;
+                    let p1_w7_f4_some = if (p1_w7_f4_present) == 1 {
+                        p1_w3_fields
+                            .range(
+                                ::core::mem::offset_of!(
+                                    __PbBulk_i64_i32_6d8fe0e27c2ccf61, v5
+                                ),
+                            )?
+                    } else {
+                        None
+                    };
                     #[allow(clippy::redundant_closure_call)]
-                    let p1_w1_element_built = (|| -> ::core::result::Result<
+                    let p1_w3_element_built = (|| -> ::core::result::Result<
                         perftest_flat::LabelledPayload,
                         String,
                     > {
                         {
-                            let p1_w4_f0: i64 = ::core::convert::Into::into(
-                                *p1_w5_f0.as_ref().map_err(|e| e.clone())?,
+                            let p1_w6_f0: i64 = ::core::convert::Into::into(p1_w7_f0);
+                            let p1_w6_field_0 = p1_w6_f0;
+                            let p1_w6_f1: i32 = ::core::convert::Into::into(p1_w7_f1);
+                            let p1_w6_field_1 = p1_w6_f1;
+                            let p1_w6_f2: f64 = ::core::convert::Into::into(p1_w7_f2);
+                            let p1_w6_field_2 = p1_w6_f2;
+                            let p1_w6_f3: bool = ::core::convert::Into::into(
+                                (p1_w7_f3) != 0,
                             );
-                            let p1_w4_field_0 = p1_w4_f0;
-                            let p1_w4_f1: i32 = ::core::convert::Into::into(
-                                *p1_w5_f1.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p1_w4_field_1 = p1_w4_f1;
-                            let p1_w4_f2: f64 = ::core::convert::Into::into(
-                                *p1_w5_f2.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p1_w4_field_2 = p1_w4_f2;
-                            let p1_w4_f3: bool = ::core::convert::Into::into(
-                                (*p1_w5_f3.as_ref().map_err(|e| e.clone())?) != 0,
-                            );
-                            let p1_w4_field_3 = p1_w4_f3;
-                            let p1_w5_f4_present: i32 = i32::from(
-                                !(*p1_w5_f4_some.as_ref().map_err(|e| e.clone())?).is_null(),
-                            );
-                            let p1_w4_f4 = if p1_w5_f4_present == 1i32 {
+                            let p1_w6_field_3 = p1_w6_f3;
+                            if (p1_w7_f4_present) != 0 && (p1_w7_f4_present) != 1 {
+                                return Err("invalid option presence".into());
+                            }
+                            let p1_w6_f4 = if (p1_w7_f4_present) == 1i32 {
                                 {
-                                    let p1_w4_f4_some: String = ::core::convert::Into::into(
-                                        ::prebindgen_jni_runtime::text(
-                                            &mut jni_environment,
-                                            &(*p1_w5_f4_some.as_ref().map_err(|e| e.clone())?),
-                                        )?,
+                                    let p1_w6_f4_some: String = ::core::convert::Into::into(
+                                        ::core::str::from_utf8(
+                                                p1_w1_reader
+                                                    .buffer_range(p1_w7_f4_some)?
+                                                    .ok_or("null bulk text")?,
+                                            )
+                                            .map_err(|_| "invalid UTF-8 in bulk text")?,
                                     );
-                                    let p1_w6 = p1_w4_f4_some;
-                                    let p1_w4_f4_payload = ::std::boxed::Box::new(p1_w6);
-                                    Some(p1_w4_f4_payload)
+                                    let p1_w8 = p1_w6_f4_some;
+                                    let p1_w6_f4_payload = ::std::boxed::Box::new(p1_w8);
+                                    Some(p1_w6_f4_payload)
                                 }
                             } else {
                                 None
                             };
-                            let p1_w4_field_4 = p1_w4_f4;
-                            let p1_w4: perftest_flat::LabelledPayload = perftest_flat::LabelledPayload {
-                                id: p1_w4_field_0,
-                                seq: p1_w4_field_1,
-                                value: p1_w4_field_2,
-                                flag: p1_w4_field_3,
-                                label: p1_w4_field_4,
+                            let p1_w6_field_4 = p1_w6_f4;
+                            let p1_w6: perftest_flat::LabelledPayload = perftest_flat::LabelledPayload {
+                                id: p1_w6_field_0,
+                                seq: p1_w6_field_1,
+                                value: p1_w6_field_2,
+                                flag: p1_w6_field_3,
+                                label: p1_w6_field_4,
                             };
-                            let p1_w1_row_value = p1_w4;
-                            Ok(p1_w1_row_value)
+                            let p1_w3_row_value = p1_w6;
+                            Ok(p1_w3_row_value)
                         }
                     })();
-                    drop(p1_w1_frame);
-                    let element = p1_w1_element_built?;
+                    let element = p1_w3_element_built?;
                     #[allow(clippy::zst_offset)]
                     unsafe {
-                        let initialized = p1_w0.len();
-                        p1_w0.as_mut_ptr().add(initialized).write(element);
-                        p1_w0.set_len(initialized + 1);
+                        let initialized = p1_w2.len();
+                        p1_w2.as_mut_ptr().add(initialized).write(element);
+                        p1_w2.set_len(initialized + 1);
                     }
                 }
             }
-            let __prebindgen_argument_1 = p1_w0.as_slice();
+            let __prebindgen_argument_1 = p1_w2.as_slice();
             let source_value = perftest_flat::labelled_storage_put_slice(
                 __prebindgen_argument_0,
                 __prebindgen_argument_1,
