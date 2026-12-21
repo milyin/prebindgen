@@ -65,7 +65,9 @@ impl<'a> Reader<'a> {
         self.buffer_range(self.range(offset)?)
     }
     /// Validate a previously read nullable byte descriptor when its field is active.
-    #[inline]
+    // Keep the variable-length checks out of the fixed row loop. An absent
+    // optional field skips this call altogether.
+    #[inline(never)]
     pub fn buffer_range(&self, range: Option<Range>) -> Result<Option<&'a [u8]>> {
         let Some(range) = range else {
             return Ok(None);
@@ -88,7 +90,9 @@ impl<'a> Reader<'a> {
         Ok((r.offset != u64::MAX).then_some(r))
     }
     /// Validate a whole row array before constructing elements or acquiring handles.
-    #[inline]
+    // The generated loop supplies a constant stride. Expose that constant
+    // and the checked extent to the optimizer together.
+    #[inline(always)]
     pub fn rows(&self, range: Option<Range>, stride: usize) -> Result<(usize, usize)> {
         let r = range.ok_or("null bulk collection")?;
         if stride == 0 {
