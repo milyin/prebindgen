@@ -1234,7 +1234,10 @@ fn encode_scalar(p: Primitive, v: TokenStream) -> TokenStream {
 /// shared references and mutable for exclusive references. Options use null for absence.
 /// Never destroy or consume these pointers; keep their
 /// source storage alive and at a stable address, respecting Rust's aliasing rules.
-/// Mutable loans require exclusive access while in use. Getter expansions retain
+/// Mutable loans require exclusive access while in use. Compatible numeric slices
+/// and fixed arrays borrow caller storage directly. Supply the exact array length.
+/// A callback can borrow an opaque value mutably only during that invocation.
+/// Getter expansions retain
 /// their existing ownership policy; mutable getter results remain unsupported.
 pub struct Cbindgen {
     flat: Option<CBindings>,
@@ -1941,7 +1944,7 @@ fn c_ty<F, V, R, E, P>(
             format!("{qualifier}{} *", module.type_name(name))
         }
         CWire::View => format!("{prefix}_buffer_view"),
-        CWire::SliceView { element } | CWire::SliceViewMut { element } => borrowed::c_name(
+        CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => borrowed::c_name(
             *element,
             prefix,
             matches!(&wire.kind, CWire::SliceViewMut { .. }),
@@ -2684,6 +2687,9 @@ The pointer must be null or a live allocation of the declared type returned by t
         }) {
             header.push_str("/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */\n");
         }
+        if inputs.iter().any(|w| matches!(w.kind, CWire::MutableView)) {
+            header.push_str("/* Mutable byte inputs require exclusive access to len initialized, writable bytes in one allocation. The byte range must fit in Rust isize. A null input data pointer is valid only for len zero. */\n");
+        }
         let mut next_option_label = 0;
         for param in &f.params {
             {
@@ -2697,11 +2703,6 @@ The pointer must be null or a live allocation of the declared type returned by t
                             wire.name, param.name
                         ));
                     }
-                }
-                if let Some(comment) =
-                    borrowed::describe_fixed_array_input(param.ty.ty, slot.input_node(), param.name)
-                {
-                    header.push_str(&comment);
                 }
                 header.push_str(&describe_groups(
                     slot.input_node(),
@@ -2958,7 +2959,7 @@ where
                         && matches!(wires[0].kind, CWire::Buffer))
                     || (prebindgen_flat::type_key(&r.elem) == "[u8]"
                         && matches!(wires[0].kind, CWire::MutableView))
-                    || matches!(&wires[0].kind,CWire::SliceView {element} | CWire::SliceViewMut {element} if
+                    || matches!(&wires[0].kind,CWire::SliceView {element} | CWire::SliceViewMut {element, ..} if
                     match r.elem.as_ref() {
                         syn::Type::Slice(slice) => Primitive::from_type(&slice.elem)==Some(*element),
                         syn::Type::Array(array) => Primitive::from_type(&array.elem)==Some(*element),
@@ -3010,6 +3011,28 @@ fn describe_groups<
         next_label: &mut usize,
         field_path: &mut Vec<String>,
     ) {
+        // A constructor can hide a fixed-array input behind a different
+        // parameter type. Describe the actual wire at its point of use.
+        if let prebindgen_conversions::WireNode::Leaf(wires) = node {
+            for wire in wires {
+                if let CWire::SliceViewMut {
+                    input_extent: Some(extent),
+                    ..
+                } = &wire.kind
+                {
+                    let extent = extent.replace("*/", "* /").replace(['\r', '\n'], " ");
+                    let requirement = if parents.is_empty() {
+                        "Fixed-array input"
+                    } else {
+                        "When present, fixed-array input"
+                    };
+                    out.push_str(&format!(
+                        "/* {} ({}): {requirement} requires len == {extent}. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */\n",
+                        names[&wire.name.to_string()], field_path.join(".")
+                    ));
+                }
+            }
+        }
         if matches!(
             node,
             prebindgen_conversions::WireNode::Container {

@@ -15,7 +15,7 @@ void perftest_free_error(char *error);
 typedef struct { const float *data; size_t len; } perftest_f32_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const double *data; size_t len; } perftest_f64_slice_view;
-/* Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
+/* Exclusive borrowed slice; never free or consume. Provide aligned, initialized, writable storage for len elements in one allocation. The byte range must fit in Rust isize. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
 typedef struct { double *data; size_t len; } perftest_f64_slice_view_mut;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int16_t *data; size_t len; } perftest_i16_slice_view;
@@ -23,7 +23,7 @@ typedef struct { const int16_t *data; size_t len; } perftest_i16_slice_view;
 typedef struct { const int32_t *data; size_t len; } perftest_i32_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int64_t *data; size_t len; } perftest_i64_slice_view;
-/* Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
+/* Exclusive borrowed slice; never free or consume. Provide aligned, initialized, writable storage for len elements in one allocation. The byte range must fit in Rust isize. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
 typedef struct { int64_t *data; size_t len; } perftest_i64_slice_view_mut;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int8_t *data; size_t len; } perftest_i8_slice_view;
@@ -1972,6 +1972,7 @@ int64_t perftest_niche_choice_id(int32_t p0_w1, int32_t p0_w3, uint32_t p0_w8, p
 perftest_niche_choice * perftest_niche_choice_new(uint32_t p0_w3);
 uintptr_t perftest_numeric_loan_address(const perftest_numeric_loan_owner * p0_w1, uint8_t p1_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+/* Mutable byte inputs require exclusive access to len initialized, writable bytes in one allocation. The byte range must fit in Rust isize. A null input data pointer is valid only for len zero. */
 perftest_buffer_view_mut perftest_numeric_loan_bytes_mut(perftest_buffer_view_mut p0_w1);
 uintptr_t perftest_numeric_loan_capacity(const perftest_numeric_loan_owner * p0_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */

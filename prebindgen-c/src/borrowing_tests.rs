@@ -351,3 +351,69 @@ fn mutable_fixed_array_header_documents_the_parameter_extent() {
     assert!(!header.contains(&format!("{storage} */\nvoid pb_slice(")));
     assert!(header.contains("A null input data pointer is valid only for len zero."));
 }
+
+#[test]
+fn mutable_fixed_array_constructor_argument_keeps_its_extent() {
+    let source = "
+        pub struct Item { pub id: i64 }
+        pub fn make(values: &mut [i64; 4]) -> Item {}
+        pub fn consume(item: Item) {}
+    ";
+    let header = Cbindgen::new(model(source))
+        .function(fun!(consume).expand_param("item", expand_param!(Item).variant(fun!(make))))
+        .panic()
+        .build()
+        .unwrap()
+        .header;
+    assert!(header.contains("requires len == 4."), "{header}");
+}
+
+#[test]
+fn qualified_mutable_byte_slice_has_matching_input_and_output_types() {
+    let generated = Cbindgen::new(model(
+        "pub fn echo(v: &mut [::core::primitive::u8]) -> &mut [::core::primitive::u8] {}",
+    ))
+    .function(fun!(echo))
+    .panic()
+    .build()
+    .unwrap();
+    assert!(generated
+        .header
+        .contains("pb_u8_slice_view_mut pb_echo(pb_u8_slice_view_mut "));
+}
+
+#[test]
+fn shared_box_cannot_lend_a_mutable_numeric_view() {
+    let error = Cbindgen::new(model(
+        "pub type Owner = Box<&'static mut [i64]>;
+         pub fn check(v: &Owner) -> &Box<&'static mut [i64]> { v }",
+    ))
+    .opaque_ptr("owner", syn::parse_quote!(Owner))
+    .function(fun!(check))
+    .panic()
+    .build()
+    .err()
+    .expect("a shared box cannot grant exclusive access");
+    assert!(error.contains("shared"), "{error}");
+}
+
+#[test]
+fn mutable_opaque_callbacks_borrow_inline_owners_and_reject_copy_projections() {
+    let source = "pub struct Item{pub id:i64} pub fn emit(cb:impl Fn(&mut Item)){}";
+    let generated = Cbindgen::new(model(source))
+        .opaque_owned_struct("item", syn::parse_quote!(Item), OpaqueLayout::auto::<i64>())
+        .function(fun!(emit))
+        .panic()
+        .build()
+        .unwrap();
+    assert!(generated
+        .header
+        .contains("void (*run)(void *context, pb_item * arg0)"));
+    assert!(Cbindgen::new(model(source))
+        .opaque_ptr("item", syn::parse_quote!(Item))
+        .expand(expand_return!(&mut Item).field_self_cloned())
+        .function(fun!(emit))
+        .panic()
+        .build()
+        .is_err());
+}

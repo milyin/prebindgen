@@ -63,13 +63,11 @@ fn schema<
                 CWire::Scalar { .. } | CWire::UninitScalar { .. } => type_key(&wire.rust_type()),
                 CWire::Rows => "rows".into(),
                 CWire::View => "view".into(),
-                CWire::SliceView { element } | CWire::SliceViewMut { element } => {
-                    let view = if matches!(&wire.kind, CWire::SliceViewMut { .. }) {
-                        "slice_view_mut"
-                    } else {
-                        "slice_view"
-                    };
-                    format!("{view}:{}", type_key(&element.rust_type()))
+                CWire::SliceView { element } => {
+                    format!("slice_view:{}", type_key(&element.rust_type()))
+                }
+                CWire::SliceViewMut { element, .. } => {
+                    format!("slice_view_mut:{}", type_key(&element.rust_type()))
                 }
                 CWire::MutableView => "view_mut".into(),
                 CWire::Buffer => "buffer".into(),
@@ -170,11 +168,10 @@ pub(crate) fn input(
                 "mutable callback arguments are unsupported except for direct opaque loans".into(),
             );
         }
-        let ty = source.clone();
         let output = prebindgen_declarations::compile_callback_argument(
             flat,
             &codec,
-            &ty,
+            &source,
             recipe,
             index,
             false,

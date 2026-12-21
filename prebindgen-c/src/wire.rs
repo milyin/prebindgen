@@ -43,6 +43,8 @@ pub enum CWire {
     SliceViewMut {
         /// Element with identical Rust and C scalar representation.
         element: Primitive,
+        /// Required length of an active fixed-array input, in Rust source syntax.
+        input_extent: Option<String>,
     },
     /// Exclusive non-owning byte view. The caller preserves the source lifetime
     /// and exclusive access; no allocation is transferred.
@@ -207,7 +209,7 @@ impl CWire {
                 );
             }
         }
-        if let Self::SliceView { element } | Self::SliceViewMut { element } = self {
+        if let Self::SliceView { element } | Self::SliceViewMut { element, .. } = self {
             if !crate::borrowed::compatible(*element) {
                 return Err("C slice views require an identical numeric representation".into());
             }
@@ -250,7 +252,7 @@ impl WireKind for CWire {
                     syn::parse_quote!(*mut #n)
                 }
             }
-            CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+            CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => {
                 let ident =
                     crate::borrowed::ident(*element, matches!(self, Self::SliceViewMut { .. }));
                 syn::parse_quote!(#ident)
@@ -323,7 +325,7 @@ pub(crate) fn absent_output_value(wire: &CWire, niche: Option<&CNiche>) -> Resul
         CWire::View | CWire::Buffer => {
             quote!(#buffer_type {data:std::ptr::null(),len:0})
         }
-        CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+        CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => {
             let mutable = matches!(wire, CWire::SliceViewMut { .. });
             let ty = borrowed::ident(*element, mutable);
             let null = if mutable {

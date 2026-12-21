@@ -104,7 +104,10 @@ pub(crate) fn sequence(
             success: prebindgen_conversions::WireNode::Leaf(vec![Wire {
                 name: wire.clone(),
                 kind: if mutable {
-                    CWire::SliceViewMut { element }
+                    CWire::SliceViewMut {
+                        element,
+                        input_extent: None,
+                    }
                 } else {
                     CWire::SliceView { element }
                 },
@@ -163,10 +166,13 @@ pub(crate) fn input_sequence(
         } else {
             quote!(unsafe { ::core::slice::from_raw_parts_mut(#pointer, #wire.len) })
         };
-        let kind = if element == Primitive::U8 && array_length.is_none() {
+        let kind = if prebindgen_flat::sequence_parts(ty).is_none() {
             CWire::MutableView
         } else {
-            CWire::SliceViewMut { element }
+            CWire::SliceViewMut {
+                element,
+                input_extent: array_length.map(|length| quote!(#length).to_string()),
+            }
         };
         (
             kind,
@@ -199,57 +205,6 @@ pub(crate) fn input_sequence(
         quote!(#var.expect("active slice view")),
     ))
 }
-pub(crate) fn describe_fixed_array_input(
-    mut ty: &syn::Type,
-    mut node: &CInputWireNode,
-    parameter: &syn::Ident,
-) -> Option<String> {
-    let optional = prebindgen_flat::option_inner(ty).is_some();
-    while let (
-        Some(inner),
-        prebindgen_conversions::WireNode::Chain {
-            meta: CInputWireChain::Optional(_),
-            child,
-            ..
-        },
-    ) = (prebindgen_flat::option_inner(ty), node)
-    {
-        ty = inner;
-        node = child;
-    }
-
-    let syn::Type::Reference(reference) = ty else {
-        return None;
-    };
-    let syn::Type::Array(array) = reference.elem.as_ref() else {
-        return None;
-    };
-    let prebindgen_conversions::WireNode::Leaf(wires) = node else {
-        return None;
-    };
-    let [wire] = wires.as_slice() else {
-        return None;
-    };
-    if !matches!(wire.kind, CWire::SliceViewMut { .. }) {
-        return None;
-    }
-
-    let length = &array.len;
-    let extent = quote!(#length)
-        .to_string()
-        .replace("*/", "* /")
-        .replace(['\r', '\n'], " ");
-    let requirement = if optional {
-        "When present, fixed-array input"
-    } else {
-        "Fixed-array input"
-    };
-    Some(format!(
-        "/* {} ({parameter}): {requirement} requires len == {extent}. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */\n",
-        wire.name
-    ))
-}
-
 /// A loan anywhere in a packet, including fields inside converted rows.
 pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
@@ -279,7 +234,7 @@ pub(crate) fn collect<
 ) {
     for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
         match &wire.kind {
-            CWire::SliceView { element } | CWire::SliceViewMut { element } => {
+            CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => {
                 let mutable = matches!(&wire.kind, CWire::SliceViewMut { .. });
                 out.insert(ident(*element, mutable).to_string(), (*element, mutable));
             }
@@ -307,7 +262,7 @@ pub(crate) fn emit(
         (
             quote!(*mut #ty),
             "",
-            "Exclusive borrowed slice; never free or consume. Provide initialized, aligned storage valid for len elements. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view.",
+            "Exclusive borrowed slice; never free or consume. Provide aligned, initialized, writable storage for len elements in one allocation. The byte range must fit in Rust isize. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view.",
         )
     } else {
         (
