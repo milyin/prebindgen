@@ -46,12 +46,16 @@ internal fun checkLabelledStorage() {
         storagePutByRead(s, labelled)
         check(labelled == original)
         checkStored(listOf(original), listOf("café"))
-        storagePutByTake(s, source)
-        checkStored(listOf(source), emptyList())
-
         val emptyText = taken.copy(id = 1, label = "")
-        storagePutByTake(s, emptyText)
-        checkStored(listOf(emptyText), listOf(""))
+        val unicode = source.copy(seq = -8, value = -0.5, label = "café\u0000🚀")
+        for (row in listOf(unicode, source, emptyText, taken)) {
+            val saved = row.copy()
+            repeat(2) {
+                storagePutByTake(s, row)
+                check(row == saved)
+                checkStored(listOf(saved), listOfNotNull(saved.label))
+            }
+        }
 
         // Reuse the shared input. Empty text and repeated labels survive filtering.
         val batch = listOf(labelled, source, emptyText, taken)
@@ -69,6 +73,25 @@ internal fun checkLabelledStorage() {
         checkStored(null, emptyList())
     }
     check(storage.isClosed)
+
+    // Failure must leave the monitor before invoking a user handler. Reenter
+    // the same generated write on the transferred owner, then retry normally.
+    val moved = storageNew()
+    moved.take().use { live ->
+        var failures = 0
+        for (stale in listOf(storage, moved)) {
+            storagePutByTake(stale, taken) { message ->
+                check(!message.isNullOrEmpty() && !Thread.holdsLock(stale))
+                failures++
+                storagePutByTake(live, taken)
+            }
+            check(storageGet(live) == taken)
+            storagePutByTake(live, source)
+            check(storageGet(live) == source)
+        }
+        check(failures == 2)
+        check(runCatching { storagePutByRead(moved, source) }.exceptionOrNull() is IllegalArgumentException)
+    }
 
     // Leave a label in storage when the caller fails.
     val populated = storageNew()

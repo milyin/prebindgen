@@ -472,7 +472,7 @@ internal object JNINative {
     @JvmStatic external fun call_callback_row_job_finished_e593d9b0a16e2bc6(p0_w1: Long, returns: HandleValidationFailure.Companion): Boolean
     @JvmStatic external fun call_callback_reentry_new_7c866d733e6695ab(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_reentry_read_163ceba922956210(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_callback_reentry_write_a7d55ad80b6fe129(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_callback_reentry_write_a7d55ad80b6fe129(p0_w1: Long, p1_w1: Long, returns: HandleValidationFailure.Companion): Unit
     @JvmStatic external fun call_callback_reentry_take_833f1b6bd5ec9e72(p0_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_reentry_shared_24c2640bb542ea50(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_reentry_exclusive_4a731f58f2740351(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -713,7 +713,7 @@ internal object JNINative {
     @JvmStatic external fun call_archive_new_e55a20288bf01013(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_archive_store_aee2ebbb250b7a73(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_archive_latest_c7923acc8a7d647a(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_archive_set_reading_bcea41118c68ec21(p0_w1: Long, p1_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_archive_set_reading_bcea41118c68ec21(p0_w1: Long, p1_w1: Int, returns: HandleValidationFailure.Companion): Unit
     @JvmStatic external fun call_archive_reading_904386be4382ddb3(p0_w1: Long, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
     @JvmStatic external fun call_archive_reading_maybe_b4b0e2786cb3d0fc(p0_w1: Long, returns: Return_Int_Long_Long7_ErrorEmpty_549bc6554a760e95): Unit
     @JvmStatic external fun call_storage_new_a15b46920214a065(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -757,7 +757,7 @@ internal object JNINative {
     @JvmStatic external fun call_storage_contains_8bc866018d04e804(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_storage_total_len_5586730a7f37c6df(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_accumulate_lengths_7831d8906339cda9(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, p5_w1: Long, p6_w1: Long, p7_w1: Long, p8_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_storage_put_by_take_b2b6012205db749f(p0_w1: Long, p1_w2: Long, p1_w4: Int, p1_w6: Double, p1_w8: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_storage_put_by_take_b2b6012205db749f(p0_w1: Long, p1_w2: Long, p1_w4: Int, p1_w6: Double, p1_w8: Boolean, returns: HandleValidationFailure.Companion): Unit
     @JvmStatic external fun call_summary_total_opt_39149c9d113139d0(p0_w3: Int, p0_w7: Long, p0_w9: Double, p0_w12: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
     @JvmStatic external fun call_summary_prefer_21e2dfffe034ef63(p0_w1: Int, p0_w4: Long, p0_w6: Double, p0_w8: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_summary_merge_72601e4c502719c5(p0_w1: Int, p0_w4: Long, p0_w6: Double, p0_w8: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Long_Double2_ErrorEmpty_a4ec6c8f44b5ff7d): Unit

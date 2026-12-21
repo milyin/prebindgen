@@ -24,9 +24,14 @@ pub use callback::Callback;
 
 /// Copy the Java string `value` into an owned Rust string. JNI failures become messages.
 pub fn text(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String> {
-    env.get_string(value)
-        .map(|s| s.into())
-        .map_err(|e| e.to_string())
+    let chars = if sequence::is_string(env, value)? {
+        // SAFETY: checked against the cached java.lang.String class above.
+        unsafe { env.get_string_unchecked(value) }
+    } else {
+        // Preserve jni-rs diagnostics for null or mistyped references.
+        env.get_string(value)
+    };
+    chars.map(|s| s.into()).map_err(|e| e.to_string())
 }
 /// Copy the Java byte array `value` into an owned byte vector, preserving all eight bits.
 ///

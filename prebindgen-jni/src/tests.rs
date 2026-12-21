@@ -245,6 +245,52 @@ fn nested_bulk_modifiers_do_not_force_prepared_handle_rows() {
 }
 
 #[test]
+fn stateless_write_keeps_capture_for_domain_errors_and_owner_transfers() {
+    let source = "pub type Store=String;
+        pub fn put(s:&mut Store, key:i64, label:Option<Box<String>>){}
+        pub fn fallible(s:&mut Store, key:i64)->Result<(),i32>{}
+        pub fn replace(s:&mut Store, other:Store){}
+        pub fn take(s:Store){}
+        pub fn get(s:&mut Store)->Store{}";
+    let generated = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(ptr_class!(Store))
+                .fun(fun!(put))
+                .fun(fun!(fallible))
+                .fun(fun!(replace))
+                .fun(fun!(take))
+                .fun(fun!(get)),
+        )
+        .build()
+        .unwrap();
+    let native = &generated.kotlin["test/JNINative.kt"];
+    for name in ["put", "fallible", "replace", "take", "get"] {
+        let line = native
+            .lines()
+            .find(|line| line.contains(&format!("call_{name}_")))
+            .unwrap();
+        assert_eq!(
+            line.contains("returns: HandleValidationFailure.Companion"),
+            name == "put",
+            "{line}"
+        );
+    }
+    let put = generated.kotlin["test/Functions.kt"]
+        .split_once("public fun put(")
+        .unwrap()
+        .1
+        .split("public fun ")
+        .next()
+        .unwrap();
+    assert!(put.contains("withHandleLocks(__pb_handle0)"));
+    assert!(put.contains("return@run onError.run(failure.message)"));
+    assert!(!put.contains("returnCapture"));
+}
+
+#[test]
 fn gc_managed_is_opt_in_and_preserves_native_call_generation() {
     let generate_handle = |managed: bool| {
         let class = ptr_class!(Handle).name("Resource");

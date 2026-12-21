@@ -2571,18 +2571,26 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         if delivered.len() != result_types.len() {
             return Err("Kotlin output expression/type count differs".into());
         }
-        // The native error callback is synchronous. For one shared borrow
-        // returning only a scalar, its only job is to signal failure. Keep
-        // the usual frame for domain errors, cleanup and other call shapes.
+        // A shared scalar read or a unit write with flat value arguments
+        // needs no per-call state on success. Report binding failure through
+        // the synchronous throwing sink, caught outside the handle lock.
         let scalar_read = matches!(
             native_return,
             Some(returns::NativeReturn::Direct(JniWire::RScalar { .. }))
-        ) && error.is_none()
+        ) && matches!(parameters, [wire] if matches!(&wire.kind,
+            JniWire::RHandle { handle, .. } if handle.access == Access::Shared));
+        let unit_write = matches!(native_return, Some(returns::NativeReturn::Unit))
+            && matches!(parameters, [receiver, args @ ..]
+                if matches!(&receiver.kind, JniWire::RHandle { handle, .. }
+                    if handle.access == Access::Exclusive)
+                && args.iter().all(|arg| matches!(arg.kind,
+                    JniWire::RScalar { .. } | JniWire::KString { .. })));
+        let stateless_error = (scalar_read || unit_write)
+            && error.is_none()
             && !callback
-            && cleanup.is_empty()
-            && matches!(parameters, [wire] if matches!(&wire.kind,
-                JniWire::RHandle { handle, .. } if handle.access == Access::Shared));
-        let capture_name = if scalar_read {
+            && !has_consumes
+            && cleanup.is_empty();
+        let capture_name = if stateless_error {
             raw_params.push("returns: HandleValidationFailure.Companion".into());
             kt_args.push(format!("{prefix}.HandleValidationFailure"));
             None
@@ -2810,7 +2818,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             String::new()
         };
-        let native_call = if scalar_read {
+        let native_call = if stateless_error {
             format!("val nativeResult = {call}\n    {end}")
         } else if native_return.is_some() {
             let callback_discard = if callback_cleanup {

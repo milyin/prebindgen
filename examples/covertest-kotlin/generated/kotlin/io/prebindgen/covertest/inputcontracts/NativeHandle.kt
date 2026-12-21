@@ -19,7 +19,7 @@ public abstract class NativeHandle internal constructor(raw: Long) : AutoCloseab
 }
 
 internal class HandleValidationFailure(message: String) : IllegalStateException(message) {
-    // A borrowed scalar read has nothing to discard on failure. JNI calls
+    // Simple handle reads and writes have nothing to discard. JNI calls
     // this stateless sink only on error. The wrapper catches the exception
     // outside the monitor and reachability fence before running user code.
     companion object {
