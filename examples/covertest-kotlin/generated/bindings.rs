@@ -537,6 +537,8 @@ static __pb_row_type_SequenceRow_Array_Any___1_00f39593b4ea53ea: ::prebindgen_jn
 #[allow(non_upper_case_globals)]
 static __pb_row_type_SequenceRow_ByteArray_1_92dc0f7ab995287c: ::prebindgen_jni_runtime::OutputRowType = ::prebindgen_jni_runtime::OutputRowType::new();
 #[allow(non_upper_case_globals)]
+static __pb_row_type_SequenceRow_IntArray_1_1a2ee723e4d6f9e1: ::prebindgen_jni_runtime::OutputRowType = ::prebindgen_jni_runtime::OutputRowType::new();
+#[allow(non_upper_case_globals)]
 static __pb_row_type_SequenceRow_Int_1_740d8169e2b203e5: ::prebindgen_jni_runtime::OutputRowType = ::prebindgen_jni_runtime::OutputRowType::new();
 #[allow(non_upper_case_globals)]
 static __pb_row_type_SequenceRow_Int_Long_String_4_3817dc835fa26831: ::prebindgen_jni_runtime::OutputRowType = ::prebindgen_jni_runtime::OutputRowType::new();
@@ -567,7 +569,7 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_init_1OutputRows_1
     classes: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'_>,
 ) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
-        if env.get_array_length(&classes).map_err(|e| e.to_string())? != 14i32 {
+        if env.get_array_length(&classes).map_err(|e| e.to_string())? != 15i32 {
             return Err("output row type count differs".into());
         }
         let class = env
@@ -589,17 +591,24 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_init_1OutputRows_1
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
+        __pb_row_type_SequenceRow_IntArray_1_1a2ee723e4d6f9e1
+            .initialize(&mut env, &class, &["[I"])?;
+        let class = env
+            .get_object_array_element(&classes, 3i32)
+            .map_err(|e| e.to_string())?;
+        let class = env
+            .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Int_1_740d8169e2b203e5
             .initialize(&mut env, &class, &["I"])?;
         let class = env
-            .get_object_array_element(&classes, 3i32)
+            .get_object_array_element(&classes, 4i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Int_Long_String_4_3817dc835fa26831
             .initialize(&mut env, &class, &["I", "J", "Ljava/lang/String;", "J"])?;
         let class = env
-            .get_object_array_element(&classes, 4i32)
+            .get_object_array_element(&classes, 5i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
@@ -610,35 +619,35 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_init_1OutputRows_1
                 &["I", "J", "Ljava/lang/String;", "J", "I", "J", "Ljava/lang/String;"],
             )?;
         let class = env
-            .get_object_array_element(&classes, 5i32)
+            .get_object_array_element(&classes, 6i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_1_127a3c24b600dbe0
             .initialize(&mut env, &class, &["J"])?;
         let class = env
-            .get_object_array_element(&classes, 6i32)
+            .get_object_array_element(&classes, 7i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_Double_2_012db11776ed72c5
             .initialize(&mut env, &class, &["J", "D"])?;
         let class = env
-            .get_object_array_element(&classes, 7i32)
+            .get_object_array_element(&classes, 8i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_Int_2_cec315495ba8c6f9
             .initialize(&mut env, &class, &["J", "I"])?;
         let class = env
-            .get_object_array_element(&classes, 8i32)
+            .get_object_array_element(&classes, 9i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_Long_Int_4_851daa809dd7a1b1
             .initialize(&mut env, &class, &["J", "J", "I", "J"])?;
         let class = env
-            .get_object_array_element(&classes, 9i32)
+            .get_object_array_element(&classes, 10i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
@@ -777,28 +786,28 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_init_1OutputRows_1
                 ],
             )?;
         let class = env
-            .get_object_array_element(&classes, 10i32)
+            .get_object_array_element(&classes, 11i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_Long_Long_3_ad466713697fa9e4
             .initialize(&mut env, &class, &["J", "J", "J"])?;
         let class = env
-            .get_object_array_element(&classes, 11i32)
+            .get_object_array_element(&classes, 12i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_String_2_3ea2c8aa47ab7590
             .initialize(&mut env, &class, &["J", "Ljava/lang/String;"])?;
         let class = env
-            .get_object_array_element(&classes, 12i32)
+            .get_object_array_element(&classes, 13i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
         __pb_row_type_SequenceRow_Long_String_ByteArray_3_e5ce0d0d57155c04
             .initialize(&mut env, &class, &["J", "Ljava/lang/String;", "[B"])?;
         let class = env
-            .get_object_array_element(&classes, 13i32)
+            .get_object_array_element(&classes, 14i32)
             .map_err(|e| e.to_string())?;
         let class = env
             .auto_local(::prebindgen_jni_runtime::jni::objects::JClass::from(class));
@@ -1337,6 +1346,17 @@ pub struct __PbBulk_Range_83cf990f0be55ad5 {
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
+pub struct __PbBulk_Range_Range_83e8fba364809f8e {
+    pub v0: ::prebindgen_jni_runtime::bulk::Range,
+    pub v1: ::prebindgen_jni_runtime::bulk::Range,
+    pub v2: ::prebindgen_jni_runtime::bulk::Range,
+    pub v3: ::prebindgen_jni_runtime::bulk::Range,
+    pub v4: ::prebindgen_jni_runtime::bulk::Range,
+    pub v5: ::prebindgen_jni_runtime::bulk::Range,
+    pub v6: ::prebindgen_jni_runtime::bulk::Range,
+}
+#[allow(non_camel_case_types, dead_code)]
+#[repr(C)]
 pub struct __PbBulk_Range_87bd2f61e8a69677 {
     pub v0: ::prebindgen_jni_runtime::bulk::Range,
 }
@@ -1642,6 +1662,12 @@ pub struct __PbBulk_u8_c958cabd18f5a53a {
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
+pub struct __PbBulk_i32_Range_ca65e872c0a6d83f {
+    pub v0: i32,
+    pub v1: ::prebindgen_jni_runtime::bulk::Range,
+}
+#[allow(non_camel_case_types, dead_code)]
+#[repr(C)]
 pub struct __PbBulk_Range_ca7ae8840b1d5037 {
     pub v0: ::prebindgen_jni_runtime::bulk::Range,
 }
@@ -1766,6 +1792,11 @@ pub struct __PbBulk_Range_e9cbead200b49a58 {
 }
 #[allow(non_camel_case_types, dead_code)]
 #[repr(C)]
+pub struct __PbBulk_Range_eb8447b3465e6600 {
+    pub v0: ::prebindgen_jni_runtime::bulk::Range,
+}
+#[allow(non_camel_case_types, dead_code)]
+#[repr(C)]
 pub struct __PbBulk_Range_ec539bce934452f1 {
     pub v0: ::prebindgen_jni_runtime::bulk::Range,
 }
@@ -1866,7 +1897,7 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
 ) -> ::prebindgen_jni_runtime::jni::sys::jlongArray {
     let result = (|| -> Result<_, String> {
         let mut data = vec![
-            1i64, 4754977710889999702i64, if cfg!(target_endian = "big") { 1 } else { 0
+            1i64, 5082849429649952932i64, if cfg!(target_endian = "big") { 1 } else { 0
             }, ::core::mem::size_of:: < usize > () as i64
         ];
         data.extend(
@@ -2732,6 +2763,21 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
         );
         data.extend(
             ([
+                ::core::mem::size_of::<__PbBulk_Range_Range_83e8fba364809f8e>(),
+                ::core::mem::align_of::<__PbBulk_Range_Range_83e8fba364809f8e>(),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v0),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v1),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v2),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v3),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v4),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v5),
+                ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v6),
+            ])
+                .into_iter()
+                .map(|v| v as i64),
+        );
+        data.extend(
+            ([
                 ::core::mem::size_of::<__PbBulk_Range_87bd2f61e8a69677>(),
                 ::core::mem::align_of::<__PbBulk_Range_87bd2f61e8a69677>(),
                 ::core::mem::offset_of!(__PbBulk_Range_87bd2f61e8a69677, v0),
@@ -3223,6 +3269,16 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
         );
         data.extend(
             ([
+                ::core::mem::size_of::<__PbBulk_i32_Range_ca65e872c0a6d83f>(),
+                ::core::mem::align_of::<__PbBulk_i32_Range_ca65e872c0a6d83f>(),
+                ::core::mem::offset_of!(__PbBulk_i32_Range_ca65e872c0a6d83f, v0),
+                ::core::mem::offset_of!(__PbBulk_i32_Range_ca65e872c0a6d83f, v1),
+            ])
+                .into_iter()
+                .map(|v| v as i64),
+        );
+        data.extend(
+            ([
                 ::core::mem::size_of::<__PbBulk_Range_ca7ae8840b1d5037>(),
                 ::core::mem::align_of::<__PbBulk_Range_ca7ae8840b1d5037>(),
                 ::core::mem::offset_of!(__PbBulk_Range_ca7ae8840b1d5037, v0),
@@ -3425,6 +3481,15 @@ pub extern "system" fn Java_io_prebindgen_covertest_JNINative_bulkLayouts(
                 ::core::mem::size_of::<__PbBulk_Range_e9cbead200b49a58>(),
                 ::core::mem::align_of::<__PbBulk_Range_e9cbead200b49a58>(),
                 ::core::mem::offset_of!(__PbBulk_Range_e9cbead200b49a58, v0),
+            ])
+                .into_iter()
+                .map(|v| v as i64),
+        );
+        data.extend(
+            ([
+                ::core::mem::size_of::<__PbBulk_Range_eb8447b3465e6600>(),
+                ::core::mem::align_of::<__PbBulk_Range_eb8447b3465e6600>(),
+                ::core::mem::offset_of!(__PbBulk_Range_eb8447b3465e6600, v0),
             ])
                 .into_iter()
                 .map(|v| v as i64),
@@ -23753,7 +23818,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w1: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JLongArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> i64 {
     #[allow(unused_mut)]
@@ -23763,61 +23828,21 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
-            let mut p0_w0: Vec<i64> = Vec::new();
-            if true {
-                if p0_w1.is_null() {
-                    return Err("null collection".into());
-                }
-                let p0_w2 = jni_environment
+            let p0_w0: [i64; 4] = {
+                let len = jni_environment
                     .get_array_length(&p0_w1)
                     .map_err(|e| e.to_string())? as usize;
-                if p0_w2 != 4 {
+                if len != const { 4 } {
                     return Err("wrong fixed array length".into());
                 }
-                p0_w0.reserve_exact(p0_w2);
-                for p0_w3 in 0..p0_w2 {
-                    let p0_w1_frame = unsafe {
-                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
-                    }?;
-                    let p0_w1_row = ::prebindgen_jni_runtime::row(
-                        &mut jni_environment,
-                        &p0_w1,
-                        p0_w3,
-                        1usize,
-                    )?;
-                    let p0_w5 = ::prebindgen_jni_runtime::row_i64(
-                        &mut jni_environment,
-                        &(p0_w1_row),
-                        0usize,
-                    );
-                    if p0_w5.is_err()
-                        && jni_environment.exception_check().map_err(|e| e.to_string())?
-                    {
-                        return Err("JNI collection field decoding failed".into());
-                    }
-                    #[allow(clippy::redundant_closure_call)]
-                    let p0_w1_element_built = (|| -> ::core::result::Result<i64, String> {
-                        {
-                            let p0_w4: i64 = ::core::convert::Into::into(
-                                *p0_w5.as_ref().map_err(|e| e.clone())?,
-                            );
-                            let p0_w1_row_value = p0_w4;
-                            Ok(p0_w1_row_value)
-                        }
-                    })();
-                    drop(p0_w1_frame);
-                    let element = p0_w1_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p0_w0.len();
-                        p0_w0.as_mut_ptr().add(initialized).write(element);
-                        p0_w0.set_len(initialized + 1);
-                    }
-                }
+                let mut values = ::std::vec![< i64 > ::default(); len];
+                jni_environment
+                    .get_long_array_region(&p0_w1, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
             }
-            let p0_w0: [i64; 4] = p0_w0
                 .try_into()
-                .map_err(|_| "wrong fixed array length".to_string())?;
+                .map_err(|_| "wrong fixed array length")?;
             let __prebindgen_argument_0 = p0_w0;
             let source_value = perftest_flat::collection_input_array(
                 __prebindgen_argument_0,
@@ -23869,7 +23894,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
 >(
     mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
     _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
-    p0_w3: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    p0_w3: ::prebindgen_jni_runtime::jni::objects::JLongArray<'local>,
     __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
 ) -> i64 {
     #[allow(unused_mut)]
@@ -23882,69 +23907,21 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
             let p0_w1: i32 = i32::from(!p0_w3.is_null());
             let p0_w0 = if p0_w1 == 1i32 {
                 {
-                    let mut p0_w2: Vec<i64> = Vec::new();
-                    if p0_w1 == 1i32 {
-                        if p0_w3.is_null() {
-                            return Err("null collection".into());
-                        }
-                        let p0_w4 = jni_environment
+                    let p0_w2: [i64; 4] = {
+                        let len = jni_environment
                             .get_array_length(&p0_w3)
                             .map_err(|e| e.to_string())? as usize;
-                        if p0_w4 != 4 {
+                        if len != const { 4 } {
                             return Err("wrong fixed array length".into());
                         }
-                        p0_w2.reserve_exact(p0_w4);
-                        for p0_w5 in 0..p0_w4 {
-                            let p0_w3_frame = unsafe {
-                                ::prebindgen_jni_runtime::LocalFrame::new(
-                                    &jni_environment,
-                                    9i32,
-                                )
-                            }?;
-                            let p0_w3_row = ::prebindgen_jni_runtime::row(
-                                &mut jni_environment,
-                                &p0_w3,
-                                p0_w5,
-                                1usize,
-                            )?;
-                            let p0_w7 = ::prebindgen_jni_runtime::row_i64(
-                                &mut jni_environment,
-                                &(p0_w3_row),
-                                0usize,
-                            );
-                            if p0_w7.is_err()
-                                && jni_environment
-                                    .exception_check()
-                                    .map_err(|e| e.to_string())?
-                            {
-                                return Err("JNI collection field decoding failed".into());
-                            }
-                            #[allow(clippy::redundant_closure_call)]
-                            let p0_w3_element_built = (|| -> ::core::result::Result<
-                                i64,
-                                String,
-                            > {
-                                {
-                                    let p0_w6: i64 = ::core::convert::Into::into(
-                                        *p0_w7.as_ref().map_err(|e| e.clone())?,
-                                    );
-                                    let p0_w3_row_value = p0_w6;
-                                    Ok(p0_w3_row_value)
-                                }
-                            })();
-                            drop(p0_w3_frame);
-                            let element = p0_w3_element_built?;
-                            #[allow(clippy::zst_offset)]
-                            unsafe {
-                                let initialized = p0_w2.len();
-                                p0_w2.as_mut_ptr().add(initialized).write(element);
-                                p0_w2.set_len(initialized + 1);
-                            }
-                        }
+                        let mut values = ::std::vec![< i64 > ::default(); len];
+                        jni_environment
+                            .get_long_array_region(&p0_w3, 0, &mut values)
+                            .map_err(|e| e.to_string())?;
+                        values
                     }
-                    let p0_w2: [i64; 4] = p0_w2
                         .try_into()
-                        .map_err(|_| "wrong fixed array length".to_string())?;
+                        .map_err(|_| "wrong fixed array length")?;
                     let p0_w0_payload = p0_w2;
                     Some(p0_w0_payload)
                 }
@@ -24025,7 +24002,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
             let p0_w1_bytes = &p0_w1_bytes;
             let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
             if p0_w1_bytes.len()
-                < ::core::mem::size_of::<__PbBulk_i32_Range_c2b72962102e7ef8>()
+                < ::core::mem::size_of::<__PbBulk_i32_Range_ca65e872c0a6d83f>()
             {
                 return Err("truncated bulk root record".into());
             }
@@ -24033,14 +24010,14 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
                 p0_w1_reader
                     .read::<
                         i32,
-                    >(::core::mem::offset_of!(__PbBulk_i32_Range_c2b72962102e7ef8, v0))?
+                    >(::core::mem::offset_of!(__PbBulk_i32_Range_ca65e872c0a6d83f, v0))?
             } else {
                 0
             };
             let p0_w5 = if (p0_w3) == 1 {
                 p0_w1_reader
                     .range(
-                        ::core::mem::offset_of!(__PbBulk_i32_Range_c2b72962102e7ef8, v1),
+                        ::core::mem::offset_of!(__PbBulk_i32_Range_ca65e872c0a6d83f, v1),
                     )?
             } else {
                 None
@@ -24050,54 +24027,20 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1colle
             }
             let p0_w2 = if p0_w3 == 1i32 {
                 {
-                    let mut p0_w4: Vec<i64> = Vec::new();
-                    if p0_w3 == 1i32 {
-                        let (p0_w5_start, p0_w6) = p0_w1_reader
-                            .rows(
-                                p0_w5,
-                                ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                            )?;
-                        if p0_w6 != 4 {
+                    let p0_w4: [i64; 4] = {
+                        let stride = ::core::mem::size_of::<i64>();
+                        let (start, len) = p0_w1_reader.rows(p0_w5, stride)?;
+                        if len != const { 4 } {
                             return Err("wrong fixed array length".into());
                         }
-                        p0_w4.reserve_exact(p0_w6);
-                        for p0_w7 in 0..p0_w6 {
-                            let p0_w5_fields = p0_w1_reader
-                                .row(
-                                    p0_w5_start
-                                        + p0_w7
-                                            * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                                    ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                                )?;
-                            let p0_w9 = p0_w5_fields
-                                .read::<
-                                    i64,
-                                >(
-                                    ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                                )?;
-                            #[allow(clippy::redundant_closure_call)]
-                            let p0_w5_element_built = (|| -> ::core::result::Result<
-                                i64,
-                                String,
-                            > {
-                                {
-                                    let p0_w8: i64 = ::core::convert::Into::into(p0_w9);
-                                    let p0_w5_row_value = p0_w8;
-                                    Ok(p0_w5_row_value)
-                                }
-                            })();
-                            let element = p0_w5_element_built?;
-                            #[allow(clippy::zst_offset)]
-                            unsafe {
-                                let initialized = p0_w4.len();
-                                p0_w4.as_mut_ptr().add(initialized).write(element);
-                                p0_w4.set_len(initialized + 1);
-                            }
+                        let mut values = ::std::vec::Vec::with_capacity(len);
+                        for i in 0..len {
+                            values.push(p0_w1_reader.read::<i64>(start + i * stride)?);
                         }
+                        values
                     }
-                    let p0_w4: [i64; 4] = p0_w4
                         .try_into()
-                        .map_err(|_| "wrong fixed array length".to_string())?;
+                        .map_err(|_| "wrong fixed array length")?;
                     let p0_w2_payload = p0_w4;
                     Some(p0_w2_payload)
                 }
@@ -37888,6 +37831,1087 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
 /**# Safety
 The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
 #[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1arrays_1echo_1973e621a610f9171_105f0fb5d0594b1b4<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_f0: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_f1: ::prebindgen_jni_runtime::jni::objects::JShortArray<'local>,
+    p0_w1_f2: ::prebindgen_jni_runtime::jni::objects::JIntArray<'local>,
+    p0_w1_f3: ::prebindgen_jni_runtime::jni::objects::JLongArray<'local>,
+    p0_w1_f4: ::prebindgen_jni_runtime::jni::objects::JDoubleArray<'local>,
+    p0_w1_f5: ::prebindgen_jni_runtime::jni::objects::JBooleanArray<'local>,
+    p0_w1_f6: ::prebindgen_jni_runtime::jni::objects::JLongArray<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0_f0 = ::core::convert::TryInto::<
+                [u8; 4],
+            >::try_into(
+                    ::prebindgen_jni_runtime::fixed_bytes(
+                        &mut jni_environment,
+                        &p0_w1_f0,
+                        const { 4 },
+                    )?,
+                )
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w0_f1: [i16; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f1)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i16 > ::default(); len];
+                jni_environment
+                    .get_short_array_region(&p0_w1_f1, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_1 = p0_w0_f1;
+            let p0_w0_f2: [i32; 3] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f2)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 3 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i32 > ::default(); len];
+                jni_environment
+                    .get_int_array_region(&p0_w1_f2, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_2 = p0_w0_f2;
+            let p0_w0_f3: [i64; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f3)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i64 > ::default(); len];
+                jni_environment
+                    .get_long_array_region(&p0_w1_f3, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_3 = p0_w0_f3;
+            let p0_w0_f4: [f64; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f4)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< f64 > ::default(); len];
+                jni_environment
+                    .get_double_array_region(&p0_w1_f4, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_4 = p0_w0_f4;
+            let p0_w0_f5: [bool; 3] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f5)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 3 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< u8 > ::default(); len];
+                jni_environment
+                    .get_boolean_array_region(&p0_w1_f5, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values.into_iter().map(|v| v != 0).collect::<::std::vec::Vec<_>>()
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_5 = p0_w0_f5;
+            let p0_w0_f6: [u64; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f6)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i64 > ::default(); len];
+                jni_environment
+                    .get_long_array_region(&p0_w1_f6, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values.into_iter().map(|v| v as u64).collect::<::std::vec::Vec<_>>()
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_6 = p0_w0_f6;
+            let p0_w0: perftest_flat::Arrays = perftest_flat::Arrays {
+                bytes: p0_w0_field_0,
+                shorts: p0_w0_field_1,
+                ints: p0_w0_field_2,
+                longs: p0_w0_field_3,
+                doubles: p0_w0_field_4,
+                flags: p0_w0_field_5,
+                raw: p0_w0_field_6,
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::arrays_echo(__prebindgen_argument_0);
+            let ret_w0_record = source_value;
+            let ret_w0_f0: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                let ret_w0_f0 = ret_w0_record.bytes;
+                ::prebindgen_jni_runtime::bytes_object(
+                    &mut jni_environment,
+                    ::core::convert::AsRef::<[u8]>::as_ref(&ret_w0_f0),
+                )?
+            };
+            let ret_w0_f1 = {
+                let values = ret_w0_record.shorts;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_short_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_short_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f2 = {
+                let values = ret_w0_record.ints;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_int_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_int_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f3 = {
+                let values = ret_w0_record.longs;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_long_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_long_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f4 = {
+                let values = ret_w0_record.doubles;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_double_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_double_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f5 = {
+                let values = ret_w0_record.flags;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_boolean_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values
+                    .iter()
+                    .map(|&v| v as u8)
+                    .collect::<::std::vec::Vec<_>>();
+                jni_environment
+                    .set_boolean_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f6 = {
+                let values = ret_w0_record.raw;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_long_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values
+                    .iter()
+                    .map(|&v| v as i64)
+                    .collect::<::std::vec::Vec<_>>();
+                jni_environment
+                    .set_long_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let __pb_return_argument_0 = ret_w0_f0;
+            let __pb_return_argument_1 = ret_w0_f1;
+            let __pb_return_argument_2 = ret_w0_f2;
+            let __pb_return_argument_3 = ret_w0_f3;
+            let __pb_return_argument_4 = ret_w0_f4;
+            let __pb_return_argument_5 = ret_w0_f5;
+            let __pb_return_argument_6 = ret_w0_f6;
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "([B[S[I[J[D[Z[J)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_0.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_1.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_2.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_3.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_4.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_5.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_6.as_raw(),
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1binding_1arrays_1echo_156ec140249ca7dcc_1e9c54db0bc9fbbc9<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_length: i32,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(clippy::needless_late_init)]
+            let p0_w1_bytes;
+            #[allow(clippy::redundant_closure_call)]
+            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+                &mut jni_environment,
+                &p0_w1,
+                p0_w1_length,
+            )?;
+            p0_w1_bytes = bulk_value;
+            let p0_w1_bytes = &p0_w1_bytes;
+            let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
+            if p0_w1_bytes.len()
+                < ::core::mem::size_of::<__PbBulk_Range_Range_83e8fba364809f8e>()
+            {
+                return Err("truncated bulk root record".into());
+            }
+            let p0_w3_f0 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v0
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f1 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v1
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f2 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v2
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f3 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v3
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f4 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v4
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f5 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v5
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w3_f6 = if true {
+                p0_w1_reader
+                    .range(
+                        ::core::mem::offset_of!(
+                            __PbBulk_Range_Range_83e8fba364809f8e, v6
+                        ),
+                    )?
+            } else {
+                None
+            };
+            let p0_w2_f0 = ::core::convert::TryInto::<
+                [u8; 4],
+            >::try_into(p0_w1_reader.buffer_range(p0_w3_f0)?.ok_or("null bulk bytes")?)
+                .map_err(|_| ::std::string::String::from("wrong fixed array length"))?;
+            let p0_w2_field_0 = p0_w2_f0;
+            let p0_w2_f1: [i16; 2] = {
+                let stride = ::core::mem::size_of::<i16>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f1, stride)?;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i16>(start + i * stride)?);
+                }
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_1 = p0_w2_f1;
+            let p0_w2_f2: [i32; 3] = {
+                let stride = ::core::mem::size_of::<i32>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f2, stride)?;
+                if len != const { 3 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i32>(start + i * stride)?);
+                }
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_2 = p0_w2_f2;
+            let p0_w2_f3: [i64; 2] = {
+                let stride = ::core::mem::size_of::<i64>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f3, stride)?;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i64>(start + i * stride)?);
+                }
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_3 = p0_w2_f3;
+            let p0_w2_f4: [f64; 2] = {
+                let stride = ::core::mem::size_of::<f64>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f4, stride)?;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<f64>(start + i * stride)?);
+                }
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_4 = p0_w2_f4;
+            let p0_w2_f5: [bool; 3] = {
+                let stride = ::core::mem::size_of::<u8>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f5, stride)?;
+                if len != const { 3 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<u8>(start + i * stride)?);
+                }
+                values.into_iter().map(|v| v != 0).collect::<::std::vec::Vec<_>>()
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_5 = p0_w2_f5;
+            let p0_w2_f6: [u64; 2] = {
+                let stride = ::core::mem::size_of::<i64>();
+                let (start, len) = p0_w1_reader.rows(p0_w3_f6, stride)?;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i64>(start + i * stride)?);
+                }
+                values.into_iter().map(|v| v as u64).collect::<::std::vec::Vec<_>>()
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w2_field_6 = p0_w2_f6;
+            let p0_w2: perftest_flat::Arrays = perftest_flat::Arrays {
+                bytes: p0_w2_field_0,
+                shorts: p0_w2_field_1,
+                ints: p0_w2_field_2,
+                longs: p0_w2_field_3,
+                doubles: p0_w2_field_4,
+                flags: p0_w2_field_5,
+                raw: p0_w2_field_6,
+            };
+            let __prebindgen_argument_0 = p0_w2;
+            let source_value = perftest_flat::arrays_echo(__prebindgen_argument_0);
+            let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
+                ::core::mem::size_of::<__PbBulk_Range_Range_83e8fba364809f8e>(),
+            );
+            let ret_w1_record = source_value;
+            let ret_w1_f0_source = ret_w1_record.bytes;
+            let ret_w1_f0 = Some(
+                ret_w0_writer.append_buffer(ret_w1_f0_source.as_ref())?,
+            );
+            let ret_w1_f1 = {
+                let values = ret_w1_record.shorts;
+                let stride = ::core::mem::size_of::<i16>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<i16>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as i16)?;
+                }
+                Some(range)
+            };
+            let ret_w1_f2 = {
+                let values = ret_w1_record.ints;
+                let stride = ::core::mem::size_of::<i32>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<i32>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as i32)?;
+                }
+                Some(range)
+            };
+            let ret_w1_f3 = {
+                let values = ret_w1_record.longs;
+                let stride = ::core::mem::size_of::<i64>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<i64>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as i64)?;
+                }
+                Some(range)
+            };
+            let ret_w1_f4 = {
+                let values = ret_w1_record.doubles;
+                let stride = ::core::mem::size_of::<f64>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<f64>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as f64)?;
+                }
+                Some(range)
+            };
+            let ret_w1_f5 = {
+                let values = ret_w1_record.flags;
+                let stride = ::core::mem::size_of::<u8>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<u8>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as u8)?;
+                }
+                Some(range)
+            };
+            let ret_w1_f6 = {
+                let values = ret_w1_record.raw;
+                let stride = ::core::mem::size_of::<i64>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<i64>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as i64)?;
+                }
+                Some(range)
+            };
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v0),
+                    ret_w1_f0,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v1),
+                    ret_w1_f1,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v2),
+                    ret_w1_f2,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v3),
+                    ret_w1_f3,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v4),
+                    ret_w1_f4,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v5),
+                    ret_w1_f5,
+                )?;
+            ret_w0_writer
+                .range(
+                    ::core::mem::offset_of!(__PbBulk_Range_Range_83e8fba364809f8e, v6),
+                    ret_w1_f6,
+                )?;
+            let ret_w0 = ::prebindgen_jni_runtime::jni::objects::JObject::from(
+                jni_environment
+                    .byte_array_from_slice(ret_w0_writer.bytes())
+                    .map_err(|e| e.to_string())?,
+            );
+            let __pb_direct_object = ret_w0;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                ret_w0_writer.commit();
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1array_1edges_1echo_171ef7aaf319a41a0<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1_f0: ::prebindgen_jni_runtime::jni::objects::JByteArray<'local>,
+    p0_w1_f1: ::prebindgen_jni_runtime::jni::objects::JShortArray<'local>,
+    p0_w1_f2_some: ::prebindgen_jni_runtime::jni::objects::JFloatArray<'local>,
+    p0_w2: ::prebindgen_jni_runtime::jni::objects::JObjectArray<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0_f0: [i8; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f0)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i8 > ::default(); len];
+                jni_environment
+                    .get_byte_array_region(&p0_w1_f0, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_0 = p0_w0_f0;
+            let p0_w0_f1: [u16; 2] = {
+                let len = jni_environment
+                    .get_array_length(&p0_w1_f1)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 2 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i16 > ::default(); len];
+                jni_environment
+                    .get_short_array_region(&p0_w1_f1, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values.into_iter().map(|v| v as u16).collect::<::std::vec::Vec<_>>()
+            }
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let p0_w0_field_1 = p0_w0_f1;
+            let p0_w1_f2_present: i32 = i32::from(!p0_w1_f2_some.is_null());
+            let p0_w0_f2 = if p0_w1_f2_present == 1i32 {
+                {
+                    let p0_w0_f2_some: [f32; 2] = {
+                        let len = jni_environment
+                            .get_array_length(&p0_w1_f2_some)
+                            .map_err(|e| e.to_string())? as usize;
+                        if len != const { 2 } {
+                            return Err("wrong fixed array length".into());
+                        }
+                        let mut values = ::std::vec![< f32 > ::default(); len];
+                        jni_environment
+                            .get_float_array_region(&p0_w1_f2_some, 0, &mut values)
+                            .map_err(|e| e.to_string())?;
+                        values
+                    }
+                        .try_into()
+                        .map_err(|_| "wrong fixed array length")?;
+                    let p0_w0_f2_payload = p0_w0_f2_some;
+                    Some(p0_w0_f2_payload)
+                }
+            } else {
+                None
+            };
+            let p0_w0_field_2 = p0_w0_f2;
+            let mut p0_w0_f3: Vec<[u32; 2]> = Vec::new();
+            if true {
+                if p0_w2.is_null() {
+                    return Err("null collection".into());
+                }
+                let p0_w3 = jni_environment
+                    .get_array_length(&p0_w2)
+                    .map_err(|e| e.to_string())? as usize;
+                p0_w0_f3.reserve_exact(p0_w3);
+                for p0_w4 in 0..p0_w3 {
+                    let p0_w2_frame = unsafe {
+                        ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                    }?;
+                    let p0_w2_row = ::prebindgen_jni_runtime::row(
+                        &mut jni_environment,
+                        &p0_w2,
+                        p0_w4,
+                        1usize,
+                    )?;
+                    let p0_w6 = ::prebindgen_jni_runtime::row_ints(
+                        &mut jni_environment,
+                        &(p0_w2_row),
+                        0usize,
+                    );
+                    if p0_w6.is_err()
+                        && jni_environment.exception_check().map_err(|e| e.to_string())?
+                    {
+                        return Err("JNI collection field decoding failed".into());
+                    }
+                    #[allow(clippy::redundant_closure_call)]
+                    let p0_w2_element_built = (|| -> ::core::result::Result<
+                        [u32; 2],
+                        String,
+                    > {
+                        {
+                            let p0_w5: [u32; 2] = {
+                                let len = jni_environment
+                                    .get_array_length(
+                                        &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                    )
+                                    .map_err(|e| e.to_string())? as usize;
+                                if len != const { 2 } {
+                                    return Err("wrong fixed array length".into());
+                                }
+                                let mut values = ::std::vec![< i32 > ::default(); len];
+                                jni_environment
+                                    .get_int_array_region(
+                                        &(*p0_w6.as_ref().map_err(|e| e.clone())?),
+                                        0,
+                                        &mut values,
+                                    )
+                                    .map_err(|e| e.to_string())?;
+                                values
+                                    .into_iter()
+                                    .map(|v| v as u32)
+                                    .collect::<::std::vec::Vec<_>>()
+                            }
+                                .try_into()
+                                .map_err(|_| "wrong fixed array length")?;
+                            let p0_w2_row_value = p0_w5;
+                            Ok(p0_w2_row_value)
+                        }
+                    })();
+                    drop(p0_w2_frame);
+                    let element = p0_w2_element_built?;
+                    #[allow(clippy::zst_offset)]
+                    unsafe {
+                        let initialized = p0_w0_f3.len();
+                        p0_w0_f3.as_mut_ptr().add(initialized).write(element);
+                        p0_w0_f3.set_len(initialized + 1);
+                    }
+                }
+            }
+            let p0_w0_field_3 = p0_w0_f3;
+            let p0_w0: perftest_flat::ArrayEdges = perftest_flat::ArrayEdges {
+                signed: p0_w0_field_0,
+                shorts: p0_w0_field_1,
+                floats: p0_w0_field_2,
+                rows: p0_w0_field_3,
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::array_edges_echo(__prebindgen_argument_0);
+            let ret_w0_record = source_value;
+            let ret_w0_f0 = {
+                let values = ret_w0_record.signed;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_byte_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_byte_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let ret_w0_f1 = {
+                let values = ret_w0_record.shorts;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_short_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values
+                    .iter()
+                    .map(|&v| v as i16)
+                    .collect::<::std::vec::Vec<_>>();
+                jni_environment
+                    .set_short_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let (_, (ret_w0_f2_present_value0,), ret_w0_f2_present_commit) = if let Some(
+                ret_w0_f2_payload,
+            ) = ret_w0_record.floats
+            {
+                let ret_w0_f2_some = {
+                    let values = ret_w0_f2_payload;
+                    let len = i32::try_from(values.len())
+                        .map_err(|_| "array exceeds JVM array limit")?;
+                    let array = jni_environment
+                        .new_float_array(len)
+                        .map_err(|e| e.to_string())?;
+                    let buffer = values.as_slice();
+                    jni_environment
+                        .set_float_array_region(&array, 0, &buffer)
+                        .map_err(|e| e.to_string())?;
+                    ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+                };
+                let ret_w0_f2_present_values = (ret_w0_f2_some,);
+                (1i32, ret_w0_f2_present_values, Some(move || {}))
+            } else {
+                (0i32, (::prebindgen_jni_runtime::jni::objects::JObject::null(),), None)
+            };
+            let ret_w1_source: ::std::vec::Vec<[u32; 2]> = ret_w0_record.rows;
+            let ret_w3 = ::std::vec::Vec::len(&ret_w1_source);
+            let ret_w1_row_constructor = __pb_row_type_SequenceRow_IntArray_1_1a2ee723e4d6f9e1
+                .get()?;
+            let ret_w1 = ::prebindgen_jni_runtime::array(&mut jni_environment, ret_w3)?;
+            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
+                ::core::iter::IntoIterator::into_iter(ret_w1_source),
+            ) {
+                let ret_w1_frame = unsafe {
+                    ::prebindgen_jni_runtime::LocalFrame::new(&jni_environment, 9i32)
+                }?;
+                let ret_w5 = {
+                    let values = ret_w2;
+                    let len = i32::try_from(values.len())
+                        .map_err(|_| "array exceeds JVM array limit")?;
+                    let array = jni_environment
+                        .new_int_array(len)
+                        .map_err(|e| e.to_string())?;
+                    let buffer = values
+                        .iter()
+                        .map(|&v| v as i32)
+                        .collect::<::std::vec::Vec<_>>();
+                    jni_environment
+                        .set_int_array_region(&array, 0, &buffer)
+                        .map_err(|e| e.to_string())?;
+                    ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+                };
+                let ret_w1_row_argument_0 = ret_w5;
+                let ret_w1_row = unsafe {
+                    ret_w1_row_constructor
+                        .construct(
+                            &mut jni_environment,
+                            &[
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: ret_w1_row_argument_0.as_raw(),
+                                },
+                            ],
+                        )
+                }?;
+                jni_environment
+                    .set_object_array_element(&ret_w1, ret_w4 as i32, &ret_w1_row)
+                    .map_err(|e| e.to_string())?;
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                drop(ret_w1_frame);
+            }
+            let ret_w1 = Some(ret_w1);
+            let __pb_return_argument_0 = ret_w0_f0;
+            let __pb_return_argument_1 = ret_w0_f1;
+            let __pb_return_argument_2 = ret_w0_f2_present_value0;
+            let __pb_return_argument_3 = match (ret_w1).as_ref() {
+                Some(value) => {
+                    jni_environment.new_local_ref(value).map_err(|e| e.to_string())?
+                }
+                None => ::prebindgen_jni_runtime::jni::objects::JObject::null(),
+            };
+            static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
+            unsafe {
+                __PB_RETURN_METHOD_0
+                    .invoke(
+                        &mut jni_environment,
+                        &__pb_return,
+                        "success0",
+                        "([B[S[F[Ljava/lang/Object;)V",
+                        &[
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_0.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_1.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_2.as_raw(),
+                            },
+                            ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                l: __pb_return_argument_3.as_raw(),
+                            },
+                        ],
+                    )
+            }?;
+            let _: () = {
+                if let Some(ret_w0_f2_present_action) = ret_w0_f2_present_commit {
+                    ret_w0_f2_present_action();
+                }
+                success_transferred = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
+pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1fixed_1ints_1echo_1d6c1d5bec6a31c77<
+    'local,
+>(
+    mut jni_environment: ::prebindgen_jni_runtime::jni::JNIEnv<'local>,
+    _class: ::prebindgen_jni_runtime::jni::objects::JClass<'local>,
+    p0_w1: ::prebindgen_jni_runtime::jni::objects::JIntArray<'local>,
+    __pb_return: ::prebindgen_jni_runtime::jni::objects::JObject<'local>,
+) -> ::prebindgen_jni_runtime::jni::sys::jobject {
+    #[allow(unused_mut)]
+    let mut domain_output: Option<::prebindgen_jni_runtime::jni::sys::jobjectArray> = None;
+    let mut success_transferred = false;
+    let mut direct_output: ::prebindgen_jni_runtime::jni::sys::jobject = std::ptr::null_mut();
+    let __pb_receipt_valid = ::core::cell::Cell::new(false);
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w0 = None;
+            p0_w0 = Some({
+                let len = jni_environment
+                    .get_array_length(&p0_w1)
+                    .map_err(|e| e.to_string())? as usize;
+                if len != const { 4 } {
+                    return Err("wrong fixed array length".into());
+                }
+                let mut values = ::std::vec![< i32 > ::default(); len];
+                jni_environment
+                    .get_int_array_region(&p0_w1, 0, &mut values)
+                    .map_err(|e| e.to_string())?;
+                values
+            });
+            let __prebindgen_argument_0 = p0_w0
+                .as_deref()
+                .expect("active array")
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
+            let source_value = perftest_flat::fixed_ints_echo(__prebindgen_argument_0);
+            let ret_w0 = {
+                let values = source_value;
+                let len = i32::try_from(values.len())
+                    .map_err(|_| "array exceeds JVM array limit")?;
+                let array = jni_environment
+                    .new_int_array(len)
+                    .map_err(|e| e.to_string())?;
+                let buffer = values.as_slice();
+                jni_environment
+                    .set_int_array_region(&array, 0, &buffer)
+                    .map_err(|e| e.to_string())?;
+                ::prebindgen_jni_runtime::jni::objects::JObject::from(array)
+            };
+            let __pb_direct_object = ret_w0;
+            let __pb_direct_result = unsafe {
+                (::prebindgen_jni_runtime::jni::sys::jvalue {
+                    l: __pb_direct_object.as_raw(),
+                })
+                    .l
+            };
+            let _: () = {
+                direct_output = __pb_direct_result;
+                success_transferred = true;
+            };
+            Ok(__pb_direct_result)
+        }
+    });
+    match outcome {
+        Ok(result) => result,
+        Err(e) => {
+            if domain_output.is_none() {
+                unsafe {
+                    ::prebindgen_jni_runtime::report_binding_error(
+                        &mut jni_environment,
+                        &__pb_return,
+                        e,
+                        success_transferred,
+                    )
+                }
+            }
+            direct_output
+        }
+    }
+}
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_borrow,
+    clippy::borrow_deref_ref,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+/**# Safety
+The caller must uphold the generated wrapper's locking, preparation and ownership protocol, with live pointers of the declared types. Complete Kotlin handle preflight before this entry point; native decoding does not check input aliases.*/
+#[no_mangle]
 pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_1array_1b64f34d955cfbc66<
     'local,
 >(
@@ -37916,95 +38940,48 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
             let p0_w1_bytes = &p0_w1_bytes;
             let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
             if p0_w1_bytes.len()
-                < ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>()
+                < ::core::mem::size_of::<__PbBulk_Range_eb8447b3465e6600>()
             {
                 return Err("truncated bulk root record".into());
             }
             let p0_w3 = if true {
                 p0_w1_reader
-                    .range(::core::mem::offset_of!(__PbBulk_Range_1800d3dd3eceec6d, v0))?
+                    .range(::core::mem::offset_of!(__PbBulk_Range_eb8447b3465e6600, v0))?
             } else {
                 None
             };
-            let mut p0_w2: Vec<i64> = Vec::new();
-            if true {
-                let (p0_w3_start, p0_w4) = p0_w1_reader
-                    .rows(
-                        p0_w3,
-                        ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                    )?;
-                if p0_w4 != 3 {
+            let p0_w2: [i64; 3] = {
+                let stride = ::core::mem::size_of::<i64>();
+                let (start, len) = p0_w1_reader.rows(p0_w3, stride)?;
+                if len != const { 3 } {
                     return Err("wrong fixed array length".into());
                 }
-                p0_w2.reserve_exact(p0_w4);
-                for p0_w5 in 0..p0_w4 {
-                    let p0_w3_fields = p0_w1_reader
-                        .row(
-                            p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                        )?;
-                    let p0_w8 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
-                    #[allow(clippy::redundant_closure_call)]
-                    let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
-                        {
-                            let p0_w7: i64 = ::core::convert::Into::into(p0_w8);
-                            let p0_w3_row_value = p0_w7;
-                            Ok(p0_w3_row_value)
-                        }
-                    })();
-                    let element = p0_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p0_w2.len();
-                        p0_w2.as_mut_ptr().add(initialized).write(element);
-                        p0_w2.set_len(initialized + 1);
-                    }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i64>(start + i * stride)?);
                 }
+                values
             }
-            let p0_w2: [i64; 3] = p0_w2
                 .try_into()
-                .map_err(|_| "wrong fixed array length".to_string())?;
+                .map_err(|_| "wrong fixed array length")?;
             let __prebindgen_argument_0 = p0_w2;
             let source_value = perftest_flat::bulk_array(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(
-                ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>(),
+                ::core::mem::size_of::<__PbBulk_Range_eb8447b3465e6600>(),
             );
-            let ret_w1_source = source_value;
-            let ret_w3 = <[i64]>::len(&ret_w1_source);
-            let ret_w1 = ret_w0_writer
-                .rows(
-                    ret_w3,
-                    ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                    ::core::mem::align_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                )?;
-            for (ret_w4, ret_w2) in ::core::iter::Iterator::enumerate(
-                ::core::iter::IntoIterator::into_iter(ret_w1_source),
-            ) {
-                let ret_w5 = ret_w2;
-                ret_w0_writer
-                    .write(
-                        (ret_w1.offset as usize
-                            + ret_w4
-                                * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>())
-                            + ::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0),
-                        ret_w5,
-                    )?;
-                #[allow(
-                    clippy::redundant_closure_call,
-                    clippy::let_unit_value,
-                    clippy::unused_unit
-                )]
-                let _: () = (|| -> () {})();
-            }
-            let ret_w1 = Some(ret_w1);
+            let ret_w1 = {
+                let values = source_value;
+                let stride = ::core::mem::size_of::<i64>();
+                let range = ret_w0_writer
+                    .rows(values.len(), stride, ::core::mem::align_of::<i64>())?;
+                for (i, &v) in values.iter().enumerate() {
+                    ret_w0_writer.write(range.offset as usize + i * stride, v as i64)?;
+                }
+                Some(range)
+            };
             ret_w0_writer
                 .range(
-                    ::core::mem::offset_of!(__PbBulk_Range_1800d3dd3eceec6d, v0),
+                    ::core::mem::offset_of!(__PbBulk_Range_eb8447b3465e6600, v0),
                     ret_w1,
                 )?;
             let ret_w0 = ::prebindgen_jni_runtime::jni::objects::JObject::from(
@@ -38073,7 +39050,8 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
         {
             #[allow(clippy::needless_late_init)]
             let p0_w1_bytes;
-            let mut p0_w2: Vec<i64> = Vec::new();
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w2 = None;
             #[allow(clippy::redundant_closure_call)]
             let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
                 &mut jni_environment,
@@ -38084,57 +39062,33 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
             let p0_w1_bytes = &p0_w1_bytes;
             let p0_w1_reader = &::prebindgen_jni_runtime::bulk::Reader::new(p0_w1_bytes);
             if p0_w1_bytes.len()
-                < ::core::mem::size_of::<__PbBulk_Range_1800d3dd3eceec6d>()
+                < ::core::mem::size_of::<__PbBulk_Range_eb8447b3465e6600>()
             {
                 return Err("truncated bulk root record".into());
             }
             let p0_w3 = if true {
                 p0_w1_reader
-                    .range(::core::mem::offset_of!(__PbBulk_Range_1800d3dd3eceec6d, v0))?
+                    .range(::core::mem::offset_of!(__PbBulk_Range_eb8447b3465e6600, v0))?
             } else {
                 None
             };
-            if true {
-                let (p0_w3_start, p0_w4) = p0_w1_reader
-                    .rows(
-                        p0_w3,
-                        ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                    )?;
-                if p0_w4 != 3 {
+            p0_w2 = Some({
+                let stride = ::core::mem::size_of::<i64>();
+                let (start, len) = p0_w1_reader.rows(p0_w3, stride)?;
+                if len != const { 3 } {
                     return Err("wrong fixed array length".into());
                 }
-                p0_w2.reserve_exact(p0_w4);
-                for p0_w5 in 0..p0_w4 {
-                    let p0_w3_fields = p0_w1_reader
-                        .row(
-                            p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                            ::core::mem::size_of::<__PbBulk_i64_a60d3960993b9a77>(),
-                        )?;
-                    let p0_w8 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(::core::mem::offset_of!(__PbBulk_i64_a60d3960993b9a77, v0))?;
-                    #[allow(clippy::redundant_closure_call)]
-                    let p0_w3_element_built = (|| -> ::core::result::Result<i64, String> {
-                        {
-                            let p0_w7: i64 = ::core::convert::Into::into(p0_w8);
-                            let p0_w3_row_value = p0_w7;
-                            Ok(p0_w3_row_value)
-                        }
-                    })();
-                    let element = p0_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p0_w2.len();
-                        p0_w2.as_mut_ptr().add(initialized).write(element);
-                        p0_w2.set_len(initialized + 1);
-                    }
+                let mut values = ::std::vec::Vec::with_capacity(len);
+                for i in 0..len {
+                    values.push(p0_w1_reader.read::<i64>(start + i * stride)?);
                 }
-            }
-            let __prebindgen_argument_0 = <&[i64; 3]>::try_from(p0_w2.as_slice())
-                .map_err(|_| "wrong fixed array length".to_string())?;
+                values
+            });
+            let __prebindgen_argument_0 = p0_w2
+                .as_deref()
+                .expect("active array")
+                .try_into()
+                .map_err(|_| "wrong fixed array length")?;
             let source_value = perftest_flat::bulk_array_borrow(__prebindgen_argument_0);
             let ret_w0 = source_value;
             let __pb_direct_result = unsafe {
@@ -133113,8 +134067,16 @@ const _: () = assert!(
     "flat object `Archive` must have nonzero size"
 );
 const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::ArrayEdges > () != 0,
+    "flat object `ArrayEdges` must have nonzero size"
+);
+const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::ArrayRecord > () != 0,
     "flat object `ArrayRecord` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::Arrays > () != 0,
+    "flat object `Arrays` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::BlobValue > () != 0,

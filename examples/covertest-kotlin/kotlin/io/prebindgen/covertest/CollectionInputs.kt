@@ -22,19 +22,19 @@ fun checkCollectionInputs() {
     }
     check(collectionInputOptionalArray(null) == -1L)
     check(collectionInputOptionalArrayBulk(null) == -1L)
-    check(collectionInputOptionalArray(listOf(1L, 2L, 3L, 4L)) == 10L)
-    check(collectionInputOptionalArrayBulk(listOf(1L, 2L, 3L, 4L)) == 10L)
+    check(collectionInputOptionalArray(longArrayOf(1L, 2L, 3L, 4L)) == 10L)
+    check(collectionInputOptionalArrayBulk(longArrayOf(1L, 2L, 3L, 4L)) == 10L)
     for (size in listOf(0, 3, 5)) {
         var rejected = 0
-        collectionInputOptionalArray(List(size) { 1L }, onError = { rejected++; -1L })
-        collectionInputOptionalArrayBulk(List(size) { 1L }, onError = { rejected++; -1L })
+        collectionInputOptionalArray(LongArray(size) { 1L }, onError = { rejected++; -1L })
+        collectionInputOptionalArrayBulk(LongArray(size) { 1L }, onError = { rejected++; -1L })
         check(rejected == 2)
     }
     check(collectionInputOptional(null) == -1L)
-    check(collectionInputArray(listOf(-7, 0, 9, 12).map { it.toLong() }) == 14L)
+    check(collectionInputArray(longArrayOf(-7, 0, 9, 12)) == 14L)
     for (size in listOf(0, 3, 5)) {
         var rejected = false
-        collectionInputArray(List(size) { 1L }, onError = { rejected = true; -1L })
+        collectionInputArray(LongArray(size) { 1L }, onError = { rejected = true; -1L })
         check(rejected)
     }
     // Earlier rows are constructed before a later invalid row is encountered.

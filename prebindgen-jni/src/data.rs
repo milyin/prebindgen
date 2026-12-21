@@ -22,8 +22,9 @@ use std::rc::Rc;
 /// Moving Rust fields requires that the record itself does not implement `Drop`.
 /// Callers close each returned handle explicitly; data-class `copy` shares those
 /// handle objects and does not duplicate native ownership. References, empty
-/// records, and recursive records are rejected. Byte vectors and fixed-size
-/// byte arrays use `ByteArray`. Equality, hashing and display use byte content,
+/// records, and recursive records are rejected. Byte vectors use `ByteArray`. Fixed
+/// arrays of JNI primitives use matching primitive arrays. Equality, hashing
+/// and display use array content,
 /// including inside ordered lists. Kotlin `copy` remains shallow.
 ///
 /// ```
@@ -153,9 +154,9 @@ macro_rules! data_class {($($ty:tt)+)=>{$crate::DeclJniDataClass::new($crate::__
 pub struct JniField {
     /// Destination property type, including nullability.
     pub kotlin_type: String,
-    /// Whether Kotlin content-based byte-array operators are required.
+    /// Whether Kotlin content-based primitive array operators are required.
     pub bytes: bool,
-    byte_lists: Vec<ListLayer>,
+    array_lists: Vec<ListLayer>,
     /// Whether Kotlin floating-point comparison semantics are required.
     pub floating: bool,
     pub(crate) slots: usize,
@@ -174,9 +175,9 @@ struct ListLayer {
 }
 
 impl PropertyType {
-    // Record the path to a ByteArray after canonical conversions. Kotlin's
+    // Record the path to a primitive array after canonical conversions. Kotlin's
     // content operators accept nullable arrays, but lists need explicit guards.
-    fn byte_lists(&self) -> Option<Vec<ListLayer>> {
+    fn array_lists(&self) -> Option<Vec<ListLayer>> {
         let mut ty = self;
         let mut layers = Vec::new();
         loop {
@@ -189,7 +190,7 @@ impl PropertyType {
                     layers.push(ListLayer { nullable });
                     ty = inner;
                 }
-                Self::Value(value) if Value::of(value) == Some(Value::Bytes) => {
+                Self::Value(value) if primitive_array::is_array_value(value) => {
                     return Some(layers)
                 }
                 _ => return None,
@@ -254,7 +255,7 @@ fn value_type(
     }
     if let Some((inner, _)) = prebindgen_flat::sequence_parts(ty).filter(|(_, view)| {
         (view.is_owned() || (converted && !input && *view == prebindgen_flat::SequenceView::Slice))
-            && Value::of(ty) != Some(Value::Bytes)
+            && !primitive_array::is_array_value(ty)
     }) {
         let (inner, changed) = value_type(flat, inner, input, stack, converted)?;
         return Ok((PropertyType::List(Box::new(inner)), changed));
@@ -309,6 +310,9 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
         };
         if matches!(ty, syn::Type::Reference(_)) {
             return Err("data class collection elements cannot be references".into());
+        }
+        if let Some(array) = primitive_array::fixed(ty) {
+            return Ok((format!("kotlin.{}", array.kind.kotlin()), false));
         }
         if let Some(value) = Value::of(ty) {
             return Ok((
@@ -442,7 +446,7 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
                 PropertyType::Optional(inner) => (inner.as_ref(), true),
                 _ => (property_type, false),
             };
-            let byte_lists = property_type.byte_lists();
+            let array_lists = property_type.array_lists();
             let mut floating = false;
             let mut slots = 1;
             let mut kotlin_type = match ty {
@@ -464,6 +468,8 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
                     let field_key = type_key(ty);
                     if field_key == "()" {
                         "kotlin.Unit".into()
+                    } else if let Some(array) = primitive_array::fixed(ty) {
+                        format!("kotlin.{}", array.kind.kotlin())
                     } else if let Some(value) = Value::of(ty) {
                         match value {
                             Value::Scalar(p @ (Primitive::I128 | Primitive::U128)) => {
@@ -510,8 +516,8 @@ pub(crate) fn resolve_declarations(flat: &mut JniBindings) -> Result<()> {
             }
             fields.push(JniField {
                 kotlin_type,
-                bytes: byte_lists.is_some(),
-                byte_lists: byte_lists.unwrap_or_default(),
+                bytes: array_lists.is_some(),
+                array_lists: array_lists.unwrap_or_default(),
                 floating,
                 slots,
             });
@@ -690,7 +696,7 @@ struct FieldOperators {
     display: String,
 }
 
-fn byte_operators(layers: &[ListLayer], left: &str, right: &str) -> FieldOperators {
+fn array_operators(layers: &[ListLayer], left: &str, right: &str) -> FieldOperators {
     let Some((layer, rest)) = layers.split_first() else {
         return FieldOperators {
             equal: format!("{left}.contentEquals({right})"),
@@ -700,7 +706,7 @@ fn byte_operators(layers: &[ListLayer], left: &str, right: &str) -> FieldOperato
     };
     // Iterate in lockstep so non-random-access lists also compare in linear time.
     let depth = rest.len();
-    let item = byte_operators(rest, &format!("x{depth}"), &format!("y{depth}"));
+    let item = array_operators(rest, &format!("x{depth}"), &format!("y{depth}"));
     let equal = format!(
         "{left}.size == {right}.size && {right}.iterator().let {{ iter{depth} -> {left}.all {{ x{depth} -> val y{depth} = iter{depth}.next(); {} }} }}",
         item.equal
@@ -765,7 +771,7 @@ pub(crate) fn render_record_fields<'a>(
             let left = format!("this.{n}");
             let right = format!("other.{n}");
             let ops = if metadata.bytes {
-                byte_operators(&metadata.byte_lists, &left, &right)
+                array_operators(&metadata.array_lists, &left, &right)
             } else {
                 FieldOperators {
                     // Kotlin's == on statically typed nullable floats uses IEEE

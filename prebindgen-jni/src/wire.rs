@@ -20,6 +20,15 @@ pub enum JniWire {
     },
     /// Native byte range inside a packed frame; never a JNI reference.
     FrameBytes,
+    /// Packed primitive elements addressed by an offset and element count.
+    FramePrimitiveArray(JniArrayKind),
+    /// A fixed-size array carried directly by a JVM primitive array reference.
+    KPrimitiveArray {
+        /// JVM element type, including signed carriers for unsigned integers.
+        kind: JniArrayKind,
+        /// Whether null remains available to an enclosing option.
+        null_niche_available: bool,
+    },
     /// Native UTF-8 range inside a packed frame; never a JNI string reference.
     FrameUtf8,
     /// Compiled offset/count descriptor for rows in the enclosing bulk scope.
@@ -154,6 +163,7 @@ impl JniWire {
     pub fn available_niche(&self) -> Option<JniNiche> {
         match self {
             Self::KCallback { .. }
+            | Self::FramePrimitiveArray(_)
             | Self::FrameBytes
             | Self::FrameUtf8
             | Self::FrameRowRange { .. }
@@ -166,6 +176,10 @@ impl JniWire {
                 ..
             }
             | Self::KBulkBytes {
+                null_niche_available: true,
+                ..
+            }
+            | Self::KPrimitiveArray {
                 null_niche_available: true,
                 ..
             }
@@ -208,6 +222,10 @@ impl JniWire {
                     null_niche_available,
                     ..
                 }
+                | Self::KPrimitiveArray {
+                    null_niche_available,
+                    ..
+                }
                 | Self::KRowArray {
                     null_niche_available,
                     ..
@@ -247,6 +265,7 @@ impl JniWire {
     pub fn clear_niche(&mut self) {
         match self {
             Self::KCallback { .. }
+            | Self::FramePrimitiveArray(_)
             | Self::FrameBytes
             | Self::FrameUtf8
             | Self::FrameRowRange { .. }
@@ -259,6 +278,10 @@ impl JniWire {
                 ..
             }
             | Self::KBulkBytes {
+                null_niche_available,
+                ..
+            }
+            | Self::KPrimitiveArray {
                 null_niche_available,
                 ..
             }
@@ -293,6 +316,7 @@ impl JniWire {
             (
                 Self::RHandle { .. }
                 | Self::KBulkBytes { .. }
+                | Self::KPrimitiveArray { .. }
                 | Self::KRowArray { .. }
                 | Self::KString { .. }
                 | Self::KByteArray { .. },

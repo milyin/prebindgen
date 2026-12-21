@@ -647,7 +647,10 @@ fn validate_scope<
                     if bulk == Some(false)
                         && matches!(
                             w.kind,
-                            JniWire::FrameBytes | JniWire::FrameUtf8 | JniWire::FrameInt128 { .. }
+                            JniWire::FramePrimitiveArray(_)
+                                | JniWire::FrameBytes
+                                | JniWire::FrameUtf8
+                                | JniWire::FrameInt128 { .. }
                         )
                     {
                         return Err("native bulk fields require an enclosing bulk scope".into());

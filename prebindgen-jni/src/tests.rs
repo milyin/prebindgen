@@ -760,7 +760,72 @@ fn data_class_selector_validates_receiver_before_list_snapshot() {
 }
 
 #[test]
-fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
+fn primitive_arrays_are_single_jni_values_and_explicit_elements_still_use_lists() {
+    for (element, kotlin, method) in [
+        ("i8", "ByteArray", "byte"),
+        ("i16", "ShortArray", "short"),
+        ("u16", "ShortArray", "short"),
+        ("i32", "IntArray", "int"),
+        ("u32", "IntArray", "int"),
+        ("i64", "LongArray", "long"),
+        ("u64", "LongArray", "long"),
+        ("f32", "FloatArray", "float"),
+        ("f64", "DoubleArray", "double"),
+        ("bool", "BooleanArray", "boolean"),
+    ] {
+        let generated = JniGen::builder()
+            .flat(flat(&format!(
+                "pub const WIDTH: usize = 4;
+                pub fn echo(v: [core::primitive::{element}; WIDTH]) -> [{element}; WIDTH] {{}}"
+            )))
+            .set_package_prefix("test")
+            .package(package!().fun(fun!(echo)))
+            .build()
+            .unwrap();
+        let functions = &generated.kotlin["test/Functions.kt"];
+        assert!(
+            functions.contains(&format!("fun echo(v: {kotlin},")),
+            "{functions}"
+        );
+        assert!(functions.contains(&format!("): {kotlin} =")), "{functions}");
+        assert!(generated
+            .rust
+            .contains(&format!("get_{method}_array_region")));
+        assert!(generated
+            .rust
+            .contains(&format!("set_{method}_array_region")));
+    }
+
+    let generated = JniGen::builder()
+        .flat(flat("pub fn echo(v: [i32; 4]) -> [i32; 4] {}"))
+        .set_package_prefix("test")
+        .package(
+            package!().fun(
+                fun!(echo)
+                    .expand_param(
+                        "v",
+                        expand_param!([i32; 4]).element(expand_param!(i32).variant_self()),
+                    )
+                    .expand_return(
+                        expand_return!([i32; 4]).element_objects(expand_return!(i32).field_self()),
+                    ),
+            ),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    assert!(
+        functions.contains("fun echo(v: kotlin.collections.List<Int>,"),
+        "{functions}"
+    );
+    assert!(
+        functions.contains("): kotlin.collections.List<Int> ="),
+        "{functions}"
+    );
+}
+
+#[test]
+fn data_class_array_fields_preserve_primitive_arrays_inside_lists() {
     let source = syn::parse_file(
         "pub const WIDTH: usize = 16;
          pub struct NodeId { pub bytes: [u8; WIDTH], pub samples: Option<[[i64; 2]; 3]> }
@@ -781,7 +846,7 @@ fn data_class_array_fields_use_byte_buffers_or_lists_by_element_type() {
     let node = &generated.kotlin["test/NodeId.kt"];
     assert!(node.contains("bytes: kotlin.ByteArray"), "{node}");
     assert!(
-        node.contains("kotlin.collections.List<kotlin.collections.List<kotlin.Long>>?"),
+        node.contains("kotlin.collections.List<kotlin.LongArray>?"),
         "{node}"
     );
     assert!(generated.rust.contains("wrong fixed array length"));
@@ -3555,7 +3620,7 @@ fn nested_folds_remain_available_and_primitive_array_types_do_not_change() {
         assert!(generated.kotlin["test/Functions.kt"].contains("rowsFold("));
     }
     for (ty, kotlin, bulk) in [
-        ("[i64;4]", "kotlin.collections.List<Long>", true),
+        ("[i64;4]", "LongArray", false),
         ("[u8;16]", "ByteArray", false),
     ] {
         for enabled in [false, true] {

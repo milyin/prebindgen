@@ -674,6 +674,10 @@ pub(crate) fn output_leaves(
             JniWire::FrameUtf8 | JniWire::KString { .. } => {
                 ("String".into(), format!("{result}[{i}] as String"))
             }
+            JniWire::KPrimitiveArray { kind, .. } | JniWire::FramePrimitiveArray(kind) => {
+                let ty = kind.kotlin();
+                (ty.clone(), format!("{result}[{i}] as {ty}"))
+            }
             JniWire::FrameBytes | JniWire::KBulkBytes { .. } | JniWire::KByteArray { .. } => {
                 ("ByteArray".into(), format!("{result}[{i}] as ByteArray"))
             }

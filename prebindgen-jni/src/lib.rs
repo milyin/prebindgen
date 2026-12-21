@@ -59,6 +59,7 @@ mod typed_rows;
 pub use callback::JniCallback;
 pub use optional::JniNiche;
 mod group;
+mod primitive_array;
 mod returns;
 mod scalar;
 pub use data::{DeclJniClass, DeclJniDataClass, JniField};
@@ -70,6 +71,7 @@ pub use group::{
 use prebindgen_conversions::boxed::BoxedWire;
 use prebindgen_conversions::value::Value;
 use prebindgen_flat::Primitive;
+pub use primitive_array::JniArrayKind;
 mod wire;
 use prebindgen_conversions::Access;
 use prebindgen_declarations::{
@@ -1284,6 +1286,9 @@ impl Codec for JniCodec {
             representation,
         } = request;
         let borrowed = access.is_shared();
+        if let Some(array) = primitive_array::fixed(ty) {
+            return Ok(array.output(w, v, representation));
+        }
         if representation == Representation::Bulk {
             if let Some(e) = self.enum_type(_flat, ty) {
                 if matches!(ty,syn::Type::Reference(r) if r.mutability.is_some()) {
@@ -1419,7 +1424,7 @@ impl Codec for JniCodec {
             if !projection.fields.is_empty() {
                 return Err("bulk leaf projection has field overrides".into());
             }
-            if output_value_kind(ty).is_none() {
+            if output_value_kind(ty).is_none() && primitive_array::fixed(ty).is_none() {
                 JniCodec::raw().output_projected(
                     OutputLeaf::new(
                         flat,
@@ -1476,7 +1481,10 @@ impl Codec for JniCodec {
                 payload = &reference.elem;
                 value = quote!(*(#value));
             }
-            if borrowed && output_value_kind(payload).is_none() {
+            if borrowed
+                && output_value_kind(payload).is_none()
+                && primitive_array::fixed(payload).is_none()
+            {
                 // The explicit projection, rather than the existence of a borrow,
                 // authorizes cloning into the Kotlin handle's owned allocation.
                 return JniCodec::raw().output_leaf(OutputLeaf::new(
@@ -1648,6 +1656,9 @@ impl JniCodec {
             representation,
             ..
         } = request;
+        if let Some(array) = primitive_array::fixed(ty) {
+            return Ok(array.input(wire, var, representation));
+        }
         if representation == Representation::Bulk {
             if let Some(e) = self.enum_type(flat, ty) {
                 return e.input(ty, wire, var, active);
