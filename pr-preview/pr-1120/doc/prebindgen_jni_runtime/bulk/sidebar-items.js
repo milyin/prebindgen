@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["input"],"struct":["Range","Reader","Writer"],"trait":["Field"]};
+window.SIDEBAR_ITEMS = {"fn":["input"],"struct":["InputFrame","Range","Reader","Writer"],"trait":["Field"]};
