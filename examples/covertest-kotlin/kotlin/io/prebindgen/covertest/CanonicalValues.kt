@@ -8,6 +8,7 @@ import io.prebindgen.covertest.localduration.localDurationOverflow
 import io.prebindgen.covertest.model.DurationBoundary
 import io.prebindgen.covertest.model.Hold
 import io.prebindgen.covertest.model.HoldPolicy
+import io.prebindgen.covertest.model.boxedDurationEcho
 import io.prebindgen.covertest.model.durationBoundaryEcho
 import io.prebindgen.covertest.model.durationEmit
 import io.prebindgen.covertest.model.durationOptional
@@ -15,9 +16,14 @@ import io.prebindgen.covertest.model.durationOutOfRange
 import io.prebindgen.covertest.model.holdEcho
 import io.prebindgen.covertest.model.holdPolicyEcho
 import io.prebindgen.covertest.model.spanHolderNew
+import io.prebindgen.covertest.storage.addMillis
 
 fun checkCanonicalValues() {
     checkBoundedDuration()
+    check(addMillis(100L, 50L) == 150L)
+    check(addMillis(0L, 0L) == 0L)
+    check(addMillis(Long.MAX_VALUE, 1L) == Long.MIN_VALUE)
+    check(millisAccumulate(MillisPair(v0 = 11L, v1 = 7L)) == MillisPair(18L, 7L))
     for (millis in listOf(0UL, 1UL, Long.MAX_VALUE.toULong() + 1UL, ULong.MAX_VALUE)) {
         check(localDurationEcho(millis) == millis)
     }
@@ -182,6 +188,8 @@ private fun checkDurationCalls() {
     val received = mutableListOf<ULong>()
     val callback = DurationCallback { received += it }
     for ((index, ms) in values.withIndex()) {
+        val boxed: ULong = boxedDurationEcho(ms)
+        check(boxed == ms)
         check(durationOptional(ms) == ms)
         durationEmit(ms, callback)
         check(received == values.take(index + 1))
@@ -196,6 +204,9 @@ private fun checkDurationCalls() {
     }
 
     for (invalid in listOf(marker, marker + 1uL)) {
+        check(boxedDurationEcho(invalid, onError = JniErrorHandler { errors += it; 17uL }) == 17uL)
+        checkError(rangeError)
+        check(boxedDurationEcho(day) == day)
         check(durationOptional(invalid, onError = recover) == 17uL)
         checkError(if (invalid == marker) "invalid option payload" else rangeError)
         durationEmit(invalid, callback, onError = JniErrorHandler { errors += it })

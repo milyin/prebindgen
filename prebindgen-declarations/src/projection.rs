@@ -10,17 +10,17 @@ pub enum ProjectionMode {
     /// Transfer the owned value to its converter.
     Owned,
 }
-/// Explicit output policy, with optional overrides for named record fields.
+/// Explicit output policy, with optional overrides for record fields.
 ///
 /// The chosen mode applies recursively unless a field overrides it. Policies
 /// never depend on whether the record contains handles. A borrowed parent cannot
-/// supply an owned child. Adapters without named-record conversion reject field
+/// supply an owned child. Adapters without record conversion reject field
 /// overrides. Rust checks required `Clone` bounds and whether field moves are legal.
 #[derive(Clone, Debug)]
 pub struct Projection {
     /// Policy for this occurrence and all descendants without an override.
     pub mode: ProjectionMode,
-    /// Overrides keyed by source field name.
+    /// Overrides keyed by source field name or decimal tuple index.
     pub fields: BTreeMap<String, Projection>,
 }
 impl Projection {
@@ -39,7 +39,7 @@ impl Projection {
             fields: BTreeMap::new(),
         }
     }
-    /// Override one named field, including any nested policies.
+    /// Override a field by name or decimal tuple index, including any nested policies.
     ///
     /// # Panics
     /// Panics if the field already has an override. Unknown fields are rejected

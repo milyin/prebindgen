@@ -106,7 +106,7 @@ CInputConfig::Unary {
 }
 ```
 
-Named record fields are branch children with parallel field names in metadata.
+Record fields are branch children with parallel field keys in metadata.
 Partial enums contain variant branches, each naming its explicit field children.
 A pending callback is already an arrow: its domain contains explicit argument
 recipes and its codomain contains the result recipe. Argument indices and an
@@ -191,11 +191,22 @@ are also available as `expand_param`, `expand_return` and `fields`, alongside th
 An adapter's aliases cannot add inherent methods to shared Rust types; JNI adds
 `bulk()` with `JniBulkExpansion` and record/enum/container policies with
 `JniInputExpansion` and `JniOutputExpansion`, all exported by its `prelude`.
-`DeclFields` stores named field recipes and an optional accessor. `param_fields!()`
+`DeclFields` stores field recipes and an optional accessor. `param_fields!()`
 selects incoming source fields; `fields!()` selects outgoing source fields and
 `fields!(getter)` selects accessor-result fields. `variant_fields` shares the
-named-field builder with C; JNI's `variant_record` selects its grouped Kotlin
+field builder with C; JNI's `variant_record` selects its grouped Kotlin
 representation and explicit owned-field consumption.
+
+For a captured tuple struct such as `pub struct Pair(pub i64, pub i64);`,
+field overrides use zero-based decimal keys. For example,
+`param_fields!().field("1", recipe)` overrides the second field and leaves the
+first at its default. The same keys apply to `fields!()` and `Projection::field`.
+Flat stores each Rust name or index in `Field.member` as a `syn::Member`.
+Use `field.key()` for overrides and `field.property()` for generated properties
+(`v0`, `v1` for the pair). Construction and projection follow declaration order.
+A one-field tuple struct can instead use `convert!` with scalar input and output
+helpers, as in the `Millis` examples. Neither approach requires a foreign handle
+or a particular Rust memory layout.
 
 Each declaration carries an optional adapter-defined `extension`. The default
 extension type is `Infallible`, so adapters without additional settings have no

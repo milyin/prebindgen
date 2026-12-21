@@ -401,35 +401,41 @@ pub struct ChunkGroups {
     pub groups: Option<Vec<Option<Vec<Option<Vec<u8>>>>>>,
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Fixed-size arrays of every JNI-primitive element type.
-// ///
-// /// Each crosses as the matching Kotlin primitive array — bulk-copied, nothing
-// /// boxed — rather than through the `Vec<T>` -> `List<T>` path. The wider
-// /// unsigned field (`raw`) pins the raw-bit-pattern rule: `[u64; N]` carries its
-// /// bits in a `LongArray`, exactly as a scalar `u64` crosses as a raw `jlong`.
-// ///
-// /// `flags` is the one element type that is NOT a cast: a `jboolean` is a `u8`,
-// /// and reinterpreting an out-of-range byte as a Rust `bool` would be undefined
-// /// behavior, so the decode normalizes instead.
-// #[prebindgen]
-// #[derive(Clone, Debug, PartialEq)]
-// pub struct Arrays {
-//     pub bytes: [u8; 4],
-//     pub shorts: [i16; 2],
-//     pub ints: [i32; 3],
-//     pub longs: [i64; 2],
-//     pub doubles: [f64; 2],
-//     pub flags: [bool; 3],
-//     pub raw: [u64; 2],
-// }
+/// Fixed primitive arrays, including a signed JVM carrier for the u64 bits.
+#[prebindgen]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Arrays {
+    pub bytes: [u8; 4],
+    pub shorts: [i16; 2],
+    pub ints: [i32; 3],
+    pub longs: [i64; 2],
+    pub doubles: [f64; 2],
+    pub flags: [bool; 3],
+    pub raw: [u64; 2],
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Round-trip every fixed-size array shape, both directions.
-// #[prebindgen]
-// pub fn arrays_echo(a: Arrays) -> Arrays {
-//     a
-// }
+#[prebindgen]
+pub fn arrays_echo(a: Arrays) -> Arrays {
+    a
+}
+
+#[prebindgen]
+pub struct ArrayEdges {
+    pub signed: [i8; 2],
+    pub shorts: [u16; 2],
+    pub floats: Option<[f32; 2]>,
+    pub rows: Vec<[u32; 2]>,
+}
+
+#[prebindgen]
+pub fn array_edges_echo(value: ArrayEdges) -> ArrayEdges {
+    value
+}
+
+#[prebindgen]
+pub fn fixed_ints_echo(value: &[i32; 4]) -> [i32; 4] {
+    *value
+}
 
 // Round-trip a BlobValue through the generated field conversions.
 #[prebindgen]
@@ -683,24 +689,25 @@ pub fn storage_with_payload(payload: Payload) -> Storage {
 // Millis — a newtype crossing as a plain `Long` via a custom wrapper.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Disabled: unsupported by the current binding subset
-// /// A duration in milliseconds. The binding registers a custom
-// /// `input_wrapper`/`output_wrapper` mapping it to a plain `Long` (no generated
-// /// class), so it never appears as a Kotlin type of its own. It is intentionally
-// /// **not** `#[prebindgen]`: the wrapper fully owns its boundary conversion, and
-// /// marking it would make the Kotlin emitter try to render this tuple struct as a
-// /// data class.
-// #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// #[prebindgen]
-// pub struct Millis(pub u64);
+/// A duration exposed as a signed 64-bit count through conversion helpers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[prebindgen]
+pub struct Millis(pub u64);
 
-// Disabled: unsupported by the current binding subset
-// /// Sum two durations (exercises the custom wrapper on both a **parameter** and
-// /// the **return**).
-// #[prebindgen]
-// pub fn millis_add(a: Millis, b: Millis) -> Millis {
-//     Millis(a.0 + b.0)
-// }
+#[prebindgen]
+pub fn millis_add(a: Millis, b: Millis) -> Millis {
+    Millis(a.0 + b.0)
+}
+
+/// Two independent positions, each using the scalar Millis conversion.
+#[prebindgen]
+pub struct MillisPair(pub Millis, pub Millis);
+
+/// Change only the first position so a reversed input and output cannot cancel.
+#[prebindgen]
+pub fn millis_accumulate(pair: MillisPair) -> MillisPair {
+    MillisPair(millis_add(pair.0, pair.1), pair.1)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Duration — std semantic type crossing as bounded u64 milliseconds.
@@ -720,18 +727,11 @@ pub fn duration_optional(value: Option<Duration>) -> Option<Duration> {
     value
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A transparent wrapper over a **`convert!`-declared** type, both directions.
-// ///
-// /// `Duration` reaches its Rust value through a staged chain
-// /// (`jlong -> u64 -> Duration`), and the transparent bridge used to call the
-// /// inner converter's function directly and leave `pre_stages` empty — so the
-// /// stages were skipped and the rebuild put `Box::new` around a `u64`. Not a
-// /// silent wrong value: `E0308` in the generated crate (#309).
-// #[prebindgen]
-// pub fn boxed_duration_echo(value: Box<Duration>) -> Box<Duration> {
-//     value
-// }
+/// Use the same bounded millisecond conversion inside the box in both directions.
+#[prebindgen]
+pub fn boxed_duration_echo(value: Box<Duration>) -> Box<Duration> {
+    value
+}
 
 /// Deliberately violate the binding's declared output domain so the Kotlin
 /// covertest can verify outbound validation and error routing.
@@ -828,9 +828,7 @@ pub fn hold_policy_echo(p: HoldPolicy) -> HoldPolicy {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// convert! source-kind fixtures — one type per conversion source. Like
-// `Millis`, none of these types is `#[prebindgen]`-marked: each crosses the
-// boundary only through its declared canonical conversion.
+// convert! source-kind fixtures — one type per conversion source.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Disabled: unsupported by the current binding subset
@@ -1627,38 +1625,11 @@ pub fn ledger_each(n: i64, sink: impl Fn(Ledger) + Send + Sync + 'static) {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A **transparent wrapper**, and its unwrapped control.
-// ///
-// /// The model erases `Box`, so `Box<Box<Option<String>>>` classifies `Optional`
-// /// exactly as a bare `Option<String>` does — one thing to every destination
-// /// language, two spellings to Rust. That gap is the whole of #270: the adapter
-// /// used to decide what a type *was* by rebuilding a pattern from its spelling,
-// /// so a wrapped `Option` reconstructed as `Box<_>`, matched nothing, and got no
-// /// converter at all.
-// ///
-// /// Declared here rather than only in a unit test because this crate's generated
-// /// binding is `include!`d and **compiled**: a converter that named
-// /// `Option<String>` for a `Box<Box<Option<String>>>` value, or bridged it with
-// /// the wrong number of dereferences, fails to build. Nested deliberately — one
-// /// dereference leaves a `Box<Option<String>>`, which still compiles as a
-// /// *type* and would only fail here.
-// ///
-// /// A `Cow` payload is the other half and cannot appear in a compiled fixture:
-// /// it must be REFUSED, which only
-// /// `a_transparent_wrapper_is_bridged_only_where_it_can_be` can assert.
-// ///
-// /// The **parameter** is wrapped too, and that half is #273: nullability was
-// /// decided by asking the spelling whether its last path segment read `Option`,
-// /// so this rendered `note: String` while `plain_note_echo` rendered
-// /// `note: String?`. A non-null Kotlin parameter for an optional value is a
-// /// wrong contract rather than a cosmetic one — Kotlin rejects `null` at the
-// /// call site, so the absent case becomes unexpressible. The two externs must
-// /// come out **identical**.
-// #[prebindgen]
-// pub fn boxed_note_echo(note: Box<Option<String>>) -> Box<Box<Option<String>>> {
-//     Box::new(note)
-// }
+/// Keep the nullable surface of [`plain_note_echo`] through both output boxes.
+#[prebindgen]
+pub fn boxed_note_echo(note: Box<Option<String>>) -> Box<Box<Option<String>>> {
+    Box::new(note)
+}
 
 /// Round-trip an optional string without transparent wrappers.
 #[prebindgen]
@@ -1666,24 +1637,11 @@ pub fn plain_note_echo(note: Option<String>) -> Option<String> {
     note
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A transparent wrapper over a **decomposed** return — the shape `boxed_note_echo`
-// /// does not reach.
-// ///
-// /// `boxed_note_echo`'s return takes an output *converter*, which is selected for
-// /// the spelling and therefore names `Box<Option<String>>` itself. This one has
-// /// no converter at all: `Summary` carries a declared output expansion, so the
-// /// extern **binds the returned value and matches it** to deliver the leaves to a
-// /// builder. Match ergonomics does not see through a `Box`, so the emitter has to
-// /// move the value out of the wrappers the classification erased before it can
-// /// destructure — the defect #292's audit found, and one this crate compiles.
-// ///
-// /// The unwrapped twin is [`archive_latest`], which crosses as the same
-// /// `Summary?`.
-// #[prebindgen]
-// pub fn boxed_latest(a: &Archive) -> Box<Option<Summary>> {
-//     Box::new(a.latest.clone())
-// }
+/// Project an owned snapshot into count and total without taking the stored value.
+#[prebindgen]
+pub fn boxed_latest(a: &Archive) -> Box<Option<Summary>> {
+    Box::new(a.latest.clone())
+}
 
 /// A present holder transfers its required Summary to Rust.
 #[prebindgen]

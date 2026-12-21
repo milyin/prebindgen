@@ -1,6 +1,8 @@
 package io.prebindgen.perftest
 
+import io.prebindgen.perftest.labelled.checkLabelLengths
 import io.prebindgen.perftest.labelled.checkLabelledStorage
+import io.prebindgen.perftest.labelled.checkRetainedLabelledBatch
 import io.prebindgen.perftest.labelled.checkRetainedLabelledPayloads
 import io.prebindgen.perftest.storage.payloadHandlerNew
 import io.prebindgen.perftest.storage.payloadVecHandlerNew
@@ -16,10 +18,7 @@ import io.prebindgen.perftest.storage.storagePutSlice
 private fun checkStorageReplacement() {
     storageNew().use { storage ->
         fun checkStored(expected: List<Payload>?) {
-            val first = expected?.first()
-            storageGet(storage) { id, seq, value, flag ->
-                check(id == first?.id && seq == first?.seq && value == first?.value && flag == first?.flag)
-            }
+            check(storageGet(storage, build = ::Payload) == expected?.first())
             check(storageGetVec(storage) == expected)
         }
 
@@ -103,10 +102,7 @@ private fun checkRetainedBatch() {
                 check(received.last() == records)
             }
         }
-        storageGet(storage) { id, seq, value, flag ->
-            val first = records.first()
-            check(id == first.id && seq == first.seq && value == first.value && flag == first.flag)
-        }
+        check(storageGet(storage, build = ::Payload) == records.first())
     }
 }
 
@@ -123,20 +119,18 @@ fun main() {
         check(id == Long.MIN_VALUE && seq == Int.MAX_VALUE && value == 1.25 && flag)
     }
     storageNew().use { stored ->
-        storageGet(stored) { id, seq, value, flag ->
-            check(id == null && seq == null && value == null && flag == null)
-        }
+        check(storageGet(stored, build = ::Payload) == null)
         check(!storagePutOpt(stored, false, 0, 0, 0.0, false))
         check(storagePutOpt(stored, true, 42, -1, 3.5, false))
-        storageGet(stored) { id, seq, value, flag ->
-            check(id == 42L && seq == -1 && value == 3.5 && flag == false)
-        }
+        check(storageGet(stored, build = ::Payload) == Payload(42L, -1, 3.5, false))
     }
     storageWithPayload(42, -1, 3.5, false).close()
     checkStorageReplacement()
+    checkLabelLengths()
     checkLabelledStorage()
     checkRetainedPayloadHandler()
+    checkRetainedLabelledBatch()
     checkRetainedLabelledPayloads()
     checkRetainedBatch()
-    println("perftest-kotlin PASS: Payload construction, projection, storage replacement, boxed labels and clear, 20,000 retained labelled callbacks, item recovery, batch callbacks and handle release")
+    println("perftest-kotlin PASS: Payload construction, projection, storage replacement, boxed labels, UTF-8 byte lengths and clear, 20,000 retained labelled callbacks, item recovery, batch callbacks and handle release")
 }

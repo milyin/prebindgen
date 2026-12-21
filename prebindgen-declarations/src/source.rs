@@ -265,7 +265,7 @@ pub fn resolve_record_fields<M: Schema, T, R>(
         .fields
         .iter()
         .zip(recipes)
-        .map(|(f, r)| resolve(&f.ty, r).map_err(|e| format!("field `{}`: {e}", f.name)))
+        .map(|(f, r)| resolve(&f.ty, r).map_err(|e| format!("field `{}`: {e}", f.key())))
         .collect()
 }
 
@@ -424,7 +424,7 @@ pub fn resolve_getter<M: Schema, T, R>(
     resolve(&f.ret.ty, child).map_err(|e| format!("getter `{function}` result: {e}"))
 }
 
-/// Resolve record fields by source name, inheriting defaults for unspecified members.
+/// Resolve record fields by source name or decimal tuple index, inheriting defaults for unspecified members.
 pub fn resolve_named_fields<M: Schema, T, R, B: std::borrow::Borrow<T>>(
     flat: &Flat<M>,
     ty: &Type,
@@ -434,10 +434,7 @@ pub fn resolve_named_fields<M: Schema, T, R, B: std::borrow::Borrow<T>>(
 ) -> Result<Vec<R>> {
     let fields = &flat.record(ty)?.fields;
     for name in overrides.keys() {
-        if !fields
-            .iter()
-            .any(|f| f.name.to_string().trim_start_matches("r#") == name)
-        {
+        if !fields.iter().any(|f| f.key() == *name) {
             return Err(format!("unknown record field `{name}`"));
         }
     }
@@ -447,11 +444,11 @@ pub fn resolve_named_fields<M: Schema, T, R, B: std::borrow::Borrow<T>>(
             resolve(
                 &f.ty,
                 overrides
-                    .get(f.name.to_string().trim_start_matches("r#"))
+                    .get(&f.key())
                     .map(std::borrow::Borrow::borrow)
                     .unwrap_or(default),
             )
-            .map_err(|e| format!("field `{}`: {e}", f.name))
+            .map_err(|e| format!("field `{}`: {e}", f.key()))
         })
         .collect()
 }
@@ -1390,6 +1387,31 @@ mod tests {
         );
         assert!(failure.unwrap_err().contains("rejected argument"));
         assert!(stack.is_empty());
+    }
+
+    #[test]
+    fn tuple_overrides_use_source_indices_in_declaration_order() {
+        let flat = model("pub struct Pair(pub i64, pub bool);");
+        let ty = flat.resolve_type(&syn::parse_quote!(Pair)).unwrap();
+        let resolve = |key: &str| {
+            resolve_named_fields(
+                &flat,
+                &ty,
+                &BTreeMap::from([(key.to_owned(), 7)]),
+                &0,
+                |ty, value| Ok((type_key(ty), *value)),
+            )
+        };
+        assert_eq!(
+            resolve("1").unwrap(),
+            [("i64".into(), 0), ("bool".into(), 7)]
+        );
+        for key in ["2", "v0"] {
+            assert_eq!(
+                resolve(key).unwrap_err(),
+                format!("unknown record field `{key}`")
+            );
+        }
     }
 
     #[test]

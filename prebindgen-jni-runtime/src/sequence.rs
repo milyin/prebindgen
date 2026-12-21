@@ -174,6 +174,25 @@ pub fn row_bytes<'local>(
 ) -> Result<JByteArray<'local>> {
     object(env, row, index, &BYTE_ARRAY_CLASS).map(Into::into)
 }
+macro_rules! array_reader {
+    ($name:ident, $ty:ident, $descriptor:literal) => {
+        /// Read a checked primitive array field, preserving null.
+        pub fn $name<'local>(
+            env: &mut JNIEnv<'local>,
+            row: &JObjectArray<'local>,
+            index: usize,
+        ) -> Result<jni::objects::$ty<'local>> {
+            static CLASS: RowClass = RowClass::new($descriptor, None);
+            object(env, row, index, &CLASS).map(Into::into)
+        }
+    };
+}
+array_reader!(row_booleans, JBooleanArray, "[Z");
+array_reader!(row_shorts, JShortArray, "[S");
+array_reader!(row_ints, JIntArray, "[I");
+array_reader!(row_longs, JLongArray, "[J");
+array_reader!(row_floats, JFloatArray, "[F");
+array_reader!(row_doubles, JDoubleArray, "[D");
 /// Read a nested collection array reference, preserving null.
 pub fn row_rows<'local>(
     env: &mut JNIEnv<'local>,
