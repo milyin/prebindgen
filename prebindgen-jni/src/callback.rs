@@ -367,15 +367,16 @@ impl JniCallback {
         let mut params = vec![];
         let mut slots = 0;
         let mut needs_frame = false;
-        let mut has_text = false;
+        let mut text_count = 0;
         for (index, argument) in self.arguments.iter().enumerate() {
             // An external converter can create temporary locals even when
             // every argument passed to the actual JNI method is primitive.
             needs_frame |= argument.custom_converter;
             // Nested strings also use the encoder, inside the container's frame.
             let node = &argument.output.output_outcomes().success;
-            has_text |= prebindgen_conversions::wire_definitions([node])
-                .any(|w| matches!(w.kind, JniWire::KString { .. }));
+            text_count += prebindgen_conversions::wire_definitions([node])
+                .filter(|w| matches!(w.kind, JniWire::KString { .. }))
+                .count();
             let source = format_ident!("callback_value_{index}");
             let param = format_ident!("callback_source_{index}");
             let ty = &argument.source_type;
@@ -462,19 +463,23 @@ impl JniCallback {
                 quote!(let #retained = #retained.expect("validated active callback");),
             )
         };
-        let locals = has_text.then(|| {
-            quote!(let mut callback_locals = ::prebindgen_jni_runtime::CallbackLocals::framed();)
-        });
-        let upcall = quote!(|#environment| { let mut #environment = #environment; #locals #source_bindings #invoke });
+        // Only a single built-in string needs at most one local. Select the
+        // encoder here so a converter override cannot bypass the full frame.
+        let guard_text = !needs_frame && self.return_value.is_none() && text_count == 1;
+        let encoder = if guard_text {
+            quote!(let callback_text = ::prebindgen_jni_runtime::CallbackText::new;)
+        } else if text_count > 0 {
+            quote!(let callback_text = ::prebindgen_jni_runtime::text_object;)
+        } else {
+            quote!()
+        };
+        let upcall = quote!(|#environment| { let mut #environment = #environment; #encoder #source_bindings #invoke });
         let invocation = if self.return_value.is_some() {
             quote!(#retained.with_env_result(#capacity, #upcall).unwrap_or_else(|error| panic!("callback failed: {}", error)))
-        } else if needs_frame {
+        } else if guard_text {
+            quote!(#retained.with_text_arg(#upcall);)
+        } else if needs_frame || text_count > 0 {
             quote!(#retained.with_env(#capacity, #upcall);)
-        } else if has_text {
-            quote!(#retained.with_text_args(#capacity, |#environment, callback_locals| {
-                let mut #environment = #environment;
-                #source_bindings #invoke
-            });)
         } else {
             quote!(#retained.with_primitive_args(#upcall);)
         };

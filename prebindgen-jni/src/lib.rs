@@ -1358,10 +1358,7 @@ impl Codec for JniCodec {
             let env = prebindgen_conversions::template_parameter("environment");
             let (encode, kind) = match value_kind {
                 Value::Text if self.callback_argument => (
-                    // SAFETY: the upcall owns callback_locals until after invocation.
-                    // No prepared object escapes that closure.
-                    quote!(unsafe { callback_locals.text(
-                        &mut #env, ::core::convert::AsRef::<str>::as_ref(&#w)) }?),
+                    quote!(callback_text(&mut #env, ::core::convert::AsRef::<str>::as_ref(&#w))?),
                     JniWire::text(),
                 ),
                 Value::Text => (
@@ -1376,6 +1373,9 @@ impl Codec for JniCodec {
                 ),
                 Value::Scalar(_) => unreachable!(),
             };
+            // A callback selects its text encoder after seeing all arguments.
+            let ty = (!self.callback_argument || value_kind != Value::Text)
+                .then(|| quote!(: ::prebindgen_jni_runtime::jni::objects::JObject<'_>));
             return Ok(JniOutputPlan {
                 fallible: true,
                 context: Default::default(),
@@ -1390,7 +1390,7 @@ impl Codec for JniCodec {
                     source_error: None,
                     binding_failure: None,
                 },
-                statements: quote!(let #w: ::prebindgen_jni_runtime::jni::objects::JObject<'_> = {
+                statements: quote!(let #w #ty = {
                     let #w = #v; #encode
                 };),
                 values: vec![(w.clone(), quote!(#w))],

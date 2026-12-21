@@ -2050,12 +2050,13 @@ Registration retains a JVM global reference and caches the bridge method. Rust
 closures can retain that reference beyond registration and invoke it concurrently
 from native worker threads. Each invocation attaches its thread as needed. Void
 callbacks using built-in conversions with only primitive JNI arguments, including
-handle addresses, create no local references. If the only reference arguments
-are built-in strings, the void callback pushes one local-reference frame when
-it creates the first string. It skips that frame if all strings are absent.
-Other reference arguments, custom argument converters and non-void returns
-keep a frame around the whole conversion and invocation. Dropping the last
-Rust closure releases its JVM capture.
+handle addresses, create no local references. If the only reference argument
+is a built-in string, the void callback guards its local reference from
+creation through the upcall and deletes it on exit, including on failure.
+An absent string needs no local or frame. Multiple strings, other reference
+arguments, custom converters and non-void returns keep a local-reference
+frame around the whole call. Dropping the last Rust closure releases its JVM
+capture.
 User callbacks run synchronously on the invoking thread, including during an
 outer native call. Generated handles use reentrant JVM
 monitors: native calls, `close()` and `take()` serialize between threads, and the

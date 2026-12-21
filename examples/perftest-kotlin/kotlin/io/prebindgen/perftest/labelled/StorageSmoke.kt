@@ -115,7 +115,7 @@ internal fun checkRetainedLabelledPayloads() {
     check(received.sumOf { it.id } == 49_990_000L)
 }
 
-// Exercise both sides of the lazy local frame, including a throw before the
+// Exercise both absent and guarded string arguments, including a throw before the
 // next row and a second invocation using the same two live owners.
 internal fun checkRetainedLabelledRecovery() {
     val rows = listOf(null, "café", "", null).mapIndexed { i, label ->

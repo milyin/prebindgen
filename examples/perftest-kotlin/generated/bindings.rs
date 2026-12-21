@@ -848,11 +848,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                     let ret_w2_f4_present_values = (ret_w2_f4_some,);
                     (1i32, ret_w2_f4_present_values, Some(move || {}))
                 } else {
-                    (
-                        0i32,
-                        (::prebindgen_jni_runtime::jni::objects::JObject::null(),),
-                        None,
-                    )
+                    (0i32, (Default::default(),), None)
                 };
                 let ret_w0_values = (
                     ret_w2_f0,
@@ -871,17 +867,7 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                     }),
                 )
             } else {
-                (
-                    0i32,
-                    (
-                        0,
-                        0,
-                        0.0,
-                        0,
-                        ::prebindgen_jni_runtime::jni::objects::JObject::null(),
-                    ),
-                    None,
-                )
+                (0i32, (0, 0, 0.0, 0, Default::default()), None)
             };
             let __pb_return_argument_5 = ret_w0_value4;
             static __PB_RETURN_METHOD_0: ::prebindgen_jni_runtime::ReturnCallback = ::prebindgen_jni_runtime::ReturnCallback::new();
@@ -1426,94 +1412,83 @@ pub unsafe extern "system" fn Java_io_prebindgen_perftest_JNINative_call_1labell
                 callback_source_0: &perftest_flat::LabelledPayload|
             {
                 p0_callback_retained
-                    .with_text_args(
-                        21i32,
-                        |callback_environment, callback_locals| {
-                            let mut callback_environment = callback_environment;
-                            let callback_value_0 = callback_source_0;
+                    .with_text_arg(|callback_environment| {
+                        let mut callback_environment = callback_environment;
+                        let callback_text = ::prebindgen_jni_runtime::CallbackText::new;
+                        let callback_value_0 = callback_source_0;
+                        {
+                            let callback_arg_0_w0_record = &(callback_value_0);
+                            let callback_arg_0_w0_f0: &i64 = &callback_arg_0_w0_record
+                                .id;
+                            let callback_arg_0_w0_f0 = *callback_arg_0_w0_f0;
+                            let callback_arg_0_w0_f1: &i32 = &callback_arg_0_w0_record
+                                .seq;
+                            let callback_arg_0_w0_f1 = *callback_arg_0_w0_f1;
+                            let callback_arg_0_w0_f2: &f64 = &callback_arg_0_w0_record
+                                .value;
+                            let callback_arg_0_w0_f2 = *callback_arg_0_w0_f2;
+                            let callback_arg_0_w0_f3: &bool = &callback_arg_0_w0_record
+                                .flag;
+                            let callback_arg_0_w0_f3 = u8::from(*callback_arg_0_w0_f3);
+                            let (
+                                _,
+                                (callback_arg_0_w0_f4_present_value0,),
+                                callback_arg_0_w0_f4_present_commit,
+                            ) = if let Some(callback_arg_0_w0_f4_payload) = (&callback_arg_0_w0_record
+                                .label)
+                                .as_ref()
                             {
-                                let callback_arg_0_w0_record = &(callback_value_0);
-                                let callback_arg_0_w0_f0: &i64 = &callback_arg_0_w0_record
-                                    .id;
-                                let callback_arg_0_w0_f0 = *callback_arg_0_w0_f0;
-                                let callback_arg_0_w0_f1: &i32 = &callback_arg_0_w0_record
-                                    .seq;
-                                let callback_arg_0_w0_f1 = *callback_arg_0_w0_f1;
-                                let callback_arg_0_w0_f2: &f64 = &callback_arg_0_w0_record
-                                    .value;
-                                let callback_arg_0_w0_f2 = *callback_arg_0_w0_f2;
-                                let callback_arg_0_w0_f3: &bool = &callback_arg_0_w0_record
-                                    .flag;
-                                let callback_arg_0_w0_f3 = u8::from(*callback_arg_0_w0_f3);
-                                let (
-                                    _,
-                                    (callback_arg_0_w0_f4_present_value0,),
-                                    callback_arg_0_w0_f4_present_commit,
-                                ) = if let Some(callback_arg_0_w0_f4_payload) = (&callback_arg_0_w0_record
-                                    .label)
-                                    .as_ref()
-                                {
-                                    let callback_arg_0_w0_f4_some: ::prebindgen_jni_runtime::jni::objects::JObject<
-                                        '_,
-                                    > = {
-                                        let callback_arg_0_w0_f4_some = ::core::ops::Deref::deref(
-                                            callback_arg_0_w0_f4_payload,
-                                        );
-                                        unsafe {
-                                            callback_locals
-                                                .text(
-                                                    &mut callback_environment,
-                                                    ::core::convert::AsRef::<
-                                                        str,
-                                                    >::as_ref(&callback_arg_0_w0_f4_some),
-                                                )
-                                        }?
-                                    };
-                                    let callback_arg_0_w0_f4_present_values = (
-                                        callback_arg_0_w0_f4_some,
+                                let callback_arg_0_w0_f4_some = {
+                                    let callback_arg_0_w0_f4_some = ::core::ops::Deref::deref(
+                                        callback_arg_0_w0_f4_payload,
                                     );
-                                    (
-                                        1i32,
-                                        callback_arg_0_w0_f4_present_values,
-                                        Some(move || {}),
-                                    )
-                                } else {
-                                    (
-                                        0i32,
-                                        (::prebindgen_jni_runtime::jni::objects::JObject::null(),),
-                                        None,
-                                    )
+                                    callback_text(
+                                        &mut callback_environment,
+                                        ::core::convert::AsRef::<
+                                            str,
+                                        >::as_ref(&callback_arg_0_w0_f4_some),
+                                    )?
                                 };
-                                let callback_java_0_4 = callback_arg_0_w0_f4_present_value0;
-                                let arguments = [
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        j: callback_arg_0_w0_f0,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        i: callback_arg_0_w0_f1,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        d: callback_arg_0_w0_f2,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        z: callback_arg_0_w0_f3,
-                                    },
-                                    ::prebindgen_jni_runtime::jni::sys::jvalue {
-                                        l: callback_java_0_4.as_raw(),
-                                    },
-                                ];
-                                {
-                                    if let Some(callback_arg_0_w0_f4_present_action) = callback_arg_0_w0_f4_present_commit {
-                                        callback_arg_0_w0_f4_present_action();
-                                    }
-                                }
-                                unsafe {
-                                    p0_callback_retained
-                                        .invoke(callback_environment, &arguments)
+                                let callback_arg_0_w0_f4_present_values = (
+                                    callback_arg_0_w0_f4_some,
+                                );
+                                (
+                                    1i32,
+                                    callback_arg_0_w0_f4_present_values,
+                                    Some(move || {}),
+                                )
+                            } else {
+                                (0i32, (Default::default(),), None)
+                            };
+                            let callback_java_0_4 = callback_arg_0_w0_f4_present_value0;
+                            let arguments = [
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    j: callback_arg_0_w0_f0,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    i: callback_arg_0_w0_f1,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    d: callback_arg_0_w0_f2,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    z: callback_arg_0_w0_f3,
+                                },
+                                ::prebindgen_jni_runtime::jni::sys::jvalue {
+                                    l: callback_java_0_4.as_raw(),
+                                },
+                            ];
+                            {
+                                if let Some(callback_arg_0_w0_f4_present_action) = callback_arg_0_w0_f4_present_commit {
+                                    callback_arg_0_w0_f4_present_action();
                                 }
                             }
-                        },
-                    );
+                            unsafe {
+                                p0_callback_retained
+                                    .invoke(callback_environment, &arguments)
+                            }
+                        }
+                    });
             };
             let __prebindgen_argument_0 = p0_callback_value;
             let source_value = perftest_flat::labelled_payload_handler_new(

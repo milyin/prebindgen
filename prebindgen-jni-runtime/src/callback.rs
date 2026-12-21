@@ -1,42 +1,31 @@
 //! Retained JVM callbacks and argument ownership transfer.
 use crate::LocalFrame;
 use jni::{
-    objects::{GlobalRef, JMethodID, JObject},
+    objects::{AutoLocal, GlobalRef, JMethodID, JObject},
     JNIEnv, JavaVM,
 };
 use prebindgen_runtime::{boundary, Result};
 
-/// Local frame for generated callback arguments. Only the text-only path
-/// defers pushing its frame until the first string is actually materialized.
-pub struct CallbackLocals<'local> {
-    capacity: Option<i32>,
-    frame: Option<LocalFrame<'local>>,
-}
+/// The only reference argument of a generated void callback. Absence owns
+/// no local. The guard follows the prepared value through options and enum
+/// arms, so it also drops if a later conversion fails or unwinds.
+#[derive(Default)]
+pub struct CallbackText<'local>(Option<AutoLocal<'local, JObject<'local>>>);
 
-impl<'local> CallbackLocals<'local> {
-    /// Other conversions already require a frame around the whole call.
-    pub fn framed() -> Self {
-        Self {
-            capacity: None,
-            frame: None,
-        }
+impl<'local> CallbackText<'local> {
+    /// Create a string and immediately assume responsibility for its local.
+    #[inline]
+    pub fn new(env: &mut JNIEnv<'local>, value: &str) -> Result<Self> {
+        let text = crate::text_object(env, value)?;
+        Ok(Self(Some(env.auto_local(text))))
     }
 
-    /// Encode a string, keeping the local reference until the upcall completes.
-    ///
-    /// # Safety
-    /// Use only the environment of this invocation. Neither this reference
-    /// nor any subsequently created local may outlive the invocation.
+    /// Borrow the reference for a JNI argument until this guard drops.
     #[inline]
-    pub unsafe fn text(
-        &mut self,
-        env: &mut JNIEnv<'local>,
-        value: &str,
-    ) -> Result<JObject<'local>> {
-        if let Some(capacity) = self.capacity.take() {
-            self.frame = Some(LocalFrame::new(env, capacity)?);
-        }
-        crate::text_object(env, value)
+    pub fn as_raw(&self) -> jni::sys::jobject {
+        self.0
+            .as_deref()
+            .map_or(std::ptr::null_mut(), JObject::as_raw)
     }
 }
 
@@ -118,21 +107,10 @@ impl Callback {
         let _ = self.run(None, call);
     }
 
-    /// Run a void callback whose only local references are created by
-    /// [`CallbackLocals::text`]. Absent strings require no frame.
+    /// Run a void callback whose only local is managed by [`CallbackText`].
     #[inline]
-    pub fn with_text_args(
-        &self,
-        capacity: i32,
-        call: impl for<'local> FnOnce(&mut JNIEnv<'local>, &mut CallbackLocals<'local>) -> Result<()>,
-    ) {
-        let _ = self.run(None, |env| {
-            let mut locals = CallbackLocals {
-                capacity: Some(capacity),
-                frame: None,
-            };
-            call(env, &mut locals)
-        });
+    pub fn with_text_arg(&self, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
+        let _ = self.run(None, call);
     }
 
     /// Run a callback returning an owned Rust value inside its JNI local frame.

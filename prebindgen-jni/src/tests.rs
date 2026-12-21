@@ -2444,9 +2444,9 @@ fn retained_callbacks_choose_frames_from_jni_arguments_and_return() {
         ("(i64)", "with_primitive_args"),
         ("(&Record)", "with_primitive_args"),
         ("(Owner)", "with_primitive_args"),
-        ("(i64, String)", "with_text_args"),
-        ("(&Labelled)", "with_text_args"),
-        ("(Option<String>, Option<String>)", "with_text_args"),
+        ("(i64, String)", "with_text_arg"),
+        ("(&Labelled)", "with_text_arg"),
+        ("(Option<String>, Option<String>)", "with_env"),
         ("(String, Vec<u8>)", "with_env"),
         ("(String) -> i64", "with_env_result"),
         ("(Vec<u8>)", "with_env"),
@@ -2473,8 +2473,8 @@ fn retained_callbacks_choose_frames_from_jni_arguments_and_return() {
             .unwrap();
         assert!(
             generated.rust.contains(&format!(".{method}("))
-                && (method != "with_text_args"
-                    || generated.rust.contains("callback_locals")
+                && (method != "with_text_arg"
+                    || generated.rust.contains("CallbackText::new")
                         && !generated.rust.contains("::text_object(")),
             "{signature}"
         );
