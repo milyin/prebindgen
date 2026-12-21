@@ -205,6 +205,25 @@ pub(crate) fn input_sequence(
         quote!(#var.expect("active slice view")),
     ))
 }
+
+/// A constructor can take an array even when its result type never mentions it.
+/// Keep the required length next to the C member that supplies the storage.
+pub(crate) fn fixed_input_comment(wire: &Wire, indent: &str, subject: &str) -> Result<String> {
+    let CWire::SliceViewMut {
+        input_extent: Some(extent),
+        ..
+    } = &wire.kind
+    else {
+        return Ok(String::new());
+    };
+    let length = syn::parse_str::<syn::LitInt>(extent)
+        .map_err(|_| format!("mutable fixed-array input length `{extent}` must be an integer literal to expose its exact value in the C header"))?;
+    Ok(format!(
+        "{indent}/* When active, {subject} requires len == {}. */\n",
+        length.base10_digits()
+    ))
+}
+
 /// A loan anywhere in a packet, including fields inside converted rows.
 pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
     node: &CWireNode<Chain, Branch, Annotation, Container>,

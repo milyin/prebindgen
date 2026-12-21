@@ -2221,6 +2221,13 @@ Owned handles and inline owners move into Rust; inline callback results travel
 by value, including when ordinary function inputs use owner pointers. Returned
 input byte buffers and row storage are borrowed while Rust copies or converts them.
 
+A constructor that decodes the callback result can borrow a mutable fixed array.
+The header gives the required `len` next to `run` or the field that supplies the
+view, including row and tagged payload fields. Use an integer literal for the
+array length so the generator can state the exact element count. Keep the
+descriptor unchanged and give Rust exclusive access to the writable elements
+until decoding finishes. A buffer local to `run` would expire too early.
+
 For callbacks returning buffers or rows, an optional `release_result(context,
 result)` function runs after decoding, including on conversion failure. It can free
 storage allocated by the C callback. It must not drop handles or inline owners

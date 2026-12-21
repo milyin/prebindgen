@@ -417,3 +417,101 @@ fn mutable_opaque_callbacks_borrow_inline_owners_and_reject_copy_projections() {
         .build()
         .is_err());
 }
+
+#[test]
+fn callback_result_documents_the_constructor_array_extent() {
+    let generate = |length| {
+        let source = format!("
+            pub struct Item {{ pub id: i64 }}
+            pub fn make(v: &mut [i64; {length}]) -> Item {{ v[{length}-1] = 1; Item {{ id: v[0] }} }}
+            pub fn emit(cb: impl Fn() -> Item) {{ cb(); }}
+        ");
+        Cbindgen::new(model(&source))
+            .expand(expand_param!(Item).variant(fun!(make)))
+            .function(fun!(emit))
+            .panic()
+            .build()
+            .unwrap()
+            .header
+    };
+    let four = generate(4);
+    let eight = generate(8);
+    assert_ne!(four, eight);
+    for (header, length) in [(four, 4), (eight, 8)] {
+        assert!(
+            header.contains(&format!(
+                "requires len == {length}. */\n    pb_i64_slice_view_mut (*run)(void *context);"
+            )),
+            "{header}"
+        );
+    }
+}
+
+#[test]
+fn callback_array_requirement_follows_the_tagged_result_member() {
+    let source = "
+        pub struct Item { pub id: i64 }
+        pub fn make(v: &mut [i64; 0x10usize]) -> Item {}
+        pub enum Reply { Ready { item: Item }, Empty }
+        pub fn emit(cb: impl Fn() -> Reply) {}
+    ";
+    let header = Cbindgen::new(model(source))
+        .expand(
+            expand_param!(Reply).variant_with(CInputConfig::enum_variants(
+                vec![vec![CInputConfig::call("make")], vec![]],
+                true,
+            )),
+        )
+        .tagged_union("reply", syn::parse_quote!(Reply))
+        .function(fun!(emit))
+        .panic()
+        .build()
+        .unwrap()
+        .header;
+    assert!(
+        header.contains("requires len == 16. */\n        pb_i64_slice_view_mut item;"),
+        "{header}"
+    );
+}
+
+#[test]
+fn callback_result_cannot_hide_a_symbolic_array_length() {
+    let source = "
+        pub struct Item { pub id: i64 }
+        pub fn make(v: &mut [i64; WIDTH]) -> Item {}
+        pub fn emit(cb: impl Fn() -> Item) {}
+    ";
+    let error = Cbindgen::new(model(source))
+        .expand(expand_param!(Item).variant(fun!(make)))
+        .function(fun!(emit))
+        .panic()
+        .build()
+        .err()
+        .expect("the C caller needs an exact element count");
+    assert!(error.contains("integer literal"), "{error}");
+}
+
+#[test]
+fn callback_array_requirements_follow_the_result_fields_and_rows() {
+    let source = "
+        pub struct Item { pub id: i64 }
+        pub fn make(a: &mut [i64; 2], b: &mut [i64], c: &mut [i64; 7]) -> Item {}
+        pub fn one(cb: impl Fn() -> Item) {}
+        pub fn many(cb: impl Fn() -> Vec<Item>) {}
+    ";
+    let header = Cbindgen::new(model(source))
+        .expand(expand_param!(Item).variant(fun!(make)))
+        .function(fun!(one))
+        .panic()
+        .function(fun!(many))
+        .panic()
+        .build()
+        .unwrap()
+        .header;
+    for (field, length) in [(0, 2), (2, 7)] {
+        let declaration =
+            format!("requires len == {length}. */\n    pb_i64_slice_view_mut v{field};");
+        assert_eq!(header.matches(&declaration).count(), 2, "{header}");
+    }
+    assert_eq!(header.matches("requires len ==").count(), 4);
+}

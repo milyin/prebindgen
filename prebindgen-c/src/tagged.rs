@@ -613,6 +613,7 @@ pub(crate) fn emit<
                         fields.push((
                             super::c_ty(&stored, module, &flat.types, &context),
                             member.to_string().trim_start_matches("r#").to_owned(),
+                            borrowed::fixed_input_comment(w, "        ", "this field")?,
                         ));
                         if matches!(w.kind, CWire::Rows | CWire::Callback { .. }) {
                             return Err(
@@ -624,7 +625,8 @@ pub(crate) fn emit<
                 }
                 if !fields.is_empty() {
                     union.push_str("    struct {\n");
-                    for (ty, member) in &fields {
+                    for (ty, member, comment) in &fields {
+                        union.push_str(comment);
                         let (cv, base) = ty
                             .strip_prefix("const ")
                             .map_or(("", ty.as_str()), |base| ("const ", base));
@@ -636,7 +638,7 @@ pub(crate) fn emit<
                                 .variants
                                 .iter()
                                 .any(|variant| type_name == variant.trim_start_matches("r#"))
-                            || fields.iter().any(|(_, field)| type_name == field)
+                            || fields.iter().any(|(_, field, _)| type_name == field)
                         {
                             union.push_str(&format!(
                                 "#ifdef __cplusplus\n        {cv}::{base} {member};\n#else\n"
