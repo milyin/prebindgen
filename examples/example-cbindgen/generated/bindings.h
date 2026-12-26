@@ -161,10 +161,21 @@ example_local_counter * example_local_counter_new(uint64_t p0_w1);
 uint64_t example_local_counter_value(const example_local_counter * p0_w1);
 uint8_t example_note_emphatic(example_note * p0_w1);
 example_note example_note_new_after(uint64_t p0_w1);
+example_note example_note_new_flagged(uint8_t p0_w1);
+example_note example_note_new_silent(void);
 example_note example_note_new_sketched(uint64_t p0_w1, example_buffer p1_w1);
 example_note example_note_new_titled(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
 uint64_t example_note_value(example_note * p0_w1);
+double example_shape_area(example_shape * p0_w1);
+example_string * example_shape_get_label(example_shape * p0_w1);
+example_shape example_shape_new_circle(double p0_w1);
+example_shape example_shape_new_empty(void);
 example_shape example_shape_new_labeled(example_buffer p0_w1, example_operation p1_w1);
+example_shape example_shape_new_rect(double p0_w1, double p1_w1);
+/* Result: true = success; false = failure. Success outputs are unchanged on failure. */
+/* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */
+/* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */
+bool example_shape_try_area(example_shape * p0_w1, double *out0, size_t *ownership, char * *error);
 #ifdef __cplusplus
 }
 #endif

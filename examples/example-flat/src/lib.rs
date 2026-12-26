@@ -198,26 +198,23 @@ pub struct Drawing {
     pub shape: Shape,
 }
 
-// Disabled: unsupported by the current binding subset
-// /// The empty shape (the unit variant).
-// #[prebindgen]
-// pub fn shape_new_empty() -> Shape {
-//     Shape::Empty
-// }
+/// The empty shape (the unit variant).
+#[prebindgen]
+pub fn shape_new_empty() -> Shape {
+    Shape::Empty
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A circle of the given radius (single-payload tuple variant).
-// #[prebindgen]
-// pub fn shape_new_circle(radius: f64) -> Shape {
-//     Shape::Circle(radius)
-// }
+/// A circle of the given radius (single-payload tuple variant).
+#[prebindgen]
+pub fn shape_new_circle(radius: f64) -> Shape {
+    Shape::Circle(radius)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A rectangle (multi-field named variant).
-// #[prebindgen]
-// pub fn shape_new_rect(width: f64, height: f64) -> Shape {
-//     Shape::Rect { width, height }
-// }
+/// A rectangle (multi-field named variant).
+#[prebindgen]
+pub fn shape_new_rect(width: f64, height: f64) -> Shape {
+    Shape::Rect { width, height }
+}
 
 /// A labeled shape (owning `String` payload beside an enum payload).
 #[prebindgen]
@@ -225,42 +222,35 @@ pub fn shape_new_labeled(label: &str, op: Operation) -> Shape {
     Shape::Labeled(label.to_string(), op)
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Area of a shape — the sum in **parameter** position, consumed by value. Every
-// /// alternative is handled; there is no "both set" or "neither set" case to guard.
-// #[prebindgen]
-// pub fn shape_area(s: Shape) -> f64 {
-//     match s {
-//         Shape::Empty => 0.0,
-//         Shape::Circle(r) => std::f64::consts::PI * r * r,
-//         Shape::Rect { width, height } => width * height,
-//         Shape::Labeled(_, _) => f64::NAN,
-//     }
-// }
+/// Area of a shape — the sum in **parameter** position, consumed by value. Every
+/// alternative is handled; there is no "both set" or "neither set" case to guard.
+#[prebindgen]
+pub fn shape_area(s: Shape) -> f64 {
+    match s {
+        Shape::Empty => 0.0,
+        Shape::Circle(r) => std::f64::consts::PI * r * r,
+        Shape::Rect { width, height } => width * height,
+        Shape::Labeled(_, _) => f64::NAN,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Area of a shape, reporting the alternative that has none through the error
-// /// channel — the sum in parameter position on a **fallible** function. The C
-// /// binding routes a rejected tag (a discriminant no variant has, which a C
-// /// caller can always supply) to this same `char **e`, so the boundary check is
-// /// observable instead of aborting.
-// #[prebindgen]
-// pub fn shape_try_area(s: Shape) -> Result<f64, Error> {
-//     match s {
-//         Shape::Labeled(_, _) => Err("a labeled shape has no area".to_string().into()),
-//         other => Ok(shape_area(other)),
-//     }
-// }
+/// Return the area or a domain error for a labeled shape.
+#[prebindgen]
+pub fn shape_try_area(s: Shape) -> Result<f64, Error> {
+    match s {
+        Shape::Labeled(_, _) => Err("a labeled shape has no area".to_string().into()),
+        other => Ok(shape_area(other)),
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The label of a `Labeled` shape, or the empty string for any other alternative.
-// #[prebindgen]
-// pub fn shape_get_label(s: Shape) -> String {
-//     match s {
-//         Shape::Labeled(label, _) => label,
-//         _ => String::new(),
-//     }
-// }
+/// The label of a `Labeled` shape, or the empty string for any other alternative.
+#[prebindgen]
+pub fn shape_get_label(s: Shape) -> String {
+    match s {
+        Shape::Labeled(label, _) => label,
+        _ => String::new(),
+    }
+}
 
 /// Wrap a shape into a drawing (the sum crossing back out as a struct field).
 #[prebindgen]

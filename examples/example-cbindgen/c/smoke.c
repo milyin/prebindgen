@@ -2,6 +2,7 @@
 #include "bindings.h"
 #include <assert.h>
 #include <dlfcn.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -44,6 +45,112 @@ static void check_direct_records(example_buffer text) {
         example_drop_labelled(&rows[i]);
         assert(!rows[i].label);
         example_drop_labelled(&rows[i]);
+    }
+}
+
+static void check_consumed_shape(example_shape *shape) {
+    assert(shape->tag == -1);
+    example_drop_shape(shape);
+}
+
+static void check_shape_areas(example_buffer bytes) {
+    example_shape shape = example_shape_new_empty();
+    assert(shape.tag == example_shape_Empty);
+    assert(example_shape_area(&shape) == 0.0);
+    check_consumed_shape(&shape);
+
+    shape = example_shape_new_circle(2.0);
+    assert(shape.tag == example_shape_Circle && shape.payload.Circle.v0 == 2.0);
+    assert(fabs(example_shape_area(&shape) - 4.0 * 3.14159265358979323846) < 1e-9);
+    check_consumed_shape(&shape);
+
+    shape = example_shape_new_rect(3.0, 4.0);
+    assert(shape.tag == example_shape_Rect);
+    assert(shape.payload.Rect.width == 3.0 && shape.payload.Rect.height == 4.0);
+    assert(example_shape_area(&shape) == 12.0);
+    check_consumed_shape(&shape);
+
+    shape = example_shape_new_rect(2.0, 5.0);
+    example_drawing drawing = example_drawing_new(1, &shape);
+    check_consumed_shape(&shape);
+    assert(drawing.id == 1 && drawing.shape.tag == example_shape_Rect);
+    assert(drawing.shape.payload.Rect.width == 2.0 && drawing.shape.payload.Rect.height == 5.0);
+    shape = example_drawing_get_shape(&drawing);
+    assert(drawing.shape.tag == -1);
+    example_drop_drawing(&drawing);
+    assert(shape.tag == example_shape_Rect);
+    assert(shape.payload.Rect.width == 2.0 && shape.payload.Rect.height == 5.0);
+
+    double area = -1.0;
+    size_t consumed = 0;
+    char *error = NULL;
+    assert(example_shape_try_area(&shape, &area, &consumed, &error));
+    assert(area == 10.0 && consumed == 1 && error == NULL);
+    check_consumed_shape(&shape);
+
+    shape = example_shape_new_labeled(bytes, example_operation_Add);
+    assert(shape.tag == example_shape_Labeled);
+    consumed = 0;
+    area = -42.0;
+    assert(!example_shape_try_area(&shape, &area, &consumed, &error));
+    assert(area == -42.0 && consumed == 1);
+    check_consumed_shape(&shape);
+    assert(error && !strcmp(error, "a labeled shape has no area"));
+    example_free_error(error);
+}
+
+static void check_shape_labels(example_buffer bytes) {
+    example_shape shape = example_shape_new_labeled(bytes, example_operation_Mul);
+    assert(shape.tag == example_shape_Labeled);
+    example_drawing drawing = example_drawing_new(99, &shape);
+    check_consumed_shape(&shape);
+    assert(drawing.id == 99 && drawing.shape.tag == example_shape_Labeled);
+    assert(drawing.shape.payload.Labeled.v1 == example_operation_Mul);
+    shape = example_drawing_get_shape(&drawing);
+    assert(drawing.shape.tag == -1);
+    example_drop_drawing(&drawing);
+    assert(shape.tag == example_shape_Labeled && shape.payload.Labeled.v1 == example_operation_Mul);
+    check_text(shape.payload.Labeled.v0, bytes);
+    example_drop_shape(&shape);
+
+    shape = example_shape_new_labeled(bytes, example_operation_Mul);
+    example_string *label = example_shape_get_label(&shape);
+    check_consumed_shape(&shape);
+    check_text(label, bytes);
+    example_drop_string(label);
+
+    shape = example_shape_new_circle(1.0);
+    label = example_shape_get_label(&shape);
+    check_consumed_shape(&shape);
+    assert(label && example_labelled_text(label).len == 0);
+    example_drop_string(label);
+}
+
+static void check_note_value(example_note *note, uint64_t expected) {
+    assert(example_note_value(note) == expected);
+    assert(note->tag == -1);
+    example_drop_note(note);
+}
+
+static void check_simple_notes(void) {
+    example_note note = example_note_new_silent();
+    assert(note.tag == example_note_Silent);
+    check_note_value(&note, 0);
+
+    note = example_note_new_flagged(false);
+    assert(note.tag == example_note_Flagged && note.payload.Flagged.v0 == 0);
+    check_note_value(&note, 0);
+    note = example_note_new_flagged(true);
+    assert(note.tag == example_note_Flagged && note.payload.Flagged.v0 == 1);
+    check_note_value(&note, 1);
+
+    /* Each call consumes a fresh note. Flagged carries a converted uint8_t. */
+    const uint8_t nonzero[] = {2, UINT8_MAX};
+    for (size_t i = 0; i < sizeof(nonzero) / sizeof(nonzero[0]); ++i) {
+        note = example_note_new_flagged(false);
+        assert(note.tag == example_note_Flagged && note.payload.Flagged.v0 == 0);
+        note.payload.Flagged.v0 = nonzero[i];
+        check_note_value(&note, 1);
     }
 }
 
@@ -96,7 +203,7 @@ int main(void) {
     example_drop_note(&note);
     note = example_note_new_after(1234);
     assert(note.tag == example_note_After && note.payload.After.v0 == 1234);
-    assert(example_note_value(&note) == 1234);
+    check_note_value(&note, 1234);
     note = example_note_new_sketched(79, bytes);
     assert(note.tag == example_note_Sketched);
     assert(note.payload.Sketched.v0.shape.tag == example_shape_Labeled);
@@ -104,18 +211,11 @@ int main(void) {
     example_drop_note(&note);
     example_drop_note(&note);
     note = example_note_new_sketched(80, bytes);
-    assert(example_note_value(&note) == 80 && note.tag == -1);
+    check_note_value(&note, 80);
 
-    example_shape shape = example_shape_new_labeled(bytes, example_operation_Mul);
-    example_drawing drawing = example_drawing_new(99, &shape);
-    assert(shape.tag == -1 && drawing.id == 99);
-    assert(drawing.shape.payload.Labeled.v1 == example_operation_Mul);
-    shape = example_drawing_get_shape(&drawing);
-    assert(drawing.shape.tag == -1);
-    check_text(shape.payload.Labeled.v0, bytes);
-    example_drop_shape(&shape);
-    example_drop_drawing(&drawing);
-
+    check_simple_notes();
+    check_shape_areas(bytes);
+    check_shape_labels(bytes);
     check_direct_records(bytes);
 #if defined(__x86_64__) || defined(__aarch64__)
 #if defined(__x86_64__)
