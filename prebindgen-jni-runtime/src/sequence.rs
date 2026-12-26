@@ -68,6 +68,15 @@ static ROW_ARRAY_CLASS: RowClass = RowClass::new("[Ljava/lang/Object;", None);
 static STRING_CLASS: RowClass = RowClass::new("java/lang/String", None);
 static BYTE_ARRAY_CLASS: RowClass = RowClass::new("[B", None);
 
+// Share the bootstrap class with direct text inputs. JNI IsInstanceOf
+// accepts null for every reference type, so exclude it explicitly.
+pub(super) fn is_string(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<bool> {
+    if value.is_null() {
+        return Ok(false);
+    }
+    STRING_CLASS.get(env)?.accepts(env, value)
+}
+
 /// Read one array row and verify its exact field count.
 pub fn row<'local>(
     env: &mut JNIEnv<'local>,
