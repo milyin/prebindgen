@@ -202,11 +202,25 @@ fun checkCollections() {
     check(optionalHandle.isClosed)
     val nestedHandle = collectionResourceNew(11)
     collectionInvalid { collectionNestedHandles(listOf(listOf(nestedHandle), listOf(nestedHandle))) }
-    check(!nestedHandle.isClosed)
+    check(!nestedHandle.isClosed && ownedResourceId(nestedHandle) == 11L)
     nestedHandle.close()
-    val nestedLive = collectionResourceNew(12)
-    collectionNestedHandles(listOf(emptyList(), listOf(nestedLive))).flatten().single().close()
     check(nestedHandle.isClosed)
+
+    val nestedStart = ownedResourceDrops()
+    val nestedLive = collectionResourceNew(12)
+    val nestedRows = collectionNestedHandles(listOf(emptyList(), listOf(nestedLive)))
+    check(nestedLive.isClosed)
+    check(nestedRows.size == 2 && nestedRows[0].isEmpty())
+    val nestedOwner = nestedRows[1].single()
+    nestedLive.close()
+    nestedLive.close()
+    check(ownedResourceDrops() == nestedStart)
+    check(!nestedOwner.isClosed && ownedResourceId(nestedOwner) == 12L)
+    nestedOwner.close()
+    check(nestedOwner.isClosed && ownedResourceDrops() == nestedStart + 1uL)
+    nestedOwner.close()
+    check(ownedResourceDrops() == nestedStart + 1uL)
+
     // Large dynamic handle lists retain serialization and ownership semantics.
     val many = List(4000) { collectionResourceNew(it.toLong()) }
     collectionHandles(many, 65, 0, onError = throwResult).forEach { it.close() }
