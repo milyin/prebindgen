@@ -1021,6 +1021,7 @@ pub(crate) fn files<I: KotlinInputConversion, O: KotlinOutputConversion>(
             continue;
         };
         let context = KotlinContext {
+            harness: &flat.metadata.harness,
             package: &flat.metadata.package,
             source_types: &flat.types,
             bulk: false,

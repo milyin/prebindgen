@@ -731,6 +731,7 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
     rust: &mut TokenStream,
     native: &mut String,
     files: &mut BTreeMap<String, String>,
+    facades: &mut interfaces::Facades,
 ) -> Result<()> {
     fn visit<
         Chain: group::ChainMetadata,
@@ -835,13 +836,15 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
             }
             catalogue.insert(identity, source);
         }
-        files.insert(
-            format!("{}/PayloadTags.kt", package.replace('.', "/")),
-            format!(
-                "package {package}\n\n{}",
-                constants.values().cloned().collect::<String>()
-            ),
-        );
+        let path = format!("{}/PayloadTags.kt", package.replace('.', "/"));
+        let std::collections::btree_map::Entry::Vacant(file) = files.entry(path) else {
+            return Err(format!("Kotlin file collision for `{package}.PayloadTags`"));
+        };
+        facades.register(&package, "PayloadTags")?;
+        file.insert(format!(
+            "package {package}\n\n{}",
+            constants.values().cloned().collect::<String>()
+        ));
     }
     let schema = catalogue
         .iter()
@@ -859,7 +862,7 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
         .collect::<Vec<_>>()
         .join("|");
     let hash = prebindgen_reprc::schema_id(&schema) as i64;
-    let symbol = super::symbol(&flat.metadata.package, "payloadEnumSchema");
+    let symbol = super::symbol(&flat.metadata, "payloadEnumSchema");
     rust.extend(quote!(#[no_mangle] pub extern "system" fn #symbol(_env: ::prebindgen_jni_runtime::jni::JNIEnv,_class: ::prebindgen_jni_runtime::jni::objects::JClass)->i64 {#hash}));
     native.push_str(&format!("    @JvmStatic external fun payloadEnumSchema(): Long\n    init {{ require(payloadEnumSchema() == {hash}L) {{ \"incompatible payload enum tag mapping\" }} }}\n"));
     Ok(())

@@ -333,6 +333,61 @@ Pass either record to `annotatedPayloadValue`, `annotatedAlternateValue`,
 uses `null` independently. An all-zero alternate returns `0.0`, and both
 `0L` and `Priority.Low` remain present.
 
+## Kotlin — set naming defaults for a project
+
+Set hooks on `JniGen::builder()` before or after registering packages. Each
+hook returns a short Kotlin identifier. For example, this policy exposes
+`storage_len` as `Store.len` in `sdk.model` and names its contract `StoreView`.
+
+```rust
+let binding = JniGen::builder()
+    .set_package_prefix("sdk")
+    .package(package!("model").class(
+        ptr_class!(Storage).interface().method(fun!(storage_len))
+    ))
+    .set_ptr_class_name_mangle(|pkg, name| match (pkg, name) {
+        ("sdk.model", "Storage") => "Store".into(),
+        _ => name.into(),
+    })
+    .set_interface_name_mangle(|_, class| format!("{class}View"))
+    .set_method_name_mangle(|pkg, class, name| match (pkg, class, name) {
+        ("sdk.model", "Store", "storageLen") => "len".into(),
+        _ => name.into(),
+    })
+    .set_harness_name_mangle(|_| "CovNative".into());
+```
+
+Use `set_data_class_name_mangle` and `set_enum_name_mangle` with the same
+package and Rust type arguments as the pointer hook. The enum hook covers
+fieldless and sealed enums. Generic sealed declarations still require a
+literal name. For package functions, `set_fun_name_mangle` takes the package
+and camel-cased Rust name. Companion factories use the method hook.
+
+A literal `.name(...)` skips its own hook. Members and generated contracts
+receive the final class name, including a literal override. A literal
+`.interface_name(...)` bypasses the contract hook. Its default is the final
+class name plus `Api`. Callback interfaces and expansion labels keep their
+own declaration rules.
+
+In 0.6 the method hook applies to public members only. Internal calls and
+drops have readable source labels and stable hash suffixes. If one Rust
+function appears as both a package function and a member, the native
+exports stay distinct when you rename the Kotlin class or either wrapper.
+The [escaping probe](../examples/covertest-kotlin/build.rs) uses `Cov_Native`
+in `esc_pkg`. JNI escapes both underscores as `_1` in the export prefix.
+Regenerate the Rust and Kotlin files and any `proguard_rules()` output
+together. Remove the old harness file when changing its name.
+Custom code constructing a `KotlinContext` supplies the short `harness`
+from `flat.metadata.harness`. The default remains `JNINative`.
+For a hand-built `JniFunction`, use `declaration: None` or
+`..Default::default()` to derive native names from its destination.
+
+Avoid names that shadow `AutoCloseable` or replace a generated file such as
+`PayloadTags.kt`. A class with member wrappers also generates a JVM class
+for its file-level functions. For example, `functions.kt` and `Functions.kt`
+would both contribute `FunctionsKt` in the same package. Generation rejects
+that collision.
+
 ## Kotlin — extend generated interfaces in your SDK
 
 The [covertest declarations](../examples/covertest-kotlin/build.rs) keep the

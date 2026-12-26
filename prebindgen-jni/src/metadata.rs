@@ -70,15 +70,33 @@ impl<InConverter, OutConverter> prebindgen_flat::Schema for JniSchema<InConverte
     type PayloadEnum = ();
 }
 /// Settings shared by the generated Kotlin/JNI module.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct JniModule {
-    /// Root Kotlin package containing JNINative and shared infrastructure.
+    /// Root Kotlin package containing the native object and shared infrastructure.
     pub package: String,
-    /// Kotlin initialization statements in JNINative.
+    /// Short name of the native object. Defaults to `JNINative`.
+    pub harness: String,
+    /// Kotlin initialization statements in the native object.
     pub native_init: String,
     /// Use bulk for materialized collection outputs with automatic transport.
     pub bulk_collection_outputs: bool,
     pub(crate) constant_getters: Vec<syn::ItemFn>,
+}
+impl Default for JniModule {
+    fn default() -> Self {
+        Self {
+            package: String::new(),
+            harness: naming::DEFAULT_HARNESS.into(),
+            native_init: String::new(),
+            bulk_collection_outputs: false,
+            constant_getters: Vec::new(),
+        }
+    }
+}
+impl JniModule {
+    pub(crate) fn harness_fqn(&self) -> String {
+        format!("{}.{}", self.package, self.harness)
+    }
 }
 /// Where a foreign binding appears in its Kotlin package.
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -120,6 +138,10 @@ pub struct JniFunction {
     pub placement: JniPlacement,
     /// Destination function name.
     pub name: String,
+    /// Placement and optional literal name before project naming policies.
+    /// Ordinary and fold bindings share this declaration. Low-level bindings
+    /// that leave it unset use their destination placement and name.
+    pub declaration: Option<(JniPlacement, Option<String>)>,
     /// Declaration order used when rendering functions.
     pub order: usize,
     /// Rust parameter names whose selector alternatives receive typed Kotlin overloads.

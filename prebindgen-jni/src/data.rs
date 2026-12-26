@@ -1470,6 +1470,7 @@ mod group_tests {
             representation: ClassRepresentation::Data { has_handles: false },
         }));
         let context = KotlinContext {
+            harness: naming::DEFAULT_HARNESS,
             package: "example",
             source_types: &types,
             bulk: false,

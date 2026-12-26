@@ -292,7 +292,7 @@ pub(crate) fn output_list(
     let raw = format!("({}[0] as kotlin.Array<*>)", context.result);
     let row_type = if typed {
         let (name, _) = sequence_callback::capture(element, &mut names::Names::default())?;
-        format!("{}.JNINative.{name}", context.package)
+        format!("{}.{}.{name}", context.package, context.harness)
     } else {
         "kotlin.Array<*>".into()
     };

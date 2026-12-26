@@ -4404,6 +4404,7 @@ fn legacy_buffered_schema_keeps_array_decoder_and_input_only_skips_registration(
         meta: JniOutputWireContainer::KListArrayRows,
     };
     let context = KotlinContext {
+        harness: naming::DEFAULT_HARNESS,
         package: "test",
         source_types: &BTreeMap::new(),
         bulk: false,
