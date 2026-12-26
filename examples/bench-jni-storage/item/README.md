@@ -4,6 +4,10 @@
 from Kotlin entry to return for one stored row and one retained handler.
 Registration, seeding, checks and closing stay outside the timer.
 
+See the [second host after the Kotlin naming merge](repeat/README.md)
+for the current comparison, including the unresolved null result in the
+three-way run and the gains in a separate baseline repeat.
+
 **The final guard recovered null delivery against 0.5.1.** On this host
 unchanged develop took about 177 ns per null item. With the guard the
 call took about 140 ns. Both label cases now beat 0.5.1. The full
