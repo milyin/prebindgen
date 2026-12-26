@@ -1016,6 +1016,94 @@ pub unsafe extern "C" fn example_take_note(
     ::core::ptr::replace(value, __PbEnum_example_note::empty())
 }
 #[repr(C)]
+pub struct example_calculator_get_count_result {
+    pub v0: u64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_get_count(
+    p0_w1: *const example_flat::Calculator,
+) -> u64 {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_get_count_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_get_count(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let result = example_calculator_get_count_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_get_value_result {
+    pub v0: f64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_get_value(
+    p0_w1: *const example_flat::Calculator,
+) -> f64 {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_get_value_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_get_value(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = source_value;
+            let result = example_calculator_get_value_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct example_calculator_new_result {
     pub v0: *mut example_flat::Calculator,
 }
@@ -1041,6 +1129,102 @@ pub unsafe extern "C" fn example_calculator_new() -> *mut example_flat::Calculat
             );
             let ret_w0_owner = __PbOutputOwner(ret_w0);
             let result = example_calculator_new_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_new_clone_result {
+    pub v0: *mut example_flat::Calculator,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_new_clone(
+    p0_w1: *const example_flat::Calculator,
+) -> *mut example_flat::Calculator {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_new_clone_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_new_clone(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: *mut example_flat::Calculator = Box::into_raw(
+                Box::new(source_value),
+            );
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = example_calculator_new_clone_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_to_string_result {
+    pub v0: *mut String,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_to_string(
+    p0_w1: *const example_flat::Calculator,
+) -> *mut String {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_to_string_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_to_string(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: *mut String = Box::into_raw(Box::new(source_value));
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = example_calculator_to_string_result {
                 v0: ret_w0,
             };
             std::ptr::write(output, result);

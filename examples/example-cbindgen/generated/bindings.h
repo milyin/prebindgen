@@ -134,7 +134,11 @@ void example_drop_note(example_note *value);
 example_note example_take_note(example_note *value);
 /* Non-Result calls return their first value directly; additional values use output pointers.
  * Binding failures require explicit .panic() and abort. Destructors return void. */
+uint64_t example_calculator_get_count(const example_calculator * p0_w1);
+double example_calculator_get_value(const example_calculator * p0_w1);
 example_calculator * example_calculator_new(void);
+example_calculator * example_calculator_new_clone(const example_calculator * p0_w1);
+example_string * example_calculator_to_string(const example_calculator * p0_w1);
 example_caption example_caption_new(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
 example_shape example_drawing_get_shape(example_drawing * p0_w1);
 example_drawing example_drawing_new(uint64_t p0_w1, example_shape * p1_w1);
