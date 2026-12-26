@@ -369,6 +369,69 @@ fn mutable_fixed_array_constructor_argument_keeps_its_extent() {
 }
 
 #[test]
+fn mutable_fixed_array_inputs_print_decimal_lengths() {
+    // Rust reads 010 as ten, while C reads it as octal eight.
+    let source = "
+        pub fn direct(v: &mut [i64; 010]) {}
+        pub struct Item { pub id: i64 }
+        pub fn make(v: &mut [i64; 010]) -> Item {}
+        pub fn consume(item: Item) {}
+    ";
+    let header = Cbindgen::new(model(source))
+        .function(fun!(direct))
+        .panic()
+        .function(fun!(consume).expand_param("item", expand_param!(Item).variant(fun!(make))))
+        .panic()
+        .build()
+        .unwrap()
+        .header;
+    for name in ["direct", "consume"] {
+        let declaration = format!("void pb_{name}(");
+        let comment = header
+            .split_once(&declaration)
+            .unwrap()
+            .0
+            .lines()
+            .last()
+            .unwrap();
+        assert!(comment.contains("requires len == 10."), "{comment}");
+    }
+}
+
+#[test]
+fn mutable_fixed_array_direct_input_rejects_symbolic_length() {
+    let error = Cbindgen::new(model("pub fn direct(v: &mut [i64; WIDTH]) {}"))
+        .function(fun!(direct))
+        .panic()
+        .build()
+        .err()
+        .expect("direct input must specify an exact length");
+    assert!(
+        error.contains("WIDTH") && error.contains("integer literal"),
+        "{error}"
+    );
+}
+
+#[test]
+fn mutable_fixed_array_constructor_input_rejects_symbolic_length() {
+    let source = "
+        pub struct Item { pub id: i64 }
+        pub fn make(v: &mut [i64; WIDTH]) -> Item {}
+        pub fn consume(item: Item) {}
+    ";
+    let error = Cbindgen::new(model(source))
+        .function(fun!(consume).expand_param("item", expand_param!(Item).variant(fun!(make))))
+        .panic()
+        .build()
+        .err()
+        .expect("constructor input must specify an exact length");
+    assert!(
+        error.contains("WIDTH") && error.contains("integer literal"),
+        "{error}"
+    );
+}
+
+#[test]
 fn qualified_mutable_byte_slice_has_matching_input_and_output_types() {
     let generated = Cbindgen::new(model(
         "pub fn echo(v: &mut [::core::primitive::u8]) -> &mut [::core::primitive::u8] {}",

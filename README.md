@@ -468,7 +468,10 @@ C functions take or return `&mut [T]` and `&mut [T; N]` through writable
 `<prefix>_<type>_slice_view_mut` descriptors for layout-compatible integer and
 floating-point types. Mutable byte slices use `<prefix>_buffer_view_mut`.
 The descriptor points to the original storage. Give a fixed-array input exactly
-`N` elements. Provide initialized, aligned, writable storage in one allocation
+`N` elements. Use an integer literal for `N`, including in constructor inputs.
+The header shows the decimal count (for example, Rust `010` means ten).
+Generation rejects symbolic lengths and expressions for mutable array inputs.
+Provide initialized, aligned, writable storage in one allocation
 with a byte range that fits in Rust `isize`. Keep that storage live at a stable
 address with exclusive access throughout the call and until any returned loan's
 last use. Release the underlying storage only through its actual owner.

@@ -613,7 +613,7 @@ pub(crate) fn emit<
                         fields.push((
                             super::c_ty(&stored, module, &flat.types, &context),
                             member.to_string().trim_start_matches("r#").to_owned(),
-                            borrowed::fixed_input_comment(w, "        ", "this field")?,
+                            borrowed::fixed_input_comment(w, "        ", "this field"),
                         ));
                         if matches!(w.kind, CWire::Rows | CWire::Callback { .. }) {
                             return Err(

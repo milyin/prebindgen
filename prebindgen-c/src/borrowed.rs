@@ -171,7 +171,7 @@ pub(crate) fn input_sequence(
         } else {
             CWire::SliceViewMut {
                 element,
-                input_extent: array_length.map(|length| quote!(#length).to_string()),
+                input_extent: array_length.map(fixed_input_extent).transpose()?,
             }
         };
         (
@@ -206,22 +206,33 @@ pub(crate) fn input_sequence(
     ))
 }
 
+// Resolve the length once for every input carrier. Rust literal spelling
+// (e.g. 010 or 0x10usize) is not a reliable element count for a C caller.
+fn fixed_input_extent(length: &syn::Expr) -> Result<u64> {
+    if let syn::Expr::Lit(syn::ExprLit {
+        lit: syn::Lit::Int(value),
+        ..
+    }) = length
+    {
+        return value.base10_parse().map_err(|error| error.to_string());
+    }
+    Err(format!(
+        "mutable fixed-array input length `{}` must be an integer literal to expose its exact value in the C header",
+        quote!(#length)
+    ))
+}
+
 /// A constructor can take an array even when its result type never mentions it.
 /// Keep the required length next to the C member that supplies the storage.
-pub(crate) fn fixed_input_comment(wire: &Wire, indent: &str, subject: &str) -> Result<String> {
+pub(crate) fn fixed_input_comment(wire: &Wire, indent: &str, subject: &str) -> String {
     let CWire::SliceViewMut {
         input_extent: Some(extent),
         ..
     } = &wire.kind
     else {
-        return Ok(String::new());
+        return String::new();
     };
-    let length = syn::parse_str::<syn::LitInt>(extent)
-        .map_err(|_| format!("mutable fixed-array input length `{extent}` must be an integer literal to expose its exact value in the C header"))?;
-    Ok(format!(
-        "{indent}/* When active, {subject} requires len == {}. */\n",
-        length.base10_digits()
-    ))
+    format!("{indent}/* When active, {subject} requires len == {extent}. */\n")
 }
 
 /// A loan anywhere in a packet, including fields inside converted rows.

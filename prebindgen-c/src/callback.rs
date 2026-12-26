@@ -770,7 +770,7 @@ pub(crate) fn emit<R, E, P>(
                 );
                 header.push_str("typedef struct {\n");
                 for (i, w) in return_fields.iter().enumerate() {
-                    header.push_str(&borrowed::fixed_input_comment(w, "    ", "this field")?);
+                    header.push_str(&borrowed::fixed_input_comment(w, "    ", "this field"));
                     header.push_str(&format!(
                         "    {} v{i};\n",
                         c_ty(w, module, pointers, &context)
@@ -809,7 +809,7 @@ pub(crate) fn emit<R, E, P>(
             header.push_str("/* Mutable opaque argument loans require exclusive access for the duration of run. Use them only within that invocation and never free or consume them. */\n");
         }
         let result_comment = match return_fields.as_slice() {
-            [field] => borrowed::fixed_input_comment(field, "    ", "the result of run")?,
+            [field] => borrowed::fixed_input_comment(field, "    ", "the result of run"),
             _ => String::new(),
         };
         header.push_str(&format!("/* Rust signature: {}. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */\ntypedef struct {{\n{result_comment}    {c_result} (*run)({args});\n    void *context;\n    void (*drop)(void *context);\n{release_declaration}}} {c_name};\n",callback.signature));

@@ -3020,7 +3020,6 @@ fn describe_groups<
                     ..
                 } = &wire.kind
                 {
-                    let extent = extent.replace("*/", "* /").replace(['\r', '\n'], " ");
                     let requirement = if parents.is_empty() {
                         "Fixed-array input"
                     } else {

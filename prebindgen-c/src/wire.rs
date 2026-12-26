@@ -43,8 +43,8 @@ pub enum CWire {
     SliceViewMut {
         /// Element with identical Rust and C scalar representation.
         element: Primitive,
-        /// Required length of an active fixed-array input, in Rust source syntax.
-        input_extent: Option<String>,
+        /// Required element count of an active fixed-array input.
+        input_extent: Option<u64>,
     },
     /// Exclusive non-owning byte view. The caller preserves the source lifetime
     /// and exclusive access; no allocation is transferred.
