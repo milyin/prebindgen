@@ -22,7 +22,9 @@ pub(crate) fn absent(w: &JniWire, niche: Option<&JniNiche>, input: bool) -> Resu
             | JniWire::KByteArray { .. }
             | JniWire::KBulkBytes { .. }
     ) {
-        return Ok(if input {
+        // An absent string is null both in a frame (JObject) and as
+        // a separately guarded callback argument (CallbackText).
+        return Ok(if input || matches!(w, JniWire::KString { .. }) {
             quote!(Default::default())
         } else {
             quote!(::prebindgen_jni_runtime::jni::objects::JObject::null())
