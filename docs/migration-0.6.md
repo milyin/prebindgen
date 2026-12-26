@@ -124,6 +124,14 @@ using that calculator. Initialize `char *error = NULL`, free each returned
 message with `example_free_error(error)` and reset the slot to `NULL` before
 reuse. Success leaves the error slot untouched.
 
+For a history snapshot, keep the `example_calculator_history *` returned by
+`example_calculator_get_history(calc)`. It owns a copy, so you can drop
+`calc` before calling `example_calculator_history_view(history)`. Read the
+view's `data` and `len` while the history is live. Call
+`example_drop_calculator_history(history)` once after the last read.
+Never free the borrowed data. The vector stays behind a pointer, so
+cross-target generation needs no vector layout file for this example.
+
 ## C — transfer Shape and Note payloads
 
 The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/example-cbindgen/c/smoke.c#L105-L135)

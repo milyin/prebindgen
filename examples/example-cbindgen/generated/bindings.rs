@@ -1,11 +1,3 @@
-#[allow(dead_code, clippy::ptr_arg)]
-fn __pb_owned_owned_vec_f64_eff40c4f4e4b6d03_len(value: &Vec<f64>) -> usize {
-    value.len()
-}
-#[allow(dead_code, clippy::ptr_arg)]
-fn __pb_owned_owned_vec_f64_eff40c4f4e4b6d03_view(value: &Vec<f64>) -> &[f64] {
-    value.as_slice()
-}
 #[allow(dead_code)]
 struct __PbOutputOwner<T: ?Sized>(*mut T);
 impl<T: ?Sized> Drop for __PbOutputOwner<T> {
@@ -98,6 +90,19 @@ pub unsafe extern "C" fn example_drop_calculator(ptr: *mut example_flat::Calcula
 /**# Safety
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
 #[no_mangle]
+pub unsafe extern "C" fn example_drop_calculator_history(ptr: *mut Vec<f64>) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !ptr.is_null() {
+            drop(Box::from_raw(ptr));
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+/**# Safety
+The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
+#[no_mangle]
 pub unsafe extern "C" fn example_drop_string(ptr: *mut String) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !ptr.is_null() {
@@ -122,110 +127,6 @@ pub unsafe extern "C" fn example_drop_local_counter(
     }) {
         panic!("C destructor failed: {}", error);
     }
-}
-#[allow(non_camel_case_types)]
-#[repr(C, align(8))]
-#[derive(Clone, Copy)]
-pub struct __PbOwned_owned_vec_f64_eff40c4f4e4b6d03 {
-    storage: ::core::mem::MaybeUninit<[u8; 24usize]>,
-}
-const _: () = {
-    assert!(
-        ::core::mem::size_of:: < __PbOwned_owned_vec_f64_eff40c4f4e4b6d03 > () ==
-        ::core::mem::size_of:: < Vec < f64 > > (),
-        "opaque owner size differs from its Rust type"
-    );
-    assert!(
-        ::core::mem::align_of:: < __PbOwned_owned_vec_f64_eff40c4f4e4b6d03 > () ==
-        ::core::mem::align_of:: < Vec < f64 > > (),
-        "opaque owner alignment differs from its Rust type"
-    );
-};
-#[allow(non_camel_case_types)]
-struct __PbOwnedGuard_owned_vec_f64_eff40c4f4e4b6d03(
-    __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
-);
-impl Drop for __PbOwnedGuard_owned_vec_f64_eff40c4f4e4b6d03 {
-    fn drop(&mut self) {
-        unsafe {
-            ::core::ptr::drop_in_place(
-                &mut self.0 as *mut __PbOwned_owned_vec_f64_eff40c4f4e4b6d03
-                    as *mut Vec<f64>,
-            );
-        }
-    }
-}
-#[allow(dead_code)]
-impl __PbOwned_owned_vec_f64_eff40c4f4e4b6d03 {
-    fn from_rust(value: Vec<f64>) -> Self {
-        let mut storage = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write(storage.as_mut_ptr().cast::<Vec<f64>>(), value);
-            storage.assume_init()
-        }
-    }
-    fn guard(value: Vec<f64>) -> __PbOwnedGuard_owned_vec_f64_eff40c4f4e4b6d03 {
-        __PbOwnedGuard_owned_vec_f64_eff40c4f4e4b6d03(Self::from_rust(value))
-    }
-    unsafe fn as_rust(&self) -> &Vec<f64> {
-        &*(self as *const Self as *const Vec<f64>)
-    }
-    unsafe fn as_rust_mut(&mut self) -> &mut Vec<f64> {
-        &mut *(self as *mut Self as *mut Vec<f64>)
-    }
-    unsafe fn into_rust(self) -> Vec<f64> {
-        ::core::ptr::read(&self as *const Self as *const Vec<f64>)
-    }
-    fn empty() -> Self {
-        Self::from_rust(<Vec<f64> as ::core::default::Default>::default())
-    }
-}
-/**# Safety
-The pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid.*/
-#[no_mangle]
-pub unsafe extern "C" fn example_drop_owned_vec_f64_eff40c4f4e4b6d03(
-    value: *mut __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
-) {
-    if let Err(error) = ::prebindgen_runtime::boundary(|| {
-        if !value.is_null() {
-            let _previous = ::core::ptr::replace(
-                value as *mut Vec<f64>,
-                <Vec<f64> as ::core::default::Default>::default(),
-            );
-        }
-        Ok(())
-    }) {
-        panic!("C destructor failed: {}", error);
-    }
-}
-/**# Safety
-The owner must be live, aligned, and of this exact type.*/
-#[no_mangle]
-pub unsafe extern "C" fn example_owned_vec_f64_eff40c4f4e4b6d03_len(
-    value: *const __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
-) -> usize {
-    (*value).as_rust().len()
-}
-/**# Safety
-Keep the owner alive; do not mutate it, obtain overlapping exclusive/mutable access, consume or destroy it until the returned view's last use.*/
-#[no_mangle]
-pub unsafe extern "C" fn example_owned_vec_f64_eff40c4f4e4b6d03_view(
-    value: *const __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
-) -> __PbSliceView_f64 {
-    let values = __pb_owned_owned_vec_f64_eff40c4f4e4b6d03_view((*value).as_rust());
-    __PbSliceView_f64 {
-        data: values.as_ptr(),
-        len: values.len(),
-    }
-}
-/**# Safety
-The owner must remain live and unmodified while an element pointer is used. The index must be smaller than the owner length.*/
-#[no_mangle]
-pub unsafe extern "C" fn example_owned_vec_f64_eff40c4f4e4b6d03_get(
-    value: *const __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
-    index: usize,
-) -> *const f64 {
-    (*value).as_rust().get_unchecked(index) as *const f64
 }
 #[allow(non_camel_case_types)]
 #[derive(Clone, Copy)]
@@ -1476,7 +1377,7 @@ pub unsafe extern "C" fn example_calculator_get_count(
 }
 #[repr(C)]
 pub struct example_calculator_get_history_result {
-    pub v0: __PbOwned_owned_vec_f64_eff40c4f4e4b6d03,
+    pub v0: *mut Vec<f64>,
 }
 /**# Safety
 Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
@@ -1491,7 +1392,7 @@ Additional output pointers must be writable and disjoint from live inputs. Input
 #[no_mangle]
 pub unsafe extern "C" fn example_calculator_get_history(
     p0_w1: *const example_flat::Calculator,
-) -> __PbOwned_owned_vec_f64_eff40c4f4e4b6d03 {
+) -> *mut Vec<f64> {
     let mut storage = std::mem::MaybeUninit::<
         example_calculator_get_history_result,
     >::uninit();
@@ -1504,13 +1405,14 @@ pub unsafe extern "C" fn example_calculator_get_history(
             let source_value = example_flat::calculator_get_history(
                 __prebindgen_argument_0,
             );
-            let ret_w0 = __PbOwned_owned_vec_f64_eff40c4f4e4b6d03::guard(source_value);
+            let ret_w0: *mut Vec<f64> = Box::into_raw(Box::new(source_value));
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
             let result = example_calculator_get_history_result {
-                v0: ret_w0.0,
+                v0: ret_w0,
             };
             std::ptr::write(output, result);
             let _: () = {
-                ::core::mem::forget(ret_w0);
+                ::core::mem::forget(ret_w0_owner);
             };
             Ok(())
         }
@@ -1552,6 +1454,57 @@ pub unsafe extern "C" fn example_calculator_get_value(
             );
             let ret_w0 = source_value;
             let result = example_calculator_get_value_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_history_view_result {
+    pub v0: __PbSliceView_f64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_history_view(
+    p0_w1: *const Vec<f64>,
+) -> __PbSliceView_f64 {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_history_view_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut Vec<f64>;
+            let p0_w0: &Vec<f64> = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_history_view(
+                __prebindgen_argument_0,
+            );
+            let ret_w0_source = &(source_value);
+            let ret_w0: &[::core::primitive::f64] = ::core::convert::AsRef::<
+                [::core::primitive::f64],
+            >::as_ref(ret_w0_source);
+            let ret_w0 = __PbSliceView_f64 {
+                data: <[::core::primitive::f64]>::as_ptr(ret_w0),
+                len: <[::core::primitive::f64]>::len(ret_w0),
+            };
+            let result = example_calculator_history_view_result {
                 v0: ret_w0,
             };
             std::ptr::write(output, result);

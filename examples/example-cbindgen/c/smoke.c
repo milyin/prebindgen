@@ -221,7 +221,8 @@ static void check_calculator_history(void) {
     example_free_error(error);
     assert(example_calculator_get_value(calc) == 5.0 && example_calculator_get_count(calc) == 2);
 
-    example_owned_vec_f64_eff40c4f4e4b6d03 history = example_calculator_get_history(calc);
+    example_calculator_history *history = example_calculator_get_history(calc);
+    assert(history);
     /* Replay is synchronous. The context stays live through the drop callback. */
     struct replay replay = {0};
     example_calculator_for_each(calc, (example_calculator_for_each_f){
@@ -230,10 +231,10 @@ static void check_calculator_history(void) {
     assert(replay.count == 2 && replay.drops == 1);
     example_drop_calculator(calc);
 
-    example_f64_slice_view view = example_owned_vec_f64_eff40c4f4e4b6d03_view(&history);
+    example_f64_slice_view view = example_calculator_history_view(history);
     assert(view.len == 2 && view.data[0] == 3.0 && view.data[1] == 5.0);
     assert(replay.values[0] == view.data[0] && replay.values[1] == view.data[1]);
-    example_drop_owned_vec_f64_eff40c4f4e4b6d03(&history);
+    example_drop_calculator_history(history);
 }
 
 static void check_calculator_transfers(void) {

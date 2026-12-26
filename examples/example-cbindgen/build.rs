@@ -33,7 +33,10 @@ fn main() {
         .prefix("example");
 
     // The opaque `Calculator` handle (Box-owned; `example_drop_calculator` generated).
-    cbindgen = cbindgen.opaque_ptr("calculator", pq!(Calculator));
+    cbindgen = cbindgen
+        .opaque_ptr("calculator", pq!(Calculator))
+        // Keep the vector layout private even when generating cross-target headers.
+        .opaque_ptr("calculator_history", pq!(Vec<f64>));
 
     // String is opaque both in direct Box fields and as calculator_to_string's return.
     cbindgen = cbindgen
@@ -76,6 +79,7 @@ fn main() {
         fun!(calculator_is),
         fun!(calculator_to_string),
         fun!(calculator_get_history),
+        fun!(calculator_history_view),
         fun!(calculator_for_each),
         fun!(labelled_new),
         fun!(labelled_echo),

@@ -33,6 +33,8 @@ typedef int32_t example_operation;
  * selector arms and present enclosing groups. Absent payload wires are ignored. */
 typedef struct example_calculator example_calculator;
 void example_drop_calculator(example_calculator *ptr);
+typedef struct example_calculator_history example_calculator_history;
+void example_drop_calculator_history(example_calculator_history *ptr);
 typedef struct example_string example_string;
 void example_drop_string(example_string *ptr);
 typedef struct example_local_counter example_local_counter;
@@ -40,21 +42,6 @@ void example_drop_local_counter(example_local_counter *ptr);
 typedef struct { const uint8_t *data; size_t len; } example_buffer_view;
 /* Exclusive borrowed bytes; never free or consume. Keep the owner alive, and do not access it or overlapping storage until the view's last use. */
 typedef struct { uint8_t *data; size_t len; } example_buffer_view_mut;
-typedef struct {
-#ifdef __cplusplus
-    alignas(8)
-#else
-    _Alignas(8)
-#endif
-    unsigned char _storage[24];
-} example_owned_vec_f64_eff40c4f4e4b6d03;
-/* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */
-void example_drop_owned_vec_f64_eff40c4f4e4b6d03(example_owned_vec_f64_eff40c4f4e4b6d03 *value);
-size_t example_owned_vec_f64_eff40c4f4e4b6d03_len(const example_owned_vec_f64_eff40c4f4e4b6d03 *value);
-/* Borrowed view; never free. Keep the owner alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. */
-example_f64_slice_view example_owned_vec_f64_eff40c4f4e4b6d03_view(const example_owned_vec_f64_eff40c4f4e4b6d03 *value);
-/* Borrowed element; index must be smaller than the owner length. */
-const double *example_owned_vec_f64_eff40c4f4e4b6d03_get(const example_owned_vec_f64_eff40c4f4e4b6d03 *value,size_t index);
 /* Converted field values. This record cannot be borrowed as Rust storage. */
 typedef struct {
     uint64_t id;
@@ -167,8 +154,10 @@ bool example_calculator_absorb(example_calculator * p0_w1, const example_calcula
 bool example_calculator_apply(example_calculator * p0_w1, example_operation p1_w1, double p2_w1, double *out0, char * *error);
 void example_calculator_for_each(const example_calculator * p0_w1, example_callback_d682f575f31aa1b1 p1_callback);
 uint64_t example_calculator_get_count(const example_calculator * p0_w1);
-example_owned_vec_f64_eff40c4f4e4b6d03 example_calculator_get_history(const example_calculator * p0_w1);
+example_calculator_history * example_calculator_get_history(const example_calculator * p0_w1);
 double example_calculator_get_value(const example_calculator * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+example_f64_slice_view example_calculator_history_view(const example_calculator_history * p0_w1);
 uint8_t example_calculator_is(const example_calculator * p0_w1, double p1_w1);
 /* Result: success field v0 is returned directly; NULL means failure. */
 /* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */
