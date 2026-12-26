@@ -22,6 +22,7 @@ static perftest_buffer_view bytes_view(const perftest_owned_vec_u8_672e72343c1b4
 #include "enum_inputs.h"
 #include "inline_inputs.h"
 #include "mixed_callback_rows.h"
+#include "retained_items.h"
 #include "retained_batch.h"
 #include "canonical_values.h"
 #include "payload_enums.h"
@@ -592,6 +593,7 @@ int main(void) {
     check_enum_inputs();
     check_inline_inputs();
     check_mixed_callback_rows();
+    check_retained_items();
     check_retained_batch();
     check_fixed_callback_cleanup();
     check_collection_cleanup();

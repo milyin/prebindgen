@@ -568,6 +568,21 @@ pub unsafe extern "C" fn perftest_drop_storage(ptr: *mut perftest_flat::Storage)
 /**# Safety
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
 #[no_mangle]
+pub unsafe extern "C" fn perftest_drop_payload_handler(
+    ptr: *mut perftest_flat::PayloadHandler,
+) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !ptr.is_null() {
+            drop(Box::from_raw(ptr));
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+/**# Safety
+The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
+#[no_mangle]
 pub unsafe extern "C" fn perftest_drop_payload_vec_handler(
     ptr: *mut perftest_flat::PayloadVecHandler,
 ) {
@@ -1806,6 +1821,15 @@ pub struct perftest_callback_0c7ae0f660edb387 {
 #[derive(Clone, Copy)]
 pub struct perftest_callback_1877262b1efa0588 {
     pub run: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void, f64) -> f64>,
+    pub context: *mut ::core::ffi::c_void,
+    pub drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct perftest_callback_1d00a372255fa1f3 {
+    pub run: Option<
+        unsafe extern "C" fn(*mut ::core::ffi::c_void, i64, i32, f64, u8) -> (),
+    >,
     pub context: *mut ::core::ffi::c_void,
     pub drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
 }
@@ -27604,6 +27628,108 @@ pub unsafe extern "C" fn perftest_owner_view_shared(
     value.v0
 }
 #[repr(C)]
+pub struct perftest_payload_handler_new_result {
+    pub v0: *mut perftest_flat::PayloadHandler,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_payload_handler_new(
+    p0_callback: perftest_callback_1d00a372255fa1f3,
+) -> *mut perftest_flat::PayloadHandler {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_payload_handler_new_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_callback_run = if true {
+                Some(unsafe { p0_callback.run.unwrap_unchecked() })
+            } else {
+                None
+            };
+            let p0_callback_owner = if true {
+                let owner = __PbCallbackOwner::new(
+                    p0_callback.context,
+                    p0_callback.drop,
+                );
+                {}
+                Some(owner)
+            } else {
+                None
+            };
+            let p0_callback_run = p0_callback_run.expect("active callback");
+            let p0_callback_owner = p0_callback_owner.expect("active callback");
+            let p0_callback_value = move |callback_source_0: &perftest_flat::Payload| {
+                let result = ::prebindgen_runtime::boundary(|| {
+                    let callback_arg_0_w0 = perftest_flat::payload_to_struct(
+                        callback_source_0,
+                    );
+                    let callback_arg_0_w1 = &(callback_arg_0_w0);
+                    let callback_arg_0_w2: &i64 = &callback_arg_0_w1.id;
+                    let callback_arg_0_w2 = *callback_arg_0_w2;
+                    let callback_arg_0_w3: &i32 = &callback_arg_0_w1.seq;
+                    let callback_arg_0_w3 = *callback_arg_0_w3;
+                    let callback_arg_0_w4: &f64 = &callback_arg_0_w1.value;
+                    let callback_arg_0_w4 = *callback_arg_0_w4;
+                    let callback_arg_0_w5: &bool = &callback_arg_0_w1.flag;
+                    let callback_arg_0_w5 = u8::from(*callback_arg_0_w5);
+                    let callback_argument_0 = callback_arg_0_w2;
+                    let callback_argument_1 = callback_arg_0_w3;
+                    let callback_argument_2 = callback_arg_0_w4;
+                    let callback_argument_3 = callback_arg_0_w5;
+                    {}
+                    let raw_result = unsafe {
+                        p0_callback_run(
+                            p0_callback_owner.context(),
+                            callback_argument_0,
+                            callback_argument_1,
+                            callback_argument_2,
+                            callback_argument_3,
+                        )
+                    };
+                    Ok(())
+                });
+                if let Err(error) = result {
+                    ::prebindgen_runtime::report_callback_error(
+                        "perftest_callback_1d00a372255fa1f3",
+                        "(& perftest_flat :: Payload)->()",
+                        &error,
+                    );
+                }
+            };
+            let __prebindgen_argument_0 = p0_callback_value;
+            let source_value = perftest_flat::payload_handler_new(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: *mut perftest_flat::PayloadHandler = Box::into_raw(
+                Box::new(source_value),
+            );
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = perftest_payload_handler_new_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct perftest_payload_new_result {
     pub v0: i64,
     pub v1: i32,
@@ -32367,6 +32493,52 @@ pub unsafe extern "C" fn perftest_storage_accumulate_lengths(
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct perftest_storage_callback_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn perftest_storage_callback(
+    p0_w1: *const perftest_flat::Storage,
+    p1_w1: *const perftest_flat::PayloadHandler,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        perftest_storage_callback_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::Storage;
+            let p0_w0: &perftest_flat::Storage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut perftest_flat::PayloadHandler;
+            let p1_w0: &perftest_flat::PayloadHandler = unsafe { &(*p1_w1_pointer) };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::storage_callback(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = perftest_storage_callback_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
 }
 #[repr(C)]
 pub struct perftest_storage_callback_vec_result {
@@ -38758,6 +38930,10 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::PayloadHandle > () != 0,
     "flat object `PayloadHandle` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < perftest_flat::PayloadHandler > () != 0,
+    "flat object `PayloadHandler` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < perftest_flat::PayloadVecHandler > () != 0,
