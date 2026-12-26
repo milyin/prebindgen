@@ -72,6 +72,27 @@ pub(crate) fn sequence(
     {
         return Err("direct mutable C collection views require a slice or fixed array".into());
     }
+    if !mutable && matches!(recipe, COutput::Leaf(COutputLeafOp::Value)) {
+        if let Some(record) = record::direct(element_type, &flat.types).cloned() {
+            let carrier = record.slice_ident();
+            return Ok(Some(COutputPlan {
+                fallible: false,
+                context: Default::default(),
+                delivery: Default::default(),
+                commit: quote!(),
+                outcomes: prebindgen_conversions::Outcomes {
+                    success: prebindgen_conversions::WireNode::Leaf(vec![Wire {
+                        name: wire.clone(),
+                        kind: CWire::RecordSlice { record },
+                    }]),
+                    source_error: None,
+                    binding_failure: None,
+                },
+                statements: quote!(let #wire: &[#element_type]=#value;let #wire=#carrier{data:#wire.as_ptr().cast(),len:#wire.len()};),
+                values: vec![(wire.clone(), quote!(#wire))],
+            }));
+        }
+    }
     let primitive = primitive(element_type, &flat.types);
     let Some(element) = primitive.filter(|_| matches!(recipe, COutput::Leaf(COutputLeafOp::Value)))
     else {
@@ -146,6 +167,25 @@ pub(crate) fn input_sequence(
         _ if mutable => return Err("direct mutable C collection inputs require a slice or fixed array".into()),
         _ => return Err(format!("shared C input `{}` cannot reconstruct an owning collection implicitly; declare a native opaque owner input or explicitly select expand_param!({}).reconstruct()",prebindgen_flat::type_key(ty),prebindgen_flat::type_key(ty))),
     };
+    if !mutable
+        && array_length.is_none()
+        && matches!(recipe, crate::operations::CInput::Leaf(CInputLeafOp::Value))
+    {
+        if let Some(record) = record::direct(source_element, &flat.types).cloned() {
+            let condition = active.rust();
+            return Ok(CInputPlan::new(
+                prebindgen_conversions::WireNode::Leaf(vec![Wire {
+                    name: wire.clone(),
+                    kind: CWire::RecordSlice { record },
+                }]),
+                quote!(let #var=if #condition {
+                    let ptr=if #wire.len==0 && #wire.data.is_null(){::core::ptr::NonNull::<#source_element>::dangling().as_ptr() as *const #source_element}else{#wire.data.cast()};
+                    Some(unsafe{::core::slice::from_raw_parts(ptr,#wire.len)})
+                }else{None};),
+                quote!(#var.expect("active record slice")),
+            ));
+        }
+    }
     let Some(element) = primitive(source_element, &flat.types)
         .filter(|_| matches!(recipe, crate::operations::CInput::Leaf(CInputLeafOp::Value)))
     else {
@@ -246,6 +286,11 @@ pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
                 | CWire::MutableView
                 | CWire::SliceView { .. }
                 | CWire::SliceViewMut { .. }
+                | CWire::RecordSlice { .. }
+                | CWire::Record {
+                    access: Access::Shared | Access::Exclusive,
+                    ..
+                }
                 | CWire::Owned {
                     access: Access::Shared | Access::Exclusive,
                     ..

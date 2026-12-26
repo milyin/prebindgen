@@ -1551,9 +1551,7 @@ pub unsafe extern "C" fn bench_make_handles(p0_w1: usize) -> __PbRows {
             unsafe fn ret_w0_release_row(row: &__PbRow_make_handles_ret_w0) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -1686,9 +1684,7 @@ pub unsafe extern "C" fn bench_make_many(p0_w1: usize) -> __PbRows {
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -1708,9 +1704,7 @@ pub unsafe extern "C" fn bench_make_many(p0_w1: usize) -> __PbRows {
                 unsafe fn ret_w4_release_row(row: &__PbRow_make_many_ret_w4) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -1868,9 +1862,7 @@ pub unsafe extern "C" fn bench_make_nested(p0_w1: usize) -> __PbRows {
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -1890,9 +1882,7 @@ pub unsafe extern "C" fn bench_make_nested(p0_w1: usize) -> __PbRows {
                 unsafe fn ret_w4_release_row(row: &__PbRow_make_nested_ret_w4) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -2117,17 +2107,13 @@ pub unsafe extern "C" fn bench_make_records(p0_w1: usize) -> __PbRows {
             unsafe fn ret_w0_release_row(row: &__PbRow_make_records_ret_w0) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut c_collection_flat::Resource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
                 if !(row.v2).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v2) as *mut c_collection_flat::Resource),
-                        );
+                        drop(Box::from_raw(row.v2));
                         Ok(())
                     });
                 }

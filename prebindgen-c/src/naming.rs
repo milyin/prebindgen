@@ -118,7 +118,7 @@ pub(crate) fn check_header_names(symbols: &std::collections::BTreeSet<String>) -
     Ok(())
 }
 
-fn mandatory_header_identifier(name: &str) -> bool {
+pub(crate) fn mandatory_header_identifier(name: &str) -> bool {
     if matches!(
         name,
         "size_t"

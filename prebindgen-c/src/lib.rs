@@ -30,6 +30,8 @@ impl From<prebindgen_conversions::boxed::BoxedWire> for CPointer {
         }
     }
 }
+mod record;
+pub use record::CRecord;
 mod tagged;
 pub use tagged::{CEnumGroup, CTagged};
 mod owned;
@@ -216,6 +218,7 @@ impl Codec for CCodec {
     }
 
     fn compile_declarations(&self, flat: &mut CBindings, _: &()) -> Result<()> {
+        record::compile(flat, self)?;
         errors::compile(flat, self)
     }
 
@@ -470,6 +473,9 @@ impl Codec for CCodec {
             ));
         }
 
+        if let Some(record) = record::declaration(_flat, ty) {
+            return record::output(record, ty, w, v, borrowed);
+        }
         if let Some(owner) = owned::declaration(_flat, ty) {
             if let syn::Type::Reference(r) = ty {
                 let access = if r.mutability.is_some() {
@@ -697,6 +703,16 @@ impl Codec for CCodec {
         if prebindgen_flat::cow_parts(ty).is_some() || prebindgen_flat::box_inner(ty).is_some() {
             return Ok(None);
         }
+        if let Some(record) = record::declaration(flat, ty) {
+            return record::output(
+                record,
+                &syn::Type::Reference(reference.clone()),
+                wire,
+                value,
+                false,
+            )
+            .map(Some);
+        }
         if let Some(owner) = owned::declaration(flat, ty) {
             return Ok(Some(owned::borrowed(
                 owner,
@@ -811,6 +827,7 @@ impl Codec for CCodec {
                     "String" | "Vec < u8 >"
                 ) || prebindgen_flat::sequence_parts(&owner.ty).is_some_and(|(element, _)| {
                     borrowed::primitive(element, &flat.types).is_some()
+                        || record::direct(element, &flat.types).is_some()
                 }));
             let heap_view = (generated_view && owner.helper("view") == getter)
                 || (prebindgen_flat::type_key(&owner.ty) == "Vec < u8 >"
@@ -978,7 +995,13 @@ impl CCodec {
                 .ok()
                 .and_then(|info| info.metadata.owned())
                 .filter(|owner| owner.explicit);
-            let kind = if let Some(owner) = owner {
+            let kind = if let Some(record) = record::direct(inner, &_flat.types).cloned() {
+                CWire::Record {
+                    record,
+                    access: Access::Exclusive,
+                    by_value: false,
+                }
+            } else if let Some(owner) = owner {
                 CWire::Owned {
                     owner: owner.clone(),
                     access: Access::Exclusive,
@@ -988,7 +1011,7 @@ impl CCodec {
                 CWire::UninitScalar { primitive }
             } else {
                 return Err(format!(
-                    "C MaybeUninit storage for `{}` requires a directly compatible scalar or an explicit opaque_owned_struct",
+                    "C MaybeUninit storage for `{}` requires a directly compatible scalar, direct record or an explicit opaque_owned_struct",
                     prebindgen_flat::type_key(inner)
                 ));
             };
@@ -1052,6 +1075,9 @@ impl CCodec {
         }
         if prebindgen_declarations::option_inner(ty).is_some() {
             return Err("resolve Optional operations before leaf compilation".into());
+        }
+        if let Some(record) = record::declaration(_flat, ty) {
+            return record::input(record, ty, w, v, role);
         }
         if let Some(owner) =
             owned::declaration(_flat, ty).filter(|o| o.explicit || role == InputRole::EnumField)
@@ -1258,6 +1284,7 @@ pub struct Cbindgen {
     target: Option<String>,
     enums: Vec<(String, syn::Type)>,
     tagged: Vec<(String, syn::Type)>,
+    records: Vec<(String, syn::Type, bool)>,
     errors: Vec<(String, syn::Type)>,
     panics: std::collections::BTreeSet<String>,
 }
@@ -1283,6 +1310,7 @@ impl Cbindgen {
             target: None,
             enums: Vec::new(),
             tagged: Vec::new(),
+            records: Vec::new(),
             errors: Vec::new(),
             panics: Default::default(),
         }
@@ -1429,6 +1457,7 @@ impl Cbindgen {
             target: None,
             enums: Vec::new(),
             tagged: Vec::new(),
+            records: Vec::new(),
             errors: Vec::new(),
             panics: Default::default(),
         }
@@ -1542,6 +1571,19 @@ impl Cbindgen {
     pub fn owned_view_mut(name: &str) -> crate::DeclCFunction {
         crate::DeclCFunction::new(owned::helper(name, "view_mut"))
     }
+    /// Expose a by-value record with each field converted to its canonical C value.
+    /// Owning records move through mutable input slots. References require a direct mirror.
+    pub fn data_struct(mut self, name: &str, ty: syn::Type) -> Self {
+        self.records.push((name.into(), ty, false));
+        self
+    }
+    /// Mirror a public, plain `#[repr(C)]` record. C callers must preserve Rust
+    /// field validity, including boolean, enum and unique Box ownership rules.
+    /// Shared and mutable loans address the original storage.
+    pub fn repr_c_struct(mut self, name: &str, ty: syn::Type) -> Self {
+        self.records.push((name.into(), ty, true));
+        self
+    }
     /// Declare an ordinary C tag/union carrier for a source payload enum or
     /// concrete Result. Tags follow source order, independently of Rust discriminants.
     /// Active owning payloads are moved through mutable caller slots; generated
@@ -1614,6 +1656,7 @@ impl Cbindgen {
                         .chain(self.conversions.iter().flat_map(|c| {
                             std::iter::once(c.ty.clone()).chain(c.representation_types())
                         }))
+                        .chain(self.records.iter().map(|(_, ty, _)| ty.clone()))
                         .chain(references.getter_types())
                         .chain(self.error_mappers.iter().map(|(ty, _)| ty.clone()))
                         .chain(self.owned.iter().map(|(_, ty, _, _)| ty.clone()))
@@ -1739,6 +1782,9 @@ impl Cbindgen {
                 }),
                 target_layout: None,
             });
+        }
+        for (name, ty, direct) in self.records {
+            record::declare(&mut flat, name, ty, direct)?;
         }
         let mut declarations = self
             .functions
@@ -1921,6 +1967,21 @@ fn c_ty<F, V, R, E, P>(
 ) -> String {
     let prefix = &module.prefix;
     match &wire.kind {
+        CWire::Record {
+            record,
+            access,
+            by_value,
+        } => {
+            let name = module.type_name(&record.name);
+            if *by_value {
+                name
+            } else if *access == Access::Shared {
+                format!("const {name} *")
+            } else {
+                format!("{name} *")
+            }
+        }
+        CWire::RecordSlice { record } => record.slice_name(module),
         CWire::Tagged { value, by_value } => format!(
             "{}{}",
             module.type_name(&value.name),
@@ -1990,6 +2051,15 @@ fn validate_wire_declaration<F, V, R, E, P>(
     pointers: &std::collections::BTreeMap<String, prebindgen_flat::TypeInfo<CType, F, V, R, E, P>>,
     enums: &[(&String, &prebindgen_declarations::EnumMapping)],
 ) -> Result<()> {
+    if let CWire::Record { record, .. } | CWire::RecordSlice { record } = &wire.kind {
+        if !pointers.values().any(|t| {
+            t.metadata
+                .record()
+                .is_some_and(|r| std::rc::Rc::ptr_eq(r, record))
+        }) {
+            return Err("missing or stale C record declaration".into());
+        }
+    }
     if let CWire::Enum { name, mapping, .. } = &wire.kind {
         if !enums.iter().any(|(declared, m)| {
             *declared == name
@@ -2030,6 +2100,7 @@ fn validate_wire_declaration<F, V, R, E, P>(
 pub fn resolve(mut flat: CBindings) -> Result<CBindings> {
     let resolver = CSourceResolver::default();
     let codec = CCodec::declared();
+    record::resolve(&mut flat, &codec, &resolver)?;
     errors::resolve(&mut flat, &codec, &resolver)
         .map_err(|e| format!("C error preparation: {e}"))?;
     bindings::resolve_with(&mut flat, &resolver, &codec, &())?;
@@ -2464,6 +2535,7 @@ The pointer must be null or a live allocation of the declared type returned by t
     header.push_str(&format!(
         "typedef struct {{ const uint8_t *data; size_t len; }} {prefix}_buffer_view;\n/* Exclusive borrowed bytes; never free or consume. Keep the owner alive, and do not access it or overlapping storage until the view's last use. */\ntypedef struct {{ uint8_t *data; size_t len; }} {prefix}_buffer_view_mut;\n"
     ));
+    let mut record_vectors = vec![];
     for info in flat.types.values() {
         if let Some(CRepresentation::Owned {
             owner,
@@ -2487,6 +2559,13 @@ The pointer must be null or a live allocation of the declared type returned by t
                 "duplicate C inline owner destructor",
             )?;
             owned::emit(owner, layout, &name, &drop, &mut tokens, &mut header);
+            // Typed vector accessors refer to the visible element typedef.
+            if prebindgen_flat::sequence_parts(&owner.ty)
+                .is_some_and(|(element, _)| record::direct(element, pointers).is_some())
+            {
+                record_vectors.push(owner);
+                continue;
+            }
             owned::emit_accessors(
                 owner,
                 module,
@@ -2498,6 +2577,23 @@ The pointer must be null or a live allocation of the declared type returned by t
         }
     }
     let mut tagged_seen = std::collections::BTreeMap::new();
+    record::emit(
+        flat,
+        &mut tagged_seen,
+        &mut symbols,
+        &mut tokens,
+        &mut header,
+    )?;
+    for owner in record_vectors {
+        owned::emit_accessors(
+            owner,
+            module,
+            pointers,
+            &mut symbols,
+            &mut tokens,
+            &mut header,
+        )?;
+    }
     for f in functions.iter() {
         for input in f.input_conversions()? {
             tagged::emit(
@@ -2679,6 +2775,11 @@ The pointer must be null or a live allocation of the declared type returned by t
                         | CWire::SliceView { .. }
                         | CWire::SliceViewMut { .. }
                         | CWire::MutableView
+                        | CWire::RecordSlice { .. }
+                        | CWire::Record {
+                            access: Access::Shared | Access::Exclusive,
+                            ..
+                        }
                         | CWire::Owned {
                             access: Access::Shared | Access::Exclusive,
                             ..
@@ -2965,6 +3066,8 @@ where
                         syn::Type::Array(array) => Primitive::from_type(&array.elem)==Some(*element),
                         _ => false,
                     })
+                    || matches!(&wires[0].kind,CWire::Record{record,by_value:false,..} if prebindgen_flat::same_type(&record.ty,&r.elem))
+                    || matches!(&wires[0].kind,CWire::RecordSlice{record} if matches!(&*r.elem,syn::Type::Slice(s) if prebindgen_flat::same_type(&record.ty,&s.elem)))
                     || matches!(&wires[0].kind,CWire::Owned{owner,by_value:false,..} if prebindgen_flat::same_type(&owner.ty,&r.elem))
             }
             _ => false,
@@ -4867,6 +4970,11 @@ fn takes_input_owners(node: &CInputWireNode) -> bool {
         CWire::Pointer { pointer, .. } => pointer.access == Access::Move,
         CWire::Owned { access, .. } => *access == Access::Move,
         CWire::Callback { .. } => true,
+        CWire::Record {
+            record,
+            access: Access::Move,
+            ..
+        } => record.owned(),
         CWire::Tagged { value, .. } => value.owned,
         _ => false,
     })

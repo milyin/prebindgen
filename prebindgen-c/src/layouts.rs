@@ -138,6 +138,14 @@ pub(crate) fn prepare(
         }
     }
     for info in flat.types.values() {
+        if let Some(record) = info.metadata.record() {
+            for field in record.fields()? {
+                if let Some((input, output)) = &field.nodes {
+                    used_node(input, &mut used);
+                    used_node(output, &mut used);
+                }
+            }
+        }
         if let Some(error) = &info.metadata.error {
             output_names(error.plan()?, &mut used);
         }

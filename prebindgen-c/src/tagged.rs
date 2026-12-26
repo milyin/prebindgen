@@ -28,7 +28,7 @@ pub struct CEnumGroup {
     /// Source variant names in wire-tag order.
     pub variants: Vec<String>,
 }
-fn is_owner(w: &CWire) -> bool {
+pub(crate) fn is_owner(w: &CWire) -> bool {
     matches!(w, CWire::Buffer)
         || matches!(w,CWire::Pointer{pointer,..} if pointer.access==Access::Move)
         || matches!(
@@ -38,6 +38,7 @@ fn is_owner(w: &CWire) -> bool {
                 ..
             }
         )
+        || matches!(w,CWire::Record{record,access:Access::Move,..} if record.owned())
         || matches!(w,CWire::Tagged{value,..} if value.owned)
 }
 
@@ -111,6 +112,14 @@ fn storage_type(w: &CWire) -> syn::Type {
         } => {
             let n = owner.ident();
             syn::parse_quote!(#n)
+        }
+        CWire::Record {
+            record,
+            access: Access::Move,
+            ..
+        } => {
+            let ty = record.ident();
+            syn::parse_quote!(#ty)
         }
         CWire::Tagged { value, .. } => {
             let n = &value.rust;
@@ -241,6 +250,11 @@ fn stored_wires<
                     by_value,
                     ..
                 }
+                | CWire::Record {
+                    by_value,
+                    access: Access::Move,
+                    ..
+                }
                 | CWire::Tagged { by_value, .. } => *by_value = true,
                 _ => {}
             }
@@ -313,6 +327,11 @@ pub(crate) fn input(
             CWire::Owned {
                 access: Access::Move,
                 by_value: false,
+                ..
+            }
+            | CWire::Record {
+                by_value: false,
+                access: Access::Move,
                 ..
             }
             | CWire::Tagged {
@@ -520,6 +539,8 @@ pub(crate) fn emit<
                     .map(|w| match &w.kind {
                         CWire::Owned { owner, access, .. } =>
                             format!("owned:{}:{access:?}", type_key(&owner.ty)),
+                        CWire::Record { record, access, .. } =>
+                            format!("record:{}:{access:?}", record.name),
                         CWire::Tagged { value, .. } =>
                             format!("tagged:{}:{}", value.name, value.owned),
                         kind => format!("{kind:?}"),
@@ -567,19 +588,7 @@ pub(crate) fn emit<
             } else {
                 quote!(Self { tag: -1 })
             };
-            let context = CContext {
-                input_transfers: prebindgen_conversions::InputTransfers::Forbidden,
-                row_types: Default::default(),
-                acknowledgement: syn::parse_quote!(unused),
-                output_pointer: syn::parse_quote!(unused),
-                output_type: syn::parse_quote!(Unused),
-                error_pointer: syn::parse_quote!(unused),
-                error_reported: syn::parse_quote!(unused),
-                output_committed: TokenStream::new(),
-                buffer_type: syn::parse_quote!(__PbBuffer),
-                wide_integer_type: syn::parse_quote!(__Pb128),
-                read_buffer: syn::parse_quote!(__pb_read),
-            };
+            let context = CContext::carrier();
             let mut union = String::new();
             let slots = slots(child, &layout, quote!(value))?;
             let mut drops = vec![];
@@ -595,6 +604,11 @@ pub(crate) fn emit<
                             CWire::Owned {
                                 access: Access::Move,
                                 by_value,
+                                ..
+                            }
+                            | CWire::Record {
+                                by_value,
+                                access: Access::Move,
                                 ..
                             }
                             | CWire::Tagged { by_value, .. } => *by_value = true,

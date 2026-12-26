@@ -58,6 +58,12 @@ fn schema<
                     access(*mode),
                     by_value
                 ),
+                CWire::Record {
+                    record,
+                    access: mode,
+                    by_value,
+                } => format!("record:{}:{}:{by_value}", record.name, access(*mode)),
+                CWire::RecordSlice { record } => format!("record_slice:{}", record.name),
                 CWire::Tagged { value, by_value } => format!("tagged:{}:{by_value}", value.name),
                 CWire::Enum { name, .. } => format!("enum:{name}"),
                 CWire::Scalar { .. } | CWire::UninitScalar { .. } => type_key(&wire.rust_type()),
@@ -303,7 +309,7 @@ fn exclusive_opaque_loan(node: &COutputWireNode) -> bool {
     match node {
         WireNode::Leaf(wires) => matches!(wires.as_slice(), [wire] if
             matches!(&wire.kind, CWire::Pointer { pointer, .. } if pointer.access == Access::Exclusive)
-                || matches!(&wire.kind, CWire::Owned { access: Access::Exclusive, by_value: false, .. })),
+                || matches!(&wire.kind, CWire::Record {access:Access::Exclusive,by_value:false,..} | CWire::Owned { access: Access::Exclusive, by_value: false, .. })),
         WireNode::Chain { child, .. } => exclusive_opaque_loan(child),
         _ => false,
     }
@@ -442,7 +448,7 @@ impl CCallback {
         let mut locations = BTreeMap::new();
         let mut snapshots = TokenStream::new();
         for field in group::row_fields(&plan.node) {
-            if matches!(field.kind, CWire::Tagged { .. }) {
+            if matches!(field.kind, CWire::Record { .. } | CWire::Tagged { .. }) {
                 let name = &field.name;
                 let pointer = format_ident!("{name}_return_location");
                 snapshots.extend(quote!(let #pointer=::core::ptr::addr_of!(#name);));
@@ -584,6 +590,14 @@ fn receive_return_owners(
                             if ordinal>=__prebindgen_input_consumed.get(){if let Err(error)=::prebindgen_runtime::boundary(||{unsafe {drop(Box::from_raw(#name as *mut #ty));}Ok(())}){::prebindgen_runtime::report_callback_cleanup_error(&error);}}}),
                         );
                     }
+                }
+                if let CWire::Record{record,access:Access::Move,by_value:true}=&field.kind {
+                    if !record.owned(){return None;}
+                    let name=&field.name;
+                    let pointer=locations.get(&name.to_string()).cloned().unwrap_or_else(||quote!(::core::ptr::addr_of!(#name)));
+                    let guard=record.guard();
+                    return Some(quote!({let ordinal=__pb_return_ordinal;__pb_return_ordinal+=1;
+                        if ordinal>=__prebindgen_input_consumed.get(){drop(#guard(unsafe{::core::ptr::read(#pointer)}));}}));
                 }
                 if let CWire::Owned {owner,access:Access::Move,by_value:true}=&field.kind {
                     let name=&field.name;let ty=&owner.ty;

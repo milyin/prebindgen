@@ -1110,7 +1110,7 @@ pub unsafe extern "C" fn perftest_drop_wire_checked_event(
             {
                 drop(
                     Box::from_raw(
-                        (::core::ptr::read(
+                        ::core::ptr::read(
                             (value)
                                 .cast::<u8>()
                                 .wrapping_add(
@@ -1122,7 +1122,7 @@ pub unsafe extern "C" fn perftest_drop_wire_checked_event(
                                         ),
                                 )
                                 .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                        )) as *mut perftest_flat::CallbackReturnResource,
+                        ),
                     ),
                 );
             }
@@ -1143,7 +1143,7 @@ pub unsafe extern "C" fn perftest_drop_wire_checked_event(
             {
                 drop(
                     Box::from_raw(
-                        (::core::ptr::read(
+                        ::core::ptr::read(
                             (value)
                                 .cast::<u8>()
                                 .wrapping_add(
@@ -1155,7 +1155,7 @@ pub unsafe extern "C" fn perftest_drop_wire_checked_event(
                                         ),
                                 )
                                 .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                        )) as *mut perftest_flat::CallbackReturnResource,
+                        ),
                     ),
                 );
             }
@@ -1399,7 +1399,7 @@ pub unsafe extern "C" fn perftest_drop_wire_optional_event(
                 {
                     drop(
                         Box::from_raw(
-                            (::core::ptr::read(
+                            ::core::ptr::read(
                                 (value)
                                     .cast::<u8>()
                                     .wrapping_add(
@@ -1411,7 +1411,7 @@ pub unsafe extern "C" fn perftest_drop_wire_optional_event(
                                             ),
                                     )
                                     .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                            )) as *mut perftest_flat::CallbackReturnResource,
+                            ),
                         ),
                     );
                 }
@@ -1495,7 +1495,7 @@ pub unsafe extern "C" fn perftest_drop_wire_owned_event(
             {
                 drop(
                     Box::from_raw(
-                        (::core::ptr::read(
+                        ::core::ptr::read(
                             (value)
                                 .cast::<u8>()
                                 .wrapping_add(
@@ -1507,7 +1507,7 @@ pub unsafe extern "C" fn perftest_drop_wire_owned_event(
                                         ),
                                 )
                                 .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                        )) as *mut perftest_flat::CallbackReturnResource,
+                        ),
                     ),
                 );
             }
@@ -1528,7 +1528,7 @@ pub unsafe extern "C" fn perftest_drop_wire_owned_event(
             {
                 drop(
                     Box::from_raw(
-                        (::core::ptr::read(
+                        ::core::ptr::read(
                             (value)
                                 .cast::<u8>()
                                 .wrapping_add(
@@ -1540,7 +1540,7 @@ pub unsafe extern "C" fn perftest_drop_wire_owned_event(
                                         ),
                                 )
                                 .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                        )) as *mut perftest_flat::CallbackReturnResource,
+                        ),
                     ),
                 );
             }
@@ -2678,7 +2678,7 @@ pub unsafe extern "C" fn perftest_drop_drop_error(error: *mut __PbError_drop_err
         if !error.is_null() {
             let owned_0 = std::mem::replace(&mut (*error).v0, std::ptr::null_mut());
             if !(owned_0).is_null() {
-                drop(Box::from_raw((owned_0) as *mut perftest_flat::OwnedResource));
+                drop(Box::from_raw(owned_0));
             }
         }
         Ok(())
@@ -2739,7 +2739,7 @@ pub unsafe extern "C" fn perftest_drop_resource_error(
                 __PbOwned_owned_string::empty(),
             );
             if !(owned_0).is_null() {
-                drop(Box::from_raw((owned_0) as *mut perftest_flat::OwnedResource));
+                drop(Box::from_raw(owned_0));
             }
             drop((owned_1).into_rust());
         }
@@ -2843,7 +2843,7 @@ unsafe fn __pb_report_collection_error(
         unsafe fn ret_w1_release_row(row: &__PbRow_error_collection_error_ret_w1) {
             if !(row.v0).is_null() {
                 let _ = ::prebindgen_runtime::boundary(|| {
-                    drop(Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource));
+                    drop(Box::from_raw(row.v0));
                     Ok(())
                 });
             }
@@ -3008,9 +3008,7 @@ pub unsafe extern "C" fn perftest_drop_collection_error(
                 );
                 for row in rows.iter() {
                     if !(row.v0).is_null() {
-                        drop(
-                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                        );
+                        drop(Box::from_raw(row.v0));
                     }
                 }
             }
@@ -6714,11 +6712,7 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                             for row in rows.iter() {
                                 if !(row.v0).is_null() {
                                     let _ = ::prebindgen_runtime::boundary(|| {
-                                        drop(
-                                            Box::from_raw(
-                                                (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                            ),
-                                        );
+                                        drop(Box::from_raw(row.v0));
                                         Ok(())
                                     });
                                 }
@@ -6728,11 +6722,7 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                                 });
                                 if !(row.v2).is_null() {
                                     let _ = ::prebindgen_runtime::boundary(|| {
-                                        drop(
-                                            Box::from_raw(
-                                                (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                            ),
-                                        );
+                                        drop(Box::from_raw(row.v2));
                                         Ok(())
                                     });
                                 }
@@ -6758,11 +6748,7 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                         ) {
                             if !(row.v0).is_null() {
                                 let _ = ::prebindgen_runtime::boundary(|| {
-                                    drop(
-                                        Box::from_raw(
-                                            (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                        ),
-                                    );
+                                    drop(Box::from_raw(row.v0));
                                     Ok(())
                                 });
                             }
@@ -6772,11 +6758,7 @@ pub unsafe extern "C" fn perftest_c_output_callback(
                             });
                             if !(row.v2).is_null() {
                                 let _ = ::prebindgen_runtime::boundary(|| {
-                                    drop(
-                                        Box::from_raw(
-                                            (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                        ),
-                                    );
+                                    drop(Box::from_raw(row.v2));
                                     Ok(())
                                 });
                             }
@@ -7018,11 +7000,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -7032,11 +7010,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                         });
                         if !(row.v2).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v2));
                                 Ok(())
                             });
                         }
@@ -7056,11 +7030,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                 unsafe fn ret_w6_release_row(row: &__PbRow_c_output_nested_ret_w6) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw(
-                                    (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                ),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -7070,11 +7040,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                     });
                     if !(row.v2).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw(
-                                    (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                ),
-                            );
+                            drop(Box::from_raw(row.v2));
                             Ok(())
                         });
                     }
@@ -7203,11 +7169,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                             for row in rows.iter() {
                                 if !(row.v0).is_null() {
                                     let _ = ::prebindgen_runtime::boundary(|| {
-                                        drop(
-                                            Box::from_raw(
-                                                (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                            ),
-                                        );
+                                        drop(Box::from_raw(row.v0));
                                         Ok(())
                                     });
                                 }
@@ -7217,11 +7179,7 @@ pub unsafe extern "C" fn perftest_c_output_nested(
                                 });
                                 if !(row.v2).is_null() {
                                     let _ = ::prebindgen_runtime::boundary(|| {
-                                        drop(
-                                            Box::from_raw(
-                                                (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                            ),
-                                        );
+                                        drop(Box::from_raw(row.v2));
                                         Ok(())
                                     });
                                 }
@@ -7337,11 +7295,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
             unsafe fn ret_w3_release_row(row: &__PbRow_c_output_pair_ret_w3) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v0) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -7351,11 +7305,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                 });
                 if !(row.v2).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v2) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v2));
                         Ok(())
                     });
                 }
@@ -7418,11 +7368,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
             unsafe fn ret_w13_release_row(row: &__PbRow_c_output_pair_ret_w13) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v0) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -7432,11 +7378,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                 });
                 if !(row.v2).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v2) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v2));
                         Ok(())
                     });
                 }
@@ -7540,11 +7482,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -7554,11 +7492,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                         });
                         if !(row.v2).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v2));
                                 Ok(())
                             });
                         }
@@ -7574,11 +7508,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -7588,11 +7518,7 @@ pub unsafe extern "C" fn perftest_c_output_pair(
                         });
                         if !(row.v2).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v2));
                                 Ok(())
                             });
                         }
@@ -7680,11 +7606,7 @@ pub unsafe extern "C" fn perftest_c_output_rows(
             unsafe fn ret_w2_release_row(row: &__PbRow_c_output_rows_ret_w2) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v0) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -7694,11 +7616,7 @@ pub unsafe extern "C" fn perftest_c_output_rows(
                 });
                 if !(row.v2).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (row.v2) as *mut perftest_flat::CallbackRowResource,
-                            ),
-                        );
+                        drop(Box::from_raw(row.v2));
                         Ok(())
                     });
                 }
@@ -7792,11 +7710,7 @@ pub unsafe extern "C" fn perftest_c_output_rows(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v0) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -7806,11 +7720,7 @@ pub unsafe extern "C" fn perftest_c_output_rows(
                         });
                         if !(row.v2).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw(
-                                        (row.v2) as *mut perftest_flat::CallbackRowResource,
-                                    ),
-                                );
+                                drop(Box::from_raw(row.v2));
                                 Ok(())
                             });
                         }
@@ -8054,11 +7964,7 @@ pub unsafe extern "C" fn perftest_c_result_drop_panic(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (value.v0) as *mut perftest_flat::OwnedResource,
-                            ),
-                        );
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
@@ -8353,11 +8259,7 @@ pub unsafe extern "C" fn perftest_c_result_optional_handle(
                 if (value.v0 as usize) != 0 {
                     if !(value.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw(
-                                    (value.v0) as *mut perftest_flat::OwnedResource,
-                                ),
-                            );
+                            drop(Box::from_raw(value.v0));
                             Ok(())
                         });
                     }
@@ -9953,11 +9855,7 @@ pub unsafe extern "C" fn perftest_callback_return_handler_new(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (value.v0) as *mut perftest_flat::CallbackReturnHandler,
-                            ),
-                        );
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
@@ -14863,9 +14761,7 @@ pub unsafe extern "C" fn perftest_collection_bundle(out1: *mut i64) -> __PbRows 
             unsafe fn ret_w2_release_row(row: &__PbRow_collection_bundle_ret_w2) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -15719,9 +15615,7 @@ pub unsafe extern "C" fn perftest_collection_handles(
             unsafe fn ret_w2_release_row(row: &__PbRow_collection_handles_ret_w2) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -15794,9 +15688,7 @@ pub unsafe extern "C" fn perftest_collection_handles(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -16730,9 +16622,7 @@ pub unsafe extern "C" fn perftest_collection_late_drop(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -16752,9 +16642,7 @@ pub unsafe extern "C" fn perftest_collection_late_drop(
                 unsafe fn ret_w7_release_row(row: &__PbRow_collection_late_drop_ret_w7) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -16859,9 +16747,7 @@ pub unsafe extern "C" fn perftest_collection_late_drop(
                             for row in rows.iter() {
                                 if !(row.v0).is_null() {
                                     let _ = ::prebindgen_runtime::boundary(|| {
-                                        drop(
-                                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                        );
+                                        drop(Box::from_raw(row.v0));
                                         Ok(())
                                     });
                                 }
@@ -16944,9 +16830,7 @@ pub unsafe extern "C" fn perftest_collection_make_items() -> __PbRows {
             unsafe fn ret_w0_release_row(row: &__PbRow_collection_make_items_ret_w0) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -17585,9 +17469,7 @@ pub unsafe extern "C" fn perftest_collection_nested_handles(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -17609,9 +17491,7 @@ pub unsafe extern "C" fn perftest_collection_nested_handles(
                 ) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -17828,9 +17708,7 @@ pub unsafe extern "C" fn perftest_collection_nested_handles_each(
                 ) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -18402,9 +18280,7 @@ pub unsafe extern "C" fn perftest_collection_optional_handles(
                 ) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -20000,9 +19876,7 @@ pub unsafe extern "C" fn perftest_collection_result_optional(
                 ) {
                     if !(row.v0).is_null() {
                         let _ = ::prebindgen_runtime::boundary(|| {
-                            drop(
-                                Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                            );
+                            drop(Box::from_raw(row.v0));
                             Ok(())
                         });
                     }
@@ -20104,9 +19978,7 @@ pub unsafe extern "C" fn perftest_collection_result_optional(
                         for row in rows.iter() {
                             if !(row.v0).is_null() {
                                 let _ = ::prebindgen_runtime::boundary(|| {
-                                    drop(
-                                        Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                    );
+                                    drop(Box::from_raw(row.v0));
                                     Ok(())
                                 });
                             }
@@ -20909,9 +20781,7 @@ pub unsafe extern "C" fn perftest_collection_try_make_items(
             ) {
                 if !(row.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                        );
+                        drop(Box::from_raw(row.v0));
                         Ok(())
                     });
                 }
@@ -20996,9 +20866,7 @@ pub unsafe extern "C" fn perftest_collection_try_make_items(
                     for row in rows.iter() {
                         if !(row.v0).is_null() {
                             let _ = ::prebindgen_runtime::boundary(|| {
-                                drop(
-                                    Box::from_raw((row.v0) as *mut perftest_flat::OwnedResource),
-                                );
+                                drop(Box::from_raw(row.v0));
                                 Ok(())
                             });
                         }
@@ -27577,9 +27445,7 @@ pub unsafe extern "C" fn perftest_owner_view_checked(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((value.v0) as *mut perftest_flat::GetterOwner),
-                        );
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
@@ -28053,19 +27919,13 @@ pub unsafe extern "C" fn perftest_owner_view_rollback(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw((value.v0) as *mut perftest_flat::GetterOwner),
-                        );
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
                 if !(value.v2).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (value.v2) as *mut perftest_flat::OwnedResource,
-                            ),
-                        );
+                        drop(Box::from_raw(value.v2));
                         Ok(())
                     });
                 }
@@ -29922,11 +29782,7 @@ pub unsafe extern "C" fn perftest_result_owned(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(
-                            Box::from_raw(
-                                (value.v0) as *mut perftest_flat::OwnedResource,
-                            ),
-                        );
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
@@ -33947,7 +33803,7 @@ pub unsafe extern "C" fn perftest_storage_try_with_label(
                 let value = storage.assume_init();
                 if !(value.v0).is_null() {
                     let _ = ::prebindgen_runtime::boundary(|| {
-                        drop(Box::from_raw((value.v0) as *mut perftest_flat::Storage));
+                        drop(Box::from_raw(value.v0));
                         Ok(())
                     });
                 }
@@ -34900,7 +34756,7 @@ pub unsafe extern "C" fn perftest_wire_checked_callback(
                                                     let _ = ::prebindgen_runtime::boundary(|| {
                                                         drop(
                                                             Box::from_raw(
-                                                                (::core::ptr::read(
+                                                                ::core::ptr::read(
                                                                     (callback_return_w1_carrier)
                                                                         .cast::<u8>()
                                                                         .wrapping_add(
@@ -34912,7 +34768,7 @@ pub unsafe extern "C" fn perftest_wire_checked_callback(
                                                                                 ),
                                                                         )
                                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                                ),
                                                             ),
                                                         );
                                                         Ok(())
@@ -34939,7 +34795,7 @@ pub unsafe extern "C" fn perftest_wire_checked_callback(
                                                     let _ = ::prebindgen_runtime::boundary(|| {
                                                         drop(
                                                             Box::from_raw(
-                                                                (::core::ptr::read(
+                                                                ::core::ptr::read(
                                                                     (callback_return_w1_carrier)
                                                                         .cast::<u8>()
                                                                         .wrapping_add(
@@ -34951,7 +34807,7 @@ pub unsafe extern "C" fn perftest_wire_checked_callback(
                                                                                 ),
                                                                         )
                                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                                ),
                                                             ),
                                                         );
                                                         Ok(())
@@ -36362,7 +36218,7 @@ pub unsafe extern "C" fn perftest_wire_optional_echo(
                                     let _ = ::prebindgen_runtime::boundary(|| {
                                         drop(
                                             Box::from_raw(
-                                                (::core::ptr::read(
+                                                ::core::ptr::read(
                                                     (p0_w1_carrier)
                                                         .cast::<u8>()
                                                         .wrapping_add(
@@ -36374,7 +36230,7 @@ pub unsafe extern "C" fn perftest_wire_optional_echo(
                                                                 ),
                                                         )
                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                ),
                                             ),
                                         );
                                         Ok(())
@@ -37073,7 +36929,7 @@ pub unsafe extern "C" fn perftest_wire_owned_callback(
                                                 let _ = ::prebindgen_runtime::boundary(|| {
                                                     drop(
                                                         Box::from_raw(
-                                                            (::core::ptr::read(
+                                                            ::core::ptr::read(
                                                                 (callback_return_w1_carrier)
                                                                     .cast::<u8>()
                                                                     .wrapping_add(
@@ -37085,7 +36941,7 @@ pub unsafe extern "C" fn perftest_wire_owned_callback(
                                                                             ),
                                                                     )
                                                                     .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                            )) as *mut perftest_flat::CallbackReturnResource,
+                                                            ),
                                                         ),
                                                     );
                                                     Ok(())
@@ -37112,7 +36968,7 @@ pub unsafe extern "C" fn perftest_wire_owned_callback(
                                                 let _ = ::prebindgen_runtime::boundary(|| {
                                                     drop(
                                                         Box::from_raw(
-                                                            (::core::ptr::read(
+                                                            ::core::ptr::read(
                                                                 (callback_return_w1_carrier)
                                                                     .cast::<u8>()
                                                                     .wrapping_add(
@@ -37124,7 +36980,7 @@ pub unsafe extern "C" fn perftest_wire_owned_callback(
                                                                             ),
                                                                     )
                                                                     .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                            )) as *mut perftest_flat::CallbackReturnResource,
+                                                            ),
                                                         ),
                                                     );
                                                     Ok(())
@@ -37508,7 +37364,7 @@ pub unsafe extern "C" fn perftest_wire_owned_echo(
                                     let _ = ::prebindgen_runtime::boundary(|| {
                                         drop(
                                             Box::from_raw(
-                                                (::core::ptr::read(
+                                                ::core::ptr::read(
                                                     (p0_w1_carrier)
                                                         .cast::<u8>()
                                                         .wrapping_add(
@@ -37520,7 +37376,7 @@ pub unsafe extern "C" fn perftest_wire_owned_echo(
                                                                 ),
                                                         )
                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                ),
                                             ),
                                         );
                                         Ok(())
@@ -37547,7 +37403,7 @@ pub unsafe extern "C" fn perftest_wire_owned_echo(
                                     let _ = ::prebindgen_runtime::boundary(|| {
                                         drop(
                                             Box::from_raw(
-                                                (::core::ptr::read(
+                                                ::core::ptr::read(
                                                     (p0_w1_carrier)
                                                         .cast::<u8>()
                                                         .wrapping_add(
@@ -37559,7 +37415,7 @@ pub unsafe extern "C" fn perftest_wire_owned_echo(
                                                                 ),
                                                         )
                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                ),
                                             ),
                                         );
                                         Ok(())
@@ -38095,7 +37951,7 @@ pub unsafe extern "C" fn perftest_wire_owned_rows(p0_w1: __PbRows) -> __PbRows {
                                                     let _ = ::prebindgen_runtime::boundary(|| {
                                                         drop(
                                                             Box::from_raw(
-                                                                (::core::ptr::read(
+                                                                ::core::ptr::read(
                                                                     (p0_w5_carrier)
                                                                         .cast::<u8>()
                                                                         .wrapping_add(
@@ -38107,7 +37963,7 @@ pub unsafe extern "C" fn perftest_wire_owned_rows(p0_w1: __PbRows) -> __PbRows {
                                                                                 ),
                                                                         )
                                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                                ),
                                                             ),
                                                         );
                                                         Ok(())
@@ -38134,7 +37990,7 @@ pub unsafe extern "C" fn perftest_wire_owned_rows(p0_w1: __PbRows) -> __PbRows {
                                                     let _ = ::prebindgen_runtime::boundary(|| {
                                                         drop(
                                                             Box::from_raw(
-                                                                (::core::ptr::read(
+                                                                ::core::ptr::read(
                                                                     (p0_w5_carrier)
                                                                         .cast::<u8>()
                                                                         .wrapping_add(
@@ -38146,7 +38002,7 @@ pub unsafe extern "C" fn perftest_wire_owned_rows(p0_w1: __PbRows) -> __PbRows {
                                                                                 ),
                                                                         )
                                                                         .cast::<*mut perftest_flat::CallbackReturnResource>(),
-                                                                )) as *mut perftest_flat::CallbackReturnResource,
+                                                                ),
                                                             ),
                                                         );
                                                         Ok(())

@@ -176,6 +176,17 @@ impl CSourceResolver {
     ) -> Result<COutput> {
         self.resolve_output(flat, codec, ty, &COutputConfig::auto(), extra)
     }
+    pub(crate) fn record_field(
+        &self,
+        flat: &CBindings,
+        codec: &CCodec,
+        ty: &Type,
+    ) -> Result<CInput> {
+        let previous = self.input_role.replace(InputRole::EnumField);
+        let result = self.resolve_input(flat, codec, ty, &CInputConfig::value(), &());
+        self.input_role.set(previous);
+        result
+    }
     /// Resolve every input operation against canonical source declarations before compilation.
     pub fn resolve_input(
         &self,

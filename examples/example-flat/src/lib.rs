@@ -46,54 +46,33 @@ pub fn error_get_message(e: &Error) -> String {
     e.to_string()
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Arithmetic operation selector — a primitive-repr enum (like zenoh-flat's
-// /// `Priority`); the adapter lowers it to a C enum.
-// #[prebindgen]
-// #[repr(i32)]
-// #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-// pub enum Operation {
-//     Add = 0,
-//     Sub = 1,
-//     Mul = 2,
-//     Div = 3,
-// }
+/// Arithmetic operation selector — a primitive-repr enum (like zenoh-flat's
+/// `Priority`); the adapter lowers it to a C enum.
+#[prebindgen]
+#[repr(i32)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Operation {
+    Add = 0,
+    Sub = 1,
+    Mul = 2,
+    Div = 3,
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A **data-carrying enum** (a sum type): exactly one alternative is live, and it
-// /// carries that alternative's payload. Written as plain Rust — the invariant is in
-// /// the type, not in a doc comment on a struct of optional fields.
-// ///
-// /// The four variant shapes a sum can take are all here: a unit variant, a
-// /// single-payload tuple variant, a multi-field named variant, and a tuple variant
-// /// with an **owning** payload (a `String`, which crosses to C as a malloc'd
-// /// `char *`) beside a payload that is itself a declared enum. The C adapter
-// /// lowers the whole thing to a `#[repr(C)]` enum, which cbindgen renders as the
-// /// idiomatic tag + `union`. (`lang::CbindgenBuilder` `.tagged_union`.)
-// #[prebindgen]
-// #[derive(Debug, Clone, PartialEq)]
-// pub enum Shape {
-//     /// Unit variant: the empty payload group — only the tag is live.
-//     Empty,
-//     /// Single-payload tuple variant.
-//     Circle(f64),
-//     /// Multi-field named variant.
-//     Rect { width: f64, height: f64 },
-//     /// Owning payload: the `String` is handed to C as a malloc'd `char *` that the
-//     /// generated `shape_drop` releases, beside a declared-`enum_type` payload.
-//     Labeled(String, Operation),
-// }
+/// A tagged value with one owning alternative.
+#[prebindgen]
+#[derive(Debug, Clone, PartialEq)]
+pub enum Shape {
+    /// Unit variant: the empty payload group — only the tag is live.
+    Empty,
+    /// Single-payload tuple variant.
+    Circle(f64),
+    /// Multi-field named variant.
+    Rect { width: f64, height: f64 },
+    /// The generated destructor releases this variant's owned string.
+    Labeled(String, Operation),
+}
 
-// A by-value data struct used as a **union payload** — the shape zenoh-flat's
-// `ReplyResult` needs, where an alternative carries a whole record rather than a
-// scalar. Its `String` field owns memory, so the union's typed drop has to reach
-// through the payload and release it.
-//
-// The `bool` field is the second half of #170: a `data_struct` field crosses by
-// value through a per-field wire, so a byte C wrote has to be normalised there
-// too — and because this struct is also a union payload, that is what makes the
-// tagged union's "no invalid value is ever materialised" invariant hold
-// *transitively*, one level down.
+// A converted record nested in a tagged union. C owns the string.
 #[prebindgen]
 #[derive(Debug, Clone, PartialEq)]
 pub struct Caption {
@@ -102,7 +81,7 @@ pub struct Caption {
     pub emphatic: bool,
 }
 
-// Build a [`Caption`].
+/// Build a [`Caption`].
 #[prebindgen]
 pub fn caption_new(id: u64, text: &str, emphatic: bool) -> Caption {
     Caption {
@@ -112,127 +91,112 @@ pub fn caption_new(id: u64, text: &str, emphatic: bool) -> Caption {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// A sum whose payloads are the shapes the zero-copy mirror policy could not
-// /// express: a nested `data_struct` (by value, owning a `char *`) and a
-// /// **converted leaf** whose wire is its converter's destination rather than its
-// /// own layout.
-// #[prebindgen]
-// #[derive(Debug, Clone, PartialEq)]
-// pub enum Note {
-//     /// No payload — only the tag.
-//     Silent,
-//     /// A whole record by value, owning a `char *`.
-//     Titled(Caption),
-//     /// A converted leaf: `Millis` crosses as the `u64` its conversion produces.
-//     After(Millis),
-//     /// A `bool` payload — the one scalar whose domain is restricted (`0`/`1`),
-//     /// so it crosses behind `MaybeUninit` like a declared enum does and a byte
-//     /// C wrote is normalised, never materialised as a Rust `bool`.
-//     Flagged(bool),
-//     /// A record whose own field is ANOTHER union with an owning arm. The
-//     /// payload crosses by value, so `note_drop` has to reach through it and
-//     /// release the nested union's active arm — nothing else can: a union arm
-//     /// is not a top-level struct field the C caller drops by hand.
-//     Sketched(Drawing),
-// }
+/// A sum whose payloads are the shapes the zero-copy mirror policy could not
+/// express: a nested `data_struct` (by value, owning a string) and a
+/// **converted leaf** whose wire is its converter's destination rather than its
+/// own layout.
+#[prebindgen]
+#[derive(Debug, Clone, PartialEq)]
+pub enum Note {
+    /// No payload — only the tag.
+    Silent,
+    /// A whole record by value, owning a string.
+    Titled(Caption),
+    /// A converted leaf: `Millis` crosses as the `u64` its conversion produces.
+    After(Millis),
+    Flagged(bool),
+    /// A record whose own field is ANOTHER union with an owning arm. The
+    /// payload crosses by value, so `note_drop` has to reach through it and
+    /// release the nested union's active arm — nothing else can: a union arm
+    /// is not a top-level struct field the C caller drops by hand.
+    Sketched(Drawing),
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A newtype whose C wire is the `u64` its declared conversion produces — not
-// /// its own layout. As a union payload it exercises the converter-destination
-// /// rule directly.
-// #[prebindgen]
-// #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-// pub struct Millis(pub u64);
+/// A newtype whose C wire is the `u64` its declared conversion produces — not
+/// its own layout. As a union payload it exercises the converter-destination
+/// rule directly.
+#[prebindgen]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Millis(pub u64);
 
-// Disabled: unsupported by the current binding subset
-// /// `Millis` from its raw value (the conversion's **input**).
-// #[prebindgen]
-// pub fn millis_from_raw(v: u64) -> Millis {
-//     Millis(v)
-// }
+/// `Millis` from its raw value (the conversion's **input**).
+#[prebindgen]
+pub fn millis_from_raw(v: u64) -> Millis {
+    Millis(v)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// `Millis` to its raw value (the conversion's **output**).
-// #[prebindgen]
-// pub fn millis_to_raw(v: &Millis) -> u64 {
-//     v.0
-// }
+/// `Millis` to its raw value (the conversion's **output**).
+#[prebindgen]
+pub fn millis_to_raw(v: &Millis) -> u64 {
+    v.0
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A titled note (nested-struct payload).
-// #[prebindgen]
-// pub fn note_new_titled(id: u64, text: &str, emphatic: bool) -> Note {
-//     Note::Titled(caption_new(id, text, emphatic))
-// }
+/// A titled note (nested-struct payload).
+#[prebindgen]
+pub fn note_new_titled(id: u64, text: &str, emphatic: bool) -> Note {
+    Note::Titled(caption_new(id, text, emphatic))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A delayed note (converted-leaf payload).
-// #[prebindgen]
-// pub fn note_new_after(millis: u64) -> Note {
-//     Note::After(Millis(millis))
-// }
+/// A delayed note (converted-leaf payload).
+#[prebindgen]
+pub fn note_new_after(millis: u64) -> Note {
+    Note::After(Millis(millis))
+}
 
-// Disabled: unsupported by the current binding subset
-// /// The silent note.
-// #[prebindgen]
-// pub fn note_new_silent() -> Note {
-//     Note::Silent
-// }
+/// The silent note.
+#[prebindgen]
+pub fn note_new_silent() -> Note {
+    Note::Silent
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A flagged note (`bool` payload).
-// #[prebindgen]
-// pub fn note_new_flagged(flag: bool) -> Note {
-//     Note::Flagged(flag)
-// }
+/// A flagged note (`bool` payload).
+#[prebindgen]
+pub fn note_new_flagged(flag: bool) -> Note {
+    Note::Flagged(flag)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A sketched note: a record payload whose own `shape` field is another union,
-// /// with an arm that owns a `char *`.
-// #[prebindgen]
-// pub fn note_new_sketched(id: u64, label: &str) -> Note {
-//     Note::Sketched(Drawing {
-//         id,
-//         shape: Shape::Labeled(label.to_string(), Operation::Add),
-//     })
-// }
+/// A sketched note: a record payload whose own `shape` field is another union,
+/// with an arm that owns a string.
+#[prebindgen]
+pub fn note_new_sketched(id: u64, label: &str) -> Note {
+    Note::Sketched(Drawing {
+        id,
+        shape: Shape::Labeled(label.to_string(), Operation::Add),
+    })
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Read a note back: its caption id, its delay, or 0 — the sum in **parameter**
-// /// position, so both new payload kinds cross inbound as well as outbound.
-// #[prebindgen]
-// pub fn note_value(n: Note) -> u64 {
-//     match n {
-//         Note::Silent => 0,
-//         Note::Titled(c) => c.id,
-//         Note::After(Millis(m)) => m,
-//         Note::Flagged(f) => f as u64,
-//         Note::Sketched(d) => d.id,
-//     }
-// }
+/// Read a note back: its caption id, its delay, or 0 — the sum in **parameter**
+/// position, so both new payload kinds cross inbound as well as outbound.
+#[prebindgen]
+pub fn note_value(n: Note) -> u64 {
+    match n {
+        Note::Silent => 0,
+        Note::Titled(c) => c.id,
+        Note::After(Millis(m)) => m,
+        Note::Flagged(f) => f as u64,
+        Note::Sketched(d) => d.id,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Whether a titled note's caption is emphatic. The observable of #170's
-// /// second instance: the `bool` rides in as a `data_struct` field of a union
-// /// payload, two per-field wires down from the C caller's bytes.
-// #[prebindgen]
-// pub fn note_emphatic(n: Note) -> bool {
-//     match n {
-//         Note::Titled(c) => c.emphatic,
-//         _ => false,
-//     }
-// }
+/// Whether a titled note's caption is emphatic. The observable of #170's
+/// second instance: the `bool` rides in as a `data_struct` field of a union
+/// payload, two per-field wires down from the C caller's bytes.
+#[prebindgen]
+pub fn note_emphatic(n: Note) -> bool {
+    match n {
+        Note::Titled(c) => c.emphatic,
+        _ => false,
+    }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// A by-value data struct carrying a sum as a **field** — the position that makes
-// /// "exactly one of" compose with ordinary product data.
-// #[prebindgen]
-// #[derive(Debug, Clone, PartialEq)]
-// pub struct Drawing {
-//     pub id: u64,
-//     pub shape: Shape,
-// }
+/// A by-value data struct carrying a sum as a **field** — the position that makes
+/// "exactly one of" compose with ordinary product data.
+#[prebindgen]
+#[derive(Debug, Clone, PartialEq)]
+pub struct Drawing {
+    pub id: u64,
+    pub shape: Shape,
+}
 
 // Disabled: unsupported by the current binding subset
 // /// The empty shape (the unit variant).
@@ -255,12 +219,11 @@ pub fn caption_new(id: u64, text: &str, emphatic: bool) -> Caption {
 //     Shape::Rect { width, height }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// A labeled shape (owning `String` payload beside an enum payload).
-// #[prebindgen]
-// pub fn shape_new_labeled(label: &str, op: Operation) -> Shape {
-//     Shape::Labeled(label.to_string(), op)
-// }
+/// A labeled shape (owning `String` payload beside an enum payload).
+#[prebindgen]
+pub fn shape_new_labeled(label: &str, op: Operation) -> Shape {
+    Shape::Labeled(label.to_string(), op)
+}
 
 // Disabled: unsupported by the current binding subset
 // /// Area of a shape — the sum in **parameter** position, consumed by value. Every
@@ -299,19 +262,17 @@ pub fn caption_new(id: u64, text: &str, emphatic: bool) -> Caption {
 //     }
 // }
 
-// Disabled: unsupported by the current binding subset
-// /// Wrap a shape into a drawing (the sum crossing back out as a struct field).
-// #[prebindgen]
-// pub fn drawing_new(id: u64, shape: Shape) -> Drawing {
-//     Drawing { id, shape }
-// }
+/// Wrap a shape into a drawing (the sum crossing back out as a struct field).
+#[prebindgen]
+pub fn drawing_new(id: u64, shape: Shape) -> Drawing {
+    Drawing { id, shape }
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Take a drawing's shape back out (the sum crossing in as a struct field).
-// #[prebindgen]
-// pub fn drawing_get_shape(d: Drawing) -> Shape {
-//     d.shape
-// }
+/// Take a drawing's shape back out (the sum crossing in as a struct field).
+#[prebindgen]
+pub fn drawing_get_shape(d: Drawing) -> Shape {
+    d.shape
+}
 
 // A stateful accumulator. This is a plain Rust type used as an opaque handle:
 // the binding holds it behind a pointer and frees it with `calculator_drop`.
@@ -479,8 +440,9 @@ pub enum InsideFoo {
     DouddleDum = 88,
 }
 
-// Foo's fields vary by architecture and feature. C holds an opaque pointer.
+// Foo's fields vary by architecture and feature. The direct mirror follows both.
 #[prebindgen("structs")]
+#[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Foo {
     // Always present.
@@ -508,6 +470,52 @@ pub fn foo_new(id: u64) -> Foo {
 #[prebindgen]
 pub fn foo_get_id(f: Foo) -> u64 {
     f.id
+}
+
+/// A direct mirror with padding and a nullable, uniquely owned label.
+#[prebindgen]
+#[repr(C)]
+pub struct Labelled {
+    pub active: bool,
+    pub op: Operation,
+    pub label: Option<Box<String>>,
+}
+
+#[prebindgen]
+pub fn labelled_new(text: &str) -> Labelled {
+    Labelled {
+        active: true,
+        op: Operation::Add,
+        label: Some(Box::new(text.to_owned())),
+    }
+}
+
+#[prebindgen]
+pub fn labelled_echo(value: Labelled) -> Labelled {
+    value
+}
+
+#[prebindgen]
+pub fn labelled_read(value: &Labelled) -> &Labelled {
+    value
+}
+
+#[prebindgen]
+pub fn labelled_flip(value: &mut Labelled) -> &mut Labelled {
+    value.active = !value.active;
+    value
+}
+
+#[prebindgen]
+pub fn labelled_rows(values: &[Labelled]) -> &[Labelled] {
+    values
+}
+
+// Read the opaque String pointee without moving it.
+#[prebindgen]
+#[allow(clippy::ptr_arg)]
+pub fn labelled_text(value: &String) -> &str {
+    value.as_str()
 }
 
 /// The default variant has a target-specific numeric value.
