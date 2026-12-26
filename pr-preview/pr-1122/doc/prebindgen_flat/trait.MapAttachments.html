@@ -3,20 +3,20 @@
     fn <a href="#tymethod.module" class="fn">module</a>(&amp;mut self, data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Module" title="type prebindgen_flat::Schema::Module">Module</a>) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Module" title="type prebindgen_flat::Schema::Module">Module</a>&gt;;
 <span class="item-spacer"></span>    fn <a href="#tymethod.function" class="fn">function</a>(
         &amp;mut self,
-        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         path: &amp;<a class="struct" href="https://docs.rs/syn/2.0.119/syn/path/struct.Path.html" title="struct syn::path::Path">Path</a>,
         data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Function" title="type prebindgen_flat::Schema::Function">Function</a>,
     ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Function" title="type prebindgen_flat::Schema::Function">Function</a>&gt;;
 <span class="item-spacer"></span>    fn <a href="#tymethod.parameter" class="fn">parameter</a>(
         &amp;mut self,
-        function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Parameter" title="type prebindgen_flat::Schema::Parameter">Parameter</a>,
     ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Parameter" title="type prebindgen_flat::Schema::Parameter">Parameter</a>&gt;;
 <span class="item-spacer"></span>    fn <a href="#tymethod.returned" class="fn">returned</a>(
         &amp;mut self,
-        function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Return" title="type prebindgen_flat::Schema::Return">Return</a>,
     ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Return" title="type prebindgen_flat::Schema::Return">Return</a>&gt;;
@@ -31,7 +31,7 @@
 <span class="item-spacer"></span>    fn <a href="#tymethod.field" class="fn">field</a>(
         &amp;mut self,
         owner: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-        variant: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
+        variant: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
         member: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/expr/enum.Member.html" title="enum syn::expr::Member">Member</a>,
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Field" title="type prebindgen_flat::Schema::Field">Field</a>,
@@ -39,7 +39,7 @@
 <span class="item-spacer"></span>    fn <a href="#tymethod.variant" class="fn">variant</a>(
         &amp;mut self,
         owner: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Variant" title="type prebindgen_flat::Schema::Variant">Variant</a>,
     ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Variant" title="type prebindgen_flat::Schema::Variant">Variant</a>&gt;;
 }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Transform data attached to source declarations, preserving their identities and structure.</p>
@@ -49,20 +49,20 @@ owns any preparation context it needs. Flat does not interpret the payloads.</p>
 </div></details><h2 id="required-methods" class="section-header">Required Methods<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.module" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#11">Source</a><h4 class="code-header">fn <a href="#tymethod.module" class="fn">module</a>(&amp;mut self, data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Module" title="type prebindgen_flat::Schema::Module">Module</a>) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Module" title="type prebindgen_flat::Schema::Module">Module</a>&gt;</h4></section></summary><div class="docblock"><p>Transform module data.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.function" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#13-18">Source</a><h4 class="code-header">fn <a href="#tymethod.function" class="fn">function</a>(
     &amp;mut self,
-    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     path: &amp;<a class="struct" href="https://docs.rs/syn/2.0.119/syn/path/struct.Path.html" title="struct syn::path::Path">Path</a>,
     data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Function" title="type prebindgen_flat::Schema::Function">Function</a>,
 ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Function" title="type prebindgen_flat::Schema::Function">Function</a>&gt;</h4></section></summary><div class="docblock"><p>Transform function data. Parameter/result source types remain on the function.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.parameter" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#20-26">Source</a><h4 class="code-header">fn <a href="#tymethod.parameter" class="fn">parameter</a>(
     &amp;mut self,
-    function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Parameter" title="type prebindgen_flat::Schema::Parameter">Parameter</a>,
 ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Parameter" title="type prebindgen_flat::Schema::Parameter">Parameter</a>&gt;</h4></section></summary><div class="docblock"><p>Transform a source parameter’s data.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.returned" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#28">Source</a><h4 class="code-header">fn <a href="#tymethod.returned" class="fn">returned</a>(
     &amp;mut self,
-    function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    function: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Return" title="type prebindgen_flat::Schema::Return">Return</a>,
 ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Return" title="type prebindgen_flat::Schema::Return">Return</a>&gt;</h4></section></summary><div class="docblock"><p>Transform a source return’s data.</p>
@@ -77,7 +77,7 @@ owns any preparation context it needs. Flat does not interpret the payloads.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.field" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#38-45">Source</a><h4 class="code-header">fn <a href="#tymethod.field" class="fn">field</a>(
     &amp;mut self,
     owner: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-    variant: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
+    variant: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
     member: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/expr/enum.Member.html" title="enum syn::expr::Member">Member</a>,
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Field" title="type prebindgen_flat::Schema::Field">Field</a>,
@@ -85,7 +85,7 @@ owns any preparation context it needs. Flat does not interpret the payloads.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.variant" class="method"><a class="src rightside" href="../src/prebindgen_flat/map.rs.html#47">Source</a><h4 class="code-header">fn <a href="#tymethod.variant" class="fn">variant</a>(
     &amp;mut self,
     owner: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     data: A::<a class="associatedtype" href="trait.Schema.html#associatedtype.Variant" title="type prebindgen_flat::Schema::Variant">Variant</a>,
 ) -&gt; <a class="type" href="type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;B::<a class="associatedtype" href="trait.Schema.html#associatedtype.Variant" title="type prebindgen_flat::Schema::Variant">Variant</a>&gt;</h4></section></summary><div class="docblock"><p>Transform source enum-variant data.</p>
 </div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn Compatibility<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>This trait <b>is</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn compatible</a>.</p><p><i>In older versions of Rust, dyn compatibility was called "object safety".</i></p></div><h2 id="implementors" class="section-header">Implementors<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"></div><script src="../trait.impl/prebindgen_flat/map/trait.MapAttachments.js" async></script></section></div></main></body></html>

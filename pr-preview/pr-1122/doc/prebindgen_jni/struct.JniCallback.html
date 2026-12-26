@@ -18,8 +18,8 @@ its declared scoped/owning lifetime remain unchanged.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.into_input" class="method"><a class="src rightside" href="../src/prebindgen_jni/callback.rs.html#287-301">Source</a><h4 class="code-header">pub fn <a href="#method.into_input" class="fn">into_input</a>&lt;I, O&gt;(
     self,
     flat: &amp;<a class="type" href="type.JniBindings.html" title="type prebindgen_jni::JniBindings">JniBindings</a>&lt;I, O&gt;,
-    wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    target: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    target: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="struct" href="struct.JniInputConverter.html" title="struct prebindgen_jni::JniInputConverter">JniInputConverter</a>&gt;</h4></section></summary><div class="docblock"><p>Compile this configured retained callback as one ordinary function input.
 Call after changing argument/return converters so the Rust closure and
 Kotlin interface are prepared from the same authoritative description.
