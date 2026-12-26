@@ -115,6 +115,34 @@ internal fun checkRetainedLabelledPayloads() {
     check(received.sumOf { it.id } == 49_990_000L)
 }
 
+// Exercise both absent and guarded string arguments, including a throw before the
+// next row and a second invocation using the same two live owners.
+internal fun checkRetainedLabelledRecovery() {
+    val rows = listOf(null, "café", "", null).mapIndexed { i, label ->
+        LabelledPayload(i.toLong(), i, i.toDouble(), true, label)
+    }
+    val seen = mutableListOf<LabelledPayload>()
+    val storage = storageNew()
+    storage.use { s ->
+        var locked = true
+        lateinit var handler: LabelledPayloadHandler
+        handler = payloadHandlerNew({ row ->
+            locked = locked && Thread.holdsLock(s) && Thread.holdsLock(handler)
+            seen.add(row)
+            if (seen.size <= 2) throw IllegalStateException("expected labelled failure ${row.id}")
+        })
+        handler.use { h ->
+            storageCallback(s, h)
+            check(seen.isEmpty())
+            storagePutSlice(s, rows)
+            repeat(2) { storageCallback(s, h) }
+            check(locked && seen == rows + rows)
+        }
+        check(handler.isClosed)
+    }
+    check(storage.isClosed)
+}
+
 internal fun checkRetainedLabelledBatch() {
     val original = listOf(
         LabelledPayload(10, 1, 10.0, false, "a"),

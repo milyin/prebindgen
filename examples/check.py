@@ -159,6 +159,10 @@ for name in ["covertest-kotlin", "perftest-kotlin"]:
         and "java.lang.IllegalStateException: expected retained Payload callback failure" not in result
     ):
         raise RuntimeError("The retained Payload callback exception was not reported")
+    if name == "perftest-kotlin":
+        for row in (0, 1):
+            if f"java.lang.IllegalStateException: expected labelled failure {row}" not in result:
+                raise RuntimeError(f"Missing retained callback failure for labelled row {row}")
     if name == "covertest-kotlin":
         for callback in ("Lookup", "Ledger", "retained Storage"):
             if f"java.lang.IllegalStateException: expected {callback} callback failure" not in result:

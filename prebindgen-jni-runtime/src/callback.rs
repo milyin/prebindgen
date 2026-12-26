@@ -1,10 +1,33 @@
 //! Retained JVM callbacks and argument ownership transfer.
 use crate::LocalFrame;
 use jni::{
-    objects::{GlobalRef, JMethodID, JObject},
+    objects::{AutoLocal, GlobalRef, JMethodID, JObject},
     JNIEnv, JavaVM,
 };
 use prebindgen_runtime::{boundary, Result};
+
+/// The only reference argument of a generated void callback. Absence owns
+/// no local. The guard follows the prepared value through options and enum
+/// arms, so it also drops if a later conversion fails or unwinds.
+#[derive(Default)]
+pub struct CallbackText<'local>(Option<AutoLocal<'local, JObject<'local>>>);
+
+impl<'local> CallbackText<'local> {
+    /// Create a string and immediately assume responsibility for its local.
+    #[inline]
+    pub fn new(env: &mut JNIEnv<'local>, value: &str) -> Result<Self> {
+        let text = crate::text_object(env, value)?;
+        Ok(Self(Some(env.auto_local(text))))
+    }
+
+    /// Borrow the reference for a JNI argument until this guard drops.
+    #[inline]
+    pub fn as_raw(&self) -> jni::sys::jobject {
+        self.0
+            .as_deref()
+            .map_or(std::ptr::null_mut(), JObject::as_raw)
+    }
+}
 
 /// A JVM callback retained until its owning Rust closure is dropped.
 ///
@@ -81,6 +104,12 @@ impl Callback {
     /// creates locals, since an attached worker may never return to Java.
     #[inline]
     pub fn with_primitive_args(&self, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
+        let _ = self.run(None, call);
+    }
+
+    /// Run a void callback whose only local is managed by [`CallbackText`].
+    #[inline]
+    pub fn with_text_arg(&self, call: impl FnOnce(&mut JNIEnv<'_>) -> Result<()>) {
         let _ = self.run(None, call);
     }
 
