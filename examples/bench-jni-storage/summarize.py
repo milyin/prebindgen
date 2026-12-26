@@ -5,19 +5,20 @@ from math import expm1, log
 from pathlib import Path
 from statistics import median
 
-from measure import CASES, HEADER, OPS, SINK, schedule
+from measure import HEADER, schedule, workload
 
 
-def read(path, late):
+def read(path, late, batch_only=False):
+    _, cases, sink = workload(batch_only)
     groups = {}
     with path.open(newline="") as src:
         rows = csv.reader(src)
         assert next(rows) == HEADER
         for series, r, pos, side in schedule():
-            for case, calls in CASES.items():
+            for case, calls in cases.items():
                 row = next(rows)
                 assert len(row) == len(HEADER)
-                expected = [series, r, pos, side, case, calls, SINK]
+                expected = [series, r, pos, side, case, calls, sink]
                 assert row[:7] == list(map(str, expected)), expected
                 ns = list(map(int, row[7:-1]))
                 value = median(ns) / calls
@@ -71,6 +72,8 @@ def summarize(case, series, rounds, pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batch-only", action="store_true",
+                        help="expect just the two isolation cases and their sink")
     parser.add_argument("--pairs", action="store_true")
     parser.add_argument("--late", action="store_true",
                         help="post-hoc sensitivity check with batches 3 through 9")
@@ -79,14 +82,15 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("checks require Python assertions")
-    groups = read(args.csv, args.late)
+    ops, _, _ = workload(args.batch_only)
+    groups = read(args.csv, args.late, args.batch_only)
     if args.pairs:
         print("case series round order pair1% pair2% round%")
     else:
         print("| Case | Run | A ns | B ns | Change % [interval] | AB % | BA % | "
               "A repeat % | B repeat % | Result |")
         print("| --- |" + " ---: |" * 8 + " --- |")
-    for op in OPS:
+    for op in ops:
         for label in ("null", "text"):
             case = f"{op}-{label}"
             results = [summarize(case, n, groups[case, n], args.pairs) for n in (1, 2)]
