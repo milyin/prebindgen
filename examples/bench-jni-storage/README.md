@@ -16,6 +16,10 @@ host. Keep the five losses for separate investigation and matched
 reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
+The [shared record comparison](layout/README.md) measures the JNI
+storage cases after `LabelledPayload` gained `#[repr(C)]`, against
+0.5.1 and the immediately preceding develop revision.
+
 See the [combined storage measurements](integrated/README.md) for the first
 integrated build with packed slices, guarded item callbacks and faster
 single-row writes, compared with both 0.5.1 and pre-fix develop.
