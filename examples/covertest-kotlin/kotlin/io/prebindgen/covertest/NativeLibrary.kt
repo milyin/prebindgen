@@ -1,10 +1,9 @@
 package io.prebindgen.covertest
 
 /**
- * The single owner of native-library loading. The generated `CovertestNative`
- * object calls [ensureLoaded] from its static initializer (wired via
- * `.jni_native_init(...)` in build.rs), so the cdylib is loaded before the first
- * `external fun` resolves.
+ * The generated native objects, including `JNINative` and `esc_pkg.Cov_Native`,
+ * call [ensureLoaded] from their static initializers. The binding configures
+ * each with `.set_jni_native_init(...)` so the library loads before JNI lookup.
  *
  * The Gradle `run` task puts `target/release` on `java.library.path`, so
  * `System.loadLibrary("covertest_kotlin")` finds `libcovertest_kotlin.{dylib,so}`.

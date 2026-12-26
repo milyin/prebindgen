@@ -266,13 +266,13 @@ pub(crate) fn fold<O: KotlinOutputConversion>(
 /// actual interface class once, avoiding application-class lookups on workers
 /// and method-name/signature allocations on each large return.
 pub(crate) fn emit_capacity(
-    prefix: &str,
+    module: &JniModule,
     rust: &mut TokenStream,
     native: &mut String,
     names: &mut names::Names,
 ) -> Result<()> {
     let method = names.name("init", "SequenceCapacity", &["collection capacity hint"])?;
-    let symbol = symbol(prefix, &method);
+    let symbol = symbol(module, &method);
     rust.extend(quote! {
         static __PB_SEQUENCE_CAPACITY: ::std::sync::OnceLock<(
             ::prebindgen_jni_runtime::jni::objects::GlobalRef,
