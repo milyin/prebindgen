@@ -100,6 +100,33 @@ requires live, correctly typed pointers and valid tags and transfers. Validate
 before calling. Invalid tags or aliased transfers that previously produced
 recoverable errors can now cause undefined behavior.
 
+## C — transfer Shape and Note payloads
+
+The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/example-cbindgen/c/smoke.c#L105-L135)
+passed a shape by value and kept its own copy of the label. With the
+[current example builder](../examples/example-cbindgen/build.rs),
+`example_drawing_new(id, &shape)` transfers the payload into the drawing.
+`example_drawing_get_shape(&drawing)` moves it back out. Both calls leave
+the source shape tag at `-1`. The empty slot is safe to drop with
+`example_drop_shape` or `example_drop_drawing`. Never copy a live owner
+or reuse the emptied slot as input until you initialize it again.
+
+The [smoke client](../examples/example-cbindgen/c/smoke.c) uses a fresh
+shape for each consuming call. `example_shape_get_label(&shape)` returns
+an owned `example_string *`, even for the empty fallback. Read the bytes
+and length with `example_labelled_text` while the string is live, then
+call `example_drop_string`. A label can contain embedded zero bytes.
+
+For `example_shape_try_area(&shape, &area, &consumed, &error)`, check
+`consumed` even on failure. A valid labeled shape counts as one transfer
+and leaves `area` untouched. Release the returned message with
+`example_free_error(error)`.
+
+`example_note_value(&note)` consumes even a Silent or Flagged note. Drop
+the empty slot with `example_drop_note`. Any nonzero byte in the converted
+`note.payload.Flagged.v0` means true. Direct Rust boolean fields such as
+`example_labelled.active` require 0 or 1.
+
 ## Kotlin — read the first payload and close Storage
 
 Keep the [0.5.1 package and loader](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/build.rs#L24-L57)

@@ -35,20 +35,10 @@ fn main() {
     // The opaque `Calculator` handle (Box-owned; `calculator_drop` generated).
     cbindgen = cbindgen.opaque_ptr("calculator", pq!(Calculator));
 
-    // `Error` is opaque (a boxed std error), marshalled to C as a `char*` message
-    // via `error_get_message(&e)`; each fallible wrapper gains a `char **e` out-param.
-    // `error_get_message` is consumed only as that message fn, so it is not also
-    // declared as an exported `.function` — mark it ignored to silence the
-    // "skipping undeclared" notice.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen
-            .opaque_error(pq!(Error), pq!(error_get_message))
-            .ignore_function(pq!(error_get_message));
-    */
-
     // Keep String opaque behind its original allocation in direct Box fields.
     cbindgen = cbindgen
         .opaque_ptr("string", pq!(String))
+        .opaque_error(pq!(Error), fun!(error_get_message))
         .enum_type("operation", pq!(Operation))
         .repr_c_struct("foo", pq!(Foo))
         .repr_c_struct("labelled", pq!(Labelled))
@@ -96,7 +86,14 @@ fn main() {
         fun!(labelled_text),
         fun!(drawing_new),
         fun!(drawing_get_shape),
+        fun!(shape_new_empty),
+        fun!(shape_new_circle),
+        fun!(shape_new_rect),
         fun!(shape_new_labeled),
+        fun!(shape_area),
+        fun!(shape_get_label),
+        fun!(note_new_silent),
+        fun!(note_new_flagged),
         fun!(note_new_titled),
         fun!(note_new_sketched),
         fun!(note_new_after),
@@ -116,14 +113,13 @@ fn main() {
     ] {
         cbindgen = cbindgen.function(function).panic();
     }
+    cbindgen = cbindgen.function(fun!(shape_try_area));
     if cfg!(feature = "unstable") {
         cbindgen = cbindgen.function(fun!(calculator_reset)).panic();
     }
 
     /* Unsupported: these signatures require unsupported conversions.
     for function in [
-            pq!(shape_area),
-            pq!(shape_get_label),
             pq!(calculator_new_clone),
             pq!(calculator_get_value),
             pq!(calculator_get_count),

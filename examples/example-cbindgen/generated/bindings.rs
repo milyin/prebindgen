@@ -2418,6 +2418,338 @@ pub unsafe extern "C" fn example_note_new_after(p0_w1: u64) -> __PbEnum_example_
     value.v0
 }
 #[repr(C)]
+pub struct example_note_new_flagged_result {
+    pub v0: __PbEnum_example_note,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_note_new_flagged(p0_w1: u8) -> __PbEnum_example_note {
+    let mut storage = std::mem::MaybeUninit::<example_note_new_flagged_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: bool = ::core::convert::Into::into(p0_w1 != 0);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::note_new_flagged(__prebindgen_argument_0);
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3, F4> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+                A4(F4),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a4_value0,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                example_flat::Note::Silent => {
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        0,
+                        0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                example_flat::Note::Titled(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __PbRecord_caption::from_rust(__ret_w1_a1_b0)?;
+                    let values = (ret_w1_a1_f0.0, 0, 0, __PbRecord_drawing::empty());
+                    (
+                        1i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A1(move || {
+                            ::core::mem::forget(ret_w1_a1_f0);
+                        }),
+                    )
+                }
+                example_flat::Note::After(__ret_w1_a2_b0) => {
+                    let ret_w2 = __ret_w1_a2_b0;
+                    let ret_w3 = example_flat::millis_to_raw(&ret_w2);
+                    let ret_w4 = ret_w3;
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        ret_w4,
+                        0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                example_flat::Note::Flagged(__ret_w1_a3_b0) => {
+                    let ret_w1_a3_f0 = u8::from(__ret_w1_a3_b0);
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        0,
+                        ret_w1_a3_f0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (3i32, values, __PbEnumCommit_ret_w1::A3(move || {}))
+                }
+                example_flat::Note::Sketched(__ret_w1_a4_b0) => {
+                    let ret_w1_a4_f0 = __PbRecord_drawing::from_rust(__ret_w1_a4_b0)?;
+                    let values = (__PbRecord_caption::empty(), 0, 0, ret_w1_a4_f0.0);
+                    (
+                        4i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A4(move || {
+                            ::core::mem::forget(ret_w1_a4_f0);
+                        }),
+                    )
+                }
+            };
+            let ret_w1_carrier_value = match ret_w1_tag {
+                0i32 => {
+                    __PbEnum_example_note {
+                        tag: 0i32,
+                        payload: __PbEnum_example_note_payload {
+                            __empty: [],
+                        },
+                    }
+                }
+                1i32 => {
+                    __PbEnum_example_note {
+                        tag: 1i32,
+                        payload: __PbEnum_example_note_payload {
+                            a1: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a1 {
+                                v0: __ret_w1_a1_value0,
+                            }),
+                        },
+                    }
+                }
+                2i32 => {
+                    __PbEnum_example_note {
+                        tag: 2i32,
+                        payload: __PbEnum_example_note_payload {
+                            a2: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a2 {
+                                v0: __ret_w1_a2_value0,
+                            }),
+                        },
+                    }
+                }
+                3i32 => {
+                    __PbEnum_example_note {
+                        tag: 3i32,
+                        payload: __PbEnum_example_note_payload {
+                            a3: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a3 {
+                                v0: __ret_w1_a3_value0,
+                            }),
+                        },
+                    }
+                }
+                4i32 => {
+                    __PbEnum_example_note {
+                        tag: 4i32,
+                        payload: __PbEnum_example_note_payload {
+                            a4: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a4 {
+                                v0: __ret_w1_a4_value0,
+                            }),
+                        },
+                    }
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let result = example_note_new_flagged_result {
+                v0: ret_w1_carrier_value,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                    __PbEnumCommit_ret_w1::A4(action) => action(),
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_note_new_silent_result {
+    pub v0: __PbEnum_example_note,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_note_new_silent() -> __PbEnum_example_note {
+    let mut storage = std::mem::MaybeUninit::<example_note_new_silent_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let source_value = example_flat::note_new_silent();
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3, F4> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+                A4(F4),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a4_value0,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                example_flat::Note::Silent => {
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        0,
+                        0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                example_flat::Note::Titled(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __PbRecord_caption::from_rust(__ret_w1_a1_b0)?;
+                    let values = (ret_w1_a1_f0.0, 0, 0, __PbRecord_drawing::empty());
+                    (
+                        1i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A1(move || {
+                            ::core::mem::forget(ret_w1_a1_f0);
+                        }),
+                    )
+                }
+                example_flat::Note::After(__ret_w1_a2_b0) => {
+                    let ret_w2 = __ret_w1_a2_b0;
+                    let ret_w3 = example_flat::millis_to_raw(&ret_w2);
+                    let ret_w4 = ret_w3;
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        ret_w4,
+                        0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                example_flat::Note::Flagged(__ret_w1_a3_b0) => {
+                    let ret_w1_a3_f0 = u8::from(__ret_w1_a3_b0);
+                    let values = (
+                        __PbRecord_caption::empty(),
+                        0,
+                        ret_w1_a3_f0,
+                        __PbRecord_drawing::empty(),
+                    );
+                    (3i32, values, __PbEnumCommit_ret_w1::A3(move || {}))
+                }
+                example_flat::Note::Sketched(__ret_w1_a4_b0) => {
+                    let ret_w1_a4_f0 = __PbRecord_drawing::from_rust(__ret_w1_a4_b0)?;
+                    let values = (__PbRecord_caption::empty(), 0, 0, ret_w1_a4_f0.0);
+                    (
+                        4i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A4(move || {
+                            ::core::mem::forget(ret_w1_a4_f0);
+                        }),
+                    )
+                }
+            };
+            let ret_w1_carrier_value = match ret_w1_tag {
+                0i32 => {
+                    __PbEnum_example_note {
+                        tag: 0i32,
+                        payload: __PbEnum_example_note_payload {
+                            __empty: [],
+                        },
+                    }
+                }
+                1i32 => {
+                    __PbEnum_example_note {
+                        tag: 1i32,
+                        payload: __PbEnum_example_note_payload {
+                            a1: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a1 {
+                                v0: __ret_w1_a1_value0,
+                            }),
+                        },
+                    }
+                }
+                2i32 => {
+                    __PbEnum_example_note {
+                        tag: 2i32,
+                        payload: __PbEnum_example_note_payload {
+                            a2: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a2 {
+                                v0: __ret_w1_a2_value0,
+                            }),
+                        },
+                    }
+                }
+                3i32 => {
+                    __PbEnum_example_note {
+                        tag: 3i32,
+                        payload: __PbEnum_example_note_payload {
+                            a3: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a3 {
+                                v0: __ret_w1_a3_value0,
+                            }),
+                        },
+                    }
+                }
+                4i32 => {
+                    __PbEnum_example_note {
+                        tag: 4i32,
+                        payload: __PbEnum_example_note_payload {
+                            a4: ::core::mem::ManuallyDrop::new(__PbEnum_example_note_a4 {
+                                v0: __ret_w1_a4_value0,
+                            }),
+                        },
+                    }
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let result = example_note_new_silent_result {
+                v0: ret_w1_carrier_value,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                    __PbEnumCommit_ret_w1::A4(action) => action(),
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct example_note_new_sketched_result {
     pub v0: __PbEnum_example_note,
 }
@@ -2958,6 +3290,749 @@ pub unsafe extern "C" fn example_note_value(p0_w1: *mut __PbEnum_example_note) -
     value.v0
 }
 #[repr(C)]
+pub struct example_shape_area_result {
+    pub v0: f64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_area(p0_w1: *mut __PbEnum_example_shape) -> f64 {
+    let mut storage = std::mem::MaybeUninit::<example_shape_area_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_parens)]
+            let p0_w1_carrier = p0_w1;
+            let p0_w1_tag = if true { unsafe { (*p0_w1_carrier).tag } } else { 0 };
+            let p0_w1_a1_f0 = if (p0_w1_tag) == 1i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a1, v0),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f0 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, width),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f1 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, height),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a3_f0_enum_slot = if (p0_w1_tag) == 3i32 {
+                (p0_w1_carrier)
+                    .cast::<u8>()
+                    .wrapping_add(
+                        ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                            + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                    )
+                    .cast::<*mut String>()
+            } else {
+                ::core::ptr::null_mut()
+            };
+            let p0_w1_a3_f0 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                            )
+                            .cast::<*mut String>(),
+                    )
+                }
+            } else {
+                std::ptr::null_mut()
+            };
+            let p0_w1_a3_f1 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v1),
+                            )
+                            .cast::<i32>(),
+                    )
+                }
+            } else {
+                0
+            };
+            let p0_w1_remaining = if true {
+                unsafe {
+                    (*p0_w1_carrier).tag = -1;
+                }
+                {}
+                Some(
+                    ::prebindgen_runtime::CallbackReturnCleanup::new(move || {
+                        unsafe {
+                            #[allow(clippy::collapsible_if)]
+                            if (p0_w1_tag) == 3i32 {
+                                if !(::core::ptr::read(
+                                    (p0_w1_carrier)
+                                        .cast::<u8>()
+                                        .wrapping_add(
+                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                        )
+                                        .cast::<*mut String>(),
+                                ))
+                                    .is_null()
+                                {
+                                    let _ = ::prebindgen_runtime::boundary(|| {
+                                        drop(
+                                            Box::from_raw(
+                                                ::core::ptr::read(
+                                                    (p0_w1_carrier)
+                                                        .cast::<u8>()
+                                                        .wrapping_add(
+                                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                                        )
+                                                        .cast::<*mut String>(),
+                                                ),
+                                            ),
+                                        );
+                                        Ok(())
+                                    });
+                                }
+                            }
+                        }
+                        Ok(())
+                    }),
+                )
+            } else {
+                None
+            };
+            let p0_w2: example_flat::Shape = match p0_w1_tag {
+                0i32 => example_flat::Shape::Empty,
+                1i32 => {
+                    let p0_w2_a1_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a1_f0,
+                    );
+                    let p0_w2_a1_f0 = p0_w2_a1_f0_value;
+                    example_flat::Shape::Circle(p0_w2_a1_f0)
+                }
+                2i32 => {
+                    let p0_w2_a2_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f0,
+                    );
+                    let p0_w2_a2_f0 = p0_w2_a2_f0_value;
+                    let p0_w2_a2_f1_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f1,
+                    );
+                    let p0_w2_a2_f1 = p0_w2_a2_f1_value;
+                    example_flat::Shape::Rect {
+                        width: p0_w2_a2_f0,
+                        height: p0_w2_a2_f1,
+                    }
+                }
+                3i32 => {
+                    let p0_w1_a3_f0_pointer = p0_w1_a3_f0 as *mut String;
+                    let p0_w2_a3_f0_value: String = {
+                        let p0_w2_a3_f0_value = unsafe {
+                            Box::from_raw(p0_w1_a3_f0_pointer)
+                        };
+                        unsafe {
+                            ::core::ptr::write(
+                                p0_w1_a3_f0_enum_slot,
+                                ::core::ptr::null_mut(),
+                            );
+                        }
+                        *p0_w2_a3_f0_value
+                    };
+                    let p0_w2_a3_f0 = p0_w2_a3_f0_value;
+                    let p0_w2_a3_f1_value = match p0_w1_a3_f1 {
+                        0i32 => example_flat::Operation::Add,
+                        1i32 => example_flat::Operation::Sub,
+                        2i32 => example_flat::Operation::Mul,
+                        3i32 => example_flat::Operation::Div,
+                        _ => unsafe { ::core::hint::unreachable_unchecked() }
+                    };
+                    let p0_w2_a3_f1 = p0_w2_a3_f1_value;
+                    example_flat::Shape::Labeled(p0_w2_a3_f0, p0_w2_a3_f1)
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_0 = p0_w2;
+            let source_value = example_flat::shape_area(__prebindgen_argument_0);
+            let ret_w0 = source_value;
+            let result = example_shape_area_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_shape_get_label_result {
+    pub v0: *mut String,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_get_label(
+    p0_w1: *mut __PbEnum_example_shape,
+) -> *mut String {
+    let mut storage = std::mem::MaybeUninit::<example_shape_get_label_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_parens)]
+            let p0_w1_carrier = p0_w1;
+            let p0_w1_tag = if true { unsafe { (*p0_w1_carrier).tag } } else { 0 };
+            let p0_w1_a1_f0 = if (p0_w1_tag) == 1i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a1, v0),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f0 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, width),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f1 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, height),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a3_f0_enum_slot = if (p0_w1_tag) == 3i32 {
+                (p0_w1_carrier)
+                    .cast::<u8>()
+                    .wrapping_add(
+                        ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                            + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                    )
+                    .cast::<*mut String>()
+            } else {
+                ::core::ptr::null_mut()
+            };
+            let p0_w1_a3_f0 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                            )
+                            .cast::<*mut String>(),
+                    )
+                }
+            } else {
+                std::ptr::null_mut()
+            };
+            let p0_w1_a3_f1 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v1),
+                            )
+                            .cast::<i32>(),
+                    )
+                }
+            } else {
+                0
+            };
+            let p0_w1_remaining = if true {
+                unsafe {
+                    (*p0_w1_carrier).tag = -1;
+                }
+                {}
+                Some(
+                    ::prebindgen_runtime::CallbackReturnCleanup::new(move || {
+                        unsafe {
+                            #[allow(clippy::collapsible_if)]
+                            if (p0_w1_tag) == 3i32 {
+                                if !(::core::ptr::read(
+                                    (p0_w1_carrier)
+                                        .cast::<u8>()
+                                        .wrapping_add(
+                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                        )
+                                        .cast::<*mut String>(),
+                                ))
+                                    .is_null()
+                                {
+                                    let _ = ::prebindgen_runtime::boundary(|| {
+                                        drop(
+                                            Box::from_raw(
+                                                ::core::ptr::read(
+                                                    (p0_w1_carrier)
+                                                        .cast::<u8>()
+                                                        .wrapping_add(
+                                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                                        )
+                                                        .cast::<*mut String>(),
+                                                ),
+                                            ),
+                                        );
+                                        Ok(())
+                                    });
+                                }
+                            }
+                        }
+                        Ok(())
+                    }),
+                )
+            } else {
+                None
+            };
+            let p0_w2: example_flat::Shape = match p0_w1_tag {
+                0i32 => example_flat::Shape::Empty,
+                1i32 => {
+                    let p0_w2_a1_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a1_f0,
+                    );
+                    let p0_w2_a1_f0 = p0_w2_a1_f0_value;
+                    example_flat::Shape::Circle(p0_w2_a1_f0)
+                }
+                2i32 => {
+                    let p0_w2_a2_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f0,
+                    );
+                    let p0_w2_a2_f0 = p0_w2_a2_f0_value;
+                    let p0_w2_a2_f1_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f1,
+                    );
+                    let p0_w2_a2_f1 = p0_w2_a2_f1_value;
+                    example_flat::Shape::Rect {
+                        width: p0_w2_a2_f0,
+                        height: p0_w2_a2_f1,
+                    }
+                }
+                3i32 => {
+                    let p0_w1_a3_f0_pointer = p0_w1_a3_f0 as *mut String;
+                    let p0_w2_a3_f0_value: String = {
+                        let p0_w2_a3_f0_value = unsafe {
+                            Box::from_raw(p0_w1_a3_f0_pointer)
+                        };
+                        unsafe {
+                            ::core::ptr::write(
+                                p0_w1_a3_f0_enum_slot,
+                                ::core::ptr::null_mut(),
+                            );
+                        }
+                        *p0_w2_a3_f0_value
+                    };
+                    let p0_w2_a3_f0 = p0_w2_a3_f0_value;
+                    let p0_w2_a3_f1_value = match p0_w1_a3_f1 {
+                        0i32 => example_flat::Operation::Add,
+                        1i32 => example_flat::Operation::Sub,
+                        2i32 => example_flat::Operation::Mul,
+                        3i32 => example_flat::Operation::Div,
+                        _ => unsafe { ::core::hint::unreachable_unchecked() }
+                    };
+                    let p0_w2_a3_f1 = p0_w2_a3_f1_value;
+                    example_flat::Shape::Labeled(p0_w2_a3_f0, p0_w2_a3_f1)
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_0 = p0_w2;
+            let source_value = example_flat::shape_get_label(__prebindgen_argument_0);
+            let ret_w0: *mut String = Box::into_raw(Box::new(source_value));
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = example_shape_get_label_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_shape_new_circle_result {
+    pub v0: __PbEnum_example_shape,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_new_circle(p0_w1: f64) -> __PbEnum_example_shape {
+    let mut storage = std::mem::MaybeUninit::<example_shape_new_circle_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: f64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::shape_new_circle(__prebindgen_argument_0);
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a2_value1,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a3_value1,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                example_flat::Shape::Empty => {
+                    let values = (0.0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                example_flat::Shape::Circle(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __ret_w1_a1_b0;
+                    let values = (ret_w1_a1_f0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (1i32, values, __PbEnumCommit_ret_w1::A1(move || {}))
+                }
+                example_flat::Shape::Rect {
+                    width: __ret_w1_a2_b0,
+                    height: __ret_w1_a2_b1,
+                } => {
+                    let ret_w1_a2_f0 = __ret_w1_a2_b0;
+                    let ret_w1_a2_f1 = __ret_w1_a2_b1;
+                    let values = (
+                        0.0,
+                        ret_w1_a2_f0,
+                        ret_w1_a2_f1,
+                        std::ptr::null_mut(),
+                        0,
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                example_flat::Shape::Labeled(__ret_w1_a3_b0, __ret_w1_a3_b1) => {
+                    let ret_w1_a3_f0: *mut String = Box::into_raw(
+                        Box::new(__ret_w1_a3_b0),
+                    );
+                    let ret_w1_a3_f0_owner = __PbOutputOwner(ret_w1_a3_f0);
+                    let ret_w1_a3_f1: i32 = match &(__ret_w1_a3_b1) {
+                        example_flat::Operation::Add => 0i32,
+                        example_flat::Operation::Sub => 1i32,
+                        example_flat::Operation::Mul => 2i32,
+                        example_flat::Operation::Div => 3i32,
+                    };
+                    let values = (0.0, 0.0, 0.0, ret_w1_a3_f0, ret_w1_a3_f1);
+                    (
+                        3i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A3(move || {
+                            ::core::mem::forget(ret_w1_a3_f0_owner);
+                        }),
+                    )
+                }
+            };
+            let ret_w1_carrier_value = match ret_w1_tag {
+                0i32 => {
+                    __PbEnum_example_shape {
+                        tag: 0i32,
+                        payload: __PbEnum_example_shape_payload {
+                            __empty: [],
+                        },
+                    }
+                }
+                1i32 => {
+                    __PbEnum_example_shape {
+                        tag: 1i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a1: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a1 {
+                                v0: __ret_w1_a1_value0,
+                            }),
+                        },
+                    }
+                }
+                2i32 => {
+                    __PbEnum_example_shape {
+                        tag: 2i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a2: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a2 {
+                                width: __ret_w1_a2_value0,
+                                height: __ret_w1_a2_value1,
+                            }),
+                        },
+                    }
+                }
+                3i32 => {
+                    __PbEnum_example_shape {
+                        tag: 3i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a3: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a3 {
+                                v0: __ret_w1_a3_value0,
+                                v1: __ret_w1_a3_value1,
+                            }),
+                        },
+                    }
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let result = example_shape_new_circle_result {
+                v0: ret_w1_carrier_value,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_shape_new_empty_result {
+    pub v0: __PbEnum_example_shape,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_new_empty() -> __PbEnum_example_shape {
+    let mut storage = std::mem::MaybeUninit::<example_shape_new_empty_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let source_value = example_flat::shape_new_empty();
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a2_value1,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a3_value1,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                example_flat::Shape::Empty => {
+                    let values = (0.0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                example_flat::Shape::Circle(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __ret_w1_a1_b0;
+                    let values = (ret_w1_a1_f0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (1i32, values, __PbEnumCommit_ret_w1::A1(move || {}))
+                }
+                example_flat::Shape::Rect {
+                    width: __ret_w1_a2_b0,
+                    height: __ret_w1_a2_b1,
+                } => {
+                    let ret_w1_a2_f0 = __ret_w1_a2_b0;
+                    let ret_w1_a2_f1 = __ret_w1_a2_b1;
+                    let values = (
+                        0.0,
+                        ret_w1_a2_f0,
+                        ret_w1_a2_f1,
+                        std::ptr::null_mut(),
+                        0,
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                example_flat::Shape::Labeled(__ret_w1_a3_b0, __ret_w1_a3_b1) => {
+                    let ret_w1_a3_f0: *mut String = Box::into_raw(
+                        Box::new(__ret_w1_a3_b0),
+                    );
+                    let ret_w1_a3_f0_owner = __PbOutputOwner(ret_w1_a3_f0);
+                    let ret_w1_a3_f1: i32 = match &(__ret_w1_a3_b1) {
+                        example_flat::Operation::Add => 0i32,
+                        example_flat::Operation::Sub => 1i32,
+                        example_flat::Operation::Mul => 2i32,
+                        example_flat::Operation::Div => 3i32,
+                    };
+                    let values = (0.0, 0.0, 0.0, ret_w1_a3_f0, ret_w1_a3_f1);
+                    (
+                        3i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A3(move || {
+                            ::core::mem::forget(ret_w1_a3_f0_owner);
+                        }),
+                    )
+                }
+            };
+            let ret_w1_carrier_value = match ret_w1_tag {
+                0i32 => {
+                    __PbEnum_example_shape {
+                        tag: 0i32,
+                        payload: __PbEnum_example_shape_payload {
+                            __empty: [],
+                        },
+                    }
+                }
+                1i32 => {
+                    __PbEnum_example_shape {
+                        tag: 1i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a1: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a1 {
+                                v0: __ret_w1_a1_value0,
+                            }),
+                        },
+                    }
+                }
+                2i32 => {
+                    __PbEnum_example_shape {
+                        tag: 2i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a2: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a2 {
+                                width: __ret_w1_a2_value0,
+                                height: __ret_w1_a2_value1,
+                            }),
+                        },
+                    }
+                }
+                3i32 => {
+                    __PbEnum_example_shape {
+                        tag: 3i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a3: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a3 {
+                                v0: __ret_w1_a3_value0,
+                                v1: __ret_w1_a3_value1,
+                            }),
+                        },
+                    }
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let result = example_shape_new_empty_result {
+                v0: ret_w1_carrier_value,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct example_shape_new_labeled_result {
     pub v0: __PbEnum_example_shape,
 }
@@ -3126,6 +4201,427 @@ pub unsafe extern "C" fn example_shape_new_labeled(
     let value = storage.assume_init();
     value.v0
 }
+#[repr(C)]
+pub struct example_shape_new_rect_result {
+    pub v0: __PbEnum_example_shape,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_new_rect(
+    p0_w1: f64,
+    p1_w1: f64,
+) -> __PbEnum_example_shape {
+    let mut storage = std::mem::MaybeUninit::<example_shape_new_rect_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w0: f64 = ::core::convert::Into::into(p0_w1);
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = example_flat::shape_new_rect(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            #[allow(non_camel_case_types)]
+            enum __PbEnumCommit_ret_w1<F0, F1, F2, F3> {
+                A0(F0),
+                A1(F1),
+                A2(F2),
+                A3(F3),
+            }
+            let (
+                ret_w1_tag,
+                (
+                    __ret_w1_a1_value0,
+                    __ret_w1_a2_value0,
+                    __ret_w1_a2_value1,
+                    __ret_w1_a3_value0,
+                    __ret_w1_a3_value1,
+                ),
+                __ret_w1_commit,
+            ) = match source_value {
+                example_flat::Shape::Empty => {
+                    let values = (0.0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (0i32, values, __PbEnumCommit_ret_w1::A0(move || {}))
+                }
+                example_flat::Shape::Circle(__ret_w1_a1_b0) => {
+                    let ret_w1_a1_f0 = __ret_w1_a1_b0;
+                    let values = (ret_w1_a1_f0, 0.0, 0.0, std::ptr::null_mut(), 0);
+                    (1i32, values, __PbEnumCommit_ret_w1::A1(move || {}))
+                }
+                example_flat::Shape::Rect {
+                    width: __ret_w1_a2_b0,
+                    height: __ret_w1_a2_b1,
+                } => {
+                    let ret_w1_a2_f0 = __ret_w1_a2_b0;
+                    let ret_w1_a2_f1 = __ret_w1_a2_b1;
+                    let values = (
+                        0.0,
+                        ret_w1_a2_f0,
+                        ret_w1_a2_f1,
+                        std::ptr::null_mut(),
+                        0,
+                    );
+                    (2i32, values, __PbEnumCommit_ret_w1::A2(move || {}))
+                }
+                example_flat::Shape::Labeled(__ret_w1_a3_b0, __ret_w1_a3_b1) => {
+                    let ret_w1_a3_f0: *mut String = Box::into_raw(
+                        Box::new(__ret_w1_a3_b0),
+                    );
+                    let ret_w1_a3_f0_owner = __PbOutputOwner(ret_w1_a3_f0);
+                    let ret_w1_a3_f1: i32 = match &(__ret_w1_a3_b1) {
+                        example_flat::Operation::Add => 0i32,
+                        example_flat::Operation::Sub => 1i32,
+                        example_flat::Operation::Mul => 2i32,
+                        example_flat::Operation::Div => 3i32,
+                    };
+                    let values = (0.0, 0.0, 0.0, ret_w1_a3_f0, ret_w1_a3_f1);
+                    (
+                        3i32,
+                        values,
+                        __PbEnumCommit_ret_w1::A3(move || {
+                            ::core::mem::forget(ret_w1_a3_f0_owner);
+                        }),
+                    )
+                }
+            };
+            let ret_w1_carrier_value = match ret_w1_tag {
+                0i32 => {
+                    __PbEnum_example_shape {
+                        tag: 0i32,
+                        payload: __PbEnum_example_shape_payload {
+                            __empty: [],
+                        },
+                    }
+                }
+                1i32 => {
+                    __PbEnum_example_shape {
+                        tag: 1i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a1: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a1 {
+                                v0: __ret_w1_a1_value0,
+                            }),
+                        },
+                    }
+                }
+                2i32 => {
+                    __PbEnum_example_shape {
+                        tag: 2i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a2: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a2 {
+                                width: __ret_w1_a2_value0,
+                                height: __ret_w1_a2_value1,
+                            }),
+                        },
+                    }
+                }
+                3i32 => {
+                    __PbEnum_example_shape {
+                        tag: 3i32,
+                        payload: __PbEnum_example_shape_payload {
+                            a3: ::core::mem::ManuallyDrop::new(__PbEnum_example_shape_a3 {
+                                v0: __ret_w1_a3_value0,
+                                v1: __ret_w1_a3_value1,
+                            }),
+                        },
+                    }
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let result = example_shape_new_rect_result {
+                v0: ret_w1_carrier_value,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                match __ret_w1_commit {
+                    __PbEnumCommit_ret_w1::A0(action) => action(),
+                    __PbEnumCommit_ret_w1::A1(action) => action(),
+                    __PbEnumCommit_ret_w1::A2(action) => action(),
+                    __PbEnumCommit_ret_w1::A3(action) => action(),
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_shape_try_area_result {
+    pub v0: f64,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_shape_try_area(
+    p0_w1: *mut __PbEnum_example_shape,
+    out0: *mut f64,
+    ownership: *mut usize,
+    error: *mut *mut std::ffi::c_char,
+) -> bool {
+    let ownership_accepted = ::core::cell::Cell::new(0usize);
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<example_shape_try_area_result>::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_parens)]
+            let p0_w1_carrier = p0_w1;
+            let p0_w1_tag = if true { unsafe { (*p0_w1_carrier).tag } } else { 0 };
+            let p0_w1_a1_f0 = if (p0_w1_tag) == 1i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a1, v0),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f0 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, width),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a2_f1 = if (p0_w1_tag) == 2i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a2, height),
+                            )
+                            .cast::<f64>(),
+                    )
+                }
+            } else {
+                0.0
+            };
+            let p0_w1_a3_f0_enum_slot = if (p0_w1_tag) == 3i32 {
+                (p0_w1_carrier)
+                    .cast::<u8>()
+                    .wrapping_add(
+                        ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                            + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                    )
+                    .cast::<*mut String>()
+            } else {
+                ::core::ptr::null_mut()
+            };
+            let p0_w1_a3_f0 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                            )
+                            .cast::<*mut String>(),
+                    )
+                }
+            } else {
+                std::ptr::null_mut()
+            };
+            let p0_w1_a3_f1 = if (p0_w1_tag) == 3i32 {
+                unsafe {
+                    ::core::ptr::read(
+                        (p0_w1_carrier)
+                            .cast::<u8>()
+                            .wrapping_add(
+                                ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                    + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v1),
+                            )
+                            .cast::<i32>(),
+                    )
+                }
+            } else {
+                0
+            };
+            let p0_w1_remaining = if true {
+                unsafe {
+                    (*p0_w1_carrier).tag = -1;
+                }
+                {
+                    ownership_accepted.set(ownership_accepted.get() + (1usize));
+                }
+                Some(
+                    ::prebindgen_runtime::CallbackReturnCleanup::new(move || {
+                        unsafe {
+                            #[allow(clippy::collapsible_if)]
+                            if (p0_w1_tag) == 3i32 {
+                                if !(::core::ptr::read(
+                                    (p0_w1_carrier)
+                                        .cast::<u8>()
+                                        .wrapping_add(
+                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                        )
+                                        .cast::<*mut String>(),
+                                ))
+                                    .is_null()
+                                {
+                                    let _ = ::prebindgen_runtime::boundary(|| {
+                                        drop(
+                                            Box::from_raw(
+                                                ::core::ptr::read(
+                                                    (p0_w1_carrier)
+                                                        .cast::<u8>()
+                                                        .wrapping_add(
+                                                            ::core::mem::offset_of!(__PbEnum_example_shape, payload)
+                                                                + ::core::mem::offset_of!(__PbEnum_example_shape_a3, v0),
+                                                        )
+                                                        .cast::<*mut String>(),
+                                                ),
+                                            ),
+                                        );
+                                        Ok(())
+                                    });
+                                }
+                            }
+                        }
+                        Ok(())
+                    }),
+                )
+            } else {
+                None
+            };
+            let p0_w2: example_flat::Shape = match p0_w1_tag {
+                0i32 => example_flat::Shape::Empty,
+                1i32 => {
+                    let p0_w2_a1_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a1_f0,
+                    );
+                    let p0_w2_a1_f0 = p0_w2_a1_f0_value;
+                    example_flat::Shape::Circle(p0_w2_a1_f0)
+                }
+                2i32 => {
+                    let p0_w2_a2_f0_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f0,
+                    );
+                    let p0_w2_a2_f0 = p0_w2_a2_f0_value;
+                    let p0_w2_a2_f1_value: f64 = ::core::convert::Into::into(
+                        p0_w1_a2_f1,
+                    );
+                    let p0_w2_a2_f1 = p0_w2_a2_f1_value;
+                    example_flat::Shape::Rect {
+                        width: p0_w2_a2_f0,
+                        height: p0_w2_a2_f1,
+                    }
+                }
+                3i32 => {
+                    let p0_w1_a3_f0_pointer = p0_w1_a3_f0 as *mut String;
+                    let p0_w2_a3_f0_value: String = {
+                        let p0_w2_a3_f0_value = unsafe {
+                            Box::from_raw(p0_w1_a3_f0_pointer)
+                        };
+                        unsafe {
+                            ::core::ptr::write(
+                                p0_w1_a3_f0_enum_slot,
+                                ::core::ptr::null_mut(),
+                            );
+                        }
+                        *p0_w2_a3_f0_value
+                    };
+                    let p0_w2_a3_f0 = p0_w2_a3_f0_value;
+                    let p0_w2_a3_f1_value = match p0_w1_a3_f1 {
+                        0i32 => example_flat::Operation::Add,
+                        1i32 => example_flat::Operation::Sub,
+                        2i32 => example_flat::Operation::Mul,
+                        3i32 => example_flat::Operation::Div,
+                        _ => unsafe { ::core::hint::unreachable_unchecked() }
+                    };
+                    let p0_w2_a3_f1 = p0_w2_a3_f1_value;
+                    example_flat::Shape::Labeled(p0_w2_a3_f0, p0_w2_a3_f1)
+                }
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_0 = p0_w2;
+            let source_value = example_flat::shape_try_area(__prebindgen_argument_0);
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    example_flat::error_get_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2 = ret_w0;
+            let result = example_shape_try_area_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    std::ptr::write(ownership, ownership_accepted.get());
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            std::ptr::write(out0, value.v0);
+            true
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            false
+        }
+    }
+}
 const _: () = {
     konst::assertc_eq!(
         example_flat::FEATURES, "",
@@ -3146,6 +4642,10 @@ const _: () = assert!(
 const _: () = assert!(
     ::core::mem::size_of:: < example_flat::Drawing > () != 0,
     "flat object `Drawing` must have nonzero size"
+);
+const _: () = assert!(
+    ::core::mem::size_of:: < example_flat::Error > () != 0,
+    "flat object `Error` must have nonzero size"
 );
 const _: () = assert!(
     ::core::mem::size_of:: < example_flat::Foo > () != 0,
