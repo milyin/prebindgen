@@ -824,7 +824,8 @@ checks both paths and reuse of the live owners.
 ## Run both checks
 
 Use a full clone on x86-64 Linux, default features and Cargo target directory,
-Rust (tested with 1.93), C and C++ compilers, Python 3, JDK 17 and Kotlin 2.1.0 on PATH.
+Rust (tested with 1.93 and 1.101), C and C++ compilers, Python 3, JDK 17 and
+Kotlin 2.1.0 on PATH.
 Run from the repository root. First build both 0.5.1 libraries in isolation
 and exercise the [old Kotlin API](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/kotlin/generated/io/prebindgen/perftest/storage.kt#L19-L53)
 and C header. Both checks should exit zero.
@@ -876,6 +877,11 @@ The [extractor](extract_migration.py) reads only examples marked with a
 `migration` comment. It checks the cleanup helper against the stock test,
 then writes the C and storage examples into a fresh copy of
 [the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
+The [output lookup](migration_output.py) matches each workspace package ID
+from `cargo metadata` to the `out_dir` reported by this build's
+`build-script-executed` message. It checks for the header and Kotlin sources
+before either compiler runs.
+
 Both runs should return zero. C checks `UINT64_MAX` and Kotlin checks absence,
 then IDs 42 and 7 with the other fields unchanged.
 
@@ -887,13 +893,17 @@ set -eu
 new=$(mktemp -d)
 git archive da931f3dbf041cfa6f9765da19aa9863a4a55323 | tar -x -C "$new"
 python3 docs/extract_migration.py "$new"
+lookup="$PWD/docs/migration_output.py"
 (
   cd "$new"
-  cargo build -p example-cbindgen -p perftest-kotlin
-  cc -std=c11 -I target/debug/build/example-cbindgen-*/out read.c \
+  cargo build -p example-cbindgen -p perftest-kotlin \
+    --message-format=json-render-diagnostics > build.jsonl
+  include=$(python3 "$lookup" example-cbindgen < build.jsonl)
+  kotlin=$(python3 "$lookup" perftest-kotlin < build.jsonl)
+  cc -std=c11 -I "$include" read.c \
     -Ltarget/debug -lexample_cbindgen -Wl,-rpath,"$PWD/target/debug" -o check-foo
   ./check-foo
-  kotlinc target/debug/build/perftest-kotlin-*/out/kotlin \
+  kotlinc "$kotlin" \
     examples/perftest-kotlin/kotlin/io/prebindgen/perftest/NativeLibrary.kt \
     Read.kt -include-runtime -d check.jar
   java -Xcheck:jni -Djava.library.path=target/debug -jar check.jar
@@ -902,9 +912,7 @@ python3 docs/extract_migration.py "$new"
 
 </details>
 
-The globs assume a fresh build. For an existing target directory, read each
-`out_dir` from Cargo's `build-script-executed` JSON messages as in the
-[boundary suite](../examples/check.py). Run `cargo build --workspace` then
+For the [boundary suite](../examples/check.py), run `cargo build --workspace` then
 `JAVA_OPTS="-Xms128m -Xmx1g" python3 examples/check.py` for the stock callers.
 Expect `example-cbindgen PASS`, `perftest-kotlin PASS` and a zero exit.
 The latter also tests callback recovery and deliberately reports
