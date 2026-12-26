@@ -19,3 +19,7 @@ pub mod inline_owners {
     include!(concat!(env!("OUT_DIR"), "/owners.rs"));
     include!("inline_owner_tests.rs");
 }
+
+pub mod labelled {
+    include!(concat!(env!("OUT_DIR"), "/labelled.rs"));
+}

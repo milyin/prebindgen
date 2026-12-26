@@ -100,7 +100,7 @@ subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
 
 run_c("perftest-c", outputs["perftest-c"])
 # Public headers remain usable from C++, including aligned inline owners.
-for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h")]:
+for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h"),("perftest-c","labelled.h")]:
     subprocess.run([os.environ.get("CXX","c++"),"-std=c++11","-Wall","-Wextra","-Werror","-fsyntax-only","-x","c++","-include",str(outputs[name]/header),"/dev/null"],check=True)
 # Exercise policy-selected public names in standalone C and C++ headers.
 # The workspace build may leave dev-dependencies undownloaded.
