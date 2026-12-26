@@ -1302,7 +1302,8 @@ pub(crate) fn emit<I: KotlinInputConversion, O: KotlinOutputConversion>(
         .join("|");
     let hash = prebindgen_reprc::schema_id(&schema) as i64;
     let mut measurements = quote!(let mut data=vec![1i64,#hash,if cfg!(target_endian="big"){1}else{0},::core::mem::size_of::<usize>() as i64];);
-    let mut kotlin=format!("package {prefix}\n\ninternal object BulkLayouts {{\nprivate val data = JNINative.bulkLayouts()\ninit {{ require(data.size == {} && data[0] == 1L && data[1] == {hash}L && data[2] in 0L..1L && (data[3] == 4L || data[3] == 8L)) {{ \"incompatible bulk layout catalogue\" }} }}\nval byteOrder = if(data[2] == 0L) java.nio.ByteOrder.LITTLE_ENDIAN else java.nio.ByteOrder.BIG_ENDIAN\n",4+catalogue.values().map(|r|r.offsets.len()+2).sum::<usize>());
+    let harness = &flat.metadata.harness;
+    let mut kotlin=format!("package {prefix}\n\ninternal object BulkLayouts {{\nprivate val data = {harness}.bulkLayouts()\ninit {{ require(data.size == {} && data[0] == 1L && data[1] == {hash}L && data[2] in 0L..1L && (data[3] == 4L || data[3] == 8L)) {{ \"incompatible bulk layout catalogue\" }} }}\nval byteOrder = if(data[2] == 0L) java.nio.ByteOrder.LITTLE_ENDIAN else java.nio.ByteOrder.BIG_ENDIAN\n",4+catalogue.values().map(|r|r.offsets.len()+2).sum::<usize>());
     let mut offset = 4;
     for r in catalogue.values() {
         let definition = &r.definitions;
@@ -1326,7 +1327,7 @@ pub(crate) fn emit<I: KotlinInputConversion, O: KotlinOutputConversion>(
         offset = end;
     }
     kotlin.push_str("private fun read(at: Int, widths: IntArray): BulkLayout {\nval size = data[at]; val alignment = data[at + 1]\nrequire(size > 0 && size <= Int.MAX_VALUE && alignment > 0 && alignment <= Int.MAX_VALUE && (alignment and (alignment - 1)) == 0L && size % alignment == 0L) { \"invalid bulk record layout\" }\nval offsets = IntArray(widths.size) { i -> val value = data[at + 2 + i]; require(value >= 0 && value <= size - widths[i]) { \"invalid bulk field offset\" }; value.toInt() }\nreturn BulkLayout(size.toInt(), alignment.toInt(), offsets)\n}\n}\n");
-    let sym = crate::symbol(prefix, "bulkLayouts");
+    let sym = crate::symbol(&flat.metadata, "bulkLayouts");
     rust.extend(quote!{
         #[no_mangle] pub extern "system" fn #sym(mut env: ::prebindgen_jni_runtime::jni::JNIEnv,_class: ::prebindgen_jni_runtime::jni::objects::JClass)->::prebindgen_jni_runtime::jni::sys::jlongArray{
             let result=(||->Result<_,String>{#measurements let array=env.new_long_array(data.len() as i32).map_err(|e|e.to_string())?;env.set_long_array_region(&array,0,&data).map_err(|e|e.to_string())?;Ok(array.into_raw())})();
