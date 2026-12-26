@@ -20,7 +20,7 @@
 <a href=#20 id=20 data-nosnippet>20</a><span class="kw">mod </span>sequence;
 <a href=#21 id=21 data-nosnippet>21</a><span class="kw">pub use </span>sequence::<span class="kw-2">*</span>;
 <a href=#22 id=22 data-nosnippet>22</a><span class="kw">mod </span>callback;
-<a href=#23 id=23 data-nosnippet>23</a><span class="kw">pub use </span>callback::Callback;
+<a href=#23 id=23 data-nosnippet>23</a><span class="kw">pub use </span>callback::{Callback, CallbackText};
 <a href=#24 id=24 data-nosnippet>24</a>
 <a href=#25 id=25 data-nosnippet>25</a><span class="doccomment">/// Copy the Java string `value` into an owned Rust string. JNI failures become messages.
 <a href=#26 id=26 data-nosnippet>26</a></span><span class="kw">pub fn </span>text(env: <span class="kw-2">&amp;mut </span>JNIEnv&lt;<span class="lifetime">'_</span>&gt;, value: <span class="kw-2">&amp;</span>JString&lt;<span class="lifetime">'_</span>&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;String&gt; {
