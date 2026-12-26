@@ -7,6 +7,8 @@ to the early batches. The other 11 comparisons were unresolved.
 
 The [independent repeat](repeat/README.md) compares just the two develop
 builds, with unlabelled slice puts as primary and text as the control.
+The [confirmation](confirmation/README.md) and [isolated runs](isolation/README.md)
+compare text puts, text vector reads and unlabelled batch callbacks.
 
 Changes below are paired percentages of time per public call in series
 1 / 2. Negative means faster. [Full results](tables.md) include times,

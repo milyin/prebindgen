@@ -13,11 +13,20 @@ HEADER = ["series", "round", "position", "build", "case", "calls", "sink",
           *(f"ns{i}" for i in range(1, 10)), "median_ns_per_call"]
 
 
-def workload(batch_only):
-    ops = ("batch",) if batch_only else OPS
+def add_workload_options(parser):
+    group = parser.add_mutually_exclusive_group()
+    for op in ("slice", "vector", "batch"):
+        group.add_argument(f"--{op}-only", action="store_const", const=op, dest="isolated",
+                           help=f"isolate {op} for both labels")
+
+
+def workload(isolated):
+    ops = (isolated,) if isolated else OPS
     cases = {f"{op}-{label}": 16000 if op in OPS[:3] else 1000
              for label in ("null", "text") for op in ops}
-    sink = 19 * 2 * (1000 * 16 if batch_only else 2 * (16000 * 42 + 1000 * 16))
+    # Puts check stored values outside timing. Only reads and deliveries add to the sink.
+    per_label = {"get": 16000 * 42, "item": 16000 * 42, "vector": 1000 * 16, "batch": 1000 * 16}
+    sink = 19 * 2 * sum(per_label.get(op, 0) for op in ops)
     return ops, cases, sink
 
 
@@ -44,10 +53,10 @@ def launch(dest, mode):
     return result.stdout.splitlines()
 
 
-def run(root, batch_only=False):
-    ops, cases, sink = workload(batch_only)
-    mode = "batch" if batch_only else "time"
-    filename = "batch.csv" if batch_only else "results.csv"
+def run(root, isolated=None):
+    ops, cases, sink = workload(isolated)
+    mode = isolated or "time"
+    filename = f"{isolated}.csv" if isolated else "results.csv"
     hashes = identities(root)
     for name, digest in hashes.items():
         print(digest, name)
@@ -81,10 +90,9 @@ def run(root, batch_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--batch-only", action="store_true",
-                        help="run the isolation build with only the batch callback")
+    add_workload_options(parser)
     parser.add_argument("root", type=Path)
     args = parser.parse_args()
     if not __debug__:
         parser.error("checks require Python assertions")
-    run(args.root, args.batch_only)
+    run(args.root, args.isolated)

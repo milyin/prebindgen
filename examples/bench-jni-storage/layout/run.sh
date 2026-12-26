@@ -12,7 +12,7 @@ export TMPDIR="$out/tmp" JAVA_OPTS="-Xms128m -Xmx1g -Djava.io.tmpdir=$out/tmp"
 
 sides=(A B D)
 pairs=(baseline direct)
-if [[ ${2:-} == --direct-only ]]; then
+if [[ ${2:-} == --direct-only || ${2:-} == --prepare-isolation ]]; then
     sides=(B D)
     pairs=(direct)
 fi
@@ -37,8 +37,16 @@ mkdir "$out/direct"
 ln -s ../B "$out/direct/A"
 ln -s ../D "$out/direct/B"
 sed 's/for side in A B/for side in B/' "$bench/compile.sh" > "$out/compile-develop.sh"
-cp "$bench/Bench.kt" "$out/"
-if [[ ${2:-} == --direct-only ]]; then
+if [[ ${2:-} == --prepare-isolation ]]; then
+    # Compile all four entry points into each jar before any measurements.
+    sed 's/"check" -> verify()/"check" -> { verifyBatches(); verify() }/
+         /"time" -> timeCalls()/a\    "slice" -> timeSlices()\n    "vector" -> timeVectors()\n    "batch" -> timeBatches()
+         s/expected check or time/unknown workload/' "$bench/Bench.kt" > "$out/Bench.kt"
+    cat "$bench/isolation/Batch.kt" "$here/isolation/Isolated.kt" >> "$out/Bench.kt"
+else
+    cp "$bench/Bench.kt" "$out/"
+fi
+if [[ ${sides[0]} == B ]]; then
     bash "$out/compile-develop.sh" "$out"
 else
     bash "$bench/compile.sh" "$out"
@@ -64,6 +72,10 @@ PYTHON
     done > sha256.txt
     sha256sum D/smoke.jar >> sha256.txt
 )
+if [[ ${2:-} == --prepare-isolation ]]; then
+    diff -u "$here/confirmation/layout.csv" "$out/layout.csv"
+    exit 0
+fi
 for pair in "${pairs[@]}"; do
     python3 "$bench/measure.py" "$out/$pair"
 done

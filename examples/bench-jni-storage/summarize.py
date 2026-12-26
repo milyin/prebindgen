@@ -5,11 +5,11 @@ from math import expm1, log
 from pathlib import Path
 from statistics import median
 
-from measure import HEADER, schedule, workload
+from measure import HEADER, add_workload_options, schedule, workload
 
 
-def read(path, late, batch_only=False):
-    _, cases, sink = workload(batch_only)
+def read(path, late, isolated=None):
+    _, cases, sink = workload(isolated)
     groups = {}
     with path.open(newline="") as src:
         rows = csv.reader(src)
@@ -72,8 +72,7 @@ def summarize(case, series, rounds, pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--batch-only", action="store_true",
-                        help="expect just the two isolation cases and their sink")
+    add_workload_options(parser)
     parser.add_argument("--pairs", action="store_true")
     parser.add_argument("--late", action="store_true",
                         help="post-hoc sensitivity check with batches 3 through 9")
@@ -82,8 +81,8 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("checks require Python assertions")
-    ops, _, _ = workload(args.batch_only)
-    groups = read(args.csv, args.late, args.batch_only)
+    ops, _, _ = workload(args.isolated)
+    groups = read(args.csv, args.late, args.isolated)
     if args.pairs:
         print("case series round order pair1% pair2% round%")
     else:

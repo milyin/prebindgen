@@ -15,7 +15,7 @@ def sample(dest):
     result = subprocess.run(args, cwd=dest, capture_output=True, text=True, check=True)
     wall = iter(result.stdout.splitlines())
     stages = iter(result.stderr.splitlines())
-    _, cases, sink = workload(True)
+    _, cases, sink = workload("batch")
     samples = {stage: {case: [] for case in cases} for stage in ("pack", "decode", "total")}
     for i in range(19):
         for label in (("null", "text") if i % 2 == 0 else ("text", "null")):
@@ -37,7 +37,7 @@ def sample(dest):
 
 def run(root):
     hashes = identities(root)
-    _, cases, sink = workload(True)
+    _, cases, sink = workload("batch")
     for side in "AB":
         assert launch(root / side, "check") == ["OK"]
         print(side, "checked JNI passed", flush=True)
