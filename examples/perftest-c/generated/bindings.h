@@ -15,12 +15,16 @@ void perftest_free_error(char *error);
 typedef struct { const float *data; size_t len; } perftest_f32_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const double *data; size_t len; } perftest_f64_slice_view;
+/* Exclusive borrowed slice; never free or consume. Provide aligned, initialized, writable storage for len elements in one allocation. The byte range must fit in Rust isize. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
+typedef struct { double *data; size_t len; } perftest_f64_slice_view_mut;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int16_t *data; size_t len; } perftest_i16_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int32_t *data; size_t len; } perftest_i32_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int64_t *data; size_t len; } perftest_i64_slice_view;
+/* Exclusive borrowed slice; never free or consume. Provide aligned, initialized, writable storage for len elements in one allocation. The byte range must fit in Rust isize. Keep storage alive at a stable address and avoid all overlapping access during the call and until any returned loan's last use. A null input data pointer is valid only for len zero. Never dereference an empty view. */
+typedef struct { int64_t *data; size_t len; } perftest_i64_slice_view_mut;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
 typedef struct { const int8_t *data; size_t len; } perftest_i8_slice_view;
 /* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
@@ -107,6 +111,8 @@ typedef struct perftest_enum_payload perftest_enum_payload;
 void perftest_drop_enum_payload(perftest_enum_payload *ptr);
 typedef struct perftest_storage perftest_storage;
 void perftest_drop_storage(perftest_storage *ptr);
+typedef struct perftest_payload_handler perftest_payload_handler;
+void perftest_drop_payload_handler(perftest_payload_handler *ptr);
 typedef struct perftest_payload_vec_handler perftest_payload_vec_handler;
 void perftest_drop_payload_vec_handler(perftest_payload_vec_handler *ptr);
 typedef struct perftest_blob perftest_blob;
@@ -352,6 +358,12 @@ typedef struct {
     void *context;
     void (*drop)(void *context);
 } perftest_callback_1877262b1efa0588;
+/* Rust signature: (& perftest_flat :: Payload)->(). The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
+typedef struct {
+    void (*run)(void *context, int64_t arg0, int32_t arg1, double arg2, uint8_t arg3);
+    void *context;
+    void (*drop)(void *context);
+} perftest_callback_1d00a372255fa1f3;
 /* Rust signature: (perftest_flat :: CallbackReturnChoice)->perftest_flat :: CallbackReturnChoice. The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
 typedef struct {
     perftest_callback_return_choice (*run)(void *context, perftest_callback_return_choice arg0);
@@ -675,12 +687,20 @@ typedef struct {
     void *context;
     void (*drop)(void *context);
 } perftest_callback_fac4c5ae31f5b10e;
+/* Mutable opaque argument loans require exclusive access for the duration of run. Use them only within that invocation and never free or consume them. */
+/* Rust signature: (Option < & mut perftest_flat :: BorrowNoClone >)->(). The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
+typedef struct {
+    void (*run)(void *context, perftest_borrow_no_clone * arg0);
+    void *context;
+    void (*drop)(void *context);
+} perftest_callback_fd120b3559161d56;
 typedef perftest_callback_8735da2fee137b57 perftest_alias_callback_rows_callback;
 typedef perftest_callback_8735da2fee137b57_callback_return_w1_rows perftest_alias_callback_rows_callback_return;
 typedef perftest_callback_8735da2fee137b57_callback_return_w1_row perftest_alias_callback_rows_callback_return_row;
 typedef perftest_callback_396f37c4ec343c74 perftest_alias_handler_new_callback;
 typedef perftest_callback_396f37c4ec343c74_result perftest_alias_handler_new_callback_return;
 typedef perftest_callback_73d1696b3b705bd1 perftest_borrow_no_clone_emit_callback;
+typedef perftest_callback_fd120b3559161d56 perftest_borrow_no_clone_emit_mut_callback;
 typedef perftest_callback_ad0b57894c7bbea6 perftest_borrow_packet_emit_callback;
 typedef perftest_callback_078f14fba1e1a0bf perftest_borrow_packet_emit_copy_callback;
 typedef perftest_callback_8df66309051ff0c4 perftest_borrow_packet_emit_expanded_callback;
@@ -768,6 +788,7 @@ typedef perftest_callback_0605b38a2f053a56_result perftest_cleanup_optional_call
 typedef perftest_callback_a7558edd85392388 perftest_fixed_cleanup_call_callback;
 typedef perftest_callback_a7558edd85392388_result perftest_fixed_cleanup_call_callback_return;
 typedef perftest_callback_3832b9cb035dc725 perftest_numeric_loan_emit_callback;
+typedef perftest_callback_1d00a372255fa1f3 perftest_payload_handler_new_f;
 typedef perftest_callback_3ef4db8ef274466f perftest_payload_vec_handler_new_f;
 typedef perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows perftest_payload_vec_handler_new_f_arg0;
 static inline void perftest_payload_vec_handler_new_f_arg0_free(perftest_payload_vec_handler_new_f_arg0 value) { perftest_callback_3ef4db8ef274466f_callback_arg_0_w0_rows_free(value); }
@@ -875,7 +896,12 @@ perftest_archive * perftest_archive_new(void);
 void perftest_archive_store(perftest_archive * p0_w1, int32_t p1_w1, int64_t p1_w4, double p1_w6, perftest_summary * p1_w8);
 perftest_blob * perftest_blob_value_echo(perftest_blob * p0_w1);
 perftest_blob * perftest_blob_value_new(int64_t p0_w1, perftest_buffer p1_w1);
+void perftest_borrow_no_clone_add(perftest_borrow_no_clone * p0_w1, int64_t p1_w1);
 void perftest_borrow_no_clone_emit(const perftest_borrow_no_clone * p0_w1, perftest_callback_73d1696b3b705bd1 p1_callback);
+/* Result: true = success; false = failure. Success outputs are unchanged on failure. */
+/* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */
+/* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */
+bool perftest_borrow_no_clone_emit_mut(perftest_borrow_no_clone * p0_w1, perftest_callback_fd120b3559161d56 p1_callback, uint8_t p2_w1, int64_t *out0, size_t *ownership, char * *error);
 perftest_borrow_no_clone * perftest_borrow_no_clone_new(void);
 int64_t perftest_borrow_no_clone_value(const perftest_borrow_no_clone * p0_w1);
 uintptr_t perftest_borrow_packet_counter(uintptr_t p0_w1);
@@ -1954,11 +1980,19 @@ int64_t perftest_niche_choice_id(int32_t p0_w1, int32_t p0_w3, uint32_t p0_w8, p
 /* Option option0: p0_w3 == 1114112 means None; other values encode Some and must be valid payloads. */
 perftest_niche_choice * perftest_niche_choice_new(uint32_t p0_w3);
 uintptr_t perftest_numeric_loan_address(const perftest_numeric_loan_owner * p0_w1, uint8_t p1_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+/* Mutable byte inputs require exclusive access to len initialized, writable bytes in one allocation. The byte range must fit in Rust isize. A null input data pointer is valid only for len zero. */
+perftest_buffer_view_mut perftest_numeric_loan_bytes_mut(perftest_buffer_view_mut p0_w1);
 uintptr_t perftest_numeric_loan_capacity(const perftest_numeric_loan_owner * p0_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 /* Result: true = success; false = failure. Success outputs are unchanged on failure. */
 /* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */
 bool perftest_numeric_loan_checked(const perftest_numeric_loan_owner * p0_w1, uint8_t p1_w1, perftest_i64_slice_view *out0, char * *error);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+/* Option option0: *out0: 0 = None, 1 = Some; other active flags are errors. */
+/* Result: true = success; false = failure. Success outputs are unchanged on failure. */
+/* error may be NULL to discard details. Failure initializes nonnull error with caller-owned data (or an empty record if error conversion fails). Success leaves error unchanged. Free a prior error before reusing its storage. All output/ownership/error storage must be disjoint. */
+bool perftest_numeric_loan_checked_mut(perftest_numeric_loan_owner * p0_w1, uint8_t p1_w1, int32_t *out0, perftest_i64_slice_view_mut *out1, char * *error);
 typedef struct {
     int64_t v0;
 } perftest_numeric_loan_copy_ret_w0_row;
@@ -1970,12 +2004,17 @@ perftest_numeric_loan_copy_ret_w0_rows perftest_numeric_loan_copy(const perftest
 void perftest_numeric_loan_emit(const perftest_numeric_loan_owner * p0_w1, perftest_callback_3832b9cb035dc725 p1_callback, uintptr_t p2_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 perftest_f64_slice_view perftest_numeric_loan_fixed(const perftest_numeric_loan_owner * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+/* p0_w1 (values): Fixed-array input requires len == 3. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */
+perftest_f64_slice_view_mut perftest_numeric_loan_fixed_mut(perftest_f64_slice_view_mut p0_w1);
 perftest_numeric_loan_owner * perftest_numeric_loan_new(uintptr_t p0_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
 int32_t perftest_numeric_loan_optional(const perftest_numeric_loan_owner * p0_w1, uint8_t p1_w1, perftest_i64_slice_view *out1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 perftest_numeric_loan_owner * perftest_numeric_loan_owned(uintptr_t p0_w1, perftest_i64_slice_view *out1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+perftest_i64_slice_view_mut perftest_numeric_loan_slice_mut(perftest_i64_slice_view_mut p0_w1);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 perftest_buffer_view perftest_numeric_loan_static_bytes(void);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
@@ -2098,6 +2137,7 @@ const perftest_getter_child * perftest_owner_view_reordered(uint8_t p0_w1, perft
 perftest_getter_owner * perftest_owner_view_rollback(const perftest_getter_child * *out1, perftest_owned_resource * *out2, char * *error);
 /* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
 perftest_getter_owner * perftest_owner_view_shared(uint8_t p0_w1, const perftest_getter_child * *out1);
+perftest_payload_handler * perftest_payload_handler_new(perftest_callback_1d00a372255fa1f3 p0_callback);
 /* Field return.id: return value. */
 /* Field return.seq: *out1. */
 /* Field return.value: *out2. */
@@ -2270,6 +2310,7 @@ int32_t perftest_sparse_ref(perftest_code p0_w1);
 int64_t perftest_stamp_new(int64_t p0_w1, int64_t p1_w1, int64_t *out1);
 /* Option option0: p8_w3 == NULL means None; non-null means Some. */
 int64_t perftest_storage_accumulate_lengths(perftest_storage * p0_w1, const perftest_storage * p1_w1, const perftest_storage * p2_w1, const perftest_storage * p3_w1, const perftest_storage * p4_w1, const perftest_storage * p5_w1, const perftest_storage * p6_w1, const perftest_storage * p7_w1, const perftest_storage * p8_w3);
+void perftest_storage_callback(const perftest_storage * p0_w1, const perftest_payload_handler * p1_w1);
 void perftest_storage_callback_vec(const perftest_storage * p0_w1, const perftest_payload_vec_handler * p1_w1);
 uint8_t perftest_storage_contains(const perftest_storage * p0_w1, int64_t p1_w1);
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
