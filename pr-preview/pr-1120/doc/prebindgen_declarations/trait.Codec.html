@@ -16,7 +16,7 @@
         tree: &amp;<a class="type" href="type.ResolvedInput.html" title="type prebindgen_declarations::ResolvedInput">ResolvedInput</a>&lt;Self&gt;,
         extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
         active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
-        names: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>, &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>)&gt;,
+        names: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>, &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>)&gt;,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt;
        <span class="where">where Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a></span>;
 <span class="item-spacer"></span>    fn <a href="#tymethod.compile_output_tree" class="fn">compile_output_tree</a>(
@@ -25,9 +25,9 @@
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
         extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
         borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
-        wire: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
+        wire: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;
        <span class="where">where Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a></span>;
 <span class="item-spacer"></span>    fn <a href="#tymethod.input_leaf" class="fn">input_leaf</a>(
@@ -46,8 +46,8 @@
     ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>;
 <span class="item-spacer"></span>    fn <a href="#tymethod.input_group" class="fn">input_group</a>(&amp;self, kind: <a class="enum" href="enum.GroupKind.html" title="enum prebindgen_declarations::GroupKind">GroupKind</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputBranch.html" title="type prebindgen_declarations::CodecInputBranch">CodecInputBranch</a>&lt;Self&gt;&gt;;
 <span class="item-spacer"></span>    fn <a href="#tymethod.output_group" class="fn">output_group</a>(&amp;self, kind: <a class="enum" href="enum.GroupKind.html" title="enum prebindgen_declarations::GroupKind">GroupKind</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputBranch.html" title="type prebindgen_declarations::CodecOutputBranch">CodecOutputBranch</a>&lt;Self&gt;&gt;;
-<span class="item-spacer"></span>    fn <a href="#tymethod.input_field" class="fn">input_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputAnnotation.html" title="type prebindgen_declarations::CodecInputAnnotation">CodecInputAnnotation</a>&lt;Self&gt;&gt;;
-<span class="item-spacer"></span>    fn <a href="#tymethod.output_field" class="fn">output_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputAnnotation.html" title="type prebindgen_declarations::CodecOutputAnnotation">CodecOutputAnnotation</a>&lt;Self&gt;&gt;;
+<span class="item-spacer"></span>    fn <a href="#tymethod.input_field" class="fn">input_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputAnnotation.html" title="type prebindgen_declarations::CodecInputAnnotation">CodecInputAnnotation</a>&lt;Self&gt;&gt;;
+<span class="item-spacer"></span>    fn <a href="#tymethod.output_field" class="fn">output_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputAnnotation.html" title="type prebindgen_declarations::CodecOutputAnnotation">CodecOutputAnnotation</a>&lt;Self&gt;&gt;;
 
     // Provided methods
     fn <a href="#method.compile_output_root" class="fn">compile_output_root</a>(
@@ -56,7 +56,7 @@
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
         extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
         borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
         reference_return: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Output" title="type prebindgen_declarations::Codec::Output">Output</a>&gt;
@@ -67,7 +67,7 @@
         ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
         extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
         borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;
        <span class="where">where Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a></span> { ... }
@@ -112,7 +112,7 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         plan: <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
         _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
         _role: <a class="enum" href="enum.InputRole.html" title="enum prebindgen_declarations::InputRole">InputRole</a>,
@@ -122,7 +122,7 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         plan: <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.sequence_input" class="fn">sequence_input</a>(
@@ -145,16 +145,16 @@
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-        _message: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        _message: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>&gt; { ... }
+    ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.validates_inputs" class="fn">validates_inputs</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a> { ... }
 <span class="item-spacer"></span>    fn <a href="#method.bulk_input" class="fn">bulk_input</a>(
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         _child: <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.bulk_output" class="fn">bulk_output</a>(
@@ -162,7 +162,7 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         _child: <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.input_arrow" class="fn">input_arrow</a>(
@@ -178,7 +178,7 @@
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-        _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
         _plan: &amp;mut <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
@@ -187,7 +187,7 @@
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-        _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         _plan: &amp;mut <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>&gt; { ... }
@@ -196,8 +196,8 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-        _var: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _var: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
         _element: &amp;<a class="type" href="type.ResolvedInput.html" title="type prebindgen_declarations::ResolvedInput">ResolvedInput</a>&lt;Self&gt;,
         _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt;&gt; { ... }
@@ -232,16 +232,16 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _reference: &amp;<a class="struct" href="https://docs.rs/syn/2.0.119/syn/ty/struct.TypeReference.html" title="struct syn::ty::TypeReference">TypeReference</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.output_borrowed_sequence" class="fn">output_borrowed_sequence</a>(
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
         _element: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
         _delivery: <a class="enum" href="enum.SequenceDelivery.html" title="enum prebindgen_declarations::SequenceDelivery">SequenceDelivery</a>,
         _temporary: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
@@ -251,9 +251,9 @@
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
         _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
         _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
-    ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;, <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>)&gt;&gt; { ... }
+        _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+        _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;, <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>)&gt;&gt; { ... }
 <span class="item-spacer"></span>    fn <a href="#method.validate_owner_getter" class="fn">validate_owner_getter</a>(
         &amp;self,
         _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
@@ -294,7 +294,7 @@ All operations run during generation; the returned fragments run in the library.
     tree: &amp;<a class="type" href="type.ResolvedInput.html" title="type prebindgen_declarations::ResolvedInput">ResolvedInput</a>&lt;Self&gt;,
     extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
     active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
-    names: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>, &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>)&gt;,
+    names: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>, &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>)&gt;,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt;<div class="where">where
     Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h4></section></summary><div class="docblock"><p>Interpret one resolved input operation.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.compile_output_tree" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#32-43">Source</a><h4 class="code-header">fn <a href="#tymethod.compile_output_tree" class="fn">compile_output_tree</a>(
@@ -303,9 +303,9 @@ All operations run during generation; the returned fragments run in the library.
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
     extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
-    wire: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
+    wire: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>&gt;,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;<div class="where">where
     Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h4></section></summary><div class="docblock"><p>Interpret one resolved output operation.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.input_leaf" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#122">Source</a><h4 class="code-header">fn <a href="#tymethod.input_leaf" class="fn">input_leaf</a>(
@@ -325,16 +325,16 @@ All operations run during generation; the returned fragments run in the library.
 before ordering observations and moves of the same source value.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.input_group" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#129">Source</a><h4 class="code-header">fn <a href="#tymethod.input_group" class="fn">input_group</a>(&amp;self, kind: <a class="enum" href="enum.GroupKind.html" title="enum prebindgen_declarations::GroupKind">GroupKind</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputBranch.html" title="type prebindgen_declarations::CodecInputBranch">CodecInputBranch</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Describe an ordered list of input conversion subtrees.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="tymethod.output_group" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#131">Source</a><h4 class="code-header">fn <a href="#tymethod.output_group" class="fn">output_group</a>(&amp;self, kind: <a class="enum" href="enum.GroupKind.html" title="enum prebindgen_declarations::GroupKind">GroupKind</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputBranch.html" title="type prebindgen_declarations::CodecOutputBranch">CodecOutputBranch</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Describe an ordered list of output conversion subtrees.</p>
-</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.input_field" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#134">Source</a><h4 class="code-header">fn <a href="#tymethod.input_field" class="fn">input_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputAnnotation.html" title="type prebindgen_declarations::CodecInputAnnotation">CodecInputAnnotation</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Label the single subtree decoding a source field. The identifier names
+</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.input_field" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#134">Source</a><h4 class="code-header">fn <a href="#tymethod.input_field" class="fn">input_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputAnnotation.html" title="type prebindgen_declarations::CodecInputAnnotation">CodecInputAnnotation</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Label the single subtree decoding a source field. The identifier names
 that field (or an enum tuple field’s generated property), not a wire.</p>
-</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.output_field" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#136">Source</a><h4 class="code-header">fn <a href="#tymethod.output_field" class="fn">output_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputAnnotation.html" title="type prebindgen_declarations::CodecOutputAnnotation">CodecOutputAnnotation</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Label the single subtree encoding a source field.</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.output_field" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#136">Source</a><h4 class="code-header">fn <a href="#tymethod.output_field" class="fn">output_field</a>(&amp;self, name: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputAnnotation.html" title="type prebindgen_declarations::CodecOutputAnnotation">CodecOutputAnnotation</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Label the single subtree encoding a source field.</p>
 </div></details></div><h2 id="provided-methods" class="section-header">Provided Methods<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.compile_output_root" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#46-65">Source</a><h4 class="code-header">fn <a href="#method.compile_output_root" class="fn">compile_output_root</a>(
     &amp;self,
     cx: &amp;<a class="struct" href="struct.Compiler.html" title="struct prebindgen_declarations::Compiler">Compiler</a>&lt;'_, Self&gt;,
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
     extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
     reference_return: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Output" title="type prebindgen_declarations::Codec::Output">Output</a>&gt;<div class="where">where
@@ -345,7 +345,7 @@ that field (or an enum tuple field’s generated property), not a wire.</p>
     ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     tree: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
     extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     borrowed: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;<div class="where">where
     Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h4></section></summary><div class="docblock"><p>Interpret a Rust return or getter result with its reference lifetime.</p>
@@ -390,7 +390,7 @@ arm offers. Runtime tag validation remains the shared compiler’s policy.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     plan: <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
     _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
     _role: <a class="enum" href="enum.InputRole.html" title="enum prebindgen_declarations::InputRole">InputRole</a>,
@@ -400,7 +400,7 @@ arm offers. Runtime tag validation remains the shared compiler’s policy.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     plan: <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Wrap an ordinary enum output in the adapter’s public value carrier.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.sequence_input" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#215-220">Source</a><h4 class="code-header">fn <a href="#method.sequence_input" class="fn">sequence_input</a>(
@@ -429,9 +429,9 @@ mapped String errors without requiring a complete typed-error implementation.</p
     &amp;self,
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-    _message: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    _message: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>&gt;</h4></section></summary><div class="docblock"><p>Route an explicitly mapped String error through this adapter’s channel.</p>
+) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>&gt;</h4></section></summary><div class="docblock"><p>Route an explicitly mapped String error through this adapter’s channel.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.validates_inputs" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#258-260">Source</a><h4 class="code-header">fn <a href="#method.validates_inputs" class="fn">validates_inputs</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a></h4></section></summary><div class="docblock"><p>Whether foreign tags and array lengths need runtime validation.
 Trusted raw-pointer adapters may require valid representations from callers.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.bulk_input" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#263-272">Source</a><h4 class="code-header">fn <a href="#method.bulk_input" class="fn">bulk_input</a>(
@@ -439,7 +439,7 @@ Trusted raw-pointer adapters may require valid representations from callers.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     _child: <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Group a compiled native expansion into its physical bulk input carrier.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.bulk_output" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#275-284">Source</a><h4 class="code-header">fn <a href="#method.bulk_output" class="fn">bulk_output</a>(
@@ -447,7 +447,7 @@ Trusted raw-pointer adapters may require valid representations from callers.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     _child: <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;</h4></section></summary><div class="docblock"><p>Group a compiled native expansion into its physical bulk output carrier.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.input_arrow" class="method"><a class="src rightside" href="../src/prebindgen_declarations/codec.rs.html#287-289">Source</a><h4 class="code-header">fn <a href="#method.input_arrow" class="fn">input_arrow</a>(
@@ -464,7 +464,7 @@ Explicit ordinary rows and per-row callbacks bypass this default.</p>
     &amp;self,
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-    _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
     _plan: &amp;mut <a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
@@ -473,7 +473,7 @@ Explicit ordinary rows and per-row callbacks bypass this default.</p>
     &amp;self,
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
-    _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: &amp;<a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     _plan: &amp;mut <a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>&gt;</h4></section></summary><div class="docblock"><p>Annotate an already compiled foreign-record output with its selected representation.</p>
@@ -482,8 +482,8 @@ Explicit ordinary rows and per-row callbacks bypass this default.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    _var: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _var: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
     _element: &amp;<a class="type" href="type.ResolvedInput.html" title="type prebindgen_declarations::ResolvedInput">ResolvedInput</a>&lt;Self&gt;,
     _active: &amp;<a class="struct" href="struct.Condition.html" title="struct prebindgen_declarations::Condition">Condition</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="type" href="type.CodecInputPlan.html" title="type prebindgen_declarations::CodecInputPlan">CodecInputPlan</a>&lt;Self&gt;&gt;&gt;</h4></section></summary><div class="docblock"><p>Borrow an input collection directly before preparing its element conversions.
@@ -533,8 +533,8 @@ Edits to the tree or its adapter metadata are preserved and validated.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _reference: &amp;<a class="struct" href="https://docs.rs/syn/2.0.119/syn/ty/struct.TypeReference.html" title="struct syn::ty::TypeReference">TypeReference</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
 ) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;&gt;&gt;</h4></section></summary><div class="docblock"><p>Convert a reference supplied directly by the Rust return value.</p>
 <p>Unlike observing an owned value through a getter, this reference already
 has the source function’s lifetime contract. Adapters may expose it as a
@@ -551,8 +551,8 @@ rules. No runtime lifetime tracking is implied.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
     _element: &amp;<a class="type" href="type.ResolvedOutput.html" title="type prebindgen_declarations::ResolvedOutput">ResolvedOutput</a>&lt;Self&gt;,
     _delivery: <a class="enum" href="enum.SequenceDelivery.html" title="enum prebindgen_declarations::SequenceDelivery">SequenceDelivery</a>,
     _temporary: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>,
@@ -570,9 +570,9 @@ after the generated call; a view must not escape that receiver.</p>
     _flat: &amp;<a class="struct" href="../prebindgen_flat/struct.Flat.html" title="struct prebindgen_flat::Flat">Flat</a>&lt;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Schema" title="type prebindgen_declarations::Codec::Schema">Schema</a>&gt;,
     _ty: &amp;<a class="enum" href="https://docs.rs/syn/2.0.119/syn/ty/enum.Type.html" title="enum syn::ty::Type">Type</a>,
     _extra: &amp;Self::<a class="associatedtype" href="trait.Codec.html#associatedtype.Extra" title="type prebindgen_declarations::Codec::Extra">Extra</a>,
-    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
-    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
-) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;, <a class="struct" href="https://docs.rs/proc-macro2/1.0.108/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>)&gt;&gt;</h4></section></summary><div class="docblock"><p>Place an owned value in its final foreign allocation before getter views.</p>
+    _wire: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident">Ident</a>,
+    _value: <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>,
+) -&gt; <a class="type" href="../prebindgen_flat/type.Result.html" title="type prebindgen_flat::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;(<a class="type" href="type.CodecOutputPlan.html" title="type prebindgen_declarations::CodecOutputPlan">CodecOutputPlan</a>&lt;Self&gt;, <a class="struct" href="https://docs.rs/proc-macro2/1.0.109/proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream">TokenStream</a>)&gt;&gt;</h4></section></summary><div class="docblock"><p>Place an owned value in its final foreign allocation before getter views.</p>
 <p>Returns its owning output conversion and a Rust <code>*mut ty</code> expression from
 which getter receivers can be borrowed. That address must remain valid
 across conversion, delivery and ownership commit. Until commit, the plan
