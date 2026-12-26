@@ -55,11 +55,19 @@ how to extend it.
 | [example-flat](examples/example-flat) | Calculator/Error aliases, Caption and Foo with primitive fields |
 | [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator/Caption/Foo creation, Foo ID extraction and typed release |
 | [perftest-flat](examples/perftest-flat) | Payload scalar fields, Stamp, Summary, Unsigned, BlobValue and Report projections |
-| [perftest-c](examples/perftest-c/build.rs) | Storage, retained batch callbacks with copied rows, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
+| [perftest-c](examples/perftest-c/build.rs) | Storage, retained per-item and batch callbacks, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and reusable per-item and whole-batch callbacks through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Renamed conversion helpers for the C and Kotlin seconds-to-microseconds examples |
 | [emitcheck](examples/emitcheck/build.rs) | Compiles a JNI callback that projects optional keys, bytes and text through plain, boxed and Cow fields |
+
+The [C per-item example](examples/perftest-c/c/retained_items.h) registers one
+handler with `perftest_payload_handler_new`. Each `perftest_storage_callback`
+call visits the stored rows in order and skips empty storage. Rust borrows each
+`Payload` during delivery and `payload_to_struct` copies its four scalar fields
+for C. There is no row to free. Keep the context alive until
+`perftest_drop_payload_handler` calls its drop function once. Storage remains
+usable until `perftest_drop_storage`.
 
 The perftest clients register a batch handler once. Each `storage_callback_vec`
 call delivers the entire stored batch, including an empty batch. Kotlin receives

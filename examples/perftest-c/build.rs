@@ -933,13 +933,7 @@ fn main() {
     // it owns the payload that the functions read/write.
     cbindgen = cbindgen.opaque_ptr("storage", pq!(Storage));
 
-    // `PayloadHandler` as an opaque handle (`payload_handler_t *`, `payload_handler_drop`):
-    // a prepared callback built once via `payload_handler_new` and fired by
-    // `storage_callback` — the registered-subscriber pattern.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.opaque_ptr(pq!(PayloadHandler));
-    */
-
+    cbindgen = cbindgen.opaque_ptr("payload_handler", pq!(PayloadHandler));
     cbindgen = cbindgen.opaque_ptr("payload_vec_handler", pq!(PayloadVecHandler));
 
     // The zero-copy, `#[repr(C)]` value struct. Emits a visible-field `payload_t`
@@ -962,15 +956,6 @@ fn main() {
             .assume_c_field_validity();
     */
 
-    // The `&Payload` callback signature -> a `closure_payload_t` closure struct
-    // whose `call` takes a `const payload_t *` (zero-copy borrow). `.base_name`
-    // gives it a clean name (the `&Payload` base would mangle to `___payload`).
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen
-            .callback(pq!(impl Fn(&Payload) + Send + Sync + 'static))
-            .base_name("payload");
-    */
-
     // Functions. `storage_new` returns a fresh handle (no fallible input). The others
     // take null-checked borrows / by-value consumes with no `Result`, so they `.panic()`
     // on a null pointer. The five `storage_put_*`/`storage_get_into_*` demonstrate the
@@ -991,14 +976,16 @@ fn main() {
     /* Unsupported: this declaration requires unsupported conversions or builder options.
     cbindgen = cbindgen.function(pq!(storage_get_into_init)).panic();
     */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(payload_handler_new));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.function(pq!(storage_callback)).panic();
-    */
     cbindgen = cbindgen.function(fun!(string_new)).panic()/* C errors now return a status. */;
     cbindgen = cbindgen.function(fun!(string_len)).panic()/* C errors now return a status. */;
+
+    // The Payload projection below copies the borrowed row into four scalars.
+    // The handler retains the C context between calls.
+    cbindgen = cbindgen
+        .function(fun!(payload_handler_new))
+        .panic()
+        .function(fun!(storage_callback))
+        .panic();
 
     // Copy the borrowed batch into owned rows. The C callback must call
     // perftest_payload_vec_handler_new_f_arg0_free on every delivery.
