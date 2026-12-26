@@ -1,4 +1,5 @@
 """Additional diagnostics on separately compiled callers. See README for the build."""
+import argparse
 import csv
 from hashlib import sha256
 from pathlib import Path
@@ -17,15 +18,16 @@ HEADER = ["series", "round", "position", "build", "case", "calls",
           *(f"ns{i}" for i in range(1, 10))]
 
 
-def schedule():
+def schedule(sides):
     for series in (1, 2):
         for r in range(1, 17):
-            order = "ABCDDCBA" if (r + series) % 2 == 0 else "DCBAABCD"
+            first = sides if (r + series) % 2 == 0 else sides[::-1]
+            order = first + first[::-1]
             for pos, side in enumerate(order, 1):
                 yield series, r, pos, side
 
 
-def run(root):
+def run(root, sides):
     def hashes():
         return {p.relative_to(root): sha256(p.read_bytes()).hexdigest()
                 for side in "ABD" for p in (root / side / "controls.jar",
@@ -47,12 +49,12 @@ def run(root):
     artifacts = hashes()
     for path, digest in artifacts.items():
         print(digest, path)
-    for side in "ABCD":
+    for side in sides:
         assert launch(side, "check") == ["OK"]
     with (root / "controls.csv").open("x", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(HEADER)
-        for series, r, pos, side in schedule():
+        for series, r, pos, side in schedule(sides):
             if pos == 1:
                 assert hashes() == artifacts
                 print(series, r, flush=True)
@@ -72,12 +74,12 @@ def count(case):
     return 160000 if case in ("echo", "shared") else 16000
 
 
-def report(path):
+def report(path, sides):
     groups = {}
     with path.open() as src:
         rows = csv.reader(src)
         assert next(rows) == HEADER
-        for series, r, pos, side in schedule():
+        for series, r, pos, side in schedule(sides):
             for case in CASES:
                 row = next(rows)
                 assert row[:6] == list(map(str, (series, r, pos, side, case, count(case))))
@@ -85,7 +87,8 @@ def report(path):
                 assert len(ns) == 9 and min(ns) > 0
                 groups.setdefault((case, series), {}).setdefault(r, []).append((side, median(ns) / count(case)))
         assert next(rows, None) is None
-    for pair in ("BC", "CD", "BD", "AD"):
+    pairs = ("BD", "AD") if sides == "ABD" else ("BC", "CD", "BD", "AD")
+    for pair in pairs:
         print(f"\n### {pair[1]} vs {pair[0]}\n")
         first, second = pair
         print(f"| Case | Run | {first} ns | {second} ns | Change % [interval] | {pair} % | "
@@ -100,7 +103,12 @@ def report(path):
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 2:
-        sys.exit("Supply the build directory to measure or the CSV to summarize")
-    arg = Path(sys.argv[1])
-    run(arg) if arg.is_dir() else report(arg)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matched", action="store_true",
+                        help="omit C when D's jars are incompatible with B's native library")
+    parser.add_argument("path", type=Path, help="build directory to measure or CSV to summarize")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("checks require Python assertions")
+    action = run if args.path.is_dir() else report
+    action(args.path, "ABD" if args.matched else "ABCD")

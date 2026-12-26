@@ -16,6 +16,10 @@ host. Keep the five losses for separate investigation and matched
 reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
+See the [combined storage measurements](integrated/README.md) for the first
+integrated build with packed slices, guarded item callbacks and faster
+single-row writes, compared with both 0.5.1 and pre-fix develop.
+
 See the [borrowed slice follow-up](slice/README.md) for the packed input change,
 then the [native buffer comparison](slice/recovery/README.md) for the
 null-label gap and the other storage controls.
