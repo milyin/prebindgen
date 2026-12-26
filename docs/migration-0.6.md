@@ -100,6 +100,36 @@ requires live, correctly typed pointers and valid tags and transfers. Validate
 before calling. Invalid tags or aliased transfers that previously produced
 recoverable errors can now cause undefined behavior.
 
+## C — retain callbacks for records with optional labels
+
+For the [0.5.1 storage callbacks](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-c/include/perftest.h#L34-L75),
+use the [labelled header](../examples/perftest-c/generated/labelled.h) and
+[matching build declarations](../examples/perftest-c/build.rs). The
+`#[repr(C)]` record now goes through `.repr_c_struct("payload", pq!(LabelledPayload))`
+with `String` opaque. Regenerate for the library's target and features.
+Use 0 or 1 for the flag and a unique `labelled_string_new` handle for each
+present label. A null pointer means absence. An empty string has a
+non-null handle and length zero.
+
+- Seed with `labelled_storage_put_slice`. Storage clones the rows. Release
+  each input with `labelled_drop_payload`, which also drops its label.
+  A successful `labelled_storage_get` gives you another owned record to drop.
+  Skip the output when the getter returns zero.
+- Register once with `labelled_item_handler_new` and `labelled_batch_handler_new`.
+  Move the old trailing context argument to the front of `run`. The item
+  gets a `const labelled_payload *` per row. The batch gets one
+  `labelled_payload_slice_view` per dispatch, even at length zero.
+- Read `row->label` only inside `run`. Check for null before calling
+  `labelled_string_len` for the UTF-8 byte count. Never keep, mutate or free
+  the borrowed row, slice or label. Leave storage alive and unchanged through
+  dispatch. The separate four-field batch example still owns its copied
+  block and calls its generated row freer.
+- Keep each context valid until its handler releases it. The
+  [smoke client](../examples/perftest-c/c/retained_labelled.h) dispatches
+  synchronously on one thread. Use thread-safe contexts if handlers can run
+  concurrently. Release the handlers with `labelled_drop_item_handler` and
+  `labelled_drop_batch_handler`, then release storage with `labelled_drop_storage`.
+
 ## Kotlin — read the first payload and close Storage
 
 Keep the [0.5.1 package and loader](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/build.rs#L24-L57)

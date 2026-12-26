@@ -1,8 +1,9 @@
-//! The five-field 0.5.1 storage case for JNI. Keep the four-field Payload
+//! The five-field 0.5.1 storage case for C and JNI. Keep the four-field Payload
 //! shared by the C layout checks and the callback examples unchanged.
 use prebindgen_proc_macro::prebindgen;
 
 #[prebindgen]
+#[repr(C)]
 #[derive(Clone)]
 pub struct LabelledPayload {
     pub id: i64,

@@ -1229,6 +1229,39 @@ fn main() {
         ));
     }
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    // Keep boxed String handles local to the direct record API. The other
+    // examples still use their buffer and inline String representations.
+    let labelled = prebindgen_c::Cbindgen::builder()
+        .source(perftest_flat::PREBINDGEN_OUT_DIR)
+        .prefix("labelled")
+        .opaque_ptr("string", pq!(String))
+        .repr_c_struct("payload", pq!(LabelledPayload))
+        .opaque_ptr("storage", pq!(LabelledStorage))
+        .opaque_ptr("item_handler", pq!(LabelledPayloadHandler))
+        .opaque_ptr("batch_handler", pq!(LabelledPayloadVecHandler))
+        .function(fun!(string_new))
+        .panic()
+        .function(fun!(string_len))
+        .panic()
+        .function(fun!(labelled_storage_new).name("storage_new"))
+        .panic()
+        .function(fun!(labelled_storage_put_slice).name("storage_put_slice"))
+        .panic()
+        .function(fun!(labelled_storage_get).name("storage_get"))
+        .panic()
+        .function(fun!(labelled_payload_handler_new).name("item_handler_new"))
+        .panic()
+        .function(fun!(labelled_payload_vec_handler_new).name("batch_handler_new"))
+        .panic()
+        .function(fun!(labelled_storage_callback).name("storage_callback"))
+        .panic()
+        .function(fun!(labelled_storage_callback_vec).name("storage_callback_vec"))
+        .panic()
+        .build()
+        .unwrap();
+    labelled.write_rust(out.join("labelled.rs")).unwrap();
+    labelled.write_header(out.join("labelled.h")).unwrap();
+
     let packet_layout = prebindgen_c::OpaqueLayout::auto::<perftest_flat::InlinePacket>();
     let owners = prebindgen_c::Cbindgen::builder()
         .source(perftest_flat::PREBINDGEN_OUT_DIR)
