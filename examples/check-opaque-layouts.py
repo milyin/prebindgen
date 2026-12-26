@@ -102,7 +102,19 @@ def verify_header(target, header, artifact):
     for language in ["c", "c++"]:
         lines = ['#include "' + str(header) + '"']
         assertion = "static_assert" if language == "c++" else "_Static_assert"
+        if header.name == "bindings.h":
+            alignment = "alignof" if language == "c++" else "_Alignof"
+            lines += [
+                f'{assertion}(sizeof(example_foo) == {24 if values else 16}, "target fields");',
+                f'{assertion}(offsetof(example_foo, stable_field) == {16 if values else 8}, "feature");',
+                f'{assertion}(offsetof(example_labelled, op) == 4, "padding");',
+                f'{assertion}(offsetof(example_labelled, label) == 8, "label");',
+                f'{assertion}(sizeof(example_labelled) == 8 + sizeof(void *), "stride");',
+                f'{assertion}({alignment}(example_labelled) == {alignment}(void *), "alignment");',
+                "uint64_t read_id(const example_foo *f) { return f->id; }",
+            ]
         if values:
+            lines.append(f'{assertion}(offsetof(example_foo, {arch}_field) == 8, "architecture");')
             for variant, value in zip(("DouddleDee", "DouddleDum"), values):
                 lines.append(f'{assertion}(example_inside_foo_{variant} == {value}, "InsideFoo");')
             lines.append("int32_t round_trip(void) { return example_inside_foo_value(example_inside_foo_default()); }")
@@ -154,7 +166,7 @@ def main():
             artifact = fixture.with_name(target + ".json")
             if not artifact.exists():
                 raise RuntimeError(f"No checked example layout fixture for {target}")
-            check("pointer-only cross build " + target, target, package="example-cbindgen")
+            check("visible record cross build " + target, target, package="example-cbindgen")
             check("Rust rejects a different binding target " + target, HOST,
                   package="example-cbindgen", binding_target=target,
                   failure="C binding target differs from the Rust compilation target")

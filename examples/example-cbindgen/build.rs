@@ -46,45 +46,21 @@ fn main() {
             .ignore_function(pq!(error_get_message));
     */
 
-    // The primitive-repr `Operation` enum -> a C enum.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.enum_type(pq!(Operation));
-    */
-
-    // The data-carrying `Shape` enum -> a `#[repr(C)]` enum with payload
-    // variants, which cbindgen renders as a C tag + `union`. Its `Labeled` arm
-    // owns a `char *`, so a typed `shape_drop` is generated to free the active
-    // arm. `Drawing` carries one as a by-value field.
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.tagged_union(pq!(Shape));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.data_struct(pq!(Drawing));
-    */
-
-    // #158 part 2: payload wires come from the resolved CONVERTER DESTINATION,
-    // not the layout-preserving mirror policy. `Note` exercises the two shapes
-    // that admits — a nested `data_struct` by value (`Caption`, owning a
-    // `char *` the union's drop must reach through and free) and a converted
-    // leaf (`Millis` → `u64`).
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.data_struct(pq!(Caption));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.convert(
-            prebindgen_declarations::convert!(Millis)
-                .input(prebindgen_c::fun!(millis_from_raw))
-                .output(prebindgen_c::fun!(millis_to_raw)),
-        );
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
+    // Keep String opaque behind its original allocation in direct Box fields.
     cbindgen = cbindgen
-            .ignore_function(pq!(millis_from_raw))
-            .ignore_function(pq!(millis_to_raw));
-    */
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen.tagged_union(pq!(Note));
-    */
+        .opaque_ptr("string", pq!(String))
+        .enum_type("operation", pq!(Operation))
+        .repr_c_struct("foo", pq!(Foo))
+        .repr_c_struct("labelled", pq!(Labelled))
+        .data_struct("drawing", pq!(Drawing))
+        .data_struct("caption", pq!(Caption))
+        .tagged_union("shape", pq!(Shape))
+        .tagged_union("note", pq!(Note))
+        .convert(
+            prebindgen_c::convert!(Millis)
+                .input(fun!(millis_from_raw))
+                .output(fun!(millis_to_raw)),
+        );
 
     // Select declarations for the binding target, including when a test
     // deliberately requests a target different from Cargo's.
@@ -112,7 +88,20 @@ fn main() {
 
     for function in [
         fun!(calculator_new),
-        // Caption retains only its supported text field.
+        fun!(labelled_new),
+        fun!(labelled_echo),
+        fun!(labelled_read),
+        fun!(labelled_flip),
+        fun!(labelled_rows),
+        fun!(labelled_text),
+        fun!(drawing_new),
+        fun!(drawing_get_shape),
+        fun!(shape_new_labeled),
+        fun!(note_new_titled),
+        fun!(note_new_sketched),
+        fun!(note_new_after),
+        fun!(note_value),
+        fun!(note_emphatic),
         fun!(caption_new),
         // Unsupported signature: pq!(calculator_new_from_str),
         // Unsupported signature: pq!(calculator_apply),
@@ -124,19 +113,6 @@ fn main() {
         // Unsupported signature: pq!(calculator_absorb),
         fun!(foo_new),
         fun!(foo_get_id),
-        // The tagged union crossing OUT: constructed and returned. Nothing to
-        // validate on this side — Rust always writes a live arm.
-        // Unsupported signature: pq!(shape_new_empty),
-        // Unsupported signature: pq!(shape_new_circle),
-        // Unsupported signature: pq!(shape_new_rect),
-        // The union crossing IN on a fallible function: an out-of-range tag
-        // reports through the same `char **e` as the domain error.
-        // Unsupported signature: pq!(shape_try_area),
-        // `Note`'s constructors: the nested-struct, converted-leaf and `bool`
-        // payloads crossing OUT.
-        // Unsupported signature: pq!(note_new_silent),
-        // Unsupported signature: pq!(note_new_after),
-        // Unsupported signature: pq!(note_new_flagged),
     ] {
         cbindgen = cbindgen.function(function).panic();
     }
@@ -148,15 +124,6 @@ fn main() {
     for function in [
             pq!(shape_area),
             pq!(shape_get_label),
-            pq!(drawing_new),
-            pq!(drawing_get_shape),
-            // `Note` crossing IN (tag validated, so fallible without a `Result`),
-            // and its `&str`-taking constructor.
-            pq!(note_value),
-            pq!(note_emphatic),
-            pq!(note_new_titled),
-            pq!(note_new_sketched),
-            pq!(caption_new),
             pq!(calculator_new_clone),
             pq!(calculator_get_value),
             pq!(calculator_get_count),
@@ -164,8 +131,6 @@ fn main() {
             pq!(calculator_to_string),
             pq!(calculator_get_history),
             pq!(calculator_for_each),
-            // `&str` label input is fallible (null-checked) with no `Result`.
-            pq!(shape_new_labeled),
         ] {
             cbindgen = cbindgen.function(function).panic();
         }
@@ -178,9 +143,7 @@ fn main() {
         .function(fun!(local_counter_value))
         .panic()
         .function(fun!(local_counter_label))
-        .panic()
-        .opaque_ptr("caption", pq!(Caption))
-        .opaque_ptr("foo", pq!(Foo));
+        .panic();
 
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let generation = cbindgen

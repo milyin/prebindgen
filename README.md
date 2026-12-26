@@ -52,8 +52,8 @@ how to extend it.
 
 | Example | Currently active |
 |---|---|
-| [example-flat](examples/example-flat) | Calculator/Error aliases, Caption and Foo with primitive fields |
-| [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator/Caption/Foo creation, Foo ID extraction and typed release |
+| [example-flat](examples/example-flat) | Calculator/Error aliases, Caption, Drawing, Note, Foo and Labelled |
+| [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator handles, converted and direct C records, nested ownership and loans |
 | [perftest-flat](examples/perftest-flat) | Payload scalar fields, Stamp, Summary, Unsigned, BlobValue and Report projections |
 | [perftest-c](examples/perftest-c/build.rs) | Storage, retained per-item and batch callbacks, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and reusable per-item and whole-batch callbacks through JNI |
@@ -737,7 +737,7 @@ Emission needs no builder or separate configuration table.
 
 Source shape and foreign representation are independent. A Rust record can be a
 Kotlin data class or an opaque handle. C records its choice in
-`CType::representation`, with `CRepresentation::Pointer`, `Owned`, `Enum` or
+`CType::representation`, with `CRepresentation::Pointer`, `Owned`, `Record`, `Enum` or
 `Tagged`; only inline owners carry a prepared target layout. JNI class metadata
 similarly keeps cleaner settings on handles, field-resource analysis on data/sealed
 classes, and a checked mapping on enum classes. These choices stay in adapter
@@ -1254,6 +1254,48 @@ Data-carrying enums, maps/sets, mutable text views, methods,
 `convert!`, field renaming, local function declarations, split
 overloads and shared selector argument storage remain outside this subset.
 
+## Visible C records
+
+Declare the record on the C builder. Each declaration produces one public C
+struct with fields in source order. Tuple fields use `v0`, `v1` and so on.
+The [example builder](examples/example-cbindgen/build.rs) and its
+[C client](examples/example-cbindgen/c/smoke.c) exercise both forms.
+
+```rust,ignore
+let api = Cbindgen::builder()
+    .source(example_flat::PREBINDGEN_OUT_DIR)
+    .opaque_ptr("string", syn::parse_quote!(String))
+    .data_struct("caption", syn::parse_quote!(Caption))
+    .repr_c_struct("foo", syn::parse_quote!(Foo));
+```
+
+- `data_struct` converts each field using its canonical input and output
+  conversions. Each direction must use the same single C value. Scalars,
+  declared enums and pointers, automatic inline String/Vec owners, nested
+  records and tagged unions can compose. For example, the C byte in
+  `Caption.emphatic` decodes to a Rust boolean. A converted record cannot
+  supply a direct reference or slice of the source type.
+- `repr_c_struct` requires a plain `#[repr(C)]` source. Supported fields are
+  C-compatible numeric primitives, bool, declared `#[repr(i32)]` enums,
+  direct mirrors and `Box<T>` or `Option<Box<T>>` with a declared opaque
+  pointee. The generated Rust checks size, alignment and every offset against
+  the target source. Keep target and features identical for C and Rust.
+  Supply only valid flags (0 or 1) and declared enum values. A bare box
+  requires a live, unique Rust allocation. Null represents an absent optional
+  box. Never free a pointee while its record owns it.
+- Shared and mutable mirror pointers address the original storage. A shared
+  slice carries a const data pointer and element count, with native record
+  stride. Keep all storage including pointees live and stable, respect
+  exclusivity and end callback loans when the callback returns.
+
+Plain records pass by value. For an owning record, a consuming function takes
+a mutable pointer and empties its slot. A returned record transfers ownership
+by value. Use the generated `take` to move it or `drop` to release it, including
+nested active union payloads. An emptied slot can be dropped again or
+overwritten. Reinitialize it before any other use. An owning record counts
+as one transfer even if decoding a later field fails. Source types with a
+custom destructor are unsuitable for field-wise ownership transfer.
+
 ## Inline C owners
 
 `opaque_ptr("name", T)` declares a typed pointer to a Rust `Box<T>` and generates
@@ -1315,6 +1357,7 @@ dropping the returned owner.
 Other vectors get `*_get(owner, index)`,
 which returns a borrowed element pointer. The caller guarantees that the index
 is smaller than the vector length.
+Direct record elements support typed `*_get` and `*_view` loans.
 Primitive elements use their C scalar type; opaque elements use a declared
 `opaque_ptr` type; other elements use `const void *`. No element conversion or
 copy is performed by these accessors. Source getters remain usable in expansions
@@ -1417,7 +1460,7 @@ it already held a live owner.
 
 A C parameter for Rust's `&mut MaybeUninit<T>` is a writable pointer to caller
 storage. Use a directly compatible numeric scalar or declare `T` with
-`opaque_owned_struct`. Rust receives that storage at the caller's address. Keep
+`repr_c_struct` or `opaque_owned_struct`. Rust receives that storage at the caller's address. Keep
 the pointer nonnull, aligned, and exclusive throughout the call. The source
 function specifies whether the slot needs a live value on entry and whether it
 holds one on return. An initializer may leave the slot untouched, even when

@@ -333,7 +333,9 @@ pub(crate) fn accessors(flat: &mut CBindings) -> Result<()> {
             functions.push(syn::parse_quote!(#[allow(dead_code,clippy::ptr_arg)] fn #view(value: &#ty) -> &[u8] {#expression}));
         }
         if let Some((element, _)) = prebindgen_flat::sequence_parts(ty) {
-            if crate::borrowed::primitive(element, &flat.types).is_some() {
+            if crate::borrowed::primitive(element, &flat.types).is_some()
+                || record::direct(element, &flat.types).is_some()
+            {
                 let view = owner.helper("view");
                 functions.push(syn::parse_quote!(#[allow(dead_code,clippy::ptr_arg)] fn #view(value: &#ty) -> &[#element] {value.as_slice()}));
             }
@@ -439,6 +441,7 @@ pub(crate) fn emit_accessors<R, E, P>(
             header.push_str(&format!("/* Exclusive borrowed view; never free it. Keep the owner alive and preserve exclusive access until the view's last use. */\n{prefix}_buffer_view_mut {view_mut}({c_name} *value);\n"));
         }
     } else if let Some((element, _)) = prebindgen_flat::sequence_parts(&owner.ty) {
+        let direct = record::direct(element, types);
         if let Some(primitive) = crate::borrowed::primitive(element, types) {
             let naming::Export {
                 name: view,
@@ -453,6 +456,24 @@ pub(crate) fn emit_accessors<R, E, P>(
             let c_view = crate::borrowed::c_name(primitive, prefix, false);
             tokens.extend(quote!(#[doc="# Safety\nKeep the owner alive; do not mutate it, obtain overlapping exclusive/mutable access, consume or destroy it until the returned view's last use."] #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->#rust_view {let values=#helper((*value).as_rust()); #rust_view {data:values.as_ptr(),len:values.len()}}));
             header.push_str(&format!("/* Borrowed view; never free. Keep the owner alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. */\n{c_view} {view}(const {c_name} *value);\n"));
+        }
+        if let Some(record) = direct {
+            let naming::Export {
+                name: view,
+                attribute: export_attr,
+                rust: rust_name,
+            } = accessor("view")?;
+            naming::reserve(symbols, &view, "generated record view name collision")?;
+            let rust_view = record.slice_ident();
+            let c_view = record.slice_name(module);
+            tokens.extend(quote!{
+                #[doc="# Safety\nKeep the owner and all elements live and immutable while the view is in use."]
+                #export_attr pub unsafe extern "C" fn #rust_name(value:*const #carrier)->#rust_view{
+                    let values=(*value).as_rust();
+                    #rust_view {data:values.as_ptr().cast(),len:values.len()}
+                }
+            });
+            header.push_str(&format!("{c_view} {view}(const {c_name} *value);\n"));
         }
         let naming::Export {
             name: get,
@@ -470,7 +491,9 @@ pub(crate) fn emit_accessors<R, E, P>(
                     .pointer()
                     .or_else(|| t.metadata.owned().map(|o| &o.name))
             });
-        let c_element = if let Some(name) = declared {
+        let c_element = if let Some(record) = direct {
+            module.type_name(&record.name)
+        } else if let Some(name) = declared {
             module.type_name(name)
         } else if let Some(Value::Scalar(primitive)) = Value::of(element)
             .filter(|v| !matches!(v, Value::Scalar(Primitive::I128 | Primitive::U128)))

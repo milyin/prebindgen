@@ -111,3 +111,21 @@ impl CParameters {
         rendered.join(", ")
     }
 }
+
+impl CContext {
+    pub(crate) fn carrier() -> Self {
+        CContext {
+            input_transfers: prebindgen_conversions::InputTransfers::Forbidden,
+            row_types: Default::default(),
+            acknowledgement: syn::parse_quote!(unused),
+            output_pointer: syn::parse_quote!(unused),
+            output_type: syn::parse_quote!(Unused),
+            error_pointer: syn::parse_quote!(unused),
+            error_reported: syn::parse_quote!(unused),
+            output_committed: TokenStream::new(),
+            buffer_type: syn::parse_quote!(__PbBuffer),
+            wide_integer_type: syn::parse_quote!(__Pb128),
+            read_buffer: syn::parse_quote!(__pb_read),
+        }
+    }
+}

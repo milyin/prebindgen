@@ -21,31 +21,146 @@ _Static_assert(sizeof(void*) * 8 == 64, "prebindgen: header pointer width differ
 typedef int32_t example_inside_foo;
 #define example_inside_foo_DouddleDee ((example_inside_foo)(42))
 #define example_inside_foo_DouddleDum ((example_inside_foo)(24))
+typedef int32_t example_operation;
+#define example_operation_Add ((example_operation)(0))
+#define example_operation_Sub ((example_operation)(1))
+#define example_operation_Mul ((example_operation)(2))
+#define example_operation_Div ((example_operation)(3))
 /* Field paths below start at a source parameter or return and list their ABI values.
  * Optional groups below name their discriminator. Rules apply only in active
  * selector arms and present enclosing groups. Absent payload wires are ignored. */
 typedef struct example_calculator example_calculator;
 void example_drop_calculator(example_calculator *ptr);
+typedef struct example_string example_string;
+void example_drop_string(example_string *ptr);
 typedef struct example_local_counter example_local_counter;
 void example_drop_local_counter(example_local_counter *ptr);
-typedef struct example_caption example_caption;
-void example_drop_caption(example_caption *ptr);
-typedef struct example_foo example_foo;
-void example_drop_foo(example_foo *ptr);
 typedef struct { const uint8_t *data; size_t len; } example_buffer_view;
 /* Exclusive borrowed bytes; never free or consume. Keep the owner alive, and do not access it or overlapping storage until the view's last use. */
 typedef struct { uint8_t *data; size_t len; } example_buffer_view_mut;
+/* Converted field values. This record cannot be borrowed as Rust storage. */
+typedef struct {
+    uint64_t id;
+    example_string * text;
+    uint8_t emphatic;
+} example_caption;
+/* Unique owner. Never copy ownership or drop a loan. Consuming calls and take leave a drop-safe empty slot. Reinitialize before reuse. */
+void example_drop_caption(example_caption *value);
+example_caption example_take_caption(example_caption *value);
+#define example_SHAPE_EMPTY_TAG ((int32_t)0)
+#define example_SHAPE_CIRCLE_TAG ((int32_t)1)
+#define example_SHAPE_RECT_TAG ((int32_t)2)
+#define example_SHAPE_LABELED_TAG ((int32_t)3)
+#define example_shape_Empty ((int32_t)0)
+#define example_shape_Circle ((int32_t)1)
+#define example_shape_Rect ((int32_t)2)
+#define example_shape_Labeled ((int32_t)3)
+typedef struct {
+    int32_t tag;
+    union {
+    struct {
+        double v0;
+    } Circle;
+    struct {
+        double width;
+        double height;
+    } Rect;
+    struct {
+        example_string * v0;
+        example_operation v1;
+    } Labeled;
+    } payload;
+ } example_shape;
+/* Owning tagged value: never copy ownership. Tag -1 is empty. Drop releases only the selected payload. Take transfers the carrier and empties its old slot. */
+void example_drop_shape(example_shape *value);
+example_shape example_take_shape(example_shape *value);
+/* Converted field values. This record cannot be borrowed as Rust storage. */
+typedef struct {
+    uint64_t id;
+    example_shape shape;
+} example_drawing;
+/* Unique owner. Never copy ownership or drop a loan. Consuming calls and take leave a drop-safe empty slot. Reinitialize before reuse. */
+void example_drop_drawing(example_drawing *value);
+example_drawing example_take_drawing(example_drawing *value);
+/* Direct mirror. Preserve valid Rust fields (bool 0 or 1, declared enum values) and unique Box ownership. Loans require stable storage and mutable loans are exclusive. */
+typedef struct {
+    uint64_t id;
+    uint64_t x86_64_field;
+    uint64_t stable_field;
+} example_foo;
+/* Shared loan. Keep all records and their pointees alive and immutable. */
+typedef struct { const example_foo *data; size_t len; } example_foo_slice_view;
+/* Direct mirror. Preserve valid Rust fields (bool 0 or 1, declared enum values) and unique Box ownership. Loans require stable storage and mutable loans are exclusive. */
+typedef struct {
+    uint8_t active;
+    example_operation op;
+    /* Unique Rust Box, or NULL for None. */
+    example_string * label;
+} example_labelled;
+/* Unique owner. Never copy ownership or drop a loan. Consuming calls and take leave a drop-safe empty slot. Reinitialize before reuse. */
+void example_drop_labelled(example_labelled *value);
+example_labelled example_take_labelled(example_labelled *value);
+/* Shared loan. Keep all records and their pointees alive and immutable. */
+typedef struct { const example_labelled *data; size_t len; } example_labelled_slice_view;
+#define example_NOTE_SILENT_TAG ((int32_t)0)
+#define example_NOTE_TITLED_TAG ((int32_t)1)
+#define example_NOTE_AFTER_TAG ((int32_t)2)
+#define example_NOTE_FLAGGED_TAG ((int32_t)3)
+#define example_NOTE_SKETCHED_TAG ((int32_t)4)
+#define example_note_Silent ((int32_t)0)
+#define example_note_Titled ((int32_t)1)
+#define example_note_After ((int32_t)2)
+#define example_note_Flagged ((int32_t)3)
+#define example_note_Sketched ((int32_t)4)
+typedef struct {
+    int32_t tag;
+    union {
+    struct {
+        example_caption v0;
+    } Titled;
+    struct {
+        uint64_t v0;
+    } After;
+    struct {
+        uint8_t v0;
+    } Flagged;
+    struct {
+        example_drawing v0;
+    } Sketched;
+    } payload;
+ } example_note;
+/* Owning tagged value: never copy ownership. Tag -1 is empty. Drop releases only the selected payload. Take transfers the carrier and empties its old slot. */
+void example_drop_note(example_note *value);
+example_note example_take_note(example_note *value);
 /* Non-Result calls return their first value directly; additional values use output pointers.
  * Binding failures require explicit .panic() and abort. Destructors return void. */
 example_calculator * example_calculator_new(void);
-example_caption * example_caption_new(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
-uint64_t example_foo_get_id(example_foo * p0_w1);
-example_foo * example_foo_new(uint64_t p0_w1);
+example_caption example_caption_new(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
+example_shape example_drawing_get_shape(example_drawing * p0_w1);
+example_drawing example_drawing_new(uint64_t p0_w1, example_shape * p1_w1);
+uint64_t example_foo_get_id(example_foo p0_w1);
+example_foo example_foo_new(uint64_t p0_w1);
 example_inside_foo example_inside_foo_default(void);
 int32_t example_inside_foo_value(example_inside_foo p0_w1);
+example_labelled example_labelled_echo(example_labelled * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+example_labelled * example_labelled_flip(example_labelled * p0_w1);
+example_labelled example_labelled_new(example_buffer p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+const example_labelled * example_labelled_read(const example_labelled * p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+example_labelled_slice_view example_labelled_rows(example_labelled_slice_view p0_w1);
+/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
+example_buffer_view example_labelled_text(const example_string * p0_w1);
 example_local_counter * example_local_counter_label(example_local_counter * p0_w1, example_buffer p1_w1);
 example_local_counter * example_local_counter_new(uint64_t p0_w1);
 uint64_t example_local_counter_value(const example_local_counter * p0_w1);
+uint8_t example_note_emphatic(example_note * p0_w1);
+example_note example_note_new_after(uint64_t p0_w1);
+example_note example_note_new_sketched(uint64_t p0_w1, example_buffer p1_w1);
+example_note example_note_new_titled(uint64_t p0_w1, example_buffer p1_w1, uint8_t p2_w1);
+uint64_t example_note_value(example_note * p0_w1);
+example_shape example_shape_new_labeled(example_buffer p0_w1, example_operation p1_w1);
 #ifdef __cplusplus
 }
 #endif

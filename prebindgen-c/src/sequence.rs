@@ -366,8 +366,7 @@ pub(crate) fn release_fields<
         match &wire.kind {
             CWire::Buffer => release.extend(quote! {if !(#value).data.is_null(){drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut((#value).data as *mut u8,(#value).len)));}}),
             CWire::Pointer { pointer, .. } if pointer.access == Access::Move => {
-                let ty = &pointer.ty;
-                let drop = quote!(drop(Box::from_raw((#value) as *mut #ty)););
+                let drop = quote!(drop(Box::from_raw(#value)););
                 let drop = if catch_panics {
                     quote!(let _ = ::prebindgen_runtime::boundary(|| { #drop Ok(()) });)
                 } else { drop };
@@ -377,6 +376,9 @@ pub(crate) fn release_fields<
                 let drop=quote!(drop((#value).into_rust()););
                 let drop=if catch_panics {quote!(let _=::prebindgen_runtime::boundary(||{#drop Ok(())});)} else {drop};
                 release.extend(drop);
+            }
+            CWire::Record{record,by_value:true,access:Access::Move} if record.owned()=>{
+                let guard=record.guard(); release.extend(quote!(drop(#guard(#value));));
             }
             CWire::Tagged{value:carrier,by_value:true} if carrier.owned=>{
                 let drop=&carrier.destructor;release.extend(quote!({let mut carrier=#value;#drop(::core::ptr::addr_of_mut!(carrier));}));

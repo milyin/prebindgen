@@ -113,12 +113,20 @@ pub enum CRepresentation {
         /// Target size/alignment, filled during preparation.
         target_layout: Option<prebindgen_reprc::SizeAlign>,
     },
+    /// A visible converted record or direct C mirror.
+    Record(Rc<CRecord>),
     /// A checked fieldless enum.
     Enum(Rc<CEnum>),
     /// A tagged carrier of a payload enum, identified by its C typedef name.
     Tagged(String),
 }
 impl CType {
+    pub(crate) fn record(&self) -> Option<&Rc<CRecord>> {
+        match &self.representation {
+            Some(CRepresentation::Record(record)) => Some(record),
+            _ => None,
+        }
+    }
     pub(crate) fn pointer(&self) -> Option<&String> {
         match &self.representation {
             Some(CRepresentation::Pointer { name, .. }) => Some(name),

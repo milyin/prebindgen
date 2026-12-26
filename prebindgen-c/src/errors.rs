@@ -239,11 +239,16 @@ pub(crate) fn emit<R, E, P>(
                     CWire::Buffer
                         | CWire::Pointer { .. }
                         | CWire::Rows
+                        | CWire::Record { by_value: true, .. }
                         | CWire::Owned { by_value: true, .. }
                 ) {
                     return (wire, quote!((*error).#field));
                 }
                 let empty = match &wire.kind {
+                    CWire::Record { record, .. } => {
+                        let ident = record.ident();
+                        quote!(#ident::empty())
+                    }
                     CWire::Owned { owner, .. } => {
                         let ident = owner.ident();
                         quote!(#ident::empty())

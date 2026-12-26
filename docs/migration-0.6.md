@@ -62,7 +62,7 @@ fn main() {
     let api = Cbindgen::builder()
         .source(example_flat::PREBINDGEN_OUT_DIR)
         .prefix("example")
-        .opaque_ptr("foo", pq!(Foo))
+        .repr_c_struct("foo", pq!(Foo))
         .function(fun!(foo_new)).panic()
         .function(fun!(foo_get_id)).panic()
         .build().unwrap();
@@ -80,16 +80,19 @@ prefixed calls. Compile against this build's `bindings.h` and link `example_cbin
 #include <assert.h>
 
 int main(void) {
-    example_foo *foo = example_foo_new(UINT64_MAX);
+    example_foo foo = example_foo_new(UINT64_MAX);
+    assert(foo.id == UINT64_MAX);
     uint64_t id = example_foo_get_id(foo);
     assert(id == UINT64_MAX);
 }
 ```
 
-**ABI change.** The visible `foo_t` value becomes an opaque owner. Rust still
-takes `Foo` by value, so the getter consumes the pointer. Never reuse or drop
-it afterwards. If you skip the getter, call `example_drop_foo(foo)` once.
-This path cannot provide direct field access or preserve copies of the old struct.
+**Record layout.** The example now declares Rust `Foo` with `#[repr(C)]`.
+Its scalar fields are visible in `example_foo`, and the getter takes a copy.
+Regenerate the header for the same target and source features as the library.
+For a source with a different layout, use `.data_struct("foo", pq!(Foo))`
+to convert its fields. See the [ownership rules](../README.md#visible-c-records)
+before moving records containing pointers or other owned fields.
 
 `.panic()` selects abort on binding failure for the preceding non-`Result`
 export. The [C contract](../examples/example-cbindgen/generated/bindings.h)

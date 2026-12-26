@@ -104,6 +104,7 @@ impl<A: Schema> Flat<A> {
                     TypeDefinition::Record(r) => TypeDefinition::Record(Record {
                         metadata: map.record(&t.ty, r.metadata)?,
                         ty: r.ty,
+                        repr: r.repr,
                         fields: r
                             .fields
                             .into_iter()
@@ -120,6 +121,7 @@ impl<A: Schema> Flat<A> {
                     TypeDefinition::Enum(e) => TypeDefinition::Enum(FieldlessEnum {
                         metadata: map.enumeration(&t.ty, e.metadata)?,
                         ty: e.ty,
+                        repr: e.repr,
                         variants: e
                             .variants
                             .into_iter()

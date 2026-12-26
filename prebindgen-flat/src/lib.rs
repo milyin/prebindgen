@@ -147,6 +147,8 @@ pub struct Constant {
 pub struct Record<F = (), M = ()> {
     /// Consumer data specific to this record definition.
     pub metadata: M,
+    /// Representation attributes retained for target layout checks.
+    pub repr: Vec<syn::Attribute>,
     /// Qualified record type.
     pub ty: Type,
     /// Public fields in declaration order.
@@ -193,6 +195,8 @@ pub fn member_ident(member: &syn::Member) -> syn::Ident {
 pub struct FieldlessEnum<V = (), M = ()> {
     /// Consumer data specific to this fieldless enum definition.
     pub metadata: M,
+    /// Representation attributes retained for target layout checks.
+    pub repr: Vec<syn::Attribute>,
     /// Qualified source enum type.
     pub ty: Type,
     /// Variants in source order, without an imposed foreign representation.
@@ -597,6 +601,11 @@ impl<M: Schema> Flat<M> {
                         });
                     }
                     flat.type_info_mut(&ty)?.definition = TypeDefinition::Record(Record {
+                        repr: s
+                            .attrs
+                            .into_iter()
+                            .filter(|a| a.path().is_ident("repr") || a.path().is_ident("cfg_attr"))
+                            .collect(),
                         metadata: Default::default(),
                         ty: ty.clone(),
                         fields: out,
@@ -657,6 +666,11 @@ impl<M: Schema> Flat<M> {
                         });
                     }
                     flat.type_info_mut(&ty)?.definition = TypeDefinition::Enum(FieldlessEnum {
+                        repr: e
+                            .attrs
+                            .into_iter()
+                            .filter(|a| a.path().is_ident("repr"))
+                            .collect(),
                         metadata: Default::default(),
                         ty: ty.clone(),
                         variants,

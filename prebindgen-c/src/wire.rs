@@ -8,6 +8,20 @@ use super::*;
 /// restore a consumed niche. Use [`Self::set_niche`] to check updates.
 #[derive(Clone, Debug)]
 pub enum CWire {
+    /// A visible C record, moved inline or addressed through caller storage.
+    Record {
+        /// Canonical declaration.
+        record: std::rc::Rc<CRecord>,
+        /// Native access contract.
+        access: Access,
+        /// Inline carrier instead of a pointer.
+        by_value: bool,
+    },
+    /// A shared slice of direct record mirrors in the original allocation.
+    RecordSlice {
+        /// Direct element declaration.
+        record: std::rc::Rc<CRecord>,
+    },
     /// A tagged union stored inline or passed through its caller-owned slot.
     Tagged {
         /// Prepared converted carrier.
@@ -171,7 +185,9 @@ impl CWire {
                 null_niche_available,
                 ..
             } => *null_niche_available = false,
-            Self::Tagged { .. }
+            Self::Record { .. }
+            | Self::RecordSlice { .. }
+            | Self::Tagged { .. }
             | Self::Buffer
             | Self::View
             | Self::MutableView
@@ -244,6 +260,24 @@ impl CWire {
 impl WireKind for CWire {
     fn rust_type(&self) -> syn::Type {
         match self {
+            CWire::Record {
+                record,
+                access,
+                by_value,
+            } => {
+                let ty = record.ident();
+                if *by_value {
+                    syn::parse_quote!(#ty)
+                } else if *access == Access::Shared {
+                    syn::parse_quote!(*const #ty)
+                } else {
+                    syn::parse_quote!(*mut #ty)
+                }
+            }
+            CWire::RecordSlice { record } => {
+                let ty = record.slice_ident();
+                syn::parse_quote!(#ty)
+            }
             CWire::Tagged { value, by_value } => {
                 let n = &value.rust;
                 if *by_value {
@@ -309,6 +343,23 @@ pub(crate) fn absent_output_value(wire: &CWire, niche: Option<&CNiche>) -> Resul
     let buffer_type = prebindgen_conversions::template_parameter("buffer_type");
     let wide = prebindgen_conversions::template_parameter("wide_integer_type");
     Ok(match wire {
+        CWire::Record {
+            record,
+            by_value: true,
+            ..
+        } => {
+            let ty = record.ident();
+            quote!(#ty::empty())
+        }
+        CWire::Record {
+            access: Access::Shared,
+            ..
+        } => quote!(::core::ptr::null()),
+        CWire::Record { .. } => quote!(::core::ptr::null_mut()),
+        CWire::RecordSlice { record } => {
+            let ty = record.slice_ident();
+            quote!(#ty {data: ::core::ptr::null(),len:0})
+        }
         CWire::Tagged {
             value,
             by_value: true,
