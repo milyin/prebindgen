@@ -290,17 +290,16 @@ pub fn calculator_new() -> Calculator {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Parse an initial value from a string, returning an error on bad input
-// /// (demonstrates a `&str` input plus `Result` error routing).
-// #[prebindgen]
-// pub fn calculator_new_from_str(s: &str) -> Result<Calculator, Error> {
-//     let value: f64 = s.parse().map_err(|e| format!("parse error: {e}"))?;
-//     Ok(Calculator {
-//         value,
-//         history: vec![value],
-//     })
-// }
+/// Parse an initial value from a string, returning an error on bad input
+/// (demonstrates a `&str` input plus `Result` error routing).
+#[prebindgen]
+pub fn calculator_new_from_str(s: &str) -> Result<Calculator, Error> {
+    let value: f64 = s.parse().map_err(|e| format!("parse error: {e}"))?;
+    Ok(Calculator {
+        value,
+        history: vec![value],
+    })
+}
 
 // Clone an accumulator handle. Use before passing one to a consuming call when
 // the caller needs to keep the original.
@@ -312,55 +311,42 @@ pub fn calculator_new_clone(c: &Calculator) -> Calculator {
     }
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Fold one accumulator into another, consuming **both**.
-// ///
-// /// Two consumed handles of the same type is a supported shape, and it is the
-// /// aliasing hazard: called as `calculator_merge(x, x)` a C caller would have
-// /// one allocation reconstructed twice, so the generated wrapper runs a
-// /// pointer-identity **preflight** before either conversion and reports the
-// /// alias through this `Result`'s error channel.
-// #[prebindgen]
-// pub fn calculator_merge(a: Calculator, b: Calculator) -> Result<Calculator, Error> {
-//     let mut history = a.history;
-//     history.extend(b.history);
-//     Ok(Calculator {
-//         value: a.value + b.value,
-//         history,
-//     })
-// }
+/// Combine two distinct accumulators, consuming both.
+#[prebindgen]
+pub fn calculator_merge(a: Calculator, b: Calculator) -> Result<Calculator, Error> {
+    let mut history = a.history;
+    history.extend(b.history);
+    Ok(Calculator {
+        value: a.value + b.value,
+        history,
+    })
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Consume one accumulator while **borrowing** another — the mixed case the
-// /// "two or more consumed parameters" reading of the rule would have skipped.
-// /// The borrow dangles the moment the consume takes ownership, so the same
-// /// preflight covers it.
-// #[prebindgen]
-// pub fn calculator_absorb(a: Calculator, b: &Calculator) -> Result<f64, Error> {
-//     Ok(a.value + b.value)
-// }
+/// Consume `a` and borrow a distinct accumulator `b` for the sum.
+#[prebindgen]
+pub fn calculator_absorb(a: Calculator, b: &Calculator) -> Result<f64, Error> {
+    Ok(a.value + b.value)
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Apply `op` with `operand`, updating the accumulator and returning the new
-// /// value. Division by zero returns an error (its fallible `&mut` input routes
-// /// through the error channel of the `Result`).
-// #[prebindgen]
-// pub fn calculator_apply(c: &mut Calculator, op: Operation, operand: f64) -> Result<f64, Error> {
-//     let next = match op {
-//         Operation::Add => c.value + operand,
-//         Operation::Sub => c.value - operand,
-//         Operation::Mul => c.value * operand,
-//         Operation::Div => {
-//             if operand == 0.0 {
-//                 return Err("division by zero".to_string().into());
-//             }
-//             c.value / operand
-//         }
-//     };
-//     c.value = next;
-//     c.history.push(next);
-//     Ok(next)
-// }
+/// Record and return the new value. Division by zero leaves the
+/// accumulator and its history unchanged.
+#[prebindgen]
+pub fn calculator_apply(c: &mut Calculator, op: Operation, operand: f64) -> Result<f64, Error> {
+    let next = match op {
+        Operation::Add => c.value + operand,
+        Operation::Sub => c.value - operand,
+        Operation::Mul => c.value * operand,
+        Operation::Div => {
+            if operand == 0.0 {
+                return Err("division by zero".to_string().into());
+            }
+            c.value / operand
+        }
+    };
+    c.value = next;
+    c.history.push(next);
+    Ok(next)
+}
 
 // The current accumulator value.
 #[prebindgen]
@@ -368,18 +354,17 @@ pub fn calculator_get_value(c: &Calculator) -> f64 {
     c.value
 }
 
-// How many operations have been applied so far.
+// Number of recorded values, including the initial value if parsed.
 #[prebindgen]
 pub fn calculator_get_count(c: &Calculator) -> u64 {
     c.history.len() as u64
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Whether the accumulator currently holds exactly `value`.
-// #[prebindgen]
-// pub fn calculator_is(c: &Calculator, value: f64) -> bool {
-//     c.value == value
-// }
+/// Whether the accumulator currently holds exactly `value`.
+#[prebindgen]
+pub fn calculator_is(c: &Calculator, value: f64) -> bool {
+    c.value == value
+}
 
 // The C caller owns the returned string and releases it with `example_drop_string`.
 #[prebindgen]
@@ -387,22 +372,20 @@ pub fn calculator_to_string(c: &Calculator) -> String {
     format!("Calculator({})", c.value)
 }
 
-// Disabled: unsupported by the current binding subset
-// /// Copy the recorded history out as an array.
-// #[prebindgen]
-// pub fn calculator_get_history(c: &Calculator) -> Vec<f64> {
-//     c.history.clone()
-// }
+/// Copy the recorded history out as an array.
+#[prebindgen]
+pub fn calculator_get_history(c: &Calculator) -> Vec<f64> {
+    c.history.clone()
+}
 
-// Disabled: unsupported by the current binding subset
-// /// Invoke `f` once per recorded value in application order — replays the history
-// /// into a C closure (demonstrates callback / closure-struct generation).
-// #[prebindgen]
-// pub fn calculator_for_each(c: &Calculator, f: impl Fn(f64) + Send + Sync + 'static) {
-//     for v in &c.history {
-//         f(*v);
-//     }
-// }
+/// Invoke `f` once per recorded value in application order — replays the history
+/// into a C closure (demonstrates callback / closure-struct generation).
+#[prebindgen]
+pub fn calculator_for_each(c: &Calculator, f: impl Fn(f64) + Send + Sync + 'static) {
+    for v in &c.history {
+        f(*v);
+    }
+}
 
 /// Reset the accumulator and clear its history.
 #[prebindgen(cfg = r#"feature = "unstable""#)]

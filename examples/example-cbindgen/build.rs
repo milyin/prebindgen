@@ -68,20 +68,15 @@ fn main() {
             .panic();
     }
 
-    // The history-replay callback signature -> a `closure_value_t` closure struct
-    // (`.base_name` gives the otherwise `f64`-derived struct a descriptive name).
-    /* Unsupported: this declaration requires unsupported conversions or builder options.
-    cbindgen = cbindgen
-            .callback(pq!(impl Fn(f64) + Send + Sync + 'static))
-            .base_name("value");
-    */
-
     for function in [
         fun!(calculator_new),
         fun!(calculator_new_clone),
         fun!(calculator_get_value),
         fun!(calculator_get_count),
+        fun!(calculator_is),
         fun!(calculator_to_string),
+        fun!(calculator_get_history),
+        fun!(calculator_for_each),
         fun!(labelled_new),
         fun!(labelled_echo),
         fun!(labelled_read),
@@ -104,33 +99,23 @@ fn main() {
         fun!(note_value),
         fun!(note_emphatic),
         fun!(caption_new),
-        // Unsupported signature: pq!(calculator_new_from_str),
-        // Unsupported signature: pq!(calculator_apply),
-        // Two consumed handles of one type, and one consumed beside one
-        // borrowed: the two shapes the alias preflight covers. Both return
-        // `Result`, so the rejection reaches the caller through `char **e`
-        // rather than aborting.
-        // Unsupported signature: pq!(calculator_merge),
-        // Unsupported signature: pq!(calculator_absorb),
         fun!(foo_new),
         fun!(foo_get_id),
     ] {
         cbindgen = cbindgen.function(function).panic();
     }
-    cbindgen = cbindgen.function(fun!(shape_try_area));
+    for function in [
+        fun!(calculator_new_from_str),
+        fun!(calculator_apply),
+        fun!(calculator_merge),
+        fun!(calculator_absorb),
+        fun!(shape_try_area),
+    ] {
+        cbindgen = cbindgen.function(function);
+    }
     if cfg!(feature = "unstable") {
         cbindgen = cbindgen.function(fun!(calculator_reset)).panic();
     }
-
-    /* Unsupported: these signatures require unsupported conversions.
-    for function in [
-            pq!(calculator_is),
-            pq!(calculator_get_history),
-            pq!(calculator_for_each),
-        ] {
-            cbindgen = cbindgen.function(function).panic();
-        }
-    */
 
     cbindgen = cbindgen
         .opaque_ptr("local_counter", pq!(LocalCounter))
