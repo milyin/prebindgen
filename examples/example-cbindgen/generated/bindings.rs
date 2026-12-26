@@ -60,13 +60,6 @@ pub unsafe extern "C" fn example_free_buffer(b: __PbBuffer) {
         );
     }
 }
-#[allow(non_camel_case_types)]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct __PbSliceView_f64 {
-    pub data: *const ::core::primitive::f64,
-    pub len: usize,
-}
 const _: () = {
     assert!(
         cfg!(all(target_arch = "x86_64", target_vendor = "unknown", target_os = "linux",
@@ -78,19 +71,6 @@ const _: () = {
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
 #[no_mangle]
 pub unsafe extern "C" fn example_drop_calculator(ptr: *mut example_flat::Calculator) {
-    if let Err(error) = ::prebindgen_runtime::boundary(|| {
-        if !ptr.is_null() {
-            drop(Box::from_raw(ptr));
-        }
-        Ok(())
-    }) {
-        panic!("C destructor failed: {}", error);
-    }
-}
-/**# Safety
-The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
-#[no_mangle]
-pub unsafe extern "C" fn example_drop_calculator_history(ptr: *mut Vec<f64>) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !ptr.is_null() {
             drop(Box::from_raw(ptr));
@@ -1376,8 +1356,30 @@ pub unsafe extern "C" fn example_calculator_get_count(
     value.v0
 }
 #[repr(C)]
+#[derive(Clone, Copy)]
+pub struct __PbRow_calculator_get_history_ret_w0 {
+    pub v0: f64,
+}
+/**# Safety
+The rows must be an unchanged allocation returned with this exact element layout. This frees only row storage, not element-owned fields.*/
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_get_history_ret_w0_rows_free(
+    rows: __PbRows,
+) {
+    if rows.len != 0 {
+        drop(
+            Box::from_raw(
+                std::ptr::slice_from_raw_parts_mut(
+                    rows.data as *mut __PbRow_calculator_get_history_ret_w0,
+                    rows.len,
+                ),
+            ),
+        );
+    }
+}
+#[repr(C)]
 pub struct example_calculator_get_history_result {
-    pub v0: *mut Vec<f64>,
+    pub v0: __PbRows,
 }
 /**# Safety
 Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
@@ -1392,7 +1394,7 @@ Additional output pointers must be writable and disjoint from live inputs. Input
 #[no_mangle]
 pub unsafe extern "C" fn example_calculator_get_history(
     p0_w1: *const example_flat::Calculator,
-) -> *mut Vec<f64> {
+) -> __PbRows {
     let mut storage = std::mem::MaybeUninit::<
         example_calculator_get_history_result,
     >::uninit();
@@ -1405,14 +1407,50 @@ pub unsafe extern "C" fn example_calculator_get_history(
             let source_value = example_flat::calculator_get_history(
                 __prebindgen_argument_0,
             );
-            let ret_w0: *mut Vec<f64> = Box::into_raw(Box::new(source_value));
-            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let ret_w0_source = &(source_value);
+            let ret_w2 = <[f64]>::len(
+                ::core::convert::AsRef::<[f64]>::as_ref(ret_w0_source),
+            );
+            unsafe fn ret_w0_release_row(row: &__PbRow_calculator_get_history_ret_w0) {}
+            let mut ret_w0 = unsafe {
+                ::prebindgen_runtime::OutputRows::<
+                    __PbRow_calculator_get_history_ret_w0,
+                >::new(ret_w2, ret_w0_release_row)
+            };
+            for (ret_w3, ret_w1) in ::core::iter::Iterator::enumerate(
+                <[f64]>::iter(::core::convert::AsRef::<[f64]>::as_ref(ret_w0_source)),
+            ) {
+                let ret_w4: &f64 = ret_w1;
+                let ret_w4 = *ret_w4;
+                unsafe {
+                    ret_w0
+                        .write_next(__PbRow_calculator_get_history_ret_w0 {
+                            v0: ret_w4,
+                        });
+                }
+                #[allow(
+                    clippy::redundant_closure_call,
+                    clippy::let_unit_value,
+                    clippy::unused_unit
+                )]
+                let _: () = (|| -> () {})();
+                unsafe {
+                    ret_w0.commit_row();
+                }
+            }
             let result = example_calculator_get_history_result {
-                v0: ret_w0,
+                v0: __PbRows {
+                    data: if ret_w0.is_empty() {
+                        ::core::ptr::null()
+                    } else {
+                        ret_w0.as_ptr().cast()
+                    },
+                    len: ret_w0.len(),
+                },
             };
             std::ptr::write(output, result);
             let _: () = {
-                ::core::mem::forget(ret_w0_owner);
+                ret_w0.commit();
             };
             Ok(())
         }
@@ -1454,57 +1492,6 @@ pub unsafe extern "C" fn example_calculator_get_value(
             );
             let ret_w0 = source_value;
             let result = example_calculator_get_value_result {
-                v0: ret_w0,
-            };
-            std::ptr::write(output, result);
-            let _: () = {};
-            Ok(())
-        }
-    }) {
-        panic!("C binding failed: {}", error);
-    }
-    let value = storage.assume_init();
-    value.v0
-}
-#[repr(C)]
-pub struct example_calculator_history_view_result {
-    pub v0: __PbSliceView_f64,
-}
-/**# Safety
-Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
-#[allow(
-    clippy::let_and_return,
-    clippy::needless_range_loop,
-    clippy::needless_borrow,
-    clippy::let_unit_value,
-    clippy::unnecessary_cast,
-    clippy::useless_conversion
-)]
-#[no_mangle]
-pub unsafe extern "C" fn example_calculator_history_view(
-    p0_w1: *const Vec<f64>,
-) -> __PbSliceView_f64 {
-    let mut storage = std::mem::MaybeUninit::<
-        example_calculator_history_view_result,
-    >::uninit();
-    let output = storage.as_mut_ptr();
-    if let Err(error) = ::prebindgen_runtime::boundary(|| {
-        {
-            let p0_w1_pointer = p0_w1 as *mut Vec<f64>;
-            let p0_w0: &Vec<f64> = unsafe { &(*p0_w1_pointer) };
-            let __prebindgen_argument_0 = p0_w0;
-            let source_value = example_flat::calculator_history_view(
-                __prebindgen_argument_0,
-            );
-            let ret_w0_source = &(source_value);
-            let ret_w0: &[::core::primitive::f64] = ::core::convert::AsRef::<
-                [::core::primitive::f64],
-            >::as_ref(ret_w0_source);
-            let ret_w0 = __PbSliceView_f64 {
-                data: <[::core::primitive::f64]>::as_ptr(ret_w0),
-                len: <[::core::primitive::f64]>::len(ret_w0),
-            };
-            let result = example_calculator_history_view_result {
                 v0: ret_w0,
             };
             std::ptr::write(output, result);

@@ -11,8 +11,6 @@ typedef struct { uint64_t hi; uint64_t lo; } example_int128;
 void example_free_buffer(example_buffer b);
 void example_free_error(char *error);
 /* Trusted C ABI: arguments and callback results are not validated. Required pointers must be nonnull, correctly aligned, live and of the declared type; buffers and row ranges must be valid for their lengths. Strings must be UTF-8; characters, enum tags, option tags, selectors and fixed-array lengths must have valid declared representations. Owned values transfer exactly once. Shared/exclusive loans must satisfy Rust aliasing and lifetime rules, including interior pointers. Output pointers must be writable and disjoint from live inputs and each other. Row storage must remain live and unchanged throughout conversion and cleanup. Violating these preconditions is undefined behavior. Explicitly nullable values retain their documented meaning. */
-/* Shared borrowed slice; never free or consume. Keep source storage alive; do not mutate it or obtain overlapping exclusive/mutable access until the view's last use. Empty views may have a non-null dangling data pointer; never dereference when len is zero. Callback argument views last only for that callback invocation. */
-typedef struct { const double *data; size_t len; } example_f64_slice_view;
 /* Binding target identity; use the matching Rust library. */
 #define example_TARGET "x86_64-unknown-linux-gnu"
 #ifdef __cplusplus
@@ -33,8 +31,6 @@ typedef int32_t example_operation;
  * selector arms and present enclosing groups. Absent payload wires are ignored. */
 typedef struct example_calculator example_calculator;
 void example_drop_calculator(example_calculator *ptr);
-typedef struct example_calculator_history example_calculator_history;
-void example_drop_calculator_history(example_calculator_history *ptr);
 typedef struct example_string example_string;
 void example_drop_string(example_string *ptr);
 typedef struct example_local_counter example_local_counter;
@@ -154,10 +150,15 @@ bool example_calculator_absorb(example_calculator * p0_w1, const example_calcula
 bool example_calculator_apply(example_calculator * p0_w1, example_operation p1_w1, double p2_w1, double *out0, char * *error);
 void example_calculator_for_each(const example_calculator * p0_w1, example_callback_d682f575f31aa1b1 p1_callback);
 uint64_t example_calculator_get_count(const example_calculator * p0_w1);
-example_calculator_history * example_calculator_get_history(const example_calculator * p0_w1);
+typedef struct {
+    double v0;
+} example_calculator_get_history_ret_w0_row;
+typedef struct { example_calculator_get_history_ret_w0_row *data; size_t len; } example_calculator_get_history_ret_w0_rows;
+/* Release only the row allocation. Free or transfer owned element fields separately. Only pass buffers returned by this library. */
+void example_calculator_get_history_ret_w0_rows_free(example_calculator_get_history_ret_w0_rows rows);
+/* Collection return: ret_w0 carries rows of 1 ABI fields; element-owned fields are released separately from row storage. */
+example_calculator_get_history_ret_w0_rows example_calculator_get_history(const example_calculator * p0_w1);
 double example_calculator_get_value(const example_calculator * p0_w1);
-/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */
-example_f64_slice_view example_calculator_history_view(const example_calculator_history * p0_w1);
 uint8_t example_calculator_is(const example_calculator * p0_w1, double p1_w1);
 /* Result: success field v0 is returned directly; NULL means failure. */
 /* ownership is required: the count of owned wire values consumed in argument/row/field order, including on failure. Consumed allocations and all their aliases must not be reused or destroyed. */
