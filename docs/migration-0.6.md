@@ -879,7 +879,7 @@ For the new callers, run the following from the checkout containing this guide.
 The [extractor](extract_migration.py) reads only examples marked with a
 `migration` comment. It checks the cleanup helper against the stock test,
 then writes the C and storage examples into a fresh copy of
-[the tested develop revision](https://github.com/milyin/prebindgen/tree/da931f3dbf041cfa6f9765da19aa9863a4a55323).
+[the tested revision with visible C records](https://github.com/milyin/prebindgen/tree/3b4702c0ee2f3cb368373fc87e0d507754c0e870).
 The [output lookup](migration_output.py) matches each workspace package ID
 from `cargo metadata` to the `out_dir` reported by this build's
 `build-script-executed` message. It checks for the header and Kotlin sources
@@ -894,7 +894,7 @@ then IDs 42 and 7 with the other fields unchanged.
 ```sh
 set -eu
 new=$(mktemp -d)
-git archive da931f3dbf041cfa6f9765da19aa9863a4a55323 | tar -x -C "$new"
+git archive 3b4702c0ee2f3cb368373fc87e0d507754c0e870 | tar -x -C "$new"
 python3 docs/extract_migration.py "$new"
 lookup="$PWD/docs/migration_output.py"
 (
