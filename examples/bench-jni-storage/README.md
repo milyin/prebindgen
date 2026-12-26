@@ -16,6 +16,10 @@ host. Keep the five losses for separate investigation and matched
 reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
+The [isolated release comparison](slice/isolated/README.md) shows why
+mixed storage calls missed a slowdown in unlabelled slice writes. It
+measures the bounded Kotlin writer against 0.5.1 and unchanged develop.
+
 The [shared record comparison](layout/README.md) measures the JNI
 storage cases after `LabelledPayload` gained `#[repr(C)]`, against
 0.5.1 and the immediately preceding develop revision.
