@@ -76,6 +76,10 @@ a `List<Payload>`. The C declaration explicitly copies the borrowed slice with
 delivery with `perftest_payload_vec_handler_new_f_arg0_free`. Dropping the
 handler releases its callback context separately.
 
+For five fields, the [labelled C example](examples/perftest-c/c/retained_labelled.h)
+borrows a direct record or slice, including each optional boxed string, only
+during the callback. See the [migration and cleanup rules](docs/migration-0.6.md#c--retain-callbacks-for-records-with-optional-labels).
+
 Source selection happens before subset validation. Automatic dependency discovery
 follows unqualified declared type names and `dependency::Type` paths matching a
 captured crate. Other qualified paths need explicit selection by name, for example

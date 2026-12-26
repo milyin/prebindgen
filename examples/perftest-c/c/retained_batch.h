@@ -11,10 +11,8 @@ static void receive_batch(void *context, perftest_payload_vec_handler_new_f_arg0
     assert(batch.len == ctx->expected.len);
     for (size_t i = 0; i < batch.len; ++i) {
         const perftest_storage_put_slice_p1_w2_row *expected = &ctx->expected.data[i];
-        assert(batch.data[i].v0 == expected->v0);
-        assert(batch.data[i].v1 == expected->v1);
-        assert(batch.data[i].v2 == expected->v2);
-        assert(batch.data[i].v3 == expected->v3);
+        check_retained_fields(expected, batch.data[i].v0, batch.data[i].v1,
+                              batch.data[i].v2, batch.data[i].v3);
     }
     perftest_payload_vec_handler_new_f_arg0_free(batch);
 }

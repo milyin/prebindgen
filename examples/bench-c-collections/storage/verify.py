@@ -21,8 +21,16 @@ def read_rows(path, keys):
 def verify(results):
     info = json.loads((results / "provenance.json").read_text())
     assert info["fixture"] == hashes(HERE / f for f in info["fixture"])
+    verify_grid(results, info, DEVELOP, CASES, OPS, storage_sum)
+
+
+def storage_sum(op, n, label):
+    return 7 if op == 0 else sum(range(7, 7 + n)) if op in (2, 4) else 0
+
+
+def verify_grid(results, info, revision, cases, ops, checksum):
     assert info["rounds"] == 16
-    for side, rev in zip(SIDES, (LEGACY, DEVELOP)):
+    for side, rev in zip(SIDES, (LEGACY, revision)):
         assert info[side]["revision"] == rev
         for kind in ("generator", "library"):
             profile = info[side]["profiles"][kind]
@@ -32,10 +40,10 @@ def verify(results):
     times = read_rows(results / "samples.csv", keys + ["round", "slot"])
     allocs = read_rows(results / "counts.csv", keys + ["side", "repeat"])
     samples, counts = {}, {}
-    for case in CASES:
+    for case in cases:
         op, n, label = case
-        key = OPS[op], str(n), str(label)
-        expected = 7 if op == 0 else sum(range(7, 7 + n)) if op in (2, 4) else 0
+        key = ops[op], str(n), str(label)
+        expected = checksum(*case)
         samples[case] = []
         for r in range(info["rounds"]):
             pair = [[], []]
