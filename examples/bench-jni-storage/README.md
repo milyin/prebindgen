@@ -16,6 +16,12 @@ host. Keep the five losses for separate investigation and matched
 reruns, starting with the [slice conversion](#what-crosses-the-boundary).
 No generator changes or release certification here.
 
+See the [borrowed slice follow-up](slice/README.md) for the packed input change,
+then the [native buffer comparison](slice/recovery/README.md) for the
+null-label gap and the other storage controls.
+The [repeat after Kotlin naming changes](slice/repeat/README.md) compares
+current develop and the updated slice branch on a second host.
+
 ## Measurements
 
 The [protocol commit](https://github.com/milyin/prebindgen/commit/9ec02df601d10ae44a8ecde21aae910648730cbe)

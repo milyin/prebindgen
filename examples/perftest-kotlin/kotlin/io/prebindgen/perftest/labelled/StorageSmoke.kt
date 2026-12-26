@@ -1,6 +1,11 @@
 package io.prebindgen.perftest.labelled
 
+import io.prebindgen.perftest.BulkLayouts
+import io.prebindgen.perftest.BulkWriter
+import io.prebindgen.perftest.JNINative
 import io.prebindgen.perftest.JniErrorHandler
+import io.prebindgen.perftest.Return_Empty_ErrorEmpty_a7ee757e32992e01
+import io.prebindgen.perftest.withHandleLocks
 
 internal fun checkLabelLengths() {
     val boom = JniErrorHandler<Long?> { message -> error("Unexpected labelLen failure: $message") }
@@ -65,6 +70,43 @@ internal fun checkLabelledStorage() {
         check(!storagePutOpt(s, null))
         checkStored(batch + appended, labels + "café")
 
+        val rows = List(5_000) { i ->
+            val text = when (i % 4) {
+                0 -> null
+                1 -> ""
+                2 -> "世界\u0000🦀$i"
+                else -> "café$i"
+            }
+            LabelledPayload(i.toLong(), -i, i + 0.5, i % 2 == 0, text)
+        }
+        val expected = rows.map { it.copy() }
+        val once = object : AbstractList<LabelledPayload>() {
+            private val seen = BooleanArray(rows.size)
+            override val size get() = rows.size
+            override fun get(index: Int): LabelledPayload {
+                check(!seen[index])
+                seen[index] = true
+                return rows[index]
+            }
+        }
+        storagePutSlice(s, once)
+        val texts = expected.mapNotNull { it.label }
+        checkStored(expected, texts)
+
+        // A late packing error must leave the previous batch and handle usable.
+        var errors = 0
+        storagePutSlice(s, rows + taken.copy(label = "\uD800")) { message ->
+            check(message?.contains("UTF-16") == true)
+            errors++
+        }
+        check(errors == 1)
+        checkStored(expected, texts)
+        storagePutSlice(s, rows)
+        check(rows == expected)
+        checkStored(expected, texts)
+
+        checkInvalidSliceFrames(s)
+        checkStored(expected, texts)
         storagePutSlice(s, emptyList())
         checkStored(null, emptyList())
     }
@@ -82,6 +124,39 @@ internal fun checkLabelledStorage() {
     }.exceptionOrNull()
     check(thrown === failure)
     check(populated.isClosed)
+}
+
+// The public packer cannot produce invalid UTF-8. Exercise native failure
+// after at least one boxed label has been built, with local and spilled rows.
+private fun checkInvalidSliceFrames(s: LabelledStorage) {
+    val root = BulkLayouts.r5368cecd8a9ce035
+    val row = BulkLayouts.r6d8fe0e27c2ccf61
+    fun reject(bytes: ByteArray, length: Int, reason: String) {
+        val capture = Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
+        try {
+            withHandleLocks(s) {
+                JNINative.call_labelled_storage_put_slice_80045d16fb6b2c09(s.raw, bytes, length, capture)
+            }
+            check(capture.status == 2 && capture.message?.contains(reason) == true)
+        } finally {
+            capture.release()
+        }
+    }
+
+    reject(ByteArray(16), 17, "exceeds byte array")
+    for (count in listOf(2, 64)) {
+        val writer = BulkWriter.forRows(root.size, count, row)
+        val start = writer.rows(count, row)
+        writer.range(root.offsets[0], start, count)
+        repeat(count) { i ->
+            val at = start + i * row.size
+            writer.int(at + row.offsets[4], 1)
+            val byte = if (i == count - 1) 0xff else 0x61
+            writer.bytes(at + row.offsets[5], byteArrayOf(byte.toByte()))
+        }
+        reject(writer.array, writer.length, "invalid UTF-8")
+        reject(writer.array, writer.length - 1, "outside frame")
+    }
 }
 
 internal fun checkRetainedLabelledPayloads() {

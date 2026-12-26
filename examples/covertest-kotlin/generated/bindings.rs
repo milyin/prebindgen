@@ -37284,11 +37284,16 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
     let __pb_receipt_valid = ::core::cell::Cell::new(false);
     let outcome = ::prebindgen_runtime::boundary(|| {
         {
+            let mut p0_w1_frame = ::prebindgen_jni_runtime::bulk::InputFrame::default();
             #[allow(clippy::needless_late_init)]
             let p0_w1_bytes;
-            let mut p0_w2: Vec<perftest_flat::BulkPoint> = Vec::new();
+            let mut p0_w2_buffer = ::prebindgen_runtime::InputBuffer::default();
+            let mut p0_w2_spill = Vec::new();
+            #[allow(clippy::needless_late_init)]
+            let p0_w2;
             #[allow(clippy::redundant_closure_call)]
-            let bulk_value = (::prebindgen_jni_runtime::bulk::input)(
+            let bulk_value = (::prebindgen_jni_runtime::bulk::InputFrame::read)(
+                &mut p0_w1_frame,
                 &mut jni_environment,
                 &p0_w1,
                 p0_w1_length,
@@ -37307,66 +37312,51 @@ pub unsafe extern "system" fn Java_io_prebindgen_covertest_JNINative_call_1bulk_
             } else {
                 None
             };
-            if true {
-                let (p0_w3_start, p0_w4) = p0_w1_reader
-                    .rows(
-                        p0_w3,
+            let (p0_w3_start, p0_w4) = p0_w1_reader
+                .rows(
+                    p0_w3,
+                    ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
+                )?;
+            let mut p0_w2_rows = p0_w2_buffer.rows(&mut p0_w2_spill, p0_w4);
+            for p0_w5 in 0..p0_w4 {
+                let p0_w3_fields = p0_w1_reader
+                    .row(
+                        p0_w3_start
+                            + p0_w5
+                                * ::core::mem::size_of::<
+                                    __PbBulk_i64_f64_554fa1d6f8692db9,
+                                >(),
                         ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
                     )?;
-                p0_w2.reserve_exact(p0_w4);
-                for p0_w5 in 0..p0_w4 {
-                    let p0_w3_fields = p0_w1_reader
-                        .row(
-                            p0_w3_start
-                                + p0_w5
-                                    * ::core::mem::size_of::<
-                                        __PbBulk_i64_f64_554fa1d6f8692db9,
-                                    >(),
-                            ::core::mem::size_of::<__PbBulk_i64_f64_554fa1d6f8692db9>(),
-                        )?;
-                    let p0_w8_f0 = p0_w3_fields
-                        .read::<
-                            i64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_f64_554fa1d6f8692db9, v0
-                            ),
-                        )?;
-                    let p0_w8_f1 = p0_w3_fields
-                        .read::<
-                            f64,
-                        >(
-                            ::core::mem::offset_of!(
-                                __PbBulk_i64_f64_554fa1d6f8692db9, v1
-                            ),
-                        )?;
-                    #[allow(clippy::redundant_closure_call)]
-                    let p0_w3_element_built = (|| -> ::core::result::Result<
-                        perftest_flat::BulkPoint,
-                        String,
-                    > {
-                        {
-                            let p0_w7_f0: i64 = ::core::convert::Into::into(p0_w8_f0);
-                            let p0_w7_field_0 = p0_w7_f0;
-                            let p0_w7_f1: f64 = ::core::convert::Into::into(p0_w8_f1);
-                            let p0_w7_field_1 = p0_w7_f1;
-                            let p0_w7: perftest_flat::BulkPoint = perftest_flat::BulkPoint {
-                                x: p0_w7_field_0,
-                                y: p0_w7_field_1,
-                            };
-                            let p0_w3_row_value = p0_w7;
-                            Ok(p0_w3_row_value)
-                        }
-                    })();
-                    let element = p0_w3_element_built?;
-                    #[allow(clippy::zst_offset)]
-                    unsafe {
-                        let initialized = p0_w2.len();
-                        p0_w2.as_mut_ptr().add(initialized).write(element);
-                        p0_w2.set_len(initialized + 1);
+                let p0_w8_f0 = p0_w3_fields
+                    .read::<
+                        i64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_f64_554fa1d6f8692db9, v0))?;
+                let p0_w8_f1 = p0_w3_fields
+                    .read::<
+                        f64,
+                    >(::core::mem::offset_of!(__PbBulk_i64_f64_554fa1d6f8692db9, v1))?;
+                #[allow(clippy::redundant_closure_call)]
+                let p0_w3_element_built = (|| -> ::core::result::Result<
+                    perftest_flat::BulkPoint,
+                    String,
+                > {
+                    {
+                        let p0_w7_f0: i64 = ::core::convert::Into::into(p0_w8_f0);
+                        let p0_w7_field_0 = p0_w7_f0;
+                        let p0_w7_f1: f64 = ::core::convert::Into::into(p0_w8_f1);
+                        let p0_w7_field_1 = p0_w7_f1;
+                        let p0_w7: perftest_flat::BulkPoint = perftest_flat::BulkPoint {
+                            x: p0_w7_field_0,
+                            y: p0_w7_field_1,
+                        };
+                        let p0_w3_row_value = p0_w7;
+                        Ok(p0_w3_row_value)
                     }
-                }
+                })();
+                p0_w2_rows.push(p0_w3_element_built?);
             }
+            p0_w2 = p0_w2_rows;
             let __prebindgen_argument_0 = p0_w2.as_slice();
             let source_value = perftest_flat::bulk_slice(__prebindgen_argument_0);
             let mut ret_w0_writer = ::prebindgen_jni_runtime::bulk::Writer::new(

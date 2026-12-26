@@ -1722,13 +1722,19 @@ arrays exposed as Kotlin lists.
 - The parameter uses the default list conversion, with no input override for
   the parameter, collection type or element type.
 - Each element is a declared data class whose fields are direct scalar or text
-  values, optionally wrapped in one `Option`. Handles, nested collections and
-  custom field conversions do not qualify.
+  values. A field may wrap the value in one `Box` and may have an outer
+  `Option`, as in `Option<Box<String>>`. Rust constructs the box after decoding.
+  Handles, nested collections and custom field conversions do not qualify.
 - The function has at most 125 parameters and each resolves to a single leaf,
   a sequence or a bulk frame. This leaves room for the frame length and hidden
   arguments within the JVM parameter limit.
 
 The public Kotlin type stays `List<Row>`. Kotlin snapshots the list once.
+For a packed shared slice, native code can use two independent 1 KiB stack
+buffers per argument, one for frame bytes and one for reconstructed rows.
+Each spills to the heap when needed. Individual fields such as boxed text
+can still allocate. The temporary slice lives through the Rust call.
+
 The packed rows and text must fit in one JVM byte array. Malformed UTF-16
 reaches the input error handler. To keep ordinary object rows for one input,
 declare its representation explicitly without `.bulk()`. For a `Vec<Row>`

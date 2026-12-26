@@ -13,7 +13,7 @@ internal object JNINative {
     @JvmStatic external fun call_labelled_storage_new_c52c85b24869dc43(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_labelled_storage_put_by_take_6addd7c6a396ddbb(p0_w1: Long, p1_w1_f0: Long, p1_w1_f1: Int, p1_w1_f2: Double, p1_w1_f3: Boolean, p1_w1_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_labelled_storage_put_by_read_081e4f43a32d306f(p0_w1: Long, p1_w2_f0: Long, p1_w2_f1: Int, p1_w2_f2: Double, p1_w2_f3: Boolean, p1_w2_f4_some: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_labelled_storage_put_slice_80045d16fb6b2c09(p0_w1: Long, p1_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_labelled_storage_put_slice_80045d16fb6b2c09(p0_w1: Long, p1_w1: ByteArray?, p1_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_labelled_storage_get_84d96ed809ad33ab(p0_w1: Long, returns: Return_Int_Long_Int6_ErrorEmpty_c66503abe9c84882): Unit
     @JvmStatic external fun call_labelled_storage_get_vec_30f2c7af991c197f(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_labelled_storage_labels_4428e6bfa4f3b950(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
