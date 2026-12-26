@@ -68,6 +68,21 @@ internal fun checkLabelledStorage() {
         storagePutSlice(s, batch)
         checkStored(batch, labels)
 
+        // Reenter while the outer writer is still live. The failed frame must
+        // be returned even if the user's error handler throws.
+        val failure = IllegalStateException("expected packing handler failure")
+        val thrown = runCatching {
+            storagePutSlice(s, batch + taken.copy(label = "\uD800")) { message ->
+                check(message?.contains("UTF-16") == true && !Thread.holdsLock(s))
+                storagePutSlice(s, listOf(unicode))
+                checkStored(listOf(unicode), listOfNotNull(unicode.label))
+                throw failure
+            }
+        }.exceptionOrNull()
+        check(thrown === failure)
+        storagePutSlice(s, batch)
+        checkStored(batch, labels)
+
         val appended = taken.copy(id = 4, label = "café")
         check(storagePutOpt(s, appended))
         checkStored(batch + appended, labels + "café")
@@ -154,6 +169,24 @@ internal fun checkLabelledStorage() {
 private fun checkInvalidSliceFrames(s: LabelledStorage) {
     val root = BulkLayouts.r5368cecd8a9ce035
     val row = BulkLayouts.r6d8fe0e27c2ccf61
+    // Checkout removes the spare until release. A smaller reuse sees a
+    // fresh descriptor and no stale bytes, even after nested packing.
+    val outer = BulkWriter.borrowRows(root.size, 2, row)
+    val offset = outer.rows(2, row)
+    outer.byte(offset, 42)
+    val inner = BulkWriter.borrowRows(root.size, 1, row)
+    check(inner.array !== outer.array)
+    inner.release()
+    check(outer.array[offset].toInt() == 42)
+    outer.release()
+    val reused = BulkWriter.borrowRows(root.size, 1, row)
+    check(reused === outer && reused.length == root.size && reused.array.all { it.toInt() == 0 })
+    reused.bytes(0, ByteArray(4096))
+    reused.release()
+    val small = BulkWriter.borrowRows(root.size, 1, row)
+    check(small !== reused && small.array.size < 4096)
+    small.release()
+
     fun reject(bytes: ByteArray, length: Int, reason: String) {
         val capture = Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
         try {

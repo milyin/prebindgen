@@ -167,7 +167,7 @@ pub(crate) fn input_list(
     active: &str,
 ) -> Result<KotlinInput> {
     if context.bulk {
-        return crate::bulk::input_list(carrier, element, context, active);
+        return crate::bulk::input_list(carrier, element, context, active, "toList");
     }
     let mut child = input_kotlin(element, context)?;
     child.prepare_arguments(crate::kotlin::has_handles(element, false))?;
