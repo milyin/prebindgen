@@ -613,7 +613,7 @@
 <a href=#613 id=613 data-nosnippet>613</a>                        fields.push((
 <a href=#614 id=614 data-nosnippet>614</a>                            <span class="kw">super</span>::c_ty(<span class="kw-2">&amp;</span>stored, module, <span class="kw-2">&amp;</span>flat.types, <span class="kw-2">&amp;</span>context),
 <a href=#615 id=615 data-nosnippet>615</a>                            member.to_string().trim_start_matches(<span class="string">"r#"</span>).to_owned(),
-<a href=#616 id=616 data-nosnippet>616</a>                            borrowed::fixed_input_comment(w, <span class="string">"        "</span>, <span class="string">"this field"</span>)<span class="question-mark">?</span>,
+<a href=#616 id=616 data-nosnippet>616</a>                            borrowed::fixed_input_comment(w, <span class="string">"        "</span>, <span class="string">"this field"</span>),
 <a href=#617 id=617 data-nosnippet>617</a>                        ));
 <a href=#618 id=618 data-nosnippet>618</a>                        <span class="kw">if </span><span class="macro">matches!</span>(w.kind, CWire::Rows | CWire::Callback { .. }) {
 <a href=#619 id=619 data-nosnippet>619</a>                            <span class="kw">return </span><span class="prelude-val">Err</span>(

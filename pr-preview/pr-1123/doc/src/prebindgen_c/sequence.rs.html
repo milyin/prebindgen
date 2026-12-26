@@ -297,7 +297,7 @@
 <a href=#297 id=297 data-nosnippet>297</a>        tokens.extend(<span class="macro">quote!</span>(#definition));
 <a href=#298 id=298 data-nosnippet>298</a>        header.push_str(<span class="string">"typedef struct {\n"</span>);
 <a href=#299 id=299 data-nosnippet>299</a>        <span class="kw">for </span>(i, w) <span class="kw">in </span>element.fields().enumerate() {
-<a href=#300 id=300 data-nosnippet>300</a>            header.push_str(<span class="kw-2">&amp;</span>borrowed::fixed_input_comment(w, <span class="string">"    "</span>, <span class="string">"this field"</span>)<span class="question-mark">?</span>);
+<a href=#300 id=300 data-nosnippet>300</a>            header.push_str(<span class="kw-2">&amp;</span>borrowed::fixed_input_comment(w, <span class="string">"    "</span>, <span class="string">"this field"</span>));
 <a href=#301 id=301 data-nosnippet>301</a>            header.push_str(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
 <a href=#302 id=302 data-nosnippet>302</a>                <span class="string">"    {} v{i};\n"</span>,
 <a href=#303 id=303 data-nosnippet>303</a>                c_ty(w, module, pointers, context)
