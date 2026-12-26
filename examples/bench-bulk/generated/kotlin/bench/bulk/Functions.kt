@@ -1522,8 +1522,10 @@ val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_st
 }
 
 public fun rowsSum(values: kotlin.collections.List<bench.bulk.Row>, onError: bench.bulk.JniErrorHandler<Long> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Long = run {
-    val p0_w3_elements = try { if (true) values?.toList() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
-val p0_w1_writer_state = try { if (true) run { val p0_w1_writer = bench.bulk.BulkWriter.forRows(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.r789cd54eb117685f)
+    val p0_w3_elements = try { if (true) values?.toTypedArray() else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
+val p0_w1_writer = try { bench.bulk.BulkWriter.borrowRows(bench.bulk.BulkLayouts.rf4d5524a08b9867b.size, (p0_w3_elements)?.size ?: 0, bench.bulk.BulkLayouts.r789cd54eb117685f) } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
+try {
+val p0_w1_writer_packed = try { run {
 val p0_w3_bulkList = bench.bulk.InputValidation.value { p0_w3_elements }
 if (p0_w3_bulkList == null) { p0_w1_writer.absent((0) + bench.bulk.BulkLayouts.rf4d5524a08b9867b.offsets[0]) } else {
 val p0_w3_bulkStart = p0_w1_writer.rows(p0_w3_bulkList.size, bench.bulk.BulkLayouts.r789cd54eb117685f)
@@ -1540,15 +1542,16 @@ p0_w1_writer.long((p0_w3_bulkStart + p0_w3_bulkIndex * bench.bulk.BulkLayouts.r7
 }
 }
 
-p0_w1_writer } else null } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
+p0_w1_writer } } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
 val returnCapture = bench.bulk.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
     try {
-val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer_state?.array } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p0_w1_writer_state?.length ?: 0 } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; bench.bulk.JNINative.call_rows_sum_d4a5ecfa43bf26b9(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
+val nativeResult = try { run { run { val nativeArgument0 = try { p0_w1_writer.array } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { p0_w1_writer.length } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument2 = try { returnCapture } catch (failure: IllegalArgumentException) { throw bench.bulk.HandleValidationFailure(failure.message ?: "invalid input") }; bench.bulk.JNINative.call_rows_sum_d4a5ecfa43bf26b9(nativeArgument0, nativeArgument1, nativeArgument2) } } } catch (failure: bench.bulk.HandleValidationFailure) { return@run onError.run(failure.message) }
     if (returnCapture.status == 2) {
         return@run onError.run(returnCapture.message) }
 
     nativeResult
     } finally { returnCapture.release() }
+} finally { p0_w1_writer.release() }
 }
 
 public fun rowsMake(count: Long, seed: Long, onError: bench.bulk.JniErrorHandler<kotlin.collections.List<bench.bulk.Row>> = bench.bulk.JniErrorHandler { message -> throw IllegalArgumentException(message) }): kotlin.collections.List<bench.bulk.Row> = run {
