@@ -1,8 +1,11 @@
 """Run from the repository root with python3 -B docs/test_migration.py."""
+from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
 
 from extract_migration import GUIDE, OWNED_RECORDS, extract
+from migration_output import output_dir
 
 
 class MigrationExamples(unittest.TestCase):
@@ -46,6 +49,52 @@ class MigrationExamples(unittest.TestCase):
         changed = self.owned_records.replace("bundle.tail.use", "bundle.tail.close")
         with self.assertRaisesRegex(ValueError, "OwnedRecords.kt"):
             extract(self.guide, changed)
+
+
+class MigrationOutputs(unittest.TestCase):
+    packages = [{"name": "example-cbindgen", "id": "c"},
+                {"name": "perftest-kotlin", "id": "jni"}]
+
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        self.include = root / "current C"
+        self.include.mkdir()
+        (self.include / "bindings.h").touch()
+        self.kotlin = root / "current JNI" / "kotlin"
+        (self.kotlin / "storage").mkdir(parents=True)
+        (self.kotlin / "storage/Functions.kt").touch()
+        self.messages = [
+            {"reason": "build-script-executed", "package_id": "jni", "out_dir": str(self.kotlin.parent)},
+            {"reason": "build-script-executed", "package_id": "c", "out_dir": str(self.include)},
+            {"reason": "compiler-artifact", "package_id": "c"},
+            {"reason": "build-script-executed", "package_id": "other", "out_dir": str(root)},
+        ]
+
+    def test_only_reported_workspace_outputs(self):
+        self.assertEqual(output_dir("example-cbindgen", self.packages, self.messages), self.include)
+        self.assertEqual(output_dir("perftest-kotlin", self.packages, self.messages), self.kotlin)
+
+    def test_missing_or_ambiguous_messages(self):
+        for index, name in enumerate(("perftest-kotlin", "example-cbindgen")):
+            with self.subTest(name=name):
+                # Both outputs still exist on disk.
+                missing = self.messages.copy()
+                missing.pop(index)
+                with self.assertRaisesRegex(ValueError, f"{name}, found 0"):
+                    output_dir(name, self.packages, missing)
+                extra = dict(self.messages[index], out_dir="another build")
+                with self.assertRaisesRegex(ValueError, f"{name}, found 2"):
+                    output_dir(name, self.packages, self.messages + [extra])
+
+    def test_missing_generated_files(self):
+        (self.include / "bindings.h").unlink()
+        (self.kotlin / "storage/Functions.kt").unlink()
+        with self.assertRaisesRegex(ValueError, "example-cbindgen: missing bindings.h"):
+            output_dir("example-cbindgen", self.packages, self.messages)
+        with self.assertRaisesRegex(ValueError, "perftest-kotlin: missing Kotlin sources"):
+            output_dir("perftest-kotlin", self.packages, self.messages)
 
 
 if __name__ == "__main__":
