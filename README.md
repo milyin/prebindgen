@@ -454,23 +454,37 @@ cloning or allocating. Optional references use null for absence. This also works
 in the success value of `Result`. The C caller must
 keep the referenced storage alive at a stable address and obey Rust's aliasing
 rules, including exclusive access while using a mutable borrow. Never free or
-pass a borrowed pointer to a consuming function. These rules also apply to shared
-C callback arguments, whose loans last only for the callback invocation. JNI
-diagnoses unconfigured borrowed opaque outputs; select an explicit owning copy
-or expand the referenced value into fields.
+pass a borrowed pointer to a consuming function. These rules also apply to direct
+shared and mutable opaque C callback arguments, whose loans last only for the
+callback invocation. JNI diagnoses unconfigured borrowed opaque outputs. Select
+an explicit owning copy or expand the referenced value into fields.
 For example, a function returning `&Child` can
 use `.expand_return(expand_return!(Child).field(fun!(child_name)))` to deliver a
 name instead of a child pointer/handle. Explicit borrowed projections select
-independent owning copies for opaque leaves. Mutable callback arguments and
-mutable value/collection conversions requiring
-copying or write-back remain unsupported. JNI rejects mutable reference returns
-instead of replacing them with independently owned copies.
+independent owning copies for opaque leaves. Mutable value/collection conversions
+requiring copying or write-back remain unsupported. JNI rejects mutable reference
+returns.
 For direct loans, reference inputs must use persistent opaque pointers or borrowed
-text/byte buffers. A reference input reconstructed from record fields, a collection
-or a constructor can own temporary storage, so generation rejects lending from
-such a call unless the return is explicitly `'static`. Select an independent copy
+text, byte or compatible numeric views. A reference input reconstructed from
+record fields, a collection or a constructor can own temporary storage, so
+generation rejects lending from such a call unless the return is explicitly
+`'static`. Select an independent copy
 with `.expand_return(expand_return!(Child).field_self_cloned())` when `Child: Clone`.
 This check runs during generation and adds no runtime bookkeeping.
+
+C functions take or return `&mut [T]` and `&mut [T; N]` through writable
+`<prefix>_<type>_slice_view_mut` descriptors for layout-compatible integer and
+floating-point types. Mutable byte slices use `<prefix>_buffer_view_mut`.
+The descriptor points to the original storage. Give a fixed-array input exactly
+`N` elements. Use an integer literal for `N`, including in constructor inputs.
+The header shows the decimal count (for example, Rust `010` means ten).
+Generation rejects symbolic lengths and expressions for mutable array inputs.
+Provide initialized, aligned, writable storage in one allocation
+with a byte range that fits in Rust `isize`. Keep that storage live at a stable
+address with exclusive access throughout the call and until any returned loan's
+last use. Release the underlying storage only through its actual owner.
+An empty input can use a null data pointer.
+
 This changes unexpanded C opaque-reference returns from owning copies to loans.
 Existing C callers must stop freeing or consuming these results and retain their
 source owner, or select the explicit copy projection above. Explicit `'static`
@@ -1197,7 +1211,7 @@ additional values use output pointers. Unit functions and destructors return
 `&[u8]` borrow that memory, while owned inputs copy it. Owned `String` and `Vec<T>`
 returns use inline opaque owners. Borrowed `&str` and `&[u8]` returns use a distinct
 `buffer_view` type: keep the source alive and never free the view.
-A returned `&mut [u8]` uses `buffer_view_mut` with a writable `uint8_t *data`
+An input or returned `&mut [u8]` uses `buffer_view_mut` with a writable `uint8_t *data`
 and `size_t len`. C writes change the original bytes directly, without allocation,
 copying or write-back. Keep the source alive and preserve exclusive access until
 the view's last use: do not read, mutate, move, consume or drop the owner, or use
@@ -1236,7 +1250,7 @@ an object array. Multi-output delivery uses a builder lambda, outside input
 locks; a throwing builder closes output handles, including escaped references.
 Further JNI object-array ABI optimization remains separate work.
 
-C source callback parameters, data-carrying enums, maps/sets, mutable text views, mutable byte inputs, methods,
+Data-carrying enums, maps/sets, mutable text views, methods,
 `convert!`, field renaming, local function declarations, split
 overloads and shared selector argument storage remain outside this subset.
 
@@ -1640,8 +1654,9 @@ borrowed vector or slice return uses borrowed element projections. An explicit
 configures each element using the same constructor/getter rules as a scalar
 occurrence. Borrowed collection inputs cannot consume handles: declare a
 constructor taking borrowed inputs when the source elements need cloning.
-Reference elements, mutable collection views, zero-wire elements, boxed slices,
-maps, sets and nested `Result` values are rejected.
+Row conversions reject reference elements, mutable collection views, zero-wire
+elements, boxed slices, maps, sets and nested `Result` values. Direct writable C
+views of compatible numeric slices and arrays bypass row conversion.
 
 For an explicit element expansion, C receives one typed `{ data, len }` carrier. Each row contains the element's
 ordinary boundary fields, with generated row definitions and option/field
@@ -2203,14 +2218,26 @@ must support the threads permitted by the Rust signature.
 
 Rust-to-C callback arguments use ordinary output conversions. The C callback owns
 any delivered owning handles, inline owners and row allocations, and releases them
-with the generated typed destructors and row-storage freer. Borrowed byte views
-remain valid only during the callback and must never be freed. Values returned
-from C use ordinary input conversions: one native field is returned directly;
-multiple fields use a generated result structure. The header also provides
+with the generated typed destructors and row-storage freer. Borrowed views and
+opaque pointers are valid only during `run`. A direct `&mut T` for an opaque type
+gives C exclusive access to the original value. A callback can pass that pointer
+to a borrowing operation, and Rust observes the changes when `run` returns.
+Never retain, free or consume the loan, or access the same value through an alias.
+Mutable collection arguments to callbacks remain unsupported.
+
+Values returned from C use ordinary input conversions. C returns one native field
+directly and uses a generated result structure for multiple fields. The header also provides
 `pb_evaluate_callback_return` and collection argument aliases where applicable.
 Owned handles and inline owners move into Rust; inline callback results travel
 by value, including when ordinary function inputs use owner pointers. Returned
 input byte buffers and row storage are borrowed while Rust copies or converts them.
+
+A constructor that decodes the callback result can borrow a mutable fixed array.
+The header gives the required `len` next to `run` or the field that supplies the
+view, including row and tagged payload fields. Use an integer literal for the
+array length so the generator can state the exact element count. Keep the
+descriptor unchanged and give Rust exclusive access to the writable elements
+until decoding finishes. A buffer local to `run` would expire too early.
 
 For callbacks returning buffers or rows, an optional `release_result(context,
 result)` function runs after decoding, including on conversion failure. It can free

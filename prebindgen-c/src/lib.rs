@@ -1093,6 +1093,19 @@ impl CCodec {
         {
             return Err("references to source wrappers require an explicit representation".into());
         }
+        if matches!(ty, syn::Type::Reference(r) if r.mutability.is_some()
+            && matches!(r.elem.as_ref(), syn::Type::Slice(slice)
+                if Primitive::from_type(&slice.elem) == Some(Primitive::U8)))
+        {
+            return borrowed::input_sequence(
+                _flat,
+                ty,
+                w,
+                v,
+                &operations::CInput::Leaf(CInputLeafOp::Value),
+                active,
+            );
+        }
         if prebindgen_flat::sequence_parts(ty).is_some() {
             return Err("collections require a Sequence recipe, not an opaque leaf; use an alias for opaque storage".into());
         }
@@ -1221,7 +1234,10 @@ fn encode_scalar(p: Primitive, v: TokenStream) -> TokenStream {
 /// shared references and mutable for exclusive references. Options use null for absence.
 /// Never destroy or consume these pointers; keep their
 /// source storage alive and at a stable address, respecting Rust's aliasing rules.
-/// Mutable loans require exclusive access while in use. Getter expansions retain
+/// Mutable loans require exclusive access while in use. Compatible numeric slices
+/// and fixed arrays borrow caller storage directly. Supply the exact array length.
+/// A callback can borrow an opaque value mutably only during that invocation.
+/// Getter expansions retain
 /// their existing ownership policy; mutable getter results remain unsupported.
 pub struct Cbindgen {
     flat: Option<CBindings>,
@@ -1928,7 +1944,11 @@ fn c_ty<F, V, R, E, P>(
             format!("{qualifier}{} *", module.type_name(name))
         }
         CWire::View => format!("{prefix}_buffer_view"),
-        CWire::SliceView { element } => borrowed::c_name(*element, prefix),
+        CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => borrowed::c_name(
+            *element,
+            prefix,
+            matches!(&wire.kind, CWire::SliceViewMut { .. }),
+        ),
         CWire::MutableView => format!("{prefix}_buffer_view_mut"),
         CWire::Owned {
             owner,
@@ -2378,12 +2398,22 @@ where
     {
         if let Some((ty, _)) = prebindgen_flat::sequence_parts(&owner.ty) {
             if let Some(element) = borrowed::primitive(ty, pointers) {
-                slice_views.insert(prebindgen_flat::type_key(&element.rust_type()), element);
+                slice_views.insert(
+                    borrowed::ident(element, false).to_string(),
+                    (element, false),
+                );
             }
         }
     }
-    for element in slice_views.values() {
-        borrowed::emit(*element, prefix, &mut symbols, &mut tokens, &mut header)?;
+    for &(element, mutable) in slice_views.values() {
+        borrowed::emit(
+            element,
+            mutable,
+            prefix,
+            &mut symbols,
+            &mut tokens,
+            &mut header,
+        )?;
     }
     if let Some((target, width, cfg)) = &flat.metadata.target {
         tokens.extend(quote!(
@@ -2647,6 +2677,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                     w.kind,
                     CWire::View
                         | CWire::SliceView { .. }
+                        | CWire::SliceViewMut { .. }
                         | CWire::MutableView
                         | CWire::Owned {
                             access: Access::Shared | Access::Exclusive,
@@ -2655,6 +2686,9 @@ The pointer must be null or a live allocation of the declared type returned by t
                 )
         }) {
             header.push_str("/* Borrowed opaque outputs must never be freed or consumed. Keep their source storage alive at a stable address; mutable borrows require exclusive access. */\n");
+        }
+        if inputs.iter().any(|w| matches!(w.kind, CWire::MutableView)) {
+            header.push_str("/* Mutable byte inputs require exclusive access to len initialized, writable bytes in one allocation. The byte range must fit in Rust isize. A null input data pointer is valid only for len zero. */\n");
         }
         let mut next_option_label = 0;
         for param in &f.params {
@@ -2923,7 +2957,9 @@ where
                 matches!(&wires[0].kind,CWire::Pointer {pointer,..} if prebindgen_flat::same_type(&pointer.ty,&r.elem))
                     || (matches!(prebindgen_flat::type_key(&r.elem).as_str(), "str" | "[u8]")
                         && matches!(wires[0].kind, CWire::Buffer))
-                    || matches!(&wires[0].kind,CWire::SliceView {element} if
+                    || (prebindgen_flat::type_key(&r.elem) == "[u8]"
+                        && matches!(wires[0].kind, CWire::MutableView))
+                    || matches!(&wires[0].kind,CWire::SliceView {element} | CWire::SliceViewMut {element, ..} if
                     match r.elem.as_ref() {
                         syn::Type::Slice(slice) => Primitive::from_type(&slice.elem)==Some(*element),
                         syn::Type::Array(array) => Primitive::from_type(&array.elem)==Some(*element),
@@ -2975,6 +3011,27 @@ fn describe_groups<
         next_label: &mut usize,
         field_path: &mut Vec<String>,
     ) {
+        // A constructor can hide a fixed-array input behind a different
+        // parameter type. Describe the actual wire at its point of use.
+        if let prebindgen_conversions::WireNode::Leaf(wires) = node {
+            for wire in wires {
+                if let CWire::SliceViewMut {
+                    input_extent: Some(extent),
+                    ..
+                } = &wire.kind
+                {
+                    let requirement = if parents.is_empty() {
+                        "Fixed-array input"
+                    } else {
+                        "When present, fixed-array input"
+                    };
+                    out.push_str(&format!(
+                        "/* {} ({}): {requirement} requires len == {extent}. If len is nonzero, data must be non-null and point to len initialized, correctly aligned elements. */\n",
+                        names[&wire.name.to_string()], field_path.join(".")
+                    ));
+                }
+            }
+        }
         if matches!(
             node,
             prebindgen_conversions::WireNode::Container {
@@ -3490,7 +3547,7 @@ mod generation_tests {
     #[test]
     fn mutable_value_and_collection_outputs_have_no_copying_fallback() {
         use crate::fun;
-        for returned in ["&mut i64", "&mut str", "&mut [i64]"] {
+        for returned in ["&mut i64", "&mut str", "&mut [bool]"] {
             let source =
                 format!("pub type Owner=String;pub fn value(owner:&mut Owner)->{returned}{{}}");
             let error = Cbindgen::new(error_model(&source))
