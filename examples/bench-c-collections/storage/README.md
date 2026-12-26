@@ -6,6 +6,10 @@ for [issue 989](https://github.com/milyin/prebindgen/issues/989). The initial de
 snapshot `401e308578defd99267f37b518cfccde266dde59` differs from the measured
 target only in documentation, the independent adapter example and example checks.
 
+For the subsequent [retained callback comparison](callbacks/README.md), the
+shipped C fixture now has a separate five-field record. Those measurements
+cover dispatch only. The put/get evidence below uses the original fixture.
+
 ## Measurements on 19 December 2026
 
 **Start with slice reconstruction.** All 16 rounds showed slower slice puts,
