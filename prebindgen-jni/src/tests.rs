@@ -3414,6 +3414,55 @@ fn bulk_record_inputs_reuse_one_snapshot_for_optional_text() {
 }
 
 #[test]
+fn boxed_record_fields_pack_only_direct_values() {
+    use prebindgen_declarations::convert;
+
+    let source = "pub struct Value { pub n: i64 }
+                  pub fn make(n: i64) -> Value {}
+                  pub fn read(v: &Value) -> i64 {}
+                  pub struct Row { pub key: Box<i32>, pub text: Option<Box<String>> }
+                  pub struct Converted { pub data: Option<Box<Value>> }
+                  pub fn borrow(rows: &[Row]) {}
+                  pub fn take(rows: Vec<Row>) {}
+                  pub fn plain(rows: &[Row]) {}
+                  pub fn converted(rows: &[Converted]) {}";
+    let model = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .convert(convert!(Value).input(fun!(make)).output(fun!(read)))
+        .package(
+            package!()
+                .class(data_class!(Row))
+                .class(data_class!(Converted))
+                .fun(fun!(borrow))
+                .fun(fun!(take))
+                .fun(fun!(plain).expand_param("rows", expand_param!(Row).variant_self()))
+                .fun(fun!(converted)),
+        )
+        .prepare()
+        .unwrap();
+    for name in ["borrow", "take", "plain", "converted"] {
+        let input = model.function(name).unwrap().input_conversions().unwrap()[0];
+        let wires = group::argument_parameters(input.input_node()).collect::<Vec<_>>();
+        if matches!(name, "borrow" | "take") {
+            assert!(
+                matches!(wires[0].kind, JniWire::KBulkBytes { .. }),
+                "{name}"
+            );
+        } else {
+            assert!(matches!(wires[0].kind, JniWire::KRowArray { .. }), "{name}");
+        }
+    }
+    let generated = generate(&model).unwrap();
+    // Only the borrowed packed slice can lend temporary rows. The owned
+    // input must still build a Vec, and ordinary rows release local frames.
+    assert_eq!(generated.rust.matches("InputFrame::read").count(), 1);
+    assert_eq!(generated.rust.matches("InputBuffer::default").count(), 1);
+    assert_eq!(generated.rust.matches("LocalFrame::new").count(), 2);
+    assert_eq!(generated.rust.matches("drop(p0_w1_frame)").count(), 2);
+}
+
+#[test]
 fn automatic_record_input_packing_respects_overrides_and_slot_limits() {
     use std::fmt::Write;
 

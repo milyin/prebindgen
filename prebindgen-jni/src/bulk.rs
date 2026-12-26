@@ -164,6 +164,7 @@ pub(crate) fn input(
     wire: syn::Ident,
     mut child: JniInputPlan<JniWire>,
     types: &JniTypes,
+    slice: bool,
 ) -> Result<JniInputPlan<JniWire>> {
     let layout = record(&child.node, types)?;
     let ty = &layout.name;
@@ -192,12 +193,21 @@ pub(crate) fn input(
     // definite-initialization/drop tracking preserves that conditional lifetime;
     // an Option adds an unnecessary presence check and can spill the row-loop
     // pointers even though the carrier is always present when the reader is used.
-    child.storage = quote!(#[allow(clippy::needless_late_init)] let #bytes; #backing);
-    let read = parameter(&format!("bulk_read_{wire}"));
     let env = parameter("environment");
     // Keep the wire operands explicit so enclosing row composition can rebind
     // them to the successfully decoded fields rather than their Result locals.
-    let read = quote!((#read)(&mut #env, &#wire, #length));
+    let (storage, read) = if slice {
+        let frame = format_ident!("{wire}_frame");
+        let read = parameter(&format!("slice_read_{wire}"));
+        (
+            quote!(let mut #frame = ::prebindgen_jni_runtime::bulk::InputFrame::default();),
+            quote!((#read)(&mut #frame, &mut #env, &#wire, #length)),
+        )
+    } else {
+        let read = parameter(&format!("bulk_read_{wire}"));
+        (quote!(), quote!((#read)(&mut #env, &#wire, #length)))
+    };
+    child.storage = quote!(#storage #[allow(clippy::needless_late_init)] let #bytes; #backing);
     let truncated = quote!(#bytes.len()<::core::mem::size_of::<#ty>());
     child.code = quote! {{
         #[allow(clippy::redundant_closure_call)]
@@ -1621,6 +1631,12 @@ pub(crate) fn cached_reads(code: &TokenStream, node: &JniInputWireNode) -> Resul
                 {
                     let cache = format_ident!("{wire}_cached_bytes");
                     quote!(|_, _, _| Ok::<_,String>(#cache.as_slice()))
+                } else if let Some(wire) = name
+                    .strip_prefix("slice_read_")
+                    .filter(|wire| roots.contains(*wire))
+                {
+                    let cache = format_ident!("{wire}_cached_bytes");
+                    quote!(|_, _, _, _| Ok::<_,String>(#cache.as_slice()))
                 } else {
                     parameter(name)
                 },

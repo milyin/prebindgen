@@ -297,6 +297,7 @@ pub(crate) fn emit_schemas<R, E, P>(
         tokens.extend(quote!(#definition));
         header.push_str("typedef struct {\n");
         for (i, w) in element.fields().enumerate() {
+            header.push_str(&borrowed::fixed_input_comment(w, "    ", "this field"));
             header.push_str(&format!(
                 "    {} v{i};\n",
                 c_ty(w, module, pointers, context)

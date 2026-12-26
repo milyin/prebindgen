@@ -46,6 +46,9 @@ impl TemplateContext for JniContext {
                     })
                 }
                 "output_committed" => Ok(self.output_committed.clone()),
+                name if name.starts_with("slice_read_") => Ok(quote::quote!(
+                    ::prebindgen_jni_runtime::bulk::InputFrame::read
+                )),
                 name if name.starts_with("bulk_read_") => {
                     Ok(quote::quote!(::prebindgen_jni_runtime::bulk::input))
                 }

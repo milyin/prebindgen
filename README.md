@@ -55,11 +55,19 @@ how to extend it.
 | [example-flat](examples/example-flat) | Calculator/Error aliases, Caption and Foo with primitive fields |
 | [example-cbindgen](examples/example-cbindgen/build.rs) | Calculator/Caption/Foo creation, Foo ID extraction and typed release |
 | [perftest-flat](examples/perftest-flat) | Payload scalar fields, Stamp, Summary, Unsigned, BlobValue and Report projections |
-| [perftest-c](examples/perftest-c/build.rs) | Storage, retained batch callbacks with copied rows, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
+| [perftest-c](examples/perftest-c/build.rs) | Storage, retained per-item and batch callbacks, strings, BlobValue transfer, Report constructor selectors and label/pointer outputs, named constant getters |
 | [perftest-kotlin](examples/perftest-kotlin/build.rs) | Payload construction and projection, Storage ownership, and reusable per-item and whole-batch callbacks through JNI |
 | [covertest-kotlin](examples/covertest-kotlin/build.rs) | Data-class and enum conversions, optional and collection values, callback delivery and return failures, handle ownership, selectors, custom converters and lazy constants |
 | [covertest-helpers](examples/covertest-helpers) | Renamed conversion helpers for the C and Kotlin seconds-to-microseconds examples |
 | [emitcheck](examples/emitcheck/build.rs) | Compiles a JNI callback that projects optional keys, bytes and text through plain, boxed and Cow fields |
+
+The [C per-item example](examples/perftest-c/c/retained_items.h) registers one
+handler with `perftest_payload_handler_new`. Each `perftest_storage_callback`
+call visits the stored rows in order and skips empty storage. Rust borrows each
+`Payload` during delivery and `payload_to_struct` copies its four scalar fields
+for C. There is no row to free. Keep the context alive until
+`perftest_drop_payload_handler` calls its drop function once. Storage remains
+usable until `perftest_drop_storage`.
 
 The perftest clients register a batch handler once. Each `storage_callback_vec`
 call delivers the entire stored batch, including an empty batch. Kotlin receives
@@ -446,23 +454,37 @@ cloning or allocating. Optional references use null for absence. This also works
 in the success value of `Result`. The C caller must
 keep the referenced storage alive at a stable address and obey Rust's aliasing
 rules, including exclusive access while using a mutable borrow. Never free or
-pass a borrowed pointer to a consuming function. These rules also apply to shared
-C callback arguments, whose loans last only for the callback invocation. JNI
-diagnoses unconfigured borrowed opaque outputs; select an explicit owning copy
-or expand the referenced value into fields.
+pass a borrowed pointer to a consuming function. These rules also apply to direct
+shared and mutable opaque C callback arguments, whose loans last only for the
+callback invocation. JNI diagnoses unconfigured borrowed opaque outputs. Select
+an explicit owning copy or expand the referenced value into fields.
 For example, a function returning `&Child` can
 use `.expand_return(expand_return!(Child).field(fun!(child_name)))` to deliver a
 name instead of a child pointer/handle. Explicit borrowed projections select
-independent owning copies for opaque leaves. Mutable callback arguments and
-mutable value/collection conversions requiring
-copying or write-back remain unsupported. JNI rejects mutable reference returns
-instead of replacing them with independently owned copies.
+independent owning copies for opaque leaves. Mutable value/collection conversions
+requiring copying or write-back remain unsupported. JNI rejects mutable reference
+returns.
 For direct loans, reference inputs must use persistent opaque pointers or borrowed
-text/byte buffers. A reference input reconstructed from record fields, a collection
-or a constructor can own temporary storage, so generation rejects lending from
-such a call unless the return is explicitly `'static`. Select an independent copy
+text, byte or compatible numeric views. A reference input reconstructed from
+record fields, a collection or a constructor can own temporary storage, so
+generation rejects lending from such a call unless the return is explicitly
+`'static`. Select an independent copy
 with `.expand_return(expand_return!(Child).field_self_cloned())` when `Child: Clone`.
 This check runs during generation and adds no runtime bookkeeping.
+
+C functions take or return `&mut [T]` and `&mut [T; N]` through writable
+`<prefix>_<type>_slice_view_mut` descriptors for layout-compatible integer and
+floating-point types. Mutable byte slices use `<prefix>_buffer_view_mut`.
+The descriptor points to the original storage. Give a fixed-array input exactly
+`N` elements. Use an integer literal for `N`, including in constructor inputs.
+The header shows the decimal count (for example, Rust `010` means ten).
+Generation rejects symbolic lengths and expressions for mutable array inputs.
+Provide initialized, aligned, writable storage in one allocation
+with a byte range that fits in Rust `isize`. Keep that storage live at a stable
+address with exclusive access throughout the call and until any returned loan's
+last use. Release the underlying storage only through its actual owner.
+An empty input can use a null data pointer.
+
 This changes unexpanded C opaque-reference returns from owning copies to loans.
 Existing C callers must stop freeing or consuming these results and retain their
 source owner, or select the explicit copy projection above. Explicit `'static`
@@ -1189,7 +1211,7 @@ additional values use output pointers. Unit functions and destructors return
 `&[u8]` borrow that memory, while owned inputs copy it. Owned `String` and `Vec<T>`
 returns use inline opaque owners. Borrowed `&str` and `&[u8]` returns use a distinct
 `buffer_view` type: keep the source alive and never free the view.
-A returned `&mut [u8]` uses `buffer_view_mut` with a writable `uint8_t *data`
+An input or returned `&mut [u8]` uses `buffer_view_mut` with a writable `uint8_t *data`
 and `size_t len`. C writes change the original bytes directly, without allocation,
 copying or write-back. Keep the source alive and preserve exclusive access until
 the view's last use: do not read, mutate, move, consume or drop the owner, or use
@@ -1228,7 +1250,7 @@ an object array. Multi-output delivery uses a builder lambda, outside input
 locks; a throwing builder closes output handles, including escaped references.
 Further JNI object-array ABI optimization remains separate work.
 
-C source callback parameters, data-carrying enums, maps/sets, mutable text views, mutable byte inputs, methods,
+Data-carrying enums, maps/sets, mutable text views, methods,
 `convert!`, field renaming, local function declarations, split
 overloads and shared selector argument storage remain outside this subset.
 
@@ -1632,8 +1654,9 @@ borrowed vector or slice return uses borrowed element projections. An explicit
 configures each element using the same constructor/getter rules as a scalar
 occurrence. Borrowed collection inputs cannot consume handles: declare a
 constructor taking borrowed inputs when the source elements need cloning.
-Reference elements, mutable collection views, zero-wire elements, boxed slices,
-maps, sets and nested `Result` values are rejected.
+Row conversions reject reference elements, mutable collection views, zero-wire
+elements, boxed slices, maps, sets and nested `Result` values. Direct writable C
+views of compatible numeric slices and arrays bypass row conversion.
 
 For an explicit element expansion, C receives one typed `{ data, len }` carrier. Each row contains the element's
 ordinary boundary fields, with generated row definitions and option/field
@@ -1699,13 +1722,19 @@ arrays exposed as Kotlin lists.
 - The parameter uses the default list conversion, with no input override for
   the parameter, collection type or element type.
 - Each element is a declared data class whose fields are direct scalar or text
-  values, optionally wrapped in one `Option`. Handles, nested collections and
-  custom field conversions do not qualify.
+  values. A field may wrap the value in one `Box` and may have an outer
+  `Option`, as in `Option<Box<String>>`. Rust constructs the box after decoding.
+  Handles, nested collections and custom field conversions do not qualify.
 - The function has at most 125 parameters and each resolves to a single leaf,
   a sequence or a bulk frame. This leaves room for the frame length and hidden
   arguments within the JVM parameter limit.
 
 The public Kotlin type stays `List<Row>`. Kotlin snapshots the list once.
+For a packed shared slice, native code can use two independent 1 KiB stack
+buffers per argument, one for frame bytes and one for reconstructed rows.
+Each spills to the heap when needed. Individual fields such as boxed text
+can still allocate. The temporary slice lives through the Rust call.
+
 The packed rows and text must fit in one JVM byte array. Malformed UTF-16
 reaches the input error handler. To keep ordinary object rows for one input,
 declare its representation explicitly without `.bulk()`. For a `Vec<Row>`
@@ -2195,14 +2224,26 @@ must support the threads permitted by the Rust signature.
 
 Rust-to-C callback arguments use ordinary output conversions. The C callback owns
 any delivered owning handles, inline owners and row allocations, and releases them
-with the generated typed destructors and row-storage freer. Borrowed byte views
-remain valid only during the callback and must never be freed. Values returned
-from C use ordinary input conversions: one native field is returned directly;
-multiple fields use a generated result structure. The header also provides
+with the generated typed destructors and row-storage freer. Borrowed views and
+opaque pointers are valid only during `run`. A direct `&mut T` for an opaque type
+gives C exclusive access to the original value. A callback can pass that pointer
+to a borrowing operation, and Rust observes the changes when `run` returns.
+Never retain, free or consume the loan, or access the same value through an alias.
+Mutable collection arguments to callbacks remain unsupported.
+
+Values returned from C use ordinary input conversions. C returns one native field
+directly and uses a generated result structure for multiple fields. The header also provides
 `pb_evaluate_callback_return` and collection argument aliases where applicable.
 Owned handles and inline owners move into Rust; inline callback results travel
 by value, including when ordinary function inputs use owner pointers. Returned
 input byte buffers and row storage are borrowed while Rust copies or converts them.
+
+A constructor that decodes the callback result can borrow a mutable fixed array.
+The header gives the required `len` next to `run` or the field that supplies the
+view, including row and tagged payload fields. Use an integer literal for the
+array length so the generator can state the exact element count. Keep the
+descriptor unchanged and give Rust exclusive access to the writable elements
+until decoding finishes. A buffer local to `run` would expire too early.
 
 For callbacks returning buffers or rows, an optional `release_result(context,
 result)` function runs after decoding, including on conversion failure. It can free
