@@ -6,7 +6,10 @@ The binding examples commit their generated output under `generated/`:
 - `covertest-kotlin` and `perftest-kotlin`: Rust JNI wrappers and Kotlin files.
 - `emitcheck`: its generated Rust compile fixture.
 
-Regenerate these review artifacts from the repository root:
+The root `.gitattributes` marks these five trees as `linguist-generated` and
+groups them under `galere-generator=example-bindings`. If snapshots conflict,
+resolve the source changes first, then regenerate the `example-bindings` group
+from the repository root:
 
 ```sh
 python3 examples/record-generated.py
@@ -14,8 +17,8 @@ python3 examples/record-generated.py
 
 Commit the generated changes alongside changes to the generator or binding
 declarations. Do not edit the generated files by hand. The command owns these
-five `generated/` trees and removes obsolete files. Add new binding examples to
-the script's `FILES` list when they should publish review artifacts.
+five `generated/` trees and removes obsolete files. When adding a binding example
+that publishes snapshots, update both the script's `FILES` list and `.gitattributes`.
 
 The script builds the workspace and obtains the exact `OUT_DIR` paths from
 Cargo's JSON messages. Kotlin build scripts replace their generator-owned output
@@ -38,7 +41,8 @@ Unnamed and generic error types such as `()` and `Vec<i64>` receive stable reada
 such as `ErrorHandler_Unit_typed_<hash>`, instead of names derived from their
 first caller. Concrete named domain-error handler names retain their existing spelling.
 
-CI runs the read-only check before the boundary suite:
+Verify the `example-bindings` group with the same read-only check that CI runs
+before the boundary suite:
 
 ```sh
 python3 examples/record-generated.py --check

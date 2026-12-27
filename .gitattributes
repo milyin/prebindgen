@@ -1,0 +1,6 @@
+# Snapshots owned by examples/record-generated.py
+examples/example-cbindgen/generated/** linguist-generated galere-generator=example-bindings
+examples/perftest-c/generated/** linguist-generated galere-generator=example-bindings
+examples/covertest-kotlin/generated/** linguist-generated galere-generator=example-bindings
+examples/perftest-kotlin/generated/** linguist-generated galere-generator=example-bindings
+examples/emitcheck/generated/** linguist-generated galere-generator=example-bindings
