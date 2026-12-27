@@ -180,8 +180,98 @@ static void check_calculator(void) {
     example_drop_calculator(NULL);
 }
 
+struct replay {
+    double values[2];
+    size_t count;
+    size_t drops;
+};
+
+static void record_value(void *context, double value) {
+    struct replay *replay = context;
+    assert(replay->drops == 0 && replay->count < 2);
+    replay->values[replay->count++] = value;
+}
+
+static void finish_replay(void *context) {
+    struct replay *replay = context;
+    ++replay->drops;
+}
+
+static void check_calculator_history(void) {
+    const unsigned char invalid[] = "bad";
+    const unsigned char three[] = "3";
+    char *error = NULL;
+    example_calculator *calc = example_calculator_new_from_str(
+        (example_buffer){invalid, sizeof(invalid) - 1}, &error);
+    assert(!calc && error && !strncmp(error, "parse error: ", sizeof("parse error: ") - 1));
+    example_free_error(error);
+    error = NULL;
+
+    calc = example_calculator_new_from_str((example_buffer){three, sizeof(three) - 1}, &error);
+    assert(calc && !error && example_calculator_is(calc, 3.0));
+    double value = -1.0;
+    assert(example_calculator_apply(calc, example_operation_Add, 2.0, &value, &error));
+    assert(!error && value == 5.0);
+    assert(example_calculator_is(calc, 5.0) && !example_calculator_is(calc, 3.0));
+    assert(example_calculator_get_value(calc) == 5.0 && example_calculator_get_count(calc) == 2);
+
+    value = -42.0;
+    assert(!example_calculator_apply(calc, example_operation_Div, 0.0, &value, &error));
+    assert(value == -42.0 && error && !strcmp(error, "division by zero"));
+    example_free_error(error);
+    assert(example_calculator_get_value(calc) == 5.0 && example_calculator_get_count(calc) == 2);
+
+    example_calculator_history *history = example_calculator_get_history(calc);
+    assert(history);
+    /* Replay is synchronous. The context stays live through the drop callback. */
+    struct replay replay = {0};
+    example_calculator_for_each(calc, (example_calculator_for_each_f){
+        .run = record_value, .context = &replay, .drop = finish_replay
+    });
+    assert(replay.count == 2 && replay.drops == 1);
+    example_drop_calculator(calc);
+
+    example_f64_slice_view view = example_calculator_history_view(history);
+    assert(view.len == 2 && view.data[0] == 3.0 && view.data[1] == 5.0);
+    assert(replay.values[0] == view.data[0] && replay.values[1] == view.data[1]);
+    example_drop_calculator_history(history);
+}
+
+static void check_calculator_transfers(void) {
+    example_calculator *two = example_calculator_new();
+    example_calculator *five = example_calculator_new();
+    assert(two && five && two != five);
+
+    double value = -1.0;
+    char *error = NULL;
+    assert(example_calculator_apply(two, example_operation_Add, 2.0, &value, &error));
+    assert(value == 2.0 && !error);
+    assert(example_calculator_apply(five, example_operation_Add, 5.0, &value, &error));
+    assert(value == 5.0 && !error);
+
+    size_t consumed = 0;
+    assert(example_calculator_absorb(two, five, &value, &consumed, &error));
+    assert(value == 7.0 && consumed == 1 && !error);
+    /* Only the borrowed calculator is still ours. */
+    assert(example_calculator_get_value(five) == 5.0);
+    assert(example_calculator_get_count(five) == 1);
+    example_drop_calculator(five);
+
+    example_calculator *left = example_calculator_new();
+    example_calculator *right = example_calculator_new();
+    assert(left && right && left != right);
+    consumed = 0;
+    example_calculator *merged = example_calculator_merge(left, right, &consumed, &error);
+    assert(merged && consumed == 2 && !error);
+    assert(example_calculator_get_value(merged) == 0.0);
+    assert(example_calculator_get_count(merged) == 0);
+    example_drop_calculator(merged);
+}
+
 int main(void) {
     check_calculator();
+    check_calculator_history();
+    check_calculator_transfers();
     const unsigned char text[] = {'h', 'i', 0, 'x'};
     example_buffer bytes = {text, sizeof(text)};
     example_caption caption = example_caption_new(UINT64_MAX, bytes, 255);

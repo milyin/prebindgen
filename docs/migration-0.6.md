@@ -100,6 +100,38 @@ requires live, correctly typed pointers and valid tags and transfers. Validate
 before calling. Invalid tags or aliased transfers that previously produced
 recoverable errors can now cause undefined behavior.
 
+## C — validate Calculator transfers and recover from errors
+
+Before calling, check that each handle is live and that the operation is
+a declared `example_operation` value. Give `example_calculator_apply`
+exclusive access to the calculator. Use distinct owners for absorb and
+merge, even though absorb only borrows its second argument. The wrappers
+do not check for aliases. Keep output, ownership and error slots separate
+from each other and from the inputs.
+
+Read the consumed count even on failure. It counts owned inputs in argument
+order. Never reuse or drop a consumed handle. In the
+[smoke client](../examples/example-cbindgen/c/smoke.c),
+`example_calculator_absorb` consumes the first calculator and returns 7.
+The caller can still read 5 from the second calculator. A successful
+`example_calculator_merge` takes both owners and returns a new one.
+Release each remaining owner with `example_drop_calculator`.
+
+Bad numeric text in a valid UTF-8 buffer makes `example_calculator_new_from_str`
+return `NULL`. Division by zero makes `example_calculator_apply` return
+false and leaves the output, value and history unchanged. You can keep
+using that calculator. Initialize `char *error = NULL`, free each returned
+message with `example_free_error(error)` and reset the slot to `NULL` before
+reuse. Success leaves the error slot untouched.
+
+For a history snapshot, keep the `example_calculator_history *` returned by
+`example_calculator_get_history(calc)`. It owns a copy, so you can drop
+`calc` before calling `example_calculator_history_view(history)`. Read the
+view's `data` and `len` while the history is live. Call
+`example_drop_calculator_history(history)` once after the last read.
+Never free the borrowed data. The vector stays behind a pointer, so
+cross-target generation needs no vector layout file for this example.
+
 ## C — transfer Shape and Note payloads
 
 The [0.5.1 caller](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/example-cbindgen/c/smoke.c#L105-L135)

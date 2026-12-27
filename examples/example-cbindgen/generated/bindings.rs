@@ -60,6 +60,13 @@ pub unsafe extern "C" fn example_free_buffer(b: __PbBuffer) {
         );
     }
 }
+#[allow(non_camel_case_types)]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct __PbSliceView_f64 {
+    pub data: *const ::core::primitive::f64,
+    pub len: usize,
+}
 const _: () = {
     assert!(
         cfg!(all(target_arch = "x86_64", target_vendor = "unknown", target_os = "linux",
@@ -71,6 +78,19 @@ const _: () = {
 The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
 #[no_mangle]
 pub unsafe extern "C" fn example_drop_calculator(ptr: *mut example_flat::Calculator) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !ptr.is_null() {
+            drop(Box::from_raw(ptr));
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+/**# Safety
+The pointer must be null or a live allocation of the declared type returned by this library. It must not be used again after this call.*/
+#[no_mangle]
+pub unsafe extern "C" fn example_drop_calculator_history(ptr: *mut Vec<f64>) {
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !ptr.is_null() {
             drop(Box::from_raw(ptr));
@@ -1015,6 +1035,302 @@ pub unsafe extern "C" fn example_take_note(
 ) -> __PbEnum_example_note {
     ::core::ptr::replace(value, __PbEnum_example_note::empty())
 }
+struct __PbCallbackOwner {
+    context: *mut ::core::ffi::c_void,
+    drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
+}
+unsafe impl Send for __PbCallbackOwner {}
+unsafe impl Sync for __PbCallbackOwner {}
+impl __PbCallbackOwner {
+    fn new(
+        context: *mut ::core::ffi::c_void,
+        drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
+    ) -> Self {
+        Self { context, drop }
+    }
+    fn context(&self) -> *mut ::core::ffi::c_void {
+        self.context
+    }
+}
+impl Drop for __PbCallbackOwner {
+    fn drop(&mut self) {
+        if let Some(drop) = self.drop {
+            unsafe { drop(self.context) }
+        }
+    }
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct example_callback_d682f575f31aa1b1 {
+    pub run: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void, f64) -> ()>,
+    pub context: *mut ::core::ffi::c_void,
+    pub drop: Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,
+}
+#[repr(C)]
+pub struct example_calculator_absorb_result {
+    pub v0: f64,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_absorb(
+    p0_w1: *mut example_flat::Calculator,
+    p1_w1: *const example_flat::Calculator,
+    out0: *mut f64,
+    ownership: *mut usize,
+    error: *mut *mut std::ffi::c_char,
+) -> bool {
+    let ownership_accepted = ::core::cell::Cell::new(0usize);
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_absorb_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: example_flat::Calculator = {
+                let p0_w0 = unsafe { Box::from_raw(p0_w1_pointer) };
+                {
+                    ownership_accepted.set(ownership_accepted.get() + (1usize));
+                }
+                *p0_w0
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut example_flat::Calculator;
+            let p1_w0: &example_flat::Calculator = unsafe { &(*p1_w1_pointer) };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = example_flat::calculator_absorb(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    example_flat::error_get_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2 = ret_w0;
+            let result = example_calculator_absorb_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    std::ptr::write(ownership, ownership_accepted.get());
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            std::ptr::write(out0, value.v0);
+            true
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            false
+        }
+    }
+}
+#[repr(C)]
+pub struct example_calculator_apply_result {
+    pub v0: f64,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_apply(
+    p0_w1: *mut example_flat::Calculator,
+    p1_w1: i32,
+    p2_w1: f64,
+    out0: *mut f64,
+    error: *mut *mut std::ffi::c_char,
+) -> bool {
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<example_calculator_apply_result>::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &mut example_flat::Calculator = unsafe { &mut (*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0 = match p1_w1 {
+                0i32 => example_flat::Operation::Add,
+                1i32 => example_flat::Operation::Sub,
+                2i32 => example_flat::Operation::Mul,
+                3i32 => example_flat::Operation::Div,
+                _ => unsafe { ::core::hint::unreachable_unchecked() }
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let p2_w0: f64 = ::core::convert::Into::into(p2_w1);
+            let __prebindgen_argument_2 = p2_w0;
+            let source_value = example_flat::calculator_apply(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+                __prebindgen_argument_2,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    example_flat::error_get_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2 = ret_w0;
+            let result = example_calculator_apply_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            std::ptr::write(out0, value.v0);
+            true
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            false
+        }
+    }
+}
+#[repr(C)]
+pub struct example_calculator_for_each_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_for_each(
+    p0_w1: *const example_flat::Calculator,
+    p1_callback: example_callback_d682f575f31aa1b1,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_for_each_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_callback_run = if true {
+                Some(unsafe { p1_callback.run.unwrap_unchecked() })
+            } else {
+                None
+            };
+            let p1_callback_owner = if true {
+                let owner = __PbCallbackOwner::new(
+                    p1_callback.context,
+                    p1_callback.drop,
+                );
+                {}
+                Some(owner)
+            } else {
+                None
+            };
+            let p1_callback_run = p1_callback_run.expect("active callback");
+            let p1_callback_owner = p1_callback_owner.expect("active callback");
+            let p1_callback_value = move |callback_source_0: f64| {
+                let result = ::prebindgen_runtime::boundary(|| {
+                    let callback_arg_0_w0 = callback_source_0;
+                    let callback_argument_0 = callback_arg_0_w0;
+                    {}
+                    let raw_result = unsafe {
+                        p1_callback_run(p1_callback_owner.context(), callback_argument_0)
+                    };
+                    Ok(())
+                });
+                if let Err(error) = result {
+                    ::prebindgen_runtime::report_callback_error(
+                        "example_callback_d682f575f31aa1b1",
+                        "(f64)->()",
+                        &error,
+                    );
+                }
+            };
+            let __prebindgen_argument_1 = p1_callback_value;
+            let source_value = example_flat::calculator_for_each(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = example_calculator_for_each_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
 #[repr(C)]
 pub struct example_calculator_get_count_result {
     pub v0: u64,
@@ -1051,6 +1367,53 @@ pub unsafe extern "C" fn example_calculator_get_count(
             };
             std::ptr::write(output, result);
             let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_get_history_result {
+    pub v0: *mut Vec<f64>,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_get_history(
+    p0_w1: *const example_flat::Calculator,
+) -> *mut Vec<f64> {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_get_history_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_get_history(
+                __prebindgen_argument_0,
+            );
+            let ret_w0: *mut Vec<f64> = Box::into_raw(Box::new(source_value));
+            let ret_w0_owner = __PbOutputOwner(ret_w0);
+            let result = example_calculator_get_history_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w0_owner);
+            };
             Ok(())
         }
     }) {
@@ -1102,6 +1465,207 @@ pub unsafe extern "C" fn example_calculator_get_value(
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct example_calculator_history_view_result {
+    pub v0: __PbSliceView_f64,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_history_view(
+    p0_w1: *const Vec<f64>,
+) -> __PbSliceView_f64 {
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_history_view_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut Vec<f64>;
+            let p0_w0: &Vec<f64> = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = example_flat::calculator_history_view(
+                __prebindgen_argument_0,
+            );
+            let ret_w0_source = &(source_value);
+            let ret_w0: &[::core::primitive::f64] = ::core::convert::AsRef::<
+                [::core::primitive::f64],
+            >::as_ref(ret_w0_source);
+            let ret_w0 = __PbSliceView_f64 {
+                data: <[::core::primitive::f64]>::as_ptr(ret_w0),
+                len: <[::core::primitive::f64]>::len(ret_w0),
+            };
+            let result = example_calculator_history_view_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_is_result {
+    pub v0: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_is(
+    p0_w1: *const example_flat::Calculator,
+    p1_w1: f64,
+) -> u8 {
+    let mut storage = std::mem::MaybeUninit::<example_calculator_is_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: &example_flat::Calculator = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: f64 = ::core::convert::Into::into(p1_w1);
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = example_flat::calculator_is(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = u8::from(source_value);
+            let result = example_calculator_is_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct example_calculator_merge_result {
+    pub v0: *mut example_flat::Calculator,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_merge(
+    p0_w1: *mut example_flat::Calculator,
+    p1_w1: *mut example_flat::Calculator,
+    ownership: *mut usize,
+    error: *mut *mut std::ffi::c_char,
+) -> *mut example_flat::Calculator {
+    let ownership_accepted = ::core::cell::Cell::new(0usize);
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<example_calculator_merge_result>::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut example_flat::Calculator;
+            let p0_w0: example_flat::Calculator = {
+                let p0_w0 = unsafe { Box::from_raw(p0_w1_pointer) };
+                {
+                    ownership_accepted.set(ownership_accepted.get() + (1usize));
+                }
+                *p0_w0
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w1_pointer = p1_w1 as *mut example_flat::Calculator;
+            let p1_w0: example_flat::Calculator = {
+                let p1_w0 = unsafe { Box::from_raw(p1_w1_pointer) };
+                {
+                    ownership_accepted.set(ownership_accepted.get() + (1usize));
+                }
+                *p1_w0
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = example_flat::calculator_merge(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    example_flat::error_get_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2: *mut example_flat::Calculator = Box::into_raw(Box::new(ret_w0));
+            let ret_w2_owner = __PbOutputOwner(ret_w2);
+            let result = example_calculator_merge_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w2_owner);
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    std::ptr::write(ownership, ownership_accepted.get());
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            value.v0
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+                if !(value.v0).is_null() {
+                    let _ = ::prebindgen_runtime::boundary(|| {
+                        drop(Box::from_raw(value.v0));
+                        Ok(())
+                    });
+                }
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            std::ptr::null_mut()
+        }
+    }
 }
 #[repr(C)]
 pub struct example_calculator_new_result {
@@ -1191,6 +1755,95 @@ pub unsafe extern "C" fn example_calculator_new_clone(
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct example_calculator_new_from_str_result {
+    pub v0: *mut example_flat::Calculator,
+}
+/**# Safety
+Success, ownership and nonnull error outputs must be writable and pairwise disjoint, with no unreleased prior error. Input allocations must satisfy their declared provenance, aliasing and ownership contract. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn example_calculator_new_from_str(
+    p0_w1: __PbBuffer,
+    error: *mut *mut std::ffi::c_char,
+) -> *mut example_flat::Calculator {
+    #[allow(unused_mut)]
+    let mut error_reported = false;
+    let mut success_committed = false;
+    let mut storage = std::mem::MaybeUninit::<
+        example_calculator_new_from_str_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    let outcome = ::prebindgen_runtime::boundary(|| {
+        {
+            #[allow(unused_mut, unused_assignments)]
+            let mut p0_w0 = None;
+            p0_w0 = Some(unsafe { std::str::from_utf8_unchecked(__pb_read(p0_w1)) });
+            let __prebindgen_argument_0 = ::core::convert::AsRef::<
+                str,
+            >::as_ref(p0_w0.as_ref().expect("active value"));
+            let source_value = example_flat::calculator_new_from_str(
+                __prebindgen_argument_0,
+            );
+            let ret_w0 = match source_value {
+                ::core::result::Result::Ok(value) => value,
+                ::core::result::Result::Err(ret_w1) => {
+                    return Err({
+                        if !error.is_null() {
+                            unsafe {
+                                __pb_report_message(
+                                    example_flat::error_get_message(&ret_w1),
+                                    error,
+                                )
+                            };
+                        }
+                        error_reported = true;
+                        String::new()
+                    });
+                }
+            };
+            let ret_w2: *mut example_flat::Calculator = Box::into_raw(Box::new(ret_w0));
+            let ret_w2_owner = __PbOutputOwner(ret_w2);
+            let result = example_calculator_new_from_str_result {
+                v0: ret_w2,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                ::core::mem::forget(ret_w2_owner);
+                success_committed = true;
+            };
+            Ok(())
+        }
+    });
+    match outcome {
+        Ok(()) => {
+            let value = storage.assume_init();
+            value.v0
+        }
+        Err(message) => {
+            if success_committed {
+                let value = storage.assume_init();
+                if !(value.v0).is_null() {
+                    let _ = ::prebindgen_runtime::boundary(|| {
+                        drop(Box::from_raw(value.v0));
+                        Ok(())
+                    });
+                }
+            }
+            if !error_reported && !error.is_null() {
+                unsafe { __pb_report_message(message, error) };
+            }
+            std::ptr::null_mut()
+        }
+    }
 }
 #[repr(C)]
 pub struct example_calculator_to_string_result {
