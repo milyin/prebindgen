@@ -7,10 +7,29 @@ internal open class BulkWriter(initial: Int, capacity: Int = initial) {
     companion object {
         private fun rowStart(length: Int, layout: BulkLayout): Long =
             (length.toLong() + layout.alignment - 1) and (layout.alignment.toLong() - 1).inv()
+        // Match the native InputFrame budget. Remove the spare before use so
+        // nested calls and sibling arguments never share a live frame.
+        private const val LOCAL_BYTES = 1024
+        private val spare = java.lang.ThreadLocal<BulkWriter?>()
+        fun borrowRows(initial: Int, count: Int, layout: BulkLayout): BulkWriter {
+            val end = rowStart(initial, layout) + count.toLong() * layout.size
+            if (end !in 0L..LOCAL_BYTES.toLong()) return forRows(initial, count, layout)
+            val writer = spare.get() ?: return BulkWriter(initial, LOCAL_BYTES)
+            spare.set(null)
+            writer.length = initial
+            return writer
+        }
         fun forRows(initial: Int, count: Int, layout: BulkLayout): BulkWriter {
             val end = rowStart(initial, layout) + count.toLong() * layout.size
             InputValidation.require(end in 0..Int.MAX_VALUE.toLong()) { "bulk frame exceeds JVM array limit" }
             return BulkWriter(initial, end.toInt())
+        }
+    }
+    fun release() {
+        // Restore zeroed padding and inactive fields. Never retain a spill.
+        if (array.size <= LOCAL_BYTES) {
+            array.fill(0, 0, length)
+            spare.set(this)
         }
     }
     var array = ByteArray(capacity.coerceAtLeast(16)); private set

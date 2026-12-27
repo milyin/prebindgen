@@ -21,6 +21,11 @@ trait InputProvider {
         cached_buffers: bool,
     ) -> Result<TokenStream>;
     fn kotlin(&self, context: &KotlinContext<'_>) -> Result<KotlinInput>;
+    fn kotlin_call(
+        &self,
+        context: &KotlinContext<'_>,
+        ty: &syn::Type,
+    ) -> Result<(KotlinInput, Option<String>)>;
 }
 impl<T: KotlinInputConversion> InputProvider for T {
     fn node(&self) -> &JniInputWireNode {
@@ -43,6 +48,13 @@ impl<T: KotlinInputConversion> InputProvider for T {
     }
     fn kotlin(&self, context: &KotlinContext<'_>) -> Result<KotlinInput> {
         KotlinInputConversion::kotlin(self, context)
+    }
+    fn kotlin_call(
+        &self,
+        context: &KotlinContext<'_>,
+        ty: &syn::Type,
+    ) -> Result<(KotlinInput, Option<String>)> {
+        KotlinInputConversion::kotlin_call(self, context, ty)
     }
 }
 
@@ -91,6 +103,13 @@ impl InputConversion for JniInputConverter {
 impl KotlinInputConversion for JniInputConverter {
     fn kotlin(&self, context: &KotlinContext<'_>) -> Result<KotlinInput> {
         self.0.kotlin(context)
+    }
+    fn kotlin_call(
+        &self,
+        context: &KotlinContext<'_>,
+        ty: &syn::Type,
+    ) -> Result<(KotlinInput, Option<String>)> {
+        self.0.kotlin_call(context, ty)
     }
     fn callback_return_fragment(
         &self,

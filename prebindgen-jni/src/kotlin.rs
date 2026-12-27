@@ -282,6 +282,16 @@ pub trait KotlinInputConversion:
 {
     /// Emit destination-side input conversion for this slot.
     fn kotlin(&self, context: &KotlinContext<'_>) -> Result<KotlinInput>;
+    /// Prepare a top-level function argument. The optional setup binding is
+    /// released with `release()` on every exit after its initialization.
+    /// Callback returns and nested values have different lifetimes.
+    fn kotlin_call(
+        &self,
+        context: &KotlinContext<'_>,
+        _ty: &syn::Type,
+    ) -> Result<(KotlinInput, Option<String>)> {
+        Ok((self.kotlin(context)?, None))
+    }
     /// Emit callback-return construction using native bulk carriers already read
     /// by the shared callback boundary. Independent inputs may reuse ordinary
     /// construction; plan-based inputs reuse the cached carrier bindings.
@@ -428,6 +438,20 @@ impl KotlinInputConversion for PlanInput {
         crate::sequence::validate_buffered(self.input_node())?;
         validate_layout_in(self.input_node(), context.bulk)?;
         input_kotlin(self.input_node(), context)
+    }
+    fn kotlin_call(
+        &self,
+        context: &KotlinContext<'_>,
+        ty: &syn::Type,
+    ) -> Result<(KotlinInput, Option<String>)> {
+        if prebindgen_flat::sequence_parts(ty)
+            .is_some_and(|(_, view)| view == prebindgen_flat::SequenceView::Slice)
+        {
+            if let Some((input, writer)) = crate::bulk::borrowed_rows(self.input_node(), context)? {
+                return Ok((input, Some(writer)));
+            }
+        }
+        Ok((self.kotlin(context)?, None))
     }
     fn callback_return_fragment(
         &self,

@@ -3423,6 +3423,56 @@ fn bulk_record_inputs_reuse_one_snapshot_for_optional_text() {
 }
 
 #[test]
+fn only_direct_borrowed_records_lease_writers_in_argument_order() {
+    let source = "pub struct Row { pub key: i64, pub a: Option<String>, pub b: Option<String> }
+                  pub struct Required { pub text: String }
+                  pub fn pair(first: &[Row], second: &[Row]) {}
+                  pub fn owned(rows: Vec<Row>) {}
+                  pub fn required(rows: &[Required]) {}";
+    let generated = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Row))
+                .class(data_class!(Required))
+                .fun(fun!(pair))
+                .fun(fun!(owned))
+                .fun(fun!(required)),
+        )
+        .build()
+        .unwrap();
+    let functions = &generated.kotlin["test/Functions.kt"];
+    assert_eq!(functions.matches("BulkWriter.borrowRows(").count(), 2);
+    assert_eq!(functions.matches("BulkWriter.forRows(").count(), 2);
+    assert_eq!(functions.matches(".toTypedArray()").count(), 2);
+    let pair = functions
+        .split_once("fun pair(")
+        .unwrap()
+        .1
+        .split("public fun")
+        .next()
+        .unwrap();
+    let mut rest = pair;
+    for part in [
+        "first?.toTypedArray()",
+        "BulkWriter.borrowRows(",
+        "try {",
+        "second?.toTypedArray()",
+        "BulkWriter.borrowRows(",
+        "try {",
+        "JNINative.call_",
+        "finally { p1_w1_writer.release() }",
+        "finally { p0_w1_writer.release() }",
+    ] {
+        rest = rest
+            .split_once(part)
+            .unwrap_or_else(|| panic!("missing {part} in {pair}"))
+            .1;
+    }
+}
+
+#[test]
 fn boxed_record_fields_pack_only_direct_values() {
     use prebindgen_declarations::convert;
 

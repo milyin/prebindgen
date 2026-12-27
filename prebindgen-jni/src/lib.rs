@@ -2240,10 +2240,13 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             output_prefix: "output",
         };
         let inputs = f.input_conversions()?;
-        let mut kotlin_inputs = inputs
+        let (mut kotlin_inputs, releases): (Vec<_>, Vec<_>) = inputs
             .iter()
-            .map(|input| input.kotlin(&kotlin_context))
-            .collect::<Result<Vec<_>>>()?;
+            .zip(&f.params)
+            .map(|(input, param)| input.kotlin_call(&kotlin_context, param.ty.ty))
+            .collect::<Result<Vec<_>>>()?
+            .into_iter()
+            .unzip();
         // Kotlin ownership updates determine the hidden receipt parameter before
         // choosing return transport. Native acknowledgement is checked below
         // using the final emission context.
@@ -2425,11 +2428,20 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         }
         let method = names.name("call", &function_identity, &identity)?;
         let sym = symbol(&flat.metadata, &method);
-        for code in kotlin_inputs {
+        let mut input_cleanup = Vec::new();
+        for (code, mut release) in kotlin_inputs.into_iter().zip(releases) {
             kt_params.extend(code.parameters);
             kt_args.extend(code.arguments);
             for binding in code.setup {
                 setup.push_str(&format!("val {} = try {{ {} }} catch (failure: {prefix}.HandleValidationFailure) {{ return@run {binding_name}.run(failure.message) }}\n", binding.name, binding.expression));
+                if release.as_ref() == Some(&binding.name) {
+                    setup.push_str("try {\n");
+                    input_cleanup.push(format!("\n}} finally {{ {}.release() }}", binding.name));
+                    release = None;
+                }
+            }
+            if release.is_some() {
+                return Err("missing Kotlin input release binding".into());
             }
             consumed.extend(code.consumed);
         }
@@ -2869,11 +2881,14 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             format!("val {result} = {call}\n    when ({result}[0]) {{\n        null -> {{ {end} }}\n        {domain}\n        is String -> {{ {callback_failure}{binding_name}.run({result}[0] as String) }}\n        else -> error(\"invalid native result channel\")\n    }}")
         };
-        let native_call = if let Some(name) = &capture_name {
+        let mut native_call = if let Some(name) = &capture_name {
             format!("val returnCapture = {prefix}.{name}.acquire()\n    try {{\n{native_call}\n    }} finally {{ returnCapture.release() }}")
         } else {
             native_call
         };
+        for finally in input_cleanup.into_iter().rev() {
+            native_call.push_str(&finally);
+        }
         let native_call = native_call
             .lines()
             .map(str::trim_end)

@@ -913,6 +913,7 @@ pub(crate) fn input_list(
     element: &JniInputWireNode,
     context: &KotlinContext<'_>,
     active: &str,
+    snapshot: &str,
 ) -> Result<KotlinInput> {
     let input = row_input(element, context)?;
     if input.parameters.len() != 1 {
@@ -938,13 +939,80 @@ pub(crate) fn input_list(
         )],
         setup: vec![KotlinBinding {
             name: state.clone(),
-            expression: format!("if ({condition}) {name}?.toList() else null"),
+            expression: format!("if ({condition}) {name}?.{snapshot}() else null"),
             absent: "null".into(),
         }],
         arguments: vec![state.clone()],
         prepared_arguments: vec![state],
         ..Default::default()
     })
+}
+
+// Only a standalone borrowed list can return its private frame at call exit.
+// Reuse the normal field writer and keep the single snapshot before locking.
+pub(crate) fn borrowed_rows(
+    node: &JniInputWireNode,
+    context: &KotlinContext<'_>,
+) -> Result<Option<(KotlinInput, String)>> {
+    let WireNode::Container {
+        meta: JniInputWireContainer::BulkFrame,
+        child,
+        wires,
+    } = node
+    else {
+        return Ok(None);
+    };
+    let WireNode::Container {
+        meta: JniInputWireContainer::KList,
+        child: element,
+        wires: carriers,
+    } = child.as_ref()
+    else {
+        return Ok(None);
+    };
+    if !fixed_or_optional_text(element) {
+        return Ok(None);
+    }
+    crate::sequence::validate_buffered(node)?;
+    crate::group::validate_layout_in(node, context.bulk)?;
+    let [carrier] = carriers.as_slice() else {
+        return Err("sequence requires one carrier wire".into());
+    };
+    let context = &KotlinContext {
+        bulk: true,
+        ..*context
+    };
+    let mut input = input_list(carrier, element, context, "true", "toTypedArray")?;
+    input.complete_parameter_paths()?;
+    let writer = format!("{}_writer", wires[0].name);
+    let schema = kt_layout(&record(child, context.source_types)?, context);
+    let rows = kt_layout(&record(element, context.source_types)?, context);
+    let list = &input.prepared_arguments[0];
+    input.setup.push(KotlinBinding {
+        name: writer.clone(),
+        expression: format!(
+            "{}.BulkWriter.borrowRows({schema}.size, ({list})?.size ?: 0, {rows})",
+            context.package
+        ),
+        absent: "null".into(),
+    });
+    let body = pack(
+        child,
+        &input.prepared_arguments,
+        &writer,
+        "0",
+        context,
+        &[],
+        None,
+    )?;
+    input.setup.push(KotlinBinding {
+        name: format!("{writer}_packed"),
+        expression: format!("run {{\n{body}\n{writer} }}"),
+        absent: "null".into(),
+    });
+    input.arguments = vec![format!("{writer}.array"), format!("{writer}.length")];
+    input.prepared_arguments = input.arguments.clone();
+    Ok(Some((input, writer)))
 }
 
 pub(crate) fn input_kotlin(
