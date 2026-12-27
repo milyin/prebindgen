@@ -242,13 +242,20 @@ fn require_scalar(ty: &Type, representation: Representation) -> Result<()> {
     Ok(())
 }
 
+#[derive(Debug)]
+struct Bridge {
+    wrapper: TokenStream,
+    names: Vec<Ident>,
+    inputs: Vec<InputPlan<Type>>,
+}
+
 fn bridge(
     adapter: &Adapter,
     flat: &Flat,
     name: &str,
     inputs: Vec<Input>,
     output: Output,
-) -> Result<TokenStream> {
+) -> Result<Bridge> {
     let resolved = ResolvedCall {
         inputs: inputs.into_iter().map(ResolvedSlot::Tree).collect(),
         output: ResolvedSlot::Tree(output),
@@ -258,28 +265,9 @@ fn bridge(
     let export = format_ident!("bridge_{name}");
     // The prepared call borrows the authoritative signature, with no slot edits.
     let view = prepared.view(source, &export, &())?;
-    let (names, params): (Vec<_>, Vec<_>) = boundary_wires(view.input_nodes()?)
-        .map(|wire| {
-            let name = &wire.name;
-            let ty = wire.rust_type();
-            (name.clone(), quote!(#name: #ty))
-        })
+    let (names, param_types): (Vec<_>, Vec<_>) = boundary_wires(view.input_nodes()?)
+        .map(|wire| (wire.name.clone(), wire.rust_type()))
         .unzip();
-
-    if name == "rows" {
-        // Only the slice crosses the boundary between the two scalar arguments.
-        assert_eq!(names, ["p0_w0", "p1_w1", "p2_w0"]);
-        let WireNode::Container { child, .. } = &prepared.inputs[1].node else {
-            panic!("expected a collection as the second input");
-        };
-        let row: Vec<_> = child.boundary_wires().map(|w| &w.name).collect();
-        assert_eq!(row, ["p1_w5", "p1_w6"]);
-        let definitions: Vec<_> = wire_definitions(view.input_nodes()?)
-            .map(|w| &w.name)
-            .collect();
-        assert_eq!(definitions, ["p0_w0", "p1_w1", "p1_w5", "p1_w6", "p2_w0"]);
-    }
-
     let types: Vec<_> = view
         .ret
         .slot
@@ -296,8 +284,13 @@ fn bridge(
         &result,
         &names,
     )?;
-    Ok(quote! {
-        fn #export(#(#params),*) -> Result<#result, String> { #body }
+    let wrapper = quote! {
+        fn #export(#(#names: #param_types),*) -> Result<#result, String> { #body }
+    };
+    Ok(Bridge {
+        wrapper,
+        names,
+        inputs: prepared.inputs,
     })
 }
 
@@ -339,21 +332,24 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         "add",
         vec![Input::Leaf(()), Input::Leaf(())],
         Output::Leaf(()),
-    )?;
+    )?
+    .wrapper;
     let observe = bridge(
         &Adapter::Scalars,
         &flat,
         "observe",
         vec![Input::Leaf(())],
         Output::None,
-    )?;
+    )?
+    .wrapper;
     let unit = bridge(
         &Adapter::Scalars,
         &flat,
         "unit",
         vec![Input::None],
         Output::None,
-    )?;
+    )?
+    .wrapper;
     let optional = Input::Unary {
         operation: InputUnary::Optional,
         child: Box::new(Input::Leaf(())),
@@ -381,9 +377,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             operation: OutputUnary::Optional,
             child: Box::new(Output::Leaf(())),
         },
-    )?;
+    )?
+    .wrapper;
 
-    let rows = bridge(
+    let Bridge {
+        wrapper: rows,
+        names,
+        inputs,
+    } = bridge(
         &Adapter::Flagged,
         &flat,
         "rows",
@@ -397,6 +398,18 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ],
         Output::None,
     )?;
+
+    // Only the slice crosses the boundary between the two scalar arguments.
+    assert_eq!(names, ["p0_w0", "p1_w1", "p2_w0"]);
+    let WireNode::Container { child, .. } = &inputs[1].node else {
+        panic!("expected a collection as the second input");
+    };
+    let row: Vec<_> = child.boundary_wires().map(|w| &w.name).collect();
+    assert_eq!(row, ["p1_w5", "p1_w6"]);
+    let definitions: Vec<_> = wire_definitions(inputs.iter().map(|input| &input.node))
+        .map(|w| &w.name)
+        .collect();
+    assert_eq!(definitions, ["p0_w0", "p1_w1", "p1_w5", "p1_w6", "p2_w0"]);
 
     let generated = output.join("generated.rs");
     std::fs::write(

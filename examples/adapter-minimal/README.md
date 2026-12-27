@@ -71,13 +71,15 @@ borrowed slice of `(i32, i64)` tuples. Each tuple holds a presence flag and a
 payload. The slice supplies its own length.
 
 `bridge` selects the input roots in source order with `view.input_nodes()?`.
-It checks three different lists for this call.
+It returns the wrapper, the names used in its signature and the prepared input
+plans. In [`main`](src/main.rs), the `rows` example checks three lists
+independently before compiling the generated Rust.
 
 | Selection | Names in order |
 | --- | --- |
 | Wrapper parameters from `boundary_wires(view.input_nodes()?)` | `p0_w0`, `p1_w1`, `p2_w0` |
 | One row from the container's `child.boundary_wires()` | `p1_w5`, `p1_w6` |
-| All definitions from `wire_definitions(view.input_nodes()?)` | `p0_w0`, `p1_w1`, `p1_w5`, `p1_w6`, `p2_w0` |
+| All definitions from `wire_definitions` over the prepared input nodes | `p0_w0`, `p1_w1`, `p1_w5`, `p1_w6`, `p2_w0` |
 
 The wrapper stops at the slice. Using every definition as a parameter would
 also require the caller to supply a separate flag and payload. In
