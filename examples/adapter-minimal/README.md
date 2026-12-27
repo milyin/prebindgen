@@ -26,12 +26,14 @@ it with `rustc --edition=2021` and runs the executable. Expect these lines.
 expected rejection for maybe's optional input: function `maybe` parameter `value`: optional conversion is unsupported by this codec
 generated scalar/unit assertions passed
 generated optional input/output and invalid flag assertions passed
+generated empty and populated collection assertions passed
 ```
 
 ## Follow a call in [src/main.rs](src/main.rs)
 
 1. `Incoming` and `Outgoing` use a leaf for `i64`, a unary operation for
-   `Option` and the empty node for unit. Branches and arrows are uninhabited.
+   `Option` and the empty node for unit. `Incoming` also supports a unary
+   sequence operation. Branches and arrows are uninhabited.
 2. `bridge` passes the trees in a `ResolvedCall` to `compile_call`. Both modes
    dispatch the optional operation to the shared compiler, which compiles the
    child and asks the codec for an encoding.
@@ -60,6 +62,34 @@ the selected value. The caller checks the raw result pair directly.
 
 Flag `2` must produce `invalid option presence`. The same executable checks
 scalar addition, a unit result and a unit argument with no boundary wires.
+
+## Separate wrapper parameters from row fields
+
+The source function `rows(case: i64, values: Vec<Option<i64>>, tail: i64)` takes
+a collection between two scalars. The adapter passes the collection as one
+borrowed slice of `(i32, i64)` tuples. Each tuple holds a presence flag and a
+payload. The slice supplies its own length.
+
+`bridge` selects the input roots in source order with `view.input_nodes()?`.
+It checks three different lists for this call.
+
+| Selection | Names in order |
+| --- | --- |
+| Wrapper parameters from `boundary_wires(view.input_nodes()?)` | `p0_w0`, `p1_w1`, `p2_w0` |
+| One row from the container's `child.boundary_wires()` | `p1_w5`, `p1_w6` |
+| All definitions from `wire_definitions(view.input_nodes()?)` | `p0_w0`, `p1_w1`, `p1_w5`, `p1_w6`, `p2_w0` |
+
+The wrapper stops at the slice. Using every definition as a parameter would
+also require the caller to supply a separate flag and payload. In
+`sequence_input`, the shared compiler supplies the child as `element`. The
+adapter uses its boundary wires to build the tuple type and map each field
+name to a tuple position. The compiler loops over the slice and decodes each
+row using the same optional conversion as `checked`.
+
+The generated program checks an empty slice and verifies that
+`[(1, -7), (0, 99), (1, 0), (1, 23)]` decodes to
+`[Some(-7), None, Some(0), Some(23)]` in order. A flag of `2` in the second
+row must return `invalid option presence`.
 
 Continue with the [adapter guide](../../docs/declaration-codec.md), especially
 [richer conversions](../../docs/declaration-codec.md#progressing-to-richer-conversions)
