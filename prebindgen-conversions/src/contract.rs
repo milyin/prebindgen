@@ -1,4 +1,5 @@
 //! Wire descriptions and generator-defined expression requests.
+use crate::WireNode;
 use prebindgen_flat::Result;
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -140,7 +141,7 @@ pub fn rust_source(tokens: TokenStream) -> Result<String> {
 ///
 /// ```
 /// use prebindgen_flat::{same_type, Result};
-/// use prebindgen_conversions::{bind_fragment, Conversion, InputConversion, Wire, WireKind, WireNode, wire_definitions};
+/// use prebindgen_conversions::{bind_fragment, Conversion, InputConversion, Wire, WireKind, WireNode};
 /// use proc_macro2::TokenStream;
 /// use quote::quote;
 /// use syn::{parse_quote, Type};
@@ -171,7 +172,7 @@ pub fn rust_source(tokens: TokenStream) -> Result<String> {
 ///     fn code_fragment_slot(&self, mode: SlotRequest<'_>, expected: &Type)
 ///         -> Result<TokenStream>
 ///     {
-///         let name = &wire_definitions(std::iter::once(&self.node)).next().unwrap().name;
+///         let name = &self.node.boundary_wires().next().unwrap().name;
 ///         let pointee = &self.pointee;
 ///         match mode {
 ///             SlotRequest::Validate { null_message } => {
@@ -204,7 +205,7 @@ pub fn rust_source(tokens: TokenStream) -> Result<String> {
 /// let value = slot.code_fragment_slot(SlotRequest::TakeOwnership, &expected)?;
 /// let binding = bind_fragment(&parse_quote!(argument), &expected, value)?;
 /// let _: syn::Block = syn::parse2(quote!({ #validation; #binding }))?;
-/// let raw_parameter = wire_definitions(std::iter::once(slot.input_node())).next().unwrap();
+/// let raw_parameter = slot.input_node().boundary_wires().next().unwrap();
 /// assert_eq!(raw_parameter.name, "raw_value");
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
@@ -235,7 +236,7 @@ pub trait InputConversion: Conversion {
     /// Description of the parameter value, independent of its native placement.
     fn input_node(
         &self,
-    ) -> &crate::WireNode<Self::Wire, Self::Chain, Self::Branch, Self::Annotation, Self::Container>;
+    ) -> &WireNode<Self::Wire, Self::Chain, Self::Branch, Self::Annotation, Self::Container>;
 }
 /// Conversion attached to a function return, including its completion channels.
 #[allow(clippy::type_complexity)] // Keep completion channels and value metadata explicit.
@@ -244,7 +245,7 @@ pub trait OutputConversion: Conversion {
     fn output_outcomes(
         &self,
     ) -> &crate::Outcomes<
-        crate::WireNode<Self::Wire, Self::Chain, Self::Branch, Self::Annotation, Self::Container>,
+        WireNode<Self::Wire, Self::Chain, Self::Branch, Self::Annotation, Self::Container>,
     >;
 }
 
@@ -267,9 +268,48 @@ pub trait FunctionConversions<I: Conversion, O: Conversion> {
     fn source_path(&self) -> &syn::Path;
     /// Filled parameter conversions in source order.
     fn input_conversions(&self) -> Result<Vec<&I>>;
-    /// Filled return conversion.
+    /// Borrow input roots in source order. Selection checks the entire input
+    /// list before returning, so a missing later slot fails even on a short read.
+    /// Keep the function or bound view alive while using its nodes and wires.
+    ///
+    /// The default collects one vector of conversion references via
+    /// [`Self::input_conversions`]. Prepared exports and bound views iterate
+    /// their existing inputs directly. Each walker uses a separate stack.
+    ///
+    /// ```
+    /// use prebindgen_conversions::{
+    ///     boundary_wires, wire_definitions, Conversion, FunctionConversions, InputConversion,
+    /// };
+    /// fn inspect<I: InputConversion, O: Conversion>(
+    ///     f: &impl FunctionConversions<I, O>,
+    /// ) -> Result<(), String> {
+    ///     let parameters = boundary_wires(f.input_nodes()?);
+    ///     let definitions = wire_definitions(f.input_nodes()?);
+    ///     assert!(parameters.count() <= definitions.count());
+    ///     Ok(())
+    /// }
+    /// ```
+    #[allow(clippy::type_complexity)] // Preserve the converter's independent metadata types.
+    fn input_nodes<'a>(
+        &'a self,
+    ) -> Result<
+        impl Iterator<Item = &'a WireNode<I::Wire, I::Chain, I::Branch, I::Annotation, I::Container>>
+            + 'a,
+    >
+    where
+        I: InputConversion + 'a,
+    {
+        Ok(self
+            .input_conversions()?
+            .into_iter()
+            .map(InputConversion::input_node))
+    }
+    /// Filled return conversion. Select success, source error or binding
+    /// failure from [`OutputConversion::output_outcomes`] before traversal.
+    /// Map an optional channel by reference to distinguish an empty payload
+    /// from an absent channel.
     fn output_conversion(&self) -> Result<&O>;
-    /// Logical parameter wire definitions.
+    /// All input definitions, including container internals.
     fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
     where
         I: InputConversion,
@@ -308,9 +348,6 @@ impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O>
         I: InputConversion,
         I::Wire: 'a,
     {
-        Ok(self
-            .input_conversions()?
-            .into_iter()
-            .flat_map(|i| crate::wire_definitions(std::iter::once(i.input_node()))))
+        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }

@@ -9,20 +9,6 @@ enum TestGroup {
 }
 struct TestAbi;
 impl TestAbi {
-    fn wires(
-        node: &WireNode<TestWire, TestGroup, TestGroup, TestGroup, ()>,
-    ) -> std::vec::IntoIter<&Wire<TestWire>> {
-        prebindgen_conversions::wire_definitions(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
-    }
-    fn wires_mut(
-        node: &mut WireNode<TestWire, TestGroup, TestGroup, TestGroup, ()>,
-    ) -> std::vec::IntoIter<&mut Wire<TestWire>> {
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
-    }
     fn validate(node: &WireNode<TestWire, TestGroup, TestGroup, TestGroup, ()>) -> Result<()> {
         fn check(node: &WireNode<TestWire, TestGroup, TestGroup, TestGroup, ()>) -> Result<()> {
             match node {
@@ -42,7 +28,7 @@ impl TestAbi {
             Ok(())
         }
         check(node)?;
-        prebindgen_conversions::validate_wire_names(Self::wires(node))
+        prebindgen_conversions::validate_wire_names(node.wire_definitions())
     }
 }
 type TestBindings<W> = super::PlanBindings<W, (), TestGroup, TestGroup, TestGroup, ()>;
@@ -127,7 +113,7 @@ impl Codec for TestCodec {
             TestAbi::validate(node)?;
         }
         prebindgen_conversions::match_output_fields(
-            TestAbi::wires(&plan.outcomes.success),
+            plan.outcomes.success.boundary_wires(),
             &plan.values,
         )?;
         Ok(())
@@ -143,7 +129,7 @@ impl Codec for TestCodec {
         >,
         segment: ComponentSegment,
     ) {
-        for w in TestAbi::wires_mut(layout) {
+        for w in layout.wire_definitions_mut() {
             w.kind.component.prepend(segment.clone());
         }
     }
@@ -158,7 +144,7 @@ impl Codec for TestCodec {
         >,
         segment: ComponentSegment,
     ) {
-        for w in TestAbi::wires_mut(layout) {
+        for w in layout.wire_definitions_mut() {
             w.kind.component.prepend(segment.clone());
         }
     }
@@ -289,7 +275,7 @@ impl Codec for TestCodec {
         request: InputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<TestWire, TestGroup>> {
         let prepared = prepare_optional_payload(
-            TestAbi::wires_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Input,
             |w| self.niche(w),
             |w, n| {
@@ -325,7 +311,7 @@ impl Codec for TestCodec {
         request: OutputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<TestWire, TestGroup>> {
         let prepared = prepare_optional_payload(
-            TestAbi::wires_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Output,
             |w| self.niche(w),
             |w, n| {
@@ -359,7 +345,7 @@ impl Codec for TestCodec {
     fn alternatives(&self, request: Alternatives<'_, Self>) -> Result<TestGroup> {
         for arm in request.arms {
             retire_optional_niches(
-                TestAbi::wires_mut(arm),
+                arm.boundary_wires_mut(),
                 None,
                 |w, n| self.remaining_niche(w, n),
                 |w, n| {
@@ -495,10 +481,10 @@ fn different_occurrences_have_different_converters() {
     let f = flat.function("foo").unwrap();
     let x = f.params[0].ty.slot.as_ref().unwrap();
     let y = f.params[1].ty.slot.as_ref().unwrap();
-    assert_eq!(TestAbi::wires(&x.node).len(), 3);
-    assert_eq!(TestAbi::wires(&y.node).len(), 1);
-    assert!(TestAbi::wires(&x.node).all(|w| w.kind.name == "x"));
-    assert_eq!(TestAbi::wires(&y.node).next().unwrap().kind.name, "y");
+    assert_eq!(x.node.boundary_wires().count(), 3);
+    assert_eq!(y.node.boundary_wires().count(), 1);
+    assert!(x.node.boundary_wires().all(|w| w.kind.name == "x"));
+    assert_eq!(y.node.boundary_wires().next().unwrap().kind.name, "y");
 }
 #[test]
 fn rejects_incomplete_slots() {
@@ -608,7 +594,9 @@ fn observations_precede_move_but_wires_keep_order() {
     .unwrap();
     let o = flat.function("foo").unwrap().ret.slot.as_ref().unwrap();
     assert!(
-        TestAbi::wires(&o.outcomes.success)
+        o.outcomes
+            .success
+            .boundary_wires()
             .next()
             .unwrap()
             .kind
@@ -680,15 +668,14 @@ fn declarations_preserve_converters_and_replace_explicit_overrides() {
         .fill(&mut flat, &TEST_CODEC, &test_fun!(foo), &extra("defaults"))
         .unwrap();
     assert_eq!(
-        TestAbi::wires(
-            &flat.function("foo").unwrap().params[1]
-                .ty
-                .slot
-                .as_ref()
-                .unwrap()
-                .node
-        )
-        .len(),
+        flat.function("foo")
+            .unwrap()
+            .input_nodes()
+            .unwrap()
+            .nth(1)
+            .unwrap()
+            .boundary_wires()
+            .count(),
         3
     );
     declarations
@@ -702,22 +689,24 @@ fn declarations_preserve_converters_and_replace_explicit_overrides() {
     let f = flat.function("foo").unwrap();
     let x = f.params[0].ty.slot.as_ref().unwrap();
     let y = f.params[1].ty.slot.as_ref().unwrap();
-    assert_eq!(TestAbi::wires(&x.node).len(), 3);
-    assert!(TestAbi::wires(&x.node).nth(2).unwrap().kind.kind == Kind::Token);
-    assert!(TestAbi::wires(&x.node).all(|w| w.kind.name == "x"));
-    assert_eq!(TestAbi::wires(&y.node).len(), 1);
+    assert_eq!(x.node.boundary_wires().count(), 3);
+    assert!(x.node.boundary_wires().nth(2).unwrap().kind.kind == Kind::Token);
+    assert!(x.node.boundary_wires().all(|w| w.kind.name == "x"));
+    assert_eq!(y.node.boundary_wires().count(), 1);
     assert_eq!(
-        TestAbi::wires(&y.node).next().unwrap().kind.name,
+        y.node.boundary_wires().next().unwrap().kind.name,
         "override"
     );
     assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(
-            &f.ret.slot.as_ref().unwrap().outcomes.success
-        ))
-        .next()
-        .expect("logical wire index out of range")
-        .kind
-        .name,
+        f.output_conversion()
+            .unwrap()
+            .outcomes
+            .success
+            .boundary_wires()
+            .next()
+            .expect("logical wire index out of range")
+            .kind
+            .name,
         "result"
     );
     assert!(x.code.to_string().contains("\"x\""));
@@ -776,17 +765,14 @@ fn independent_binding_and_rebinding_keeps_names_unique_and_stable() {
     .unwrap();
     let f = flat.function("foo").unwrap();
     assert_eq!(format!("{:?}", f.params[1].ty.slot), old_y);
-    let wires = f
-        .params
-        .iter()
-        .flat_map(|p| {
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &p.ty.slot.as_ref().unwrap().node,
-            ))
-        })
-        .chain(prebindgen_conversions::wire_definitions(std::iter::once(
-            &f.ret.slot.as_ref().unwrap().outcomes.success,
-        )))
+    let wires = prebindgen_conversions::wire_definitions(f.input_nodes().unwrap())
+        .chain(
+            f.output_conversion()
+                .unwrap()
+                .outcomes
+                .success
+                .wire_definitions(),
+        )
         .collect::<Vec<_>>();
     let names = wires
         .iter()
@@ -812,38 +798,13 @@ fn field_defaults_follow_type_expansions() {
     )
     .unwrap();
     let output = flat.function("read").unwrap().ret.slot.as_ref().unwrap();
-    assert!(
-        TestAbi::wires(&output.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .kind
-            == Kind::Value(Value::Text)
-    );
-    assert!(
-        TestAbi::wires(&output.outcomes.success)
-            .nth(1)
-            .unwrap()
-            .kind
-            .kind
-            == Kind::Value(Value::Bytes)
-    );
-    assert_eq!(
-        TestAbi::wires(&output.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .ty,
-        "String"
-    );
-    assert_eq!(
-        TestAbi::wires(&output.outcomes.success)
-            .nth(1)
-            .unwrap()
-            .kind
-            .ty,
-        "Vec < u8 >"
-    );
+    let mut fields = output.outcomes.success.boundary_wires();
+    let key = &fields.next().unwrap().kind;
+    let data = &fields.next().unwrap().kind;
+    assert_eq!(key.kind, Kind::Value(Value::Text));
+    assert_eq!(data.kind, Kind::Value(Value::Bytes));
+    assert_eq!(key.ty, "String");
+    assert_eq!(data.ty, "Vec < u8 >");
 }
 #[test]
 fn explicit_scalar_identity_is_a_value_conversion() {
@@ -862,39 +823,13 @@ fn explicit_scalar_identity_is_a_value_conversion() {
     let input = f.params[0].ty.slot.as_ref().unwrap();
     let output = f.ret.slot.as_ref().unwrap();
     let scalar = Kind::Value(Value::Scalar(prebindgen_flat::Primitive::I64));
-    assert_eq!(
-        TestAbi::wires(&input.node).next().unwrap().kind.kind,
-        scalar
-    );
-    assert_eq!(
-        TestAbi::wires(&output.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .kind,
-        scalar
-    );
-    assert_eq!(
-        TestAbi::wires(&input.node).next().unwrap().kind.name,
-        "scalar"
-    );
-    assert_eq!(TestAbi::wires(&input.node).next().unwrap().kind.ty, "i64");
-    assert_eq!(
-        TestAbi::wires(&output.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .name,
-        "scalar"
-    );
-    assert_eq!(
-        TestAbi::wires(&output.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .ty,
-        "i64"
-    );
+    let parameter = input.node.boundary_wires().next().unwrap();
+    let result = output.outcomes.success.boundary_wires().next().unwrap();
+    for wire in [parameter, result] {
+        assert_eq!(wire.kind.kind, scalar);
+        assert_eq!(wire.kind.name, "scalar");
+        assert_eq!(wire.kind.ty, "i64");
+    }
     assert!(input.code.to_string().contains("scalar"));
     assert!(output.statements.to_string().contains("scalar"));
 }
@@ -965,7 +900,8 @@ fn nested_recipes_use_only_the_callers_extra() {
         TestGroup,
         (),
     >| {
-        prebindgen_conversions::wire_definitions(std::iter::once(wires))
+        wires
+            .wire_definitions()
             .filter_map(|w| match &w.kind.kind {
                 Kind::Token => Some((w.kind.name, w.kind.ty.clone())),
                 _ => None,
@@ -1066,7 +1002,7 @@ fn finalization_runs_once_on_complete_slots_and_preserves_atomicity() {
                 TestAbi::validate(node)?;
             }
             prebindgen_conversions::match_output_fields(
-                TestAbi::wires(&plan.outcomes.success),
+                plan.outcomes.success.boundary_wires(),
                 &plan.values,
             )?;
             Ok(())
@@ -1082,7 +1018,7 @@ fn finalization_runs_once_on_complete_slots_and_preserves_atomicity() {
             >,
             segment: ComponentSegment,
         ) {
-            for w in TestAbi::wires_mut(layout) {
+            for w in layout.wire_definitions_mut() {
                 w.kind.component.prepend(segment.clone());
             }
         }
@@ -1097,7 +1033,7 @@ fn finalization_runs_once_on_complete_slots_and_preserves_atomicity() {
             >,
             segment: ComponentSegment,
         ) {
-            for w in TestAbi::wires_mut(layout) {
+            for w in layout.wire_definitions_mut() {
                 w.kind.component.prepend(segment.clone());
             }
         }
@@ -1169,11 +1105,8 @@ fn finalization_runs_once_on_complete_slots_and_preserves_atomicity() {
             if extra.name == "conflict" {
                 return Err("input finalization failed".into());
             }
-            assert_eq!(TestAbi::wires(&plan.node).len(), 2);
-            assert_eq!(
-                prebindgen_conversions::wire_definitions(std::iter::once(&plan.node)).count(),
-                2
-            );
+            assert_eq!(plan.node.boundary_wires().count(), 2);
+            assert_eq!(plan.node.wire_definitions().count(), 2);
             plan.node = prebindgen_conversions::WireNode::Branch {
                 controls: vec![],
                 meta: TestGroup::Record,
@@ -1186,7 +1119,7 @@ fn finalization_runs_once_on_complete_slots_and_preserves_atomicity() {
                 return Err("finalization failed".into());
             }
             assert!(plan.delivery.statements.is_empty());
-            assert!(TestAbi::wires(&plan.outcomes.success).len() == 0);
+            assert!(plan.outcomes.success.boundary_wires().next().is_none());
             assert!(matches!(
                 &plan.outcomes.success,
                 prebindgen_conversions::WireNode::Branch { .. }
@@ -1454,7 +1387,7 @@ fn shared_record_input_composes_complete_fields_and_hoists_backing_storage() {
     let code = plan.code.to_string();
     assert!(code.find("wire0").unwrap() < code.find("wire1").unwrap());
     assert_eq!(
-        TestAbi::wires(&plan.node).nth(1).unwrap().kind.component,
+        plan.node.boundary_wires().nth(1).unwrap().kind.component,
         ComponentPath(vec![ComponentSegment::Field("field1".into())])
     );
 }
@@ -1495,7 +1428,9 @@ fn shared_record_output_evaluates_once_preserves_commit_and_rejects_early_delive
     );
     assert_eq!(plan.values.len(), 2);
     assert_eq!(
-        TestAbi::wires(&plan.outcomes.success)
+        plan.outcomes
+            .success
+            .boundary_wires()
             .nth(1)
             .unwrap()
             .kind
@@ -1519,7 +1454,7 @@ fn shared_empty_record_output_evaluates_without_an_unused_local() {
         plan.statements.to_string(),
         quote!(let _ = &(next_record());).to_string()
     );
-    assert!(TestAbi::wires(&plan.outcomes.success).len() == 0);
+    assert!(plan.outcomes.success.boundary_wires().next().is_none());
 }
 
 #[test]
@@ -1754,11 +1689,8 @@ fn field_groups_preserve_empty_and_multiwire_fields_in_both_directions() {
     fn check(
         layout: &prebindgen_conversions::WireNode<TestWire, TestGroup, TestGroup, TestGroup, ()>,
     ) {
-        assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(layout)).count(),
-            4
-        );
-        assert_eq!(TestAbi::wires(layout).len(), 4);
+        assert_eq!(layout.wire_definitions().count(), 4);
+        assert_eq!(layout.boundary_wires().count(), 4);
         let WireNode::Branch {
             meta: metadata,
             children,
@@ -1778,7 +1710,7 @@ fn field_groups_preserve_empty_and_multiwire_fields_in_both_directions() {
                 panic!()
             };
             names.push(name.to_string());
-            widths.push(TestAbi::wires(node).len());
+            widths.push(node.boundary_wires().count());
         }
         assert_eq!(names, ["maybe", "empty", "pair"]);
         assert_eq!(widths, [2, 0, 2]);
@@ -1906,7 +1838,7 @@ fn result_defaults_overrides_and_borrowed_error_mappers_reuse_success_plans() {
         .fill(&mut flat, &TEST_CODEC, &test_fun!(echo), &Extra::default())
         .unwrap();
     let output = flat.function("echo").unwrap().ret.slot.as_ref().unwrap();
-    assert_eq!(TestAbi::wires(&output.outcomes.success).len(), 2);
+    assert_eq!(output.outcomes.success.boundary_wires().count(), 2);
     let code = output.statements.to_string();
     assert!(code.contains(":: core :: result :: Result :: Ok"));
     assert!(code.contains("message (&"));
@@ -2086,27 +2018,15 @@ fn selector_schema_separates_control_from_mutually_exclusive_payloads() {
     else {
         panic!()
     };
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&alternatives[0])).count(),
-        0
-    );
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&alternatives[1])).count(),
-        1
-    );
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(input.input_node())).count(),
-        2
-    );
-    assert_eq!(TestAbi::wires(&input.node).len(), 2);
+    assert_eq!(alternatives[0].wire_definitions().count(), 0);
+    assert_eq!(alternatives[1].wire_definitions().count(), 1);
+    assert_eq!(input.input_node().wire_definitions().count(), 2);
+    assert_eq!(input.node.boundary_wires().count(), 2);
     assert_eq!(controls.len(), 1);
     assert!(matches!(controls[0].kind.kind, Kind::Selector));
     assert_eq!(
-        TestAbi::wires(&input.node).next().unwrap().name,
-        prebindgen_conversions::wire_definitions(std::iter::once(input.input_node()))
-            .next()
-            .unwrap()
-            .name
+        input.node.boundary_wires().next().unwrap().name,
+        input.input_node().wire_definitions().next().unwrap().name
     );
 }
 
@@ -2120,7 +2040,7 @@ fn test_return_packet<'a>(
 ) -> Result<std::vec::IntoIter<TestPacketValue<'a>>> {
     let plan = f.output_conversion()?;
     prebindgen_conversions::match_output_fields(
-        TestAbi::wires(&plan.outcomes.success),
+        plan.outcomes.success.boundary_wires(),
         &plan.values,
     )?
     .into_iter()
@@ -2131,10 +2051,7 @@ fn test_return_packet<'a>(
 fn test_parameter_names(
     f: &prebindgen_flat::Function<Option<InputPlan<TestWire>>, Option<OutputPlan<TestWire>>>,
 ) -> Vec<syn::Ident> {
-    f.input_conversions()
-        .unwrap()
-        .into_iter()
-        .flat_map(|p| TestAbi::wires(&p.node))
+    prebindgen_conversions::boundary_wires(f.input_nodes().unwrap())
         .map(|w| w.name.clone())
         .collect()
 }
@@ -2527,10 +2444,7 @@ fn omitted_typed_fields_drop_all_enclosing_option_and_sequence_wires() {
         .into();
     test_bind_output(&mut model, &TEST_CODEC, "read", &output, &Extra::default()).unwrap();
     let plan = model.function("read").unwrap().ret.slot.as_ref().unwrap();
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&plan.outcomes.success)).count(),
-        1
-    );
+    assert_eq!(plan.outcomes.success.wire_definitions().count(), 1);
     assert_eq!(plan.values.len(), 1);
     let invalid: TestOutputConfig = test_expand_return!(Record)
         .fields_into(test_fields!(parts).field("optional", test_expand_return!(Other)))
@@ -2924,8 +2838,7 @@ fn optional_temporary_borrows_survive_through_the_next_parameter_and_source_call
     let b = syn::parse_quote!(second);
     let body = second.bind(&b, quote!(Ok(combine(#a,#b)))).unwrap();
     let body = first.bind(&a, body).unwrap();
-    let parameters = TestAbi::wires(&first.node)
-        .chain(TestAbi::wires(&second.node))
+    let parameters = prebindgen_conversions::boundary_wires([&first.node, &second.node])
         .map(|w| {
             let name = &w.name;
             let ty = w.rust_type();

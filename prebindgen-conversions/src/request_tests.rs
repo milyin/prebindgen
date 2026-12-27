@@ -27,7 +27,9 @@ impl Conversion for Input {
                 if !same_type(expected, &syn::parse_quote!(i32)) {
                     return Err("expected i32".into());
                 }
-                let wire = &crate::wire_definitions(std::iter::once(&self.node))
+                let wire = &self
+                    .node
+                    .boundary_wires()
                     .next()
                     .expect("logical wire index out of range")
                     .name;
@@ -49,7 +51,9 @@ impl Input {
         mode: InputWire,
         expected: &syn::Type,
     ) -> Result<TokenStream> {
-        let wire = crate::wire_definitions(std::iter::once(&self.node))
+        let wire = self
+            .node
+            .boundary_wires()
             .nth(pos)
             .ok_or("wire out of range")?;
         match mode {
@@ -94,7 +98,9 @@ impl Output {
         source: &syn::Ident,
         expected: &syn::Type,
     ) -> Result<TokenStream> {
-        crate::wire_definitions(std::iter::once(&self.outcomes.success))
+        self.outcomes
+            .success
+            .boundary_wires()
             .nth(pos)
             .ok_or("wire out of range")?;
         self.code_fragment_slot(source, expected)
@@ -251,7 +257,11 @@ fn one_logical_sequence_supports_packed_and_callback_readers() {
     };
     let conversion = Sequence { schema };
     assert_eq!(
-        crate::wire_definitions(std::iter::once(&conversion.output_outcomes().success)).count(),
+        conversion
+            .output_outcomes()
+            .success
+            .wire_definitions()
+            .count(),
         2
     );
     let source = syn::parse_quote!(values);

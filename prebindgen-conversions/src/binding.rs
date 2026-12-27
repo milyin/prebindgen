@@ -1,5 +1,5 @@
 //! Prepared foreign callables attached to a source function by a language adapter.
-use crate::{Conversion, FunctionConversions, InputConversion, Wire};
+use crate::{Conversion, FunctionConversions, InputConversion, Wire, WireNode};
 use prebindgen_flat::{Function, Result};
 
 /// Conversions and export data for one foreign use of a source function.
@@ -13,6 +13,8 @@ pub struct PreparedCall<I, O> {
 }
 impl<I, O> PreparedCall<I, O> {
     /// Borrow this export together with its original source signature.
+    /// The view collects one vector of borrowed parameters after checking
+    /// arity. [`FunctionConversions::input_nodes`] reuses that vector.
     pub fn view<'a, P, R, F, M>(
         &'a self,
         source: &'a Function<P, R, F>,
@@ -83,6 +85,17 @@ impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O> for BoundFunctio
     fn input_conversions(&self) -> Result<Vec<&I>> {
         Ok(self.params.iter().map(|p| p.ty.slot).collect())
     }
+    fn input_nodes<'a>(
+        &'a self,
+    ) -> Result<
+        impl Iterator<Item = &'a WireNode<I::Wire, I::Chain, I::Branch, I::Annotation, I::Container>>
+            + 'a,
+    >
+    where
+        I: InputConversion + 'a,
+    {
+        Ok(self.params.iter().map(|p| p.ty.slot.input_node()))
+    }
     fn output_conversion(&self) -> Result<&O> {
         Ok(self.ret.slot)
     }
@@ -91,10 +104,7 @@ impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O> for BoundFunctio
         I: InputConversion,
         I::Wire: 'a,
     {
-        Ok(self
-            .input_conversions()?
-            .into_iter()
-            .flat_map(|i| crate::wire_definitions(std::iter::once(i.input_node()))))
+        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }
 
@@ -121,6 +131,25 @@ pub struct FunctionBinding<M, S> {
     pub state: S,
 }
 impl<M, C, R, I, O> FunctionBinding<M, BindingState<C, R, PreparedCall<I, O>>> {
+    fn single_call(source: &Function<(), (), Vec<Self>>) -> Result<&PreparedCall<I, O>> {
+        let [binding] = source.metadata.as_slice() else {
+            return Err(format!(
+                "source `{}` has {} bindings; select an export explicitly",
+                source.name,
+                source.metadata.len()
+            ));
+        };
+        binding.call()
+    }
+
+    fn prepared_inputs(source: &Function<(), (), Vec<Self>>) -> Result<&[I]> {
+        let call = Self::single_call(source)?;
+        if call.inputs.len() != source.params.len() {
+            return Err("prepared input count does not match source parameters".into());
+        }
+        Ok(&call.inputs)
+    }
+
     /// Mutably access the compiled conversions of an already prepared export.
     pub fn call_mut(&mut self) -> Result<&mut PreparedCall<I, O>> {
         match &mut self.state {
@@ -160,38 +189,30 @@ impl<C, R, I: Conversion, O: Conversion, M> FunctionConversions<I, O>
         &self.path
     }
     fn input_conversions(&self) -> Result<Vec<&I>> {
-        if self.metadata.len() != 1 {
-            return Err(format!(
-                "source `{}` has {} bindings; select an export explicitly",
-                self.name,
-                self.metadata.len()
-            ));
-        }
-        let call = self.metadata[0].call()?;
-        if call.inputs.len() != self.params.len() {
-            return Err("prepared input count does not match source parameters".into());
-        }
-        Ok(call.inputs.iter().collect())
+        Ok(FunctionBinding::prepared_inputs(self)?.iter().collect())
+    }
+    fn input_nodes<'a>(
+        &'a self,
+    ) -> Result<
+        impl Iterator<Item = &'a WireNode<I::Wire, I::Chain, I::Branch, I::Annotation, I::Container>>
+            + 'a,
+    >
+    where
+        I: InputConversion + 'a,
+    {
+        Ok(FunctionBinding::prepared_inputs(self)?
+            .iter()
+            .map(InputConversion::input_node))
     }
     fn output_conversion(&self) -> Result<&O> {
-        if self.metadata.len() != 1 {
-            return Err(format!(
-                "source `{}` has {} bindings; select an export explicitly",
-                self.name,
-                self.metadata.len()
-            ));
-        }
-        Ok(&self.metadata[0].call()?.output)
+        Ok(&FunctionBinding::single_call(self)?.output)
     }
     fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
     where
         I: InputConversion,
         I::Wire: 'a,
     {
-        Ok(self
-            .input_conversions()?
-            .into_iter()
-            .flat_map(|i| crate::wire_definitions(std::iter::once(i.input_node()))))
+        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }
 

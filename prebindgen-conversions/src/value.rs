@@ -79,7 +79,7 @@ impl Value {
 ///     &syn::parse_quote!(&str), syn::parse_quote!(raw), syn::parse_quote!(text),
 ///     quote::quote!(read(raw)?), syn::parse_quote!(&str),
 /// )?;
-/// assert_eq!(prebindgen_flat::type_key(&prebindgen_conversions::wire_definitions(std::iter::once(&input.node)).next().unwrap().rust_type()), "& str");
+/// assert_eq!(prebindgen_flat::type_key(&input.node.boundary_wires().next().unwrap().rust_type()), "& str");
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub fn input<W: crate::WireKind, C, N, B, A, T>(
