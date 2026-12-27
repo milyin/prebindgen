@@ -189,9 +189,7 @@ fn prepare_rows<C: Codec>(
     }
     prebindgen_conversions::validate_value_bindings(&transport.validation_values)?;
     for (name, _) in &transport.validation_values {
-        if !prebindgen_conversions::wire_definitions(std::iter::once(&child.node))
-            .any(|wire| wire.name == *name)
-        {
+        if !child.node.wire_definitions().any(|wire| wire.name == *name) {
             return Err(format!("unknown collection validation binding `{name}`"));
         }
     }

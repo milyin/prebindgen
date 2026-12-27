@@ -464,7 +464,10 @@ fn partial_projection_is_self_contained() {
         .slot
         .as_mut()
         .unwrap();
-    let retained = crate::wire_definitions(std::iter::once(&output.outcomes.success))
+    let retained = output
+        .outcomes
+        .success
+        .boundary_wires()
         .next()
         .unwrap()
         .clone();
@@ -488,7 +491,10 @@ fn several_physical_wires_may_supply_one_component() {
         .slot
         .as_mut()
         .unwrap();
-    let mut extra = crate::wire_definitions(std::iter::once(&output.outcomes.success))
+    let mut extra = output
+        .outcomes
+        .success
+        .boundary_wires()
         .next()
         .unwrap()
         .clone();
@@ -587,18 +593,17 @@ fn function_accessors_borrow_non_clone_wire_metadata() {
         },
     });
     let call = flat.function("echo").unwrap();
-    let f = flat.function("echo").unwrap();
+    let input = call.params[0].ty.slot.as_ref().unwrap().input_node();
+    let success = &call.output_conversion().unwrap().outcomes.success;
     assert!(std::ptr::eq(
-        call.input_wire_definitions().unwrap().next().unwrap(),
-        crate::wire_definitions(std::iter::once(&f.params[0].ty.slot.as_ref().unwrap().node))
+        crate::wire_definitions(call.input_nodes().unwrap())
             .next()
-            .expect("logical wire index out of range")
+            .unwrap(),
+        input.wire_definitions().next().unwrap()
     ));
     assert!(std::ptr::eq(
         test_parameters(call).unwrap().next().unwrap(),
-        crate::wire_definitions(std::iter::once(&f.params[0].ty.slot.as_ref().unwrap().node))
-            .next()
-            .expect("logical wire index out of range")
+        input.boundary_wires().next().unwrap()
     ));
     assert!(std::ptr::eq(
         test_return_packet(call, &(), &source_binding())
@@ -606,11 +611,7 @@ fn function_accessors_borrow_non_clone_wire_metadata() {
             .next()
             .unwrap()
             .wire,
-        crate::wire_definitions(std::iter::once(
-            &f.ret.slot.as_ref().unwrap().outcomes.success
-        ))
-        .next()
-        .expect("logical wire index out of range")
+        success.boundary_wires().next().unwrap()
     ));
     let body = emit_call(
         call,
@@ -942,28 +943,21 @@ fn test_return_packet<
     source: &syn::Ident,
 ) -> prebindgen_flat::Result<std::vec::IntoIter<TestPacketValue<'a, W>>> {
     let plan = f.output_conversion()?;
-    crate::match_output_fields(
-        crate::wire_definitions(std::iter::once(&plan.outcomes.success)),
-        &plan.values,
-    )?
-    .into_iter()
-    .map(|(wire, value)| {
-        Ok(TestPacketValue {
-            wire,
-            value: crate::emission::render_output(context, value, source)?,
+    crate::match_output_fields(plan.outcomes.success.boundary_wires(), &plan.values)?
+        .into_iter()
+        .map(|(wire, value)| {
+            Ok(TestPacketValue {
+                wire,
+                value: crate::emission::render_output(context, value, source)?,
+            })
         })
-    })
-    .collect::<prebindgen_flat::Result<Vec<_>>>()
-    .map(Vec::into_iter)
+        .collect::<prebindgen_flat::Result<Vec<_>>>()
+        .map(Vec::into_iter)
 }
 fn test_parameters<I: crate::InputConversion, O: crate::Conversion>(
     f: &prebindgen_flat::Function<Option<I>, Option<O>>,
-) -> prebindgen_flat::Result<std::vec::IntoIter<&Wire<I::Wire>>> {
-    Ok(f.input_conversions()?
-        .into_iter()
-        .flat_map(|p| crate::wire_definitions(std::iter::once(p.input_node())))
-        .collect::<Vec<_>>()
-        .into_iter())
+) -> prebindgen_flat::Result<impl Iterator<Item = &Wire<I::Wire>>> {
+    Ok(crate::boundary_wires(f.input_nodes()?))
 }
 fn test_parameter_names<I: crate::InputConversion, O: crate::Conversion>(
     f: &prebindgen_flat::Function<Option<I>, Option<O>>,
@@ -983,38 +977,32 @@ fn result_fields_match_named_expressions_independently_of_binding_order() {
         .unwrap()
         .clone();
     plan.values.reverse();
-    let matched = crate::match_output_fields(
-        crate::wire_definitions(std::iter::once(&plan.outcomes.success)),
-        &plan.values,
-    )
-    .unwrap();
+    let matched =
+        crate::match_output_fields(plan.outcomes.success.boundary_wires(), &plan.values).unwrap();
     assert_eq!(matched[0].0.name, "wire_y");
     assert_eq!(matched[0].1.to_string(), plan.values[1].1.to_string());
     assert_eq!(matched[1].0.name, "wire_x");
     let mut broken = plan.values.clone();
     broken.pop();
-    assert!(crate::match_output_fields(
-        crate::wire_definitions(std::iter::once(&plan.outcomes.success)),
-        &broken
-    )
-    .unwrap_err()
-    .contains("missing"));
+    assert!(
+        crate::match_output_fields(plan.outcomes.success.boundary_wires(), &broken)
+            .unwrap_err()
+            .contains("missing")
+    );
     broken = plan.values.clone();
     broken.push((syn::parse_quote!(unknown), quote!(0)));
-    assert!(crate::match_output_fields(
-        crate::wire_definitions(std::iter::once(&plan.outcomes.success)),
-        &broken
-    )
-    .unwrap_err()
-    .contains("unexpected"));
+    assert!(
+        crate::match_output_fields(plan.outcomes.success.boundary_wires(), &broken)
+            .unwrap_err()
+            .contains("unexpected")
+    );
     broken = plan.values.clone();
     broken.push(broken[0].clone());
-    assert!(crate::match_output_fields(
-        crate::wire_definitions(std::iter::once(&plan.outcomes.success)),
-        &broken
-    )
-    .unwrap_err()
-    .contains("duplicate"));
+    assert!(
+        crate::match_output_fields(plan.outcomes.success.boundary_wires(), &broken)
+            .unwrap_err()
+            .contains("duplicate")
+    );
 }
 
 #[test]

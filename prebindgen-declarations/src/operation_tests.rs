@@ -1,6 +1,6 @@
 //! Contract tests for reusable operations and independent adapter vocabularies.
 use super::*;
-use prebindgen_conversions::{staged::emit_call, value};
+use prebindgen_conversions::{boundary_wires, staged::emit_call, value, FunctionConversions};
 
 struct Scalars;
 #[path = "diagnostic_tests.rs"]
@@ -96,14 +96,7 @@ fn declaration_helpers_compile_and_execute_a_complete_call() {
     let output = flat.function_mut("add").unwrap().ret.slot.as_mut().unwrap();
     output.delivery.result = output.values[0].1.clone();
     let f = flat.function("add").unwrap();
-    let params = f
-        .params
-        .iter()
-        .flat_map(|p| {
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &p.ty.slot.as_ref().unwrap().node,
-            ))
-        })
+    let params = boundary_wires(f.input_nodes().unwrap())
         .map(|w| w.name.clone())
         .collect::<Vec<_>>();
     let parameter_types = params.iter().map(|p| quote!(#p:i64));
@@ -474,7 +467,9 @@ impl Codec for MalformedOptional {
         let absent_values = match self.0 {
             3 => vec![(format_ident!("unexpected"), quote!(0i64))],
             4 => vec![],
-            _ => prebindgen_conversions::wire_definitions(std::iter::once(&*r.payload))
+            _ => r
+                .payload
+                .boundary_wires()
                 .map(|w| (w.name.clone(), quote!(0i64)))
                 .collect(),
         };
@@ -502,7 +497,9 @@ impl Codec for MalformedOptional {
         let absent_values = match self.0 {
             3 => vec![(format_ident!("unexpected"), quote!(0i64))],
             4 => vec![],
-            _ => prebindgen_conversions::wire_definitions(std::iter::once(&*r.payload))
+            _ => r
+                .payload
+                .boundary_wires()
                 .map(|w| (w.name.clone(), quote!(0i64)))
                 .collect(),
         };
@@ -798,14 +795,7 @@ fn independent_operation_vocabularies_compile_without_declaration_frontend() {
     f.ret.slot = Some(ResolvedSlot::Tree(OutputNode::Leaf(ScaleOutput(2))));
     let model = compile_resolved(model).unwrap();
     let f = model.function("add").unwrap();
-    let params = f
-        .params
-        .iter()
-        .flat_map(|p| {
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &p.ty.slot.as_ref().unwrap().node,
-            ))
-        })
+    let params = boundary_wires(f.input_nodes().unwrap())
         .map(|w| w.name.clone())
         .collect::<Vec<_>>();
     let types = params.iter().map(|p| quote!(#p:i64));

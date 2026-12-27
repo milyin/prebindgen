@@ -23,45 +23,16 @@ struct PacketRows;
 // A test adapter using separate pointer and length parameters.
 struct PointerLenAbi;
 impl PointerLenAbi {
-    fn parameters(
-        node: &WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
-    ) -> std::vec::IntoIter<&Wire<Type>> {
-        Self::values(node)
-    }
-    fn row_fields(
-        node: &WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
-    ) -> std::vec::IntoIter<&Wire<Type>> {
-        Self::values(node)
-    }
-    fn result_fields(
-        node: &WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
-    ) -> std::vec::IntoIter<&Wire<Type>> {
-        Self::values(node)
-    }
     fn result_packet<'a>(
         node: &'a WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
         bindings: &'a [(syn::Ident, TokenStream)],
     ) -> Result<Vec<(&'a Wire<Type>, &'a TokenStream)>> {
-        prebindgen_conversions::match_output_fields(Self::result_fields(node), bindings)
-    }
-    fn values(
-        node: &WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
-    ) -> std::vec::IntoIter<&Wire<Type>> {
-        prebindgen_conversions::boundary_wires(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
-    }
-    fn values_mut(
-        node: &mut WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
-    ) -> std::vec::IntoIter<&mut Wire<Type>> {
-        prebindgen_conversions::boundary_wires_mut(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
+        prebindgen_conversions::match_output_fields(node.boundary_wires(), bindings)
     }
     fn validate(
         node: &WireNode<Type, PacketChain, Metadata, PacketAnnotation, PacketRows>,
     ) -> Result<()> {
-        validate_wire_names(Self::values(node))?;
+        validate_wire_names(node.boundary_wires())?;
         match node {
             WireNode::Annotation { child, .. }
             | WireNode::Chain { child, .. }
@@ -184,11 +155,7 @@ impl Codec for CodecImpl {
             ..
         } = request;
 
-        let field = PointerLenAbi::row_fields(element)
-            .next()
-            .unwrap()
-            .name
-            .clone();
+        let field = element.boundary_wires().next().unwrap().name.clone();
         Ok(SequenceInput {
             wires: vec![
                 Wire {
@@ -228,14 +195,11 @@ impl Codec for CodecImpl {
         } = request;
 
         assert_eq!(
-            PointerLenAbi::row_fields(element).len(),
+            element.boundary_wires().count(),
             values.len(),
             "shared composition must validate child values before invoking a hook"
         );
-        let values = prebindgen_conversions::match_output_fields(
-            PointerLenAbi::row_fields(element),
-            values,
-        )?;
+        let values = prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?;
         let value = values[0].1;
         Ok(SequenceOutput {
             wires: vec![
@@ -311,7 +275,7 @@ impl Codec for CodecImpl {
         request: InputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<Type, PacketChain>> {
         let prepared = prepare_optional_payload(
-            PointerLenAbi::values_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Input,
             |w| self.niche(w),
             |w, n| {
@@ -344,7 +308,7 @@ impl Codec for CodecImpl {
         request: OutputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<Type, PacketChain>> {
         let prepared = prepare_optional_payload(
-            PointerLenAbi::values_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Output,
             |w| self.niche(w),
             |w, n| {
@@ -375,7 +339,7 @@ impl Codec for CodecImpl {
     fn alternatives(&self, request: Alternatives<'_, Self>) -> Result<Metadata> {
         for arm in request.arms {
             retire_optional_niches(
-                PointerLenAbi::values_mut(arm),
+                arm.boundary_wires_mut(),
                 None,
                 |w, n| self.remaining_niche(w, n),
                 |w, n| {
@@ -438,19 +402,18 @@ fn pointer_length_round_trip(reverse: bool, row_only: bool) {
     filled.unwrap();
     let f = flat.function("echo").unwrap();
     assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(
-            f.input_conversions().unwrap()[0].input_node()
-        ))
-        .count(),
+        prebindgen_conversions::wire_definitions(f.input_nodes().unwrap()).count(),
         4
     );
     let input = f.input_conversions().unwrap()[0];
     let output = f.output_conversion().unwrap();
-    assert_eq!(PointerLenAbi::parameters(input.input_node()).len(), 3);
+    assert_eq!(input.input_node().boundary_wires().count(), 3);
     assert_eq!(output.values.len(), 3);
     let cloned: CodecOutputPlan<CodecImpl> = output.clone();
     assert_eq!(cloned.values.len(), 3);
-    let parameters = PointerLenAbi::parameters(&input.node)
+    let parameters = input
+        .node
+        .boundary_wires()
         .map(|w| {
             let name = &w.name;
             let ty = w.rust_type();
@@ -462,7 +425,9 @@ fn pointer_length_round_trip(reverse: bool, row_only: bool) {
         &(),
         &syn::parse_quote!(result),
         &syn::parse_quote!(Returned),
-        &PointerLenAbi::parameters(&input.node)
+        &input
+            .node
+            .boundary_wires()
             .map(|w| w.name.clone())
             .collect::<Vec<_>>(),
     )
@@ -580,7 +545,7 @@ fn optional_borrowed_selector_keeps_the_selected_value_alive() {
     assert!(plan.fallible);
     let target = syn::parse_quote!(value);
     let conversion = plan.bind(&target, quote!(Ok(value.map(str::len)))).unwrap();
-    let parameters = PointerLenAbi::parameters(&plan.node).map(|wire| {
+    let parameters = plan.node.boundary_wires().map(|wire| {
         let name = &wire.name;
         let ty = wire.rust_type();
         quote!(#name: #ty)
@@ -640,7 +605,9 @@ fn rows_lend_temporary_values_and_construct_once() {
     let plan = compile_input(&flat, &codec, "consume", "values", &recipe, &()).unwrap();
     let target = syn::parse_quote!(values);
     let conversion = plan.bind(&target, quote!(Ok(consume(#target)))).unwrap();
-    let parameters = PointerLenAbi::parameters(&plan.node)
+    let parameters = plan
+        .node
+        .boundary_wires()
         .map(|w| {
             let name = &w.name;
             let ty = w.rust_type();

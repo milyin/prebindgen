@@ -1,5 +1,6 @@
 //! An independent adapter extends the shared declaration family without C/JNI operations.
 use crate::*;
+use prebindgen_conversions::{boundary_wires, FunctionConversions};
 use prebindgen_flat::{type_key, Flat};
 use std::convert::Infallible;
 
@@ -587,11 +588,9 @@ fn callback_extensions_reach_the_compiler_and_change_generated_behavior() {
     drop(callback);
     let compiled = compile_resolved(resolved).unwrap();
     let function = compiled.function("apply").unwrap();
-    let params = prebindgen_conversions::wire_definitions(std::iter::once(
-        &function.params[0].ty.slot.as_ref().unwrap().node,
-    ))
-    .map(|wire| wire.name.clone())
-    .collect::<Vec<_>>();
+    let params = boundary_wires(function.input_nodes().unwrap())
+        .map(|wire| wire.name.clone())
+        .collect::<Vec<_>>();
     let definitions = params.iter().map(|name| quote::quote!(#name:i64));
     let body = prebindgen_conversions::staged::emit_call(
         function,

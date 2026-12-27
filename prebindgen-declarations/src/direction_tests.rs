@@ -105,7 +105,9 @@ impl Codec for Directional {
                 kind: OutgoingWire(syn::parse_quote!(i32)),
             }),
             metadata: OutgoingChain::Optional,
-            absent_values: prebindgen_conversions::wire_definitions(std::iter::once(&*r.payload))
+            absent_values: r
+                .payload
+                .boundary_wires()
                 .map(|w| (w.name.clone(), quote!(0)))
                 .collect(),
         })
@@ -176,17 +178,8 @@ fn shared_compiler_accepts_unrelated_input_and_output_tree_families() {
             ..
         }
     )));
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&incoming.node)).count(),
-        3
-    );
+    assert_eq!(incoming.node.wire_definitions().count(), 3);
     assert_eq!(outgoing.values.len(), 3);
     let failure = outgoing.outcomes.binding_failure.as_ref().unwrap();
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(failure))
-            .next()
-            .unwrap()
-            .name,
-        "failure"
-    );
+    assert_eq!(failure.boundary_wires().next().unwrap().name, "failure");
 }

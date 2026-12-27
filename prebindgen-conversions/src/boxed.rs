@@ -78,7 +78,7 @@ impl Storage {
 ///         syn::parse_quote!(*const #ty)
 ///     },
 /// )?;
-/// assert_eq!(prebindgen_flat::type_key(&prebindgen_conversions::wire_definitions(std::iter::once(&input.node)).next().unwrap().rust_type()), "* const Counter");
+/// assert_eq!(prebindgen_flat::type_key(&input.node.boundary_wires().next().unwrap().rust_type()), "* const Counter");
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub fn input<W: crate::WireKind, C, N, B, A, T>(

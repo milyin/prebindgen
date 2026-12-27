@@ -41,22 +41,8 @@ impl std::ops::Deref for DomainGroup {
 }
 struct DomainAbi;
 impl DomainAbi {
-    fn wires(
-        node: &WireNode<Domain, DomainGroup, DomainGroup, DomainGroup, ()>,
-    ) -> std::vec::IntoIter<&Wire<Domain>> {
-        prebindgen_conversions::wire_definitions(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
-    }
-    fn wires_mut(
-        node: &mut WireNode<Domain, DomainGroup, DomainGroup, DomainGroup, ()>,
-    ) -> std::vec::IntoIter<&mut Wire<Domain>> {
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(node))
-            .collect::<Vec<_>>()
-            .into_iter()
-    }
     fn validate(node: &WireNode<Domain, DomainGroup, DomainGroup, DomainGroup, ()>) -> Result<()> {
-        prebindgen_conversions::validate_wire_names(Self::wires(node))
+        prebindgen_conversions::validate_wire_names(node.wire_definitions())
     }
 }
 struct DomainCodec;
@@ -76,7 +62,7 @@ impl Codec for DomainCodec {
     fn validate_output(&self, plan: &CodecOutputPlan<Self>) -> Result<()> {
         DomainAbi::validate(&plan.outcomes.success)?;
         prebindgen_conversions::match_output_fields(
-            DomainAbi::wires(&plan.outcomes.success),
+            plan.outcomes.success.boundary_wires(),
             &plan.values,
         )?;
         Ok(())
@@ -155,7 +141,7 @@ impl Codec for DomainCodec {
         request: InputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<Domain, DomainGroup>> {
         let prepared = prepare_optional_payload(
-            DomainAbi::wires_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Input,
             |w| self.niche(w),
             |w, n| {
@@ -196,7 +182,7 @@ impl Codec for DomainCodec {
         request: OutputOptional<'_, Self>,
     ) -> Result<OptionalEncoding<Domain, DomainGroup>> {
         let prepared = prepare_optional_payload(
-            DomainAbi::wires_mut(request.payload),
+            request.payload.boundary_wires_mut(),
             Direction::Output,
             |w| self.niche(w),
             |w, n| {
@@ -235,7 +221,7 @@ impl Codec for DomainCodec {
     fn alternatives(&self, request: Alternatives<'_, Self>) -> Result<DomainGroup> {
         for arm in request.arms {
             retire_optional_niches(
-                DomainAbi::wires_mut(arm),
+                arm.boundary_wires_mut(),
                 None,
                 |w, n| self.remaining_niche(w, n),
                 |w, n| {
@@ -468,23 +454,29 @@ fn arbitrary_domains_round_trip_all_nested_states_and_exhaust_to_flags() {
                 let inp = input(&domain, depth, Condition::default());
                 let out = output(&domain, depth, quote!(source));
                 let expected = 1 + usize::from(prefix) + depth.saturating_sub(domain.unused.len());
-                assert_eq!(DomainAbi::wires(&inp.node).len(), expected);
-                assert_eq!(DomainAbi::wires(&out.outcomes.success).len(), expected);
+                assert_eq!(inp.node.boundary_wires().count(), expected);
+                assert_eq!(out.outcomes.success.boundary_wires().count(), expected);
                 let decode = format_ident!("decode{case}_{depth}_{suffix}");
                 let encode = format_ident!("encode{case}_{depth}_{suffix}");
                 let mut source_ty = ty.clone();
                 for _ in 0..depth {
                     source_ty = syn::parse_quote!(Option<#source_ty>);
                 }
-                let params = DomainAbi::wires(&inp.node).map(|w| {
+                let params = inp.node.boundary_wires().map(|w| {
                     let n = &w.name;
                     let t = w.kind.rust_type();
                     quote!(#n:#t)
                 });
-                let names = DomainAbi::wires(&inp.node)
+                let names = inp
+                    .node
+                    .boundary_wires()
                     .map(|w| &w.name)
                     .collect::<Vec<_>>();
-                let types = DomainAbi::wires(&out.outcomes.success).map(|w| w.kind.rust_type());
+                let types = out
+                    .outcomes
+                    .success
+                    .boundary_wires()
+                    .map(|w| w.kind.rust_type());
                 let target = syn::parse_quote!(decoded);
                 let conversion = inp.bind(&target, quote!(Ok(#target))).unwrap();
                 let prepare = out.statements;
@@ -592,45 +584,16 @@ fn optional_niches_live_on_leaves_and_only_the_discriminator_keeps_one() {
         child,
     )
     .unwrap();
-    assert_eq!(
-        DomainCodec
-            .niche(
-                &DomainAbi::wires(&plan.outcomes.success)
-                    .next()
-                    .unwrap()
-                    .kind
-            )
-            .unwrap()
-            .value
-            .to_string(),
-        "4u8"
-    );
-    assert!(DomainCodec
-        .niche(
-            &DomainAbi::wires(&plan.outcomes.success)
-                .nth(1)
-                .unwrap()
-                .kind
-        )
-        .is_none());
-    assert_eq!(
-        DomainAbi::wires(&plan.outcomes.success)
-            .next()
-            .unwrap()
-            .kind
-            .unused
-            .len(),
-        2
-    ); // Wire's base domain is unchanged.
-    assert_eq!(
-        DomainAbi::wires(&plan.outcomes.success)
-            .nth(1)
-            .unwrap()
-            .kind
-            .unused
-            .len(),
-        2
-    );
+    {
+        let mut fields = plan.outcomes.success.boundary_wires();
+        let donor = &fields.next().unwrap().kind;
+        let second = &fields.next().unwrap().kind;
+        assert_eq!(DomainCodec.niche(donor).unwrap().value.to_string(), "4u8");
+        assert!(DomainCodec.niche(second).is_none());
+        // Both wires retain the original base domain.
+        assert_eq!(donor.unused.len(), 2);
+        assert_eq!(second.unused.len(), 2);
+    }
     plan = optional_output(
         &DomainCodec,
         &(),
@@ -641,11 +604,12 @@ fn optional_niches_live_on_leaves_and_only_the_discriminator_keeps_one() {
         plan,
     )
     .unwrap();
-    assert_eq!(DomainAbi::wires(&plan.outcomes.success).len(), 2);
-    assert!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&plan.outcomes.success))
-            .all(|w| DomainCodec.niche(&w.kind).is_none())
-    );
+    assert_eq!(plan.outcomes.success.boundary_wires().count(), 2);
+    assert!(plan
+        .outcomes
+        .success
+        .wire_definitions()
+        .all(|w| DomainCodec.niche(&w.kind).is_none()));
     plan = optional_output(
         &DomainCodec,
         &(),
@@ -656,12 +620,9 @@ fn optional_niches_live_on_leaves_and_only_the_discriminator_keeps_one() {
         plan,
     )
     .unwrap();
-    assert_eq!(DomainAbi::wires(&plan.outcomes.success).len(), 3); // Exhaustion adds a flag, not a wire wrapper.
+    assert_eq!(plan.outcomes.success.boundary_wires().count(), 3); // Exhaustion adds a flag, not a wire wrapper.
     assert_eq!(
-        DomainAbi::wires(&plan.outcomes.success)
-            .next()
-            .unwrap()
-            .name,
+        plan.outcomes.success.boundary_wires().next().unwrap().name,
         "tag3"
     );
 
@@ -685,12 +646,15 @@ fn optional_niches_live_on_leaves_and_only_the_discriminator_keeps_one() {
     };
     assert!(inner_metadata.starts_with("optional:tag2:"));
     let mut independent = output(&domain, 0, quote!(payload));
-    for w in DomainAbi::wires_mut(&mut independent.outcomes.success) {
+    for w in independent.outcomes.success.wire_definitions_mut() {
         DomainCodec.set_niche(&mut w.kind, None);
     }
     assert!(DomainCodec
         .niche(
-            &DomainAbi::wires(&independent.outcomes.success)
+            &independent
+                .outcomes
+                .success
+                .boundary_wires()
                 .next()
                 .unwrap()
                 .kind

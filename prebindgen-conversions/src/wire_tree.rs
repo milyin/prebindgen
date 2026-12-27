@@ -1,5 +1,6 @@
 //! Structural descriptions of conversion values; adapters interpret node metadata.
 use crate::{Wire, WireKind};
+use std::iter::FusedIterator;
 
 /// A value's wire definitions arranged as terminal bundles and parent nodes.
 ///
@@ -87,6 +88,33 @@ impl<W: WireKind, C, B, A, T> Default for WireNode<W, C, B, A, T> {
     }
 }
 
+impl<W: WireKind, C, B, A, T> WireNode<W, C, B, A, T> {
+    /// Borrow every definition in this subtree, including container internals.
+    /// Uses the same depth-proportional stack as [`wire_definitions`](crate::wire_definitions).
+    pub fn wire_definitions(&self) -> impl FusedIterator<Item = &Wire<W>> {
+        wire_definitions([self])
+    }
+
+    /// Borrow the wires exposed here. Containers expose only their carriers,
+    /// even when the carrier bundle is empty. Call this on a container's child
+    /// for one row. See [`boundary_wires`](crate::boundary_wires) for multiple roots.
+    pub fn boundary_wires(&self) -> impl FusedIterator<Item = &Wire<W>> {
+        boundary_wires([self])
+    }
+
+    /// Exclusively borrow definitions in [`Self::wire_definitions`] order.
+    /// Neither the wires nor the metadata need to implement [`Clone`].
+    pub fn wire_definitions_mut(&mut self) -> impl FusedIterator<Item = &mut Wire<W>> {
+        wire_definitions_mut([self])
+    }
+
+    /// Exclusively borrow exposed wires in [`Self::boundary_wires`] order.
+    /// Edits leave container children untouched.
+    pub fn boundary_wires_mut(&mut self) -> impl FusedIterator<Item = &mut Wire<W>> {
+        boundary_wires_mut([self])
+    }
+}
+
 /// Completion channels surrounding output value trees; never children of a value.
 #[derive(Clone, Debug)]
 pub struct Outcomes<N> {
@@ -108,23 +136,32 @@ impl<N: Default> Default for Outcomes<N> {
 }
 
 /// Visit all wire definitions, controls before children, without interpreting metadata.
-/// Each child description is visited once, regardless of runtime repetition or selection.
+/// Roots, alternatives and bundles retain their order. Annotations are transparent.
+/// Each container contributes its carriers followed by its child description
+/// once, regardless of runtime repetition.
+///
+/// All four walkers consume the selected roots lazily and borrow the original
+/// wires. One heap-backed stack is reused across roots, with space proportional
+/// to the visited depth. No flattened wire list or cloned metadata is needed.
+/// Reselect roots for each pass. For mutable traversal, finish using both the
+/// iterator and its yielded references before borrowing the trees again.
 pub fn wire_definitions<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a WireNode<W, C, B, A, T>>,
-) -> impl std::iter::FusedIterator<Item = &'a Wire<W>> {
+) -> impl FusedIterator<Item = &'a Wire<W>> {
     definitions(nodes, true)
 }
-/// Visit only wires exposed at this boundary, stopping at container wires.
-/// Annotations are transparent; chain/branch controls precede their child wires.
+/// Borrow exposed wires in [`wire_definitions`] order with the same stack cost.
+/// Stop at every container, even one with no carriers. Select its child as a
+/// new root to inspect one row. Adapters decide how to pack the exposed wires.
 pub fn boundary_wires<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a WireNode<W, C, B, A, T>>,
-) -> impl std::iter::FusedIterator<Item = &'a Wire<W>> {
+) -> impl FusedIterator<Item = &'a Wire<W>> {
     definitions(nodes, false)
 }
 fn definitions<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a WireNode<W, C, B, A, T>>,
     descend_containers: bool,
-) -> impl std::iter::FusedIterator<Item = &'a Wire<W>> {
+) -> impl FusedIterator<Item = &'a Wire<W>> {
     enum Frame<'a, W: WireKind, C, B, A, T> {
         Nodes(std::slice::Iter<'a, WireNode<W, C, B, A, T>>),
         Wires(std::slice::Iter<'a, Wire<W>>),
@@ -181,20 +218,20 @@ fn definitions<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
 /// Traversal order matches [`wire_definitions`].
 pub fn wire_definitions_mut<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a mut WireNode<W, C, B, A, T>>,
-) -> impl std::iter::FusedIterator<Item = &'a mut Wire<W>> {
+) -> impl FusedIterator<Item = &'a mut Wire<W>> {
     definitions_mut(nodes, true)
 }
-/// Visit only wires exposed at this boundary, stopping at container wires.
-/// Annotations are transparent; chain/branch controls precede their child wires.
+/// Exclusively borrow the same wires in the same order as [`boundary_wires`].
+/// Like [`wire_definitions_mut`], this streams disjoint mutable references.
 pub fn boundary_wires_mut<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a mut WireNode<W, C, B, A, T>>,
-) -> impl std::iter::FusedIterator<Item = &'a mut Wire<W>> {
+) -> impl FusedIterator<Item = &'a mut Wire<W>> {
     definitions_mut(nodes, false)
 }
 fn definitions_mut<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a mut WireNode<W, C, B, A, T>>,
     descend_containers: bool,
-) -> impl std::iter::FusedIterator<Item = &'a mut Wire<W>> {
+) -> impl FusedIterator<Item = &'a mut Wire<W>> {
     enum Frame<'a, W: WireKind, C, B, A, T> {
         Nodes(std::slice::IterMut<'a, WireNode<W, C, B, A, T>>),
         Wires(std::slice::IterMut<'a, Wire<W>>),
@@ -267,9 +304,12 @@ pub struct WireEntry<'a, W: WireKind> {
     pub wire: &'a Wire<W>,
 }
 /// Visit all wire definitions with paths, in [`wire_definitions`] order.
+/// This eagerly collects the entries and copies a path per definition.
+/// Pass a fresh selection in the same order to [`wire_at_path`]. Paths record
+/// neither the export nor the channel. A row selected alone starts at root zero.
 pub fn wire_definitions_with_paths<'a, W: WireKind + 'a, C: 'a, B: 'a, A: 'a, T: 'a>(
     nodes: impl IntoIterator<Item = &'a WireNode<W, C, B, A, T>>,
-) -> impl std::iter::FusedIterator<Item = WireEntry<'a, W>> {
+) -> impl FusedIterator<Item = WireEntry<'a, W>> {
     fn visit<'a, W: WireKind, C, B, A, T>(
         node: &'a WireNode<W, C, B, A, T>,
         path: &mut Vec<usize>,
@@ -515,21 +555,21 @@ mod tests {
     }
     #[test]
     fn wire_traversal_is_fused_when_roots_are_not() {
-        let nodes = [leaf("first"), leaf("later")];
-        let mut step = 0;
-        let roots = std::iter::from_fn(|| {
-            step += 1;
-            match step {
-                1 => Some(&nodes[0]),
-                2 => None,
-                3 => Some(&nodes[1]),
-                _ => None,
-            }
-        });
-        let mut iter = wire_definitions(roots);
-        assert_eq!(iter.next().unwrap().name, "first");
-        assert!(iter.next().is_none());
-        assert!(iter.next().is_none());
+        fn interrupted<T>([first, later]: [T; 2]) -> impl Iterator<Item = T> {
+            let mut steps = [Some(first), None, Some(later)].into_iter();
+            std::iter::from_fn(move || steps.next().flatten())
+        }
+        fn check(mut wires: impl FusedIterator) {
+            assert!(wires.next().is_some());
+            assert!(wires.next().is_none());
+            assert!(wires.next().is_none());
+        }
+        let mut first = leaf("first");
+        let mut later = leaf("later");
+        check(wire_definitions(interrupted([&first, &later])));
+        check(boundary_wires(interrupted([&first, &later])));
+        check(wire_definitions_mut(interrupted([&mut first, &mut later])));
+        check(boundary_wires_mut(interrupted([&mut first, &mut later])));
     }
     #[test]
     fn empty_payloads_preserve_chain_and_branch_structure() {
@@ -682,11 +722,20 @@ mod tests {
             panic!()
         };
         assert_eq!(
-            boundary_wires(std::iter::once(child.as_ref()))
+            child
+                .boundary_wires()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
             ["tag", "x", "nested_rows"]
         );
+        let row = child.as_ref();
+        for entry in wire_definitions_with_paths([row]) {
+            assert_eq!(entry.path.0[0], 0);
+            assert!(std::ptr::eq(
+                entry.wire,
+                wire_at_path([row], &entry.path).unwrap()
+            ));
+        }
         fn leaf_for_shapes(name: &str) -> Node {
             WireNode::Leaf(vec![wire(name)])
         }
@@ -698,16 +747,8 @@ mod tests {
             wires: vec![],
             child: Box::new(leaf("internal")),
         };
-        assert!(boundary_wires(std::iter::once(&node)).next().is_none());
-        assert!(boundary_wires_mut(std::iter::once(&mut node))
-            .next()
-            .is_none());
-        assert_eq!(
-            wire_definitions(std::iter::once(&node))
-                .next()
-                .unwrap()
-                .name,
-            "internal"
-        );
+        assert!(node.boundary_wires().next().is_none());
+        assert!(node.boundary_wires_mut().next().is_none());
+        assert_eq!(node.wire_definitions().next().unwrap().name, "internal");
     }
 }
