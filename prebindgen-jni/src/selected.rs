@@ -48,13 +48,12 @@ impl Selection {
     >(
         node: &JniWireNode<Chain, Branch, Annotation, Container>,
     ) -> Result<Self> {
-        let wires = group::row_fields(node).collect::<Vec<_>>();
-        let indices = wires
-            .iter()
+        let (indices, kinds): (BTreeMap<_, _>, Vec<_>) = node
+            .boundary_wires()
             .enumerate()
-            .map(|(i, w)| (w.name.to_string(), i))
-            .collect::<BTreeMap<_, _>>();
-        let mut tests = vec![vec![]; wires.len()];
+            .map(|(i, w)| ((w.name.to_string(), i), w.kind.clone()))
+            .unzip();
+        let mut tests = vec![vec![]; kinds.len()];
         fn visit<
             Chain: group::ChainMetadata,
             Branch: group::BranchMetadata,
@@ -108,10 +107,7 @@ impl Selection {
             Ok(())
         }
         visit(node, &[], &indices, &mut tests)?;
-        Ok(Self {
-            tests,
-            kinds: wires.iter().map(|w| w.kind.clone()).collect(),
-        })
+        Ok(Self { tests, kinds })
     }
     pub(crate) fn rust(
         &self,

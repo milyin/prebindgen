@@ -101,7 +101,7 @@ pub(crate) fn input_kotlin(
     active: &str,
 ) -> Result<KotlinInput> {
     let root = &o.presence().to_string();
-    let inner = kotlin::leaf_wires(nodes);
+    let inner = nodes.boundary_wires().collect::<Vec<_>>();
     let mut out = KotlinInput::default();
     // A single optional value is evaluated only in its present branch. Build
     // that converter as required, then expose T? and validate it once below.
@@ -281,7 +281,7 @@ fn output_payload(
     context: &KotlinContext<'_>,
     owners: Option<&str>,
 ) -> Result<(String, KotlinOutput)> {
-    let wires = kotlin::leaf_wires(nodes);
+    let wires = nodes.boundary_wires().collect::<Vec<_>>();
     let flag = usize::from(matches!(o, JniPresence::Flag(_)));
     let p = if let Some(n) = o.niche() {
         let i = wires

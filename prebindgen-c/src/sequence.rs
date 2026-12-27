@@ -34,7 +34,7 @@ pub(crate) fn input(
     let data = format_ident!("{wire}_data");
     let mut bind = TokenStream::new();
     let mut values = Vec::new();
-    for (position, field) in crate::group::row_fields(element).enumerate() {
+    for (position, field) in element.boundary_wires().enumerate() {
         let name = &field.name;
         let member = format_ident!("v{position}");
         bind.extend(quote!(let #name=unsafe {(*#data.add(#index)).#member};));
@@ -61,7 +61,8 @@ pub(crate) fn output(
 ) -> Result<SequenceOutput<CWire, crate::COutputWireContainer>> {
     let row = prebindgen_conversions::template_parameter(&format!("row_{wire}"));
     let release_name = format_ident!("{wire}_release_row");
-    let owned_fields = crate::group::row_fields(element)
+    let owned_fields = element
+        .boundary_wires()
         .enumerate()
         .map(|(i, wire)| {
             let field = format_ident!("v{i}");
@@ -75,7 +76,7 @@ pub(crate) fn output(
         &|wire| prebindgen_conversions::template_parameter(&format!("row_{}", wire.name)),
         true,
     );
-    let fields = crate::group::row_values(element, values)?
+    let fields = prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?
         .into_iter()
         .enumerate()
         .map(|(i, (_, value))| {
@@ -210,11 +211,14 @@ impl<'a> From<&'a COutputWireNode> for Element<'a> {
     }
 }
 impl<'a> Element<'a> {
-    pub(crate) fn fields(self) -> std::vec::IntoIter<&'a Wire> {
-        match self {
-            Self::Input(node) => group::row_fields(node),
-            Self::Output(node) => group::row_fields(node),
-        }
+    pub(crate) fn fields(self) -> impl Iterator<Item = &'a Wire> {
+        // Direction-specific metadata gives the two walkers different types.
+        let (input, output) = match self {
+            Self::Input(node) => (Some(node), None),
+            Self::Output(node) => (None, Some(node)),
+        };
+        prebindgen_conversions::boundary_wires(input)
+            .chain(prebindgen_conversions::boundary_wires(output))
     }
 }
 #[allow(clippy::type_complexity)]
@@ -386,7 +390,7 @@ pub(crate) fn release_fields<
             CWire::Rows => {
                 let row=row_type(wire);
                 let element=schemas.iter().find(|(carrier,_,_)|carrier.name==wire.name).unwrap().1;
-                let fields=crate::group::row_fields(element).enumerate().map(|(i,wire)|{let field=format_ident!("v{i}");(wire,quote!(row.#field))}).collect::<Vec<_>>();
+                let fields=element.boundary_wires().enumerate().map(|(i,wire)|{let field=format_ident!("v{i}");(wire,quote!(row.#field))}).collect::<Vec<_>>();
                 let child=release_fields(element,&fields,&fields,row_type,catch_panics);
                 release.extend(quote! {if (#value).len != 0 {let rows=Box::from_raw(std::ptr::slice_from_raw_parts_mut((#value).data as *mut #row,(#value).len));for row in rows.iter(){#child}}});
             }
@@ -414,10 +418,7 @@ pub(crate) fn callback_output(
     element: &COutputWireNode,
     length: syn::Ident,
 ) -> Result<SequenceOutput<CWire, crate::COutputWireContainer>> {
-    let values = prebindgen_conversions::match_output_fields(
-        crate::group::callback_parameters(element),
-        values,
-    )?;
+    let values = prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?;
     let names = (0..values.len())
         .map(|i| format_ident!("__pb_callback_value_{i}"))
         .collect::<Vec<_>>();
@@ -491,7 +492,7 @@ pub(crate) fn return_sequence(
         })
 }
 pub(crate) fn callback_target(layout: &COutputWireNode) -> Result<syn::Ident> {
-    if outer_sequences(layout).len() != 1 || crate::group::result_packet_fields(layout).len() > 2 {
+    if outer_sequences(layout).len() != 1 || layout.boundary_wires().count() > 2 {
         return Err(
             "callback_return permits only one sequence and its optional presence flag; cannot discard additional return values".into(),
         );

@@ -39,7 +39,7 @@ pub(crate) fn cleanup(
     if !rows(node) {
         return Ok(None);
     }
-    let fields = group::argument_parameters(node).collect::<Vec<_>>();
+    let fields = node.boundary_wires().collect::<Vec<_>>();
     // A single field is already a decoded native local. Composite results stay
     // in their private root array, just like rows at any deeper nesting level.
     let composite = fields.len() != 1;
@@ -148,7 +148,7 @@ fn receive(
             let env = &context.environment;
             let child_row = format_ident!("{carrier}_cleanup_row");
             let index = format_ident!("{carrier}_cleanup_index");
-            let child_fields = group::row_fields(child).collect::<Vec<_>>();
+            let child_fields = child.boundary_wires().collect::<Vec<_>>();
             let capacity = i32::try_from(child_fields.len() + 8)
                 .map_err(|_| "too many callback row fields")?;
             let scan = receive(child, context, Some(&child_row), &child_fields, types)?;

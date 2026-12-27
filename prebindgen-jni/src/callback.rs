@@ -186,7 +186,7 @@ pub(crate) fn input(
         // until construction finishes, so a temporary Cleaner-managed wrapper
         // could disappear while Rust still borrows it. Moving the handle disarms
         // cleanup and does not have this problem.
-        for wire in prebindgen_conversions::wire_definitions(std::iter::once(input.input_node())) {
+        for wire in input.input_node().wire_definitions() {
             if let JniWire::RHandle { handle, .. } = &wire.kind {
                 if handle.access != prebindgen_conversions::Access::Move
                     && flat
@@ -320,7 +320,10 @@ impl JniCallback {
     /// itself has no handle inputs.
     pub(crate) fn requires_preflight(&self) -> bool {
         self.return_value.as_ref().is_some_and(|value| {
-            prebindgen_conversions::wire_definitions(std::iter::once(value.input.input_node()))
+            value
+                .input
+                .input_node()
+                .wire_definitions()
                 .any(|wire| matches!(wire.kind, JniWire::RHandle { .. }))
         })
     }
@@ -336,11 +339,11 @@ impl JniCallback {
         active: &prebindgen_declarations::Condition,
         types: &crate::metadata::JniTypes,
     ) -> Result<JniInputPlan<JniWire>> {
-        prebindgen_conversions::validate_wire_names(self.arguments.iter().flat_map(|arg| {
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &arg.output.output_outcomes().success,
-            ))
-        }))?;
+        prebindgen_conversions::validate_wire_names(prebindgen_conversions::wire_definitions(
+            self.arguments
+                .iter()
+                .map(|arg| &arg.output.output_outcomes().success),
+        ))?;
         let env = prebindgen_conversions::template_parameter("environment");
         let retained = format_ident!("{wire}_retained");
         let environment = format_ident!("callback_environment");
@@ -374,7 +377,8 @@ impl JniCallback {
             needs_frame |= argument.custom_converter;
             // Nested strings also use the encoder, inside the container's frame.
             let node = &argument.output.output_outcomes().success;
-            text_count += prebindgen_conversions::wire_definitions([node])
+            text_count += node
+                .wire_definitions()
                 .filter(|w| matches!(w.kind, JniWire::KString { .. }))
                 .count();
             let source = format_ident!("callback_value_{index}");
@@ -383,9 +387,9 @@ impl JniCallback {
             params.push(quote!(#param: #ty));
             let value = &argument.value;
             source_bindings.extend(quote!(let #source = #value;));
-            let fields = group::callback_parameters(node);
             let bindings = argument.output.callback_arguments(&context, &source)?;
-            let assignments = prebindgen_conversions::match_output_fields(fields, &bindings)?;
+            let assignments =
+                prebindgen_conversions::match_output_fields(node.boundary_wires(), &bindings)?;
             for (position, (field, value)) in assignments.into_iter().enumerate() {
                 descriptor.push_str(field.kind.jvm_descriptor());
                 slots += field.kind.parameter_slots();
@@ -408,28 +412,28 @@ impl JniCallback {
             prepares.push((argument, source));
         }
         descriptor.push(')');
-        descriptor.push_str(
-            &self
-                .return_value
-                .as_ref()
-                .map(|r| r.descriptor())
-                .unwrap_or_else(|| "V".into()),
-        );
         if slots > 254 {
             return Err("source callback exceeds JVM parameter limit".into());
         }
-        let return_references =
-            self.return_value
-                .as_ref()
-                .map_or(0, |result| match result.fields().as_slice() {
-                    [] => 0,
-                    [field] => usize::from(field.kind.is_reference()),
-                    fields => fields.len() + 1,
-                });
+        // Reuse the return layout for the descriptor, local refs, decoding and ownership.
+        let fields = prebindgen_conversions::boundary_wires(
+            self.return_value.iter().map(|r| r.input.input_node()),
+        )
+        .collect::<Vec<_>>();
+        descriptor.push_str(match fields.as_slice() {
+            [] if self.return_value.is_none() => "V",
+            [field] => field.kind.jvm_descriptor(),
+            _ => "[Ljava/lang/Object;",
+        });
+        let return_references = match fields.as_slice() {
+            [] => 0,
+            [field] => usize::from(field.kind.is_reference()),
+            _ => fields.len() + 1,
+        };
         let capacity = i32::try_from(values.len() + return_references + 16)
             .map_err(|_| "too many callback fields")?;
         let call = if let Some(result) = &self.return_value {
-            result.rust_invoke(&context, &retained, &environment, types)?
+            result.rust_invoke(&context, &retained, &environment, types, &fields)?
         } else {
             quote!(unsafe { #retained.invoke(#environment, &arguments) })
         };
@@ -515,10 +519,8 @@ impl JniCallback {
                 ..*context
             };
             let mut output = argument.output.kotlin(&ctx)?;
-            let fields = group::callback_parameters(&argument.output.output_outcomes().success)
-                .collect::<Vec<_>>();
-            for (i, field) in fields.iter().enumerate() {
-                let name = format!("raw{}", offset + i);
+            for field in argument.output.output_outcomes().success.boundary_wires() {
+                let name = format!("raw{}", raw.len());
                 raw.push(format!("{name}: {}", field.kind.kotlin_type()));
             }
             for text in output.delivered.iter_mut().chain([
@@ -526,11 +528,11 @@ impl JniCallback {
                 &mut output.materialize,
                 &mut output.cleanup,
             ]) {
-                for i in (0..fields.len()).rev() {
+                for i in (0..raw.len() - offset).rev() {
                     *text = text.replace(&format!("parts[{i}]"), &format!("raw{}", offset + i));
                 }
             }
-            offset += fields.len();
+            offset = raw.len();
             outputs.push((argument.scoped, output));
         }
         let mut locals = String::from("        var callbackCleanupFailure: Throwable? = null\n");
@@ -611,18 +613,10 @@ fn has_reference(ty: &syn::Type) -> bool {
         || prebindgen_flat::sequence_parts(ty).is_some_and(|(t, _)| has_reference(t))
 }
 impl CallbackReturn {
-    fn fields(&self) -> Vec<&Wire<JniWire>> {
-        group::argument_parameters(self.input.input_node()).collect()
-    }
-    fn descriptor(&self) -> String {
-        match self.fields().as_slice() {
-            [field] => field.kind.jvm_descriptor().into(),
-            _ => "[Ljava/lang/Object;".into(),
-        }
-    }
     fn raw_kotlin_type(&self) -> String {
-        match self.fields().as_slice() {
-            [field] => field.kind.kotlin_type().into(),
+        let mut fields = self.input.input_node().boundary_wires();
+        match (fields.next(), fields.next()) {
+            (Some(field), None) => field.kind.kotlin_type().into(),
             _ => "Array<Any?>".into(),
         }
     }
@@ -681,9 +675,9 @@ impl CallbackReturn {
     fn ownership_guard(
         &self,
         types: &crate::metadata::JniTypes,
+        fields: &[&Wire<JniWire>],
     ) -> Result<(TokenStream, TokenStream)> {
-        let fields = self.fields();
-        if let [field] = fields.as_slice() {
+        if let [field] = fields {
             if let JniWire::RHandle { handle, .. } = &field.kind {
                 if handle.access == Access::Move {
                     let name = &field.name;
@@ -716,6 +710,7 @@ impl CallbackReturn {
         retained: &syn::Ident,
         env: &syn::Ident,
         types: &crate::metadata::JniTypes,
+        fields: &[&Wire<JniWire>],
     ) -> Result<TokenStream> {
         let input = &self.input;
         crate::handles::require_preflight(input)?;
@@ -726,7 +721,6 @@ impl CallbackReturn {
             prebindgen_conversions::InputTransfers::Forbidden
         };
         let context = &local_context;
-        let fields = self.fields();
         let result = format_ident!("callback_result");
         let root_row = format_ident!("callback_result_rows");
         let cleanup_rows =
@@ -741,10 +735,10 @@ impl CallbackReturn {
         let (owners, commit_owners) = if cleanup_rows.is_some() {
             (quote!(), quote!())
         } else {
-            self.ownership_guard(types)?
+            self.ownership_guard(types, fields)?
         };
         let ownership_reads = quote!(#owners #cache);
-        let (return_type, decode, late_decode) = match fields.as_slice() {
+        let (return_type, decode, late_decode) = match fields {
             [field] => {
                 let name = &field.name;
                 let read = field.kind.read_callback_return(&result);
@@ -1006,19 +1000,12 @@ pub(crate) fn files<I: KotlinInputConversion, O: KotlinOutputConversion>(
     files: &mut BTreeMap<String, String>,
 ) -> Result<()> {
     let mut ownership_by_name = BTreeMap::new();
-    let mut wires = Vec::new();
-    for input in declarations(flat)? {
-        wires.extend(prebindgen_conversions::wire_definitions(std::iter::once(
-            input.input_node(),
-        )));
-    }
+    let standalone = declarations(flat)?;
     let functions = crate::bindings::views(flat)?;
-    for function in &functions {
-        wires.extend(function.input_wire_definitions()?);
-    }
-    for wire in wires {
+    // A row can contain a callback even when only its array crosses JNI.
+    let mut emit = |wire: &Wire<JniWire>| -> Result<()> {
         let JniWire::KCallback { callback } = &wire.kind else {
-            continue;
+            return Ok(());
         };
         let context = KotlinContext {
             harness: &flat.metadata.harness,
@@ -1067,10 +1054,12 @@ pub(crate) fn files<I: KotlinInputConversion, O: KotlinOutputConversion>(
             .arguments
             .iter()
             .map(|arg| {
-                let handles = prebindgen_conversions::wire_definitions(std::iter::once(
-                    &arg.output.output_outcomes().success,
-                ))
-                .any(|wire| matches!(wire.kind, JniWire::RHandle { .. }));
+                let handles = arg
+                    .output
+                    .output_outcomes()
+                    .success
+                    .wire_definitions()
+                    .any(|wire| matches!(wire.kind, JniWire::RHandle { .. }));
                 handles && !arg.scoped
             })
             .collect::<Vec<_>>();
@@ -1092,6 +1081,15 @@ pub(crate) fn files<I: KotlinInputConversion, O: KotlinOutputConversion>(
         } else {
             files.insert(path, text);
         }
+        Ok(())
+    };
+    prebindgen_conversions::wire_definitions(
+        standalone.into_iter().map(InputConversion::input_node),
+    )
+    .try_for_each(&mut emit)?;
+    for function in &functions {
+        prebindgen_conversions::wire_definitions(function.input_nodes()?)
+            .try_for_each(&mut emit)?;
     }
     Ok(())
 }

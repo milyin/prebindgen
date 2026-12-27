@@ -951,10 +951,7 @@ pub(crate) fn input_kotlin(
 ) -> Result<KotlinInput> {
     let (record, class) = crate::metadata::source_data_class(context.source_types, r_type)?;
     let class_name = class.fqn();
-    let inner = nodes
-        .iter()
-        .flat_map(kotlin::leaf_wires)
-        .collect::<Vec<_>>();
+    let inner = prebindgen_conversions::boundary_wires(nodes).collect::<Vec<_>>();
     let mut out = KotlinInput::default();
     let mut c = KotlinInput {
         handle_inputs: Some(Vec::new()),
@@ -1210,10 +1207,7 @@ mod group_tests {
                     prebindgen_declarations::ValueAccess::Owned,
                 ))
                 .unwrap();
-            let wire =
-                prebindgen_conversions::wire_definitions(std::iter::once(&output.outcomes.success))
-                    .next()
-                    .unwrap();
+            let wire = output.outcomes.success.wire_definitions().next().unwrap();
             assert!(
                 matches!(&wire.kind,JniWire::REnumTag{enum_type,..} if enum_type.class_name==name)
             );

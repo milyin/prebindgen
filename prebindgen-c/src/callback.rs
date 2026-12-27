@@ -361,7 +361,6 @@ impl CCallback {
     }
     fn has_release(&self) -> bool {
         self.return_fields()
-            .iter()
             .any(|w| matches!(w.kind, CWire::Buffer | CWire::Rows))
     }
     pub(crate) fn absent_value(&self) -> TokenStream {
@@ -370,27 +369,15 @@ impl CCallback {
         quote!(#name {run:None,context:std::ptr::null_mut(),drop:None,#release})
     }
 
-    pub(crate) fn argument_fields(&self) -> Vec<&Wire> {
-        self.arguments
-            .iter()
-            .flat_map(|arg| group::callback_parameters(&arg.output.outcomes.success))
-            .collect()
+    pub(crate) fn argument_fields(&self) -> impl Iterator<Item = &Wire> {
+        prebindgen_conversions::boundary_wires(
+            self.arguments
+                .iter()
+                .map(|arg| &arg.output.outcomes.success),
+        )
     }
-    pub(crate) fn return_fields(&self) -> Vec<&Wire> {
-        self.returned
-            .as_ref()
-            .map(|(_, p)| group::argument_parameters(p.input_node()).collect())
-            .unwrap_or_default()
-    }
-    fn return_rust_type(&self) -> syn::Type {
-        match self.return_fields().as_slice() {
-            [] => syn::parse_quote!(()),
-            [field] => field.rust_type(),
-            _ => {
-                let name = format_ident!("{}_result", self.name);
-                syn::parse_quote!(#name)
-            }
-        }
+    pub(crate) fn return_fields(&self) -> impl Iterator<Item = &Wire> {
+        prebindgen_conversions::boundary_wires(self.returned.iter().map(|(_, p)| p.input_node()))
     }
     pub(crate) fn context(&self) -> CContext {
         let mut schemas = Vec::new();
@@ -430,7 +417,7 @@ impl CCallback {
         let Some((_, plan)) = &self.returned else {
             return Ok((quote!(), quote!()));
         };
-        for field in group::row_fields(&plan.node) {
+        for field in plan.node.boundary_wires() {
             if matches!(
                 field.kind,
                 CWire::Callback { .. }
@@ -447,7 +434,7 @@ impl CCallback {
         }
         let mut locations = BTreeMap::new();
         let mut snapshots = TokenStream::new();
-        for field in group::row_fields(&plan.node) {
+        for field in plan.node.boundary_wires() {
             if matches!(field.kind, CWire::Record { .. } | CWire::Tagged { .. }) {
                 let name = &field.name;
                 let pointer = format_ident!("{name}_return_location");
@@ -480,7 +467,7 @@ impl CCallback {
             let source = format_ident!("callback_source_{index}");
             values.extend(
                 prebindgen_conversions::match_output_fields(
-                    group::callback_parameters(&arg.output.outcomes.success),
+                    arg.output.outcomes.success.boundary_wires(),
                     &arg.output.values,
                 )?
                 .into_iter()
@@ -495,7 +482,7 @@ impl CCallback {
                 &syn::parse_quote!(()),
             )?);
         }
-        let fields = self.return_fields();
+        let fields = self.return_fields().collect::<Vec<_>>();
         let decode = if fields.len() == 1 {
             let field = &fields[0].name;
             quote!(let #field=raw_result;)
@@ -641,10 +628,10 @@ fn receive_return_owners(
             let carrier = &controls[0].name;
             let row = &context.row_types[&carrier.to_string()];
             let mut row_locations=locations.clone();
-            for (i,w) in group::row_fields(child).enumerate(){let field=format_ident!("v{i}");row_locations.insert(w.name.to_string(),quote!(::core::ptr::addr_of!((*((#carrier.data as *const #row).add(index))).#field)));}
+            for (i,w) in child.boundary_wires().enumerate(){let field=format_ident!("v{i}");row_locations.insert(w.name.to_string(),quote!(::core::ptr::addr_of!((*((#carrier.data as *const #row).add(index))).#field)));}
             let scan = receive_return_owners(child, context, &row_locations)?;
             if scan.is_empty() {return Ok(scan);}
-            let reads = group::row_fields(child).enumerate().map(|(i, w)| {
+            let reads = child.boundary_wires().enumerate().map(|(i, w)| {
                 let name = &w.name;
                 let field = format_ident!("v{i}");
                 quote!(let #name=unsafe {(*((#carrier.data as *const #row).add(index))).#field};)
@@ -735,10 +722,11 @@ pub(crate) fn emit<R, E, P>(
         let context = callback.context();
         let mut schemas = Vec::new();
         let mut output_carriers = BTreeSet::new();
-        let mut fields = Vec::new();
+        // The Rust and C declarations share the validated callback layouts.
+        let fields = callback.argument_fields().collect::<Vec<_>>();
+        let return_fields = callback.return_fields().collect::<Vec<_>>();
         for arg in &callback.arguments {
             sequence::boundary_schemas((&arg.output.outcomes.success).into(), &mut schemas);
-            fields.extend(group::callback_parameters(&arg.output.outcomes.success));
         }
         for (wire, _, _) in &schemas {
             output_carriers.insert(wire.name.to_string());
@@ -746,7 +734,7 @@ pub(crate) fn emit<R, E, P>(
         if let Some((_, plan)) = &callback.returned {
             sequence::boundary_schemas((&plan.node).into(), &mut schemas);
         }
-        for field in fields.iter().copied().chain(callback.return_fields()) {
+        for field in fields.iter().copied().chain(return_fields.iter().copied()) {
             validate_wire_declaration(field, pointers, enums)?;
         }
         for (_, element, _) in &schemas {
@@ -764,8 +752,14 @@ pub(crate) fn emit<R, E, P>(
             tokens,
             header,
         )?;
-        let return_fields = callback.return_fields();
-        let result = callback.return_rust_type();
+        let result: syn::Type = match return_fields.as_slice() {
+            [] => syn::parse_quote!(()),
+            [field] => field.rust_type(),
+            _ => {
+                let name = format_ident!("{}_result", callback.name);
+                syn::parse_quote!(#name)
+            }
+        };
         let c_result = match return_fields.as_slice() {
             [] => "void".into(),
             [field] => c_ty(field, module, pointers, &context),
@@ -794,7 +788,7 @@ pub(crate) fn emit<R, E, P>(
                 name
             }
         };
-        let types = fields.iter().map(|w| w.rust_type()).collect::<Vec<_>>();
+        let types = fields.iter().map(|w| w.rust_type());
         let name = format_ident!("{}", callback.name);
         let release_field=callback.has_release().then(||quote!(pub release_result:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,*const #result)>,));
         tokens.extend(quote!(#[repr(C)] #[derive(Clone,Copy)] pub struct #name {pub run:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,#(#types),*)->#result>,pub context:*mut ::core::ffi::c_void,pub drop:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void)>,#release_field}));

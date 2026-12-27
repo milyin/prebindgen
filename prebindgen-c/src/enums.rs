@@ -61,10 +61,7 @@ mod tests {
                     prebindgen_declarations::ValueAccess::Owned,
                 ))
                 .unwrap();
-            let wire =
-                prebindgen_conversions::wire_definitions(std::iter::once(&output.outcomes.success))
-                    .next()
-                    .unwrap();
+            let wire = output.outcomes.success.wire_definitions().next().unwrap();
             assert!(matches!(&wire.kind,CWire::Enum{name:actual,..} if actual==name));
         }
     }
@@ -185,16 +182,10 @@ mod tests {
             .unwrap();
             let input = test_input(&model, "echo", 0);
             let output = test_output(&model, "echo");
-            assert_eq!(
-                prebindgen_conversions::wire_definitions(std::iter::once(&input.node)).count(),
-                1
-            );
-            assert_eq!(
-                crate::group::result_packet_fields(&output.outcomes.success).len(),
-                1
-            );
+            assert_eq!(input.node.wire_definitions().count(), 1);
+            assert_eq!(output.outcomes.success.boundary_wires().count(), 1);
             assert!(
-                matches!(prebindgen_conversions::wire_definitions(std::iter::once(&input.node)).next().unwrap().kind.available_niche(),Some(CNiche::Integer(n)) if n == -3-depth)
+                matches!(input.node.wire_definitions().next().unwrap().kind.available_niche(),Some(CNiche::Integer(n)) if n == -3-depth)
             );
             super::super::group::validate_layout(&input.node).unwrap();
             super::super::group::validate_layout(&output.outcomes.success).unwrap();
@@ -226,7 +217,7 @@ mod tests {
         assert!(super::super::group::validate_layout(&tree)
             .unwrap_err()
             .contains("already reserved"));
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut tree))
+        tree.wire_definitions_mut()
             .next()
             .expect("logical wire index out of range")
             .kind

@@ -272,6 +272,12 @@ pub trait FunctionConversions<I: Conversion, O: Conversion> {
     /// list before returning, so a missing later slot fails even on a short read.
     /// Keep the function or bound view alive while using its nodes and wires.
     ///
+    /// Replace `f.input_wire_definitions()?` with
+    /// `wire_definitions(f.input_nodes()?)` for discovery, including callbacks
+    /// inside rows. Use `boundary_wires(f.input_nodes()?)` for parameters.
+    /// On one node the equivalents are [`WireNode::wire_definitions`] and
+    /// [`WireNode::boundary_wires`]. Select the container child for a row.
+    ///
     /// The default collects one vector of conversion references via
     /// [`Self::input_conversions`]. Prepared exports and bound views iterate
     /// their existing inputs directly. Each walker uses a separate stack.
@@ -309,11 +315,6 @@ pub trait FunctionConversions<I: Conversion, O: Conversion> {
     /// Map an optional channel by reference to distinguish an empty payload
     /// from an absent channel.
     fn output_conversion(&self) -> Result<&O>;
-    /// All input definitions, including container internals.
-    fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
-    where
-        I: InputConversion,
-        I::Wire: 'a;
 }
 impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O>
     for prebindgen_flat::Function<Option<I>, Option<O>, M>
@@ -341,13 +342,5 @@ impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O>
             .as_ref()
             .ok_or_else(|| format!("`{}`: result has no conversion", self.name))?;
         Ok(output)
-    }
-    /// Logical input definitions, including each element/branch schema once.
-    fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
-    where
-        I: InputConversion,
-        I::Wire: 'a,
-    {
-        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }

@@ -1571,7 +1571,10 @@ impl Codec for JniCodec {
         {
             crate::group::validate_fragment(node)?;
         }
-        crate::group::result_packet(&plan.outcomes.success, &plan.values)?;
+        prebindgen_conversions::match_output_fields(
+            plan.outcomes.success.boundary_wires(),
+            &plan.values,
+        )?;
         Ok(())
     }
 
@@ -2226,7 +2229,9 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
                 ));
             }
         }
-        let parameters = crate::group::function_parameters(f)?;
+        // Reuse this slice for slot accounting, emission and receiver shape checks.
+        let parameters =
+            prebindgen_conversions::boundary_wires(f.input_nodes()?).collect::<Vec<_>>();
         let parameters = parameters.as_slice();
         let input_slots: usize = parameters.iter().map(|w| w.kind.parameter_slots()).sum();
         let kotlin_context = KotlinContext {
@@ -2415,10 +2420,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             &kotlin_context,
         )
         .map_err(|error| format!("function `{}`: {error}", f.name))?;
-        let delegated_callbacks = inputs.iter().any(|input| {
-            prebindgen_conversions::wire_definitions(std::iter::once(input.input_node())).any(|wire| {
-                matches!(&wire.kind,JniWire::KCallback{callback} if callback.requires_preflight())
-            })
+        let delegated_callbacks = prebindgen_conversions::wire_definitions(f.input_nodes()?).any(|wire| {
+            matches!(&wire.kind,JniWire::KCallback{callback} if callback.requires_preflight())
         });
         let path_identity = names::path_identity(f.path);
         let function_identity = f.name.to_string();
@@ -2479,7 +2482,8 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             let (_, element, _) =
                 sequence::return_sequence(&f.output_conversion()?.output_outcomes().success)
                     .ok_or("missing callback sequence")?;
-            let fields = crate::group::callback_parameters(element)
+            let fields = element
+                .boundary_wires()
                 .enumerate()
                 .map(|(i, w)| format!("v{i}: {}", w.kind.kotlin_type()))
                 .collect::<Vec<_>>();
@@ -2532,7 +2536,7 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let reference_capacity = std::iter::once(logical)
             .chain(outcomes.source_error.iter())
             .map(|node| {
-                crate::group::result_packet_fields(node)
+                node.boundary_wires()
                     .filter(|w| w.kind.is_reference())
                     .count()
                     + 3
@@ -2577,10 +2581,10 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         if let Some(fold) = &fold {
             setup.push_str(&fold.discard);
         }
-        let success_fields = crate::group::result_packet_fields(logical).collect::<Vec<_>>();
+
         let return_values = if native_return.is_some() {
-            success_fields
-                .iter()
+            logical
+                .boundary_wires()
                 .enumerate()
                 .map(|(i, _)| {
                     if matches!(native_return, Some(returns::NativeReturn::Direct(_))) {
@@ -2647,14 +2651,14 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
             None
         } else if let Some(kind) = &native_return {
             let success = if matches!(kind, returns::NativeReturn::Callback) {
-                crate::group::result_packet_fields(logical).collect::<Vec<_>>()
+                logical.boundary_wires().collect::<Vec<_>>()
             } else {
                 Vec::new()
             };
             let domain = outcomes
                 .source_error
                 .as_ref()
-                .map(|node| crate::group::result_packet_fields(node).collect::<Vec<_>>())
+                .map(|node| node.boundary_wires().collect::<Vec<_>>())
                 .unwrap_or_default();
             let signature = |fields: &[&prebindgen_conversions::Wire<JniWire>]| {
                 fields
@@ -2849,9 +2853,12 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         let domain = if let Some(error) = error {
             let mut delivery = errors::delivery(error, &kotlin_context)?;
             if native_return.is_some() {
-                let fields =
-                    crate::group::result_packet_fields(&error.output().output_outcomes().success)
-                        .collect::<Vec<_>>();
+                let fields = error
+                    .output()
+                    .output_outcomes()
+                    .success
+                    .boundary_wires()
+                    .collect::<Vec<_>>();
                 let values = (0..fields.len())
                     .map(|i| format!("returnCapture.d{i}"))
                     .collect::<Vec<_>>();
@@ -3046,7 +3053,7 @@ fn native_handle(prefix: &str, gc_managed: bool) -> String {
 }
 
 fn takes_input_owners(node: &JniInputWireNode) -> bool {
-    prebindgen_conversions::wire_definitions(std::iter::once(node))
+    node.wire_definitions()
         .any(|w| matches!(&w.kind,JniWire::RHandle{handle,..} if handle.access==Access::Move))
 }
 

@@ -303,21 +303,6 @@ impl COptional {
     }
 }
 
-// Definitions in one native scope; sequence element definitions belong to row scopes.
-pub(crate) fn values<Chain, Branch, Annotation, Container>(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    prebindgen_conversions::boundary_wires(std::iter::once(node))
-        .collect::<Vec<_>>()
-        .into_iter()
-}
-pub(crate) fn values_mut<Chain, Branch, Annotation, Container>(
-    node: &mut CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&mut Wire<CWire>> {
-    prebindgen_conversions::boundary_wires_mut(std::iter::once(node))
-        .collect::<Vec<_>>()
-        .into_iter()
-}
 pub(crate) fn validate_layout<
     Chain: group::ChainMetadata,
     Branch: group::BranchMetadata,
@@ -326,10 +311,8 @@ pub(crate) fn validate_layout<
 >(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
 ) -> Result<()> {
-    prebindgen_conversions::validate_wire_names(prebindgen_conversions::wire_definitions(
-        std::iter::once(node),
-    ))?;
-    for wire in values(node) {
+    prebindgen_conversions::validate_wire_names(node.wire_definitions())?;
+    for wire in node.boundary_wires() {
         wire.kind.validate()?;
     }
     fn visit<
@@ -407,7 +390,7 @@ pub(crate) fn validate_layout<
                             "sequence carrier wire is incompatible with its delivery".into()
                         );
                     }
-                    if values(element).len() == 0 {
+                    if element.boundary_wires().next().is_none() {
                         return Err("sequence requires a nonempty element layout".into());
                     }
                     crate::sequence::validate_buffered(element)?;
@@ -445,7 +428,8 @@ pub(crate) fn validate_layout<
                     ));
                 }
                 if let Some(niche) = o.niche() {
-                    let wire = crate::group::values(element)
+                    let wire = element
+                        .boundary_wires()
                         .find(|w| w.name == *o.discriminator())
                         .ok_or("optional discriminator outside payload")?;
                     wire.kind.validate_niche(niche)?;
@@ -502,59 +486,6 @@ pub(crate) fn validate_layout<
     )
 }
 
-/// Native parameters contributed by a source argument.
-pub(crate) fn argument_parameters<Chain, Branch, Annotation, Container>(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    values(node)
-}
-pub(crate) fn function_parameters<
-    'a,
-    I: prebindgen_conversions::InputConversion<
-        Wire = CWire,
-        Chain = CInputWireChain,
-        Branch = CInputWireBranch,
-        Annotation = CInputWireAnnotation,
-        Container = CInputWireContainer,
-    >,
-    O: prebindgen_conversions::Conversion,
-    M,
->(
-    f: &'a prebindgen_conversions::BoundFunction<'_, I, O, M>,
-) -> Result<std::vec::IntoIter<&'a Wire<CWire>>> {
-    let mut out = vec![];
-    for input in f.input_conversions()? {
-        out.extend(argument_parameters(input.input_node()));
-    }
-    Ok(out.into_iter())
-}
-pub(crate) fn result_packet_fields<Chain, Branch, Annotation, Container>(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    values(node)
-}
-pub(crate) fn result_packet<'a, Chain, Branch, Annotation, Container>(
-    node: &'a CWireNode<Chain, Branch, Annotation, Container>,
-    bindings: &'a [(syn::Ident, TokenStream)],
-) -> Result<Vec<(&'a Wire<CWire>, &'a TokenStream)>> {
-    prebindgen_conversions::match_output_fields(result_packet_fields(node), bindings)
-}
-pub(crate) fn row_fields<Chain, Branch, Annotation, Container>(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    values(node)
-}
-pub(crate) fn row_values<'a, Chain, Branch, Annotation, Container>(
-    node: &'a CWireNode<Chain, Branch, Annotation, Container>,
-    bindings: &'a [(syn::Ident, TokenStream)],
-) -> Result<Vec<(&'a Wire<CWire>, &'a TokenStream)>> {
-    prebindgen_conversions::match_output_fields(row_fields(node), bindings)
-}
-pub(crate) fn callback_parameters<Chain, Branch, Annotation, Container>(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    values(node)
-}
 pub(crate) fn prepare_optional<
     Chain: group::ChainMetadata,
     Branch,
@@ -565,7 +496,7 @@ pub(crate) fn prepare_optional<
     wrap: impl FnOnce(COptional) -> Chain,
 ) -> Result<OptionalEncoding<CWire, Chain>> {
     let prepared = prebindgen_declarations::prepare_optional_payload(
-        values_mut(request.payload),
+        request.payload.boundary_wires_mut(),
         direction,
         CWire::available_niche,
         CWire::set_niche,
@@ -617,22 +548,11 @@ pub(crate) fn retire_niches<
     reservation: Option<&prebindgen_declarations::NicheReservation<CNiche>>,
 ) -> Result<()> {
     prebindgen_declarations::retire_optional_niches(
-        values_mut(node),
+        node.boundary_wires_mut(),
         reservation,
         CWire::remaining_niche,
         CWire::set_niche,
     )
-}
-
-pub(crate) fn record_fields<
-    Chain: group::ChainMetadata,
-    Branch,
-    Annotation: group::AnnotationMetadata,
-    Container: group::ContainerMetadata,
->(
-    node: &CWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<CWire>> {
-    values(node)
 }
 
 #[cfg(test)]
@@ -801,7 +721,7 @@ mod tests {
     #[test]
     fn nested_optional_references_and_presence_bindings_are_validated() {
         let mut tree: CInputWireNode = prebindgen_conversions::WireNode::Leaf(vec![leaf("value")]);
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut tree))
+        tree.wire_definitions_mut()
             .next()
             .expect("logical wire index out of range")
             .kind
@@ -816,7 +736,7 @@ mod tests {
         reservation.niche = CNiche::Integer(0x110001);
         enclose_optional_metadata(&mut tree, outer);
         validate_layout(&tree).unwrap();
-        assert_eq!(crate::group::values(&tree).len(), 1);
+        assert_eq!(tree.boundary_wires().count(), 1);
         let mut bad = tree.clone();
         enclose_optional_metadata(&mut bad, optional("missing", "elsewhere", true));
         assert!(validate_layout(&bad)
@@ -825,7 +745,7 @@ mod tests {
         enclose_optional_metadata(&mut tree, optional("inner", "value", true));
         assert!(validate_layout(&tree).unwrap_err().contains("duplicate"));
         let mut flag: CInputWireNode = prebindgen_conversions::WireNode::Leaf(vec![leaf("flag")]);
-        crate::group::values_mut(&mut flag).next().unwrap().kind = CWire::scalar(Primitive::I32);
+        flag.boundary_wires_mut().next().unwrap().kind = CWire::scalar(Primitive::I32);
         enclose_optional_metadata(&mut flag, optional("flag", "flag", false));
         validate_layout(&flag).unwrap();
         assert!(COptional::from_parts(
@@ -867,7 +787,7 @@ mod tests {
             assert!(validate_layout(&tree)
                 .unwrap_err()
                 .contains("already reserved"));
-            prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut tree))
+            tree.wire_definitions_mut()
                 .next()
                 .expect("logical wire index out of range")
                 .kind
@@ -1007,10 +927,7 @@ mod tests {
                     &prebindgen_declarations::Condition::default(),
                 ))
                 .unwrap();
-            crate::group::values_mut(&mut plan.node)
-                .next()
-                .unwrap()
-                .kind = wire.clone();
+            plan.node.boundary_wires_mut().next().unwrap().kind = wire.clone();
             assert!(CCodec::raw()
                 .finish_input(&mut plan, &())
                 .unwrap_err()
@@ -1025,7 +942,10 @@ mod tests {
                     prebindgen_declarations::ValueAccess::Owned,
                 ))
                 .unwrap();
-            crate::group::values_mut(&mut output.outcomes.success)
+            output
+                .outcomes
+                .success
+                .boundary_wires_mut()
                 .next()
                 .unwrap()
                 .kind = wire;
@@ -1056,41 +976,39 @@ mod tests {
 mod abi_tests {
     use super::*;
     #[test]
-    fn function_parameters_result_packets_and_sequence_fields_have_explicit_roles() {
+    fn container_bindings_and_row_bindings_match_independently() {
         let scalar = |name: &str| prebindgen_conversions::Wire {
             name: syn::parse_str(name).unwrap(),
             kind: CWire::scalar(Primitive::I32),
         };
-        let element: CInputWireNode =
-            prebindgen_conversions::WireNode::Leaf(vec![scalar("first"), scalar("second")]);
-        let mut sequence = element.clone();
-        sequence = prebindgen_conversions::WireNode::Container {
+        let sequence: CInputWireNode = WireNode::Container {
             wires: vec![prebindgen_conversions::Wire {
                 name: syn::parse_quote!(rows),
                 kind: CWire::Rows,
             }],
             meta: CInputWireContainer::Sequence,
-            child: Box::new(std::mem::take(&mut sequence)),
+            child: Box::new(WireNode::Leaf(vec![scalar("first"), scalar("second")])),
         };
-        let result = prebindgen_conversions::Outcomes {
-            success: sequence.clone(),
-            source_error: Some(WireNode::Leaf(vec![scalar("error")])),
-            binding_failure: None,
+        let WireNode::Container { child: element, .. } = &sequence else {
+            unreachable!()
         };
         assert_eq!(
-            result_packet_fields(&result.success)
+            sequence
+                .boundary_wires()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
             ["rows"]
         );
         assert_eq!(
-            row_fields(&element)
+            sequence
+                .wire_definitions()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
-            ["first", "second"]
+            ["rows", "first", "second"]
         );
         assert_eq!(
-            callback_parameters(&element)
+            element
+                .boundary_wires()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
             ["first", "second"]
@@ -1099,41 +1017,21 @@ mod abi_tests {
             (syn::parse_quote!(second), quote!(2)),
             (syn::parse_quote!(first), quote!(1)),
         ];
-        let ordered = row_values(&element, &bindings).unwrap();
+        let ordered =
+            prebindgen_conversions::match_output_fields(element.boundary_wires(), &bindings)
+                .unwrap();
         assert_eq!(ordered[0].1.to_string(), "1");
         assert_eq!(ordered[1].1.to_string(), "2");
         let packet = vec![(syn::parse_quote!(rows), quote!(buffer))];
-        assert_eq!(result_packet(&result.success, &packet).unwrap().len(), 1);
-        assert!(result_packet(&result.success, &bindings).is_err());
-        let source = syn::parse_file("pub fn f(value:i32){}").unwrap();
-        let mut flat: CBindings =
-            Flat::parse(source.items.into_iter().map(|i| (i, Default::default()))).unwrap();
-        let mut input = CCodec::raw()
-            .input_leaf(prebindgen_declarations::InputLeaf::new(
-                &CBindings::parse([]).unwrap(),
-                &syn::parse_quote!(i32),
-                &(),
-                syn::parse_quote!(raw),
-                syn::parse_quote!(value),
-                &prebindgen_declarations::Condition::default(),
-            ))
-            .unwrap();
-        input.node = sequence;
-        bindings::set_input(&mut flat, "f", "value", input.clone()).unwrap();
-        let output = prebindgen_declarations::compile_output(
-            &flat,
-            &CCodec::raw(),
-            "f",
-            &COutput::None,
-            &(),
-        )
-        .unwrap();
-        bindings::set_output(&mut flat, "f", output).unwrap();
         assert_eq!(
-            argument_parameters(input.input_node())
-                .map(|w| w.name.to_string())
-                .collect::<Vec<_>>(),
-            ["rows"]
+            prebindgen_conversions::match_output_fields(sequence.boundary_wires(), &packet)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(
+            prebindgen_conversions::match_output_fields(sequence.boundary_wires(), &bindings)
+                .is_err()
         );
     }
 }
@@ -1164,5 +1062,3 @@ mod structural_validation_tests {
             .contains("control wires"));
     }
 }
-
-use prebindgen_conversions::FunctionConversions as _;

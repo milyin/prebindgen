@@ -163,7 +163,12 @@ pub(crate) fn delivery(error: &JniDomainError, context: &KotlinContext<'_>) -> R
         context.result,
         context.result,
         1,
-        crate::group::result_packet_fields(&error.output().output_outcomes().success).len(),
+        error
+            .output()
+            .output_outcomes()
+            .success
+            .boundary_wires()
+            .count(),
     );
     let call = format!("onError.run({})", output.delivered.join(", "));
     if output.cleanup.is_empty() {

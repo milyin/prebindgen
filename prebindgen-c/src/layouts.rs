@@ -59,7 +59,7 @@ fn used_node<
     node: &CWireNode<Chain, Branch, Annotation, Container>,
     names: &mut BTreeSet<String>,
 ) {
-    for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+    for wire in node.wire_definitions() {
         match &wire.kind {
             CWire::Owned { owner, .. } => {
                 names.insert(owner.name.clone());

@@ -44,11 +44,13 @@ pub(crate) fn record<
     node: &JniWireNode<Chain, Branch, Annotation, Container>,
     types: &JniTypes,
 ) -> Result<JniBulkRecord> {
-    let fields = crate::group::row_fields(node)
+    let fields = node
+        .boundary_wires()
         .enumerate()
         .map(|(i, w)| Ok((format_ident!("v{i}"), field_type(&w.kind)?)))
         .collect::<Result<Vec<_>>>()?;
-    let mut widths = crate::group::row_fields(node)
+    let mut widths = node
+        .boundary_wires()
         .map(|wire| match wire.kind {
             JniWire::FramePrimitiveArray(_)
             | JniWire::FrameBytes
@@ -172,7 +174,7 @@ pub(crate) fn input(
     let bytes = format_ident!("{wire}_bytes");
     let reader = format_ident!("{wire}_reader");
     let mut bind = TokenStream::new();
-    let wires = crate::group::row_fields(&child.node).collect::<Vec<_>>();
+    let wires = child.node.boundary_wires().collect::<Vec<_>>();
     let selection = crate::selected::Selection::new(&child.node)?;
     for i in selection.order()? {
         let w = wires[i];
@@ -245,7 +247,10 @@ pub(crate) fn output(
     let ty = &layout.name;
     let writer = format_ident!("{wire}_writer");
     let prepare = resolve(&child.statements, "bulk_writer", &quote!(#writer))?;
-    let values = crate::group::row_values(&child.outcomes.success, &child.values)?;
+    let values = prebindgen_conversions::match_output_fields(
+        child.outcomes.success.boundary_wires(),
+        &child.values,
+    )?;
     let mut store = TokenStream::new();
     let selection = crate::selected::Selection::new(&child.outcomes.success)?;
     for (i, (w, value)) in values.iter().enumerate() {
@@ -298,7 +303,7 @@ pub(crate) fn sequence_input(
     let fields = format_ident!("{wire}_fields");
     let mut bind = quote!(let #fields = #reader.row(#base, ::core::mem::size_of::<#row>())?;);
     let mut values = vec![];
-    let wires = crate::group::row_fields(element).collect::<Vec<_>>();
+    let wires = element.boundary_wires().collect::<Vec<_>>();
     let selection = crate::selected::Selection::new(element)?;
     for i in selection.order()? {
         let w = wires[i];
@@ -353,7 +358,7 @@ pub(crate) fn sequence_output(
         quote!()
     };
     let mut store = TokenStream::new();
-    let values = crate::group::row_values(element, values)?;
+    let values = prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?;
     let selection = crate::selected::Selection::new(element)?;
     for (i, (w, value)) in values.iter().enumerate() {
         let condition = selection.rust(i, |j| values[j].1.clone());
@@ -574,9 +579,9 @@ fn patch_handles(
         prebindgen_reprc::schema_id(&layout.key)
     );
     let selection = crate::selected::Selection::new(node)?;
-    let wires = group::row_fields(node).collect::<Vec<_>>();
+    let wires = node.boundary_wires().collect::<Vec<_>>();
     let mut code = String::new();
-    for (field, wire) in crate::group::row_fields(node).enumerate() {
+    for (field, wire) in wires.iter().enumerate() {
         if !matches!(
             wire.kind,
             JniWire::RHandle { .. } | JniWire::FrameRowRange { .. }
@@ -741,7 +746,7 @@ fn input_writers_boundary(
     match root {
         metadata::BoundaryNode::Input(node) => input_writers(node, package, out, types),
         metadata::BoundaryNode::Output(node) => {
-            for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+            for wire in node.wire_definitions() {
                 if let JniWire::KCallback { callback } = &wire.kind {
                     for root in callback.bulk_nodes() {
                         input_writers_boundary(root, package, out, types)?;
@@ -785,7 +790,7 @@ fn pack(
 ) -> Result<String> {
     let layout = record(node, context.source_types)?;
     let layout = kt_layout(&layout, context);
-    let wires = crate::group::row_fields(node).collect::<Vec<_>>();
+    let wires = node.boundary_wires().collect::<Vec<_>>();
     if wires.len() != args.len() {
         return Err("bulk Kotlin input fields differ from the record schema".into());
     }
@@ -1144,7 +1149,7 @@ fn remap<
 ) -> Result<()> {
     let layout = record(node, context.source_types)?;
     let schema = kt_layout(&layout, context);
-    for (i, w) in crate::group::row_fields(node).enumerate() {
+    for (i, w) in node.boundary_wires().enumerate() {
         let from = format!("{token}[{i}]");
         let expression =
             unpack_expression(w, reader, &format!("({base}) + {schema}.offsets[{i}]"))?;
@@ -1777,7 +1782,8 @@ fn cleanup_native(
         return Ok(quote!());
     }
     let read = |name: &syn::Ident| {
-        let (i, wire) = crate::group::row_fields(row)
+        let (i, wire) = row
+            .boundary_wires()
             .enumerate()
             .find(|(_, wire)| wire.name == *name)
             .ok_or_else(|| format!("missing bulk cleanup field `{name}`"))?;
@@ -1809,7 +1815,8 @@ fn cleanup_native(
             let name = optional.discriminator();
             let value = read(name)?;
             let present = if let Some(niche) = optional.niche() {
-                let field = crate::group::row_fields(row)
+                let field = row
+                    .boundary_wires()
                     .find(|field| field.name == *name)
                     .ok_or("missing bulk cleanup discriminator")?;
                 niche.present(&field.kind, quote!(#name))

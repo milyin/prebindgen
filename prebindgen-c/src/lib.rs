@@ -247,14 +247,17 @@ impl Codec for CCodec {
             .extend(prebindgen_conversions::template_parameter(
                 "output_committed",
             ));
-        let mut values: Vec<_> = crate::group::result_packet(&plan.outcomes.success, &plan.values)?
-            .into_iter()
-            .enumerate()
-            .map(|(i, (_, value))| {
-                let field = format_ident!("v{i}");
-                quote!(#field: #value)
-            })
-            .collect();
+        let mut values: Vec<_> = prebindgen_conversions::match_output_fields(
+            plan.outcomes.success.boundary_wires(),
+            &plan.values,
+        )?
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, value))| {
+            let field = format_ident!("v{i}");
+            quote!(#field: #value)
+        })
+        .collect();
         if values.is_empty() {
             values.push(quote!(unused: 0));
         }
@@ -884,7 +887,10 @@ impl Codec for CCodec {
         {
             crate::group::validate_layout(node)?;
         }
-        crate::group::result_packet(&plan.outcomes.success, &plan.values)?;
+        prebindgen_conversions::match_output_fields(
+            plan.outcomes.success.boundary_wires(),
+            &plan.values,
+        )?;
         Ok(())
     }
 
@@ -2273,9 +2279,9 @@ where
                 f.name
             ));
         }
-        for slot in f.params.iter().map(|p| p.ty.slot) {
-            sequence::validate_buffered(slot.input_node())?;
-            validate_layout(slot.input_node())?;
+        for node in f.input_nodes()? {
+            sequence::validate_buffered(node)?;
+            validate_layout(node)?;
         }
         {
             let slot = f.ret.slot;
@@ -2320,34 +2326,27 @@ where
         } else {
             format_ident!("_ownership_accepted")
         };
+        let mut schemas = Vec::new();
+        for node in f.input_nodes()? {
+            sequence::boundary_schemas(node.into(), &mut schemas);
+        }
+        sequence::boundary_schemas((&outcomes.success).into(), &mut schemas);
         let context = CContext {
             input_transfers: if !is_result {
                 prebindgen_conversions::InputTransfers::Abort
-            } else if f
-                .input_conversions()?
-                .iter()
-                .any(|i| takes_input_owners(i.input_node()))
-            {
+            } else if f.input_nodes()?.any(takes_input_owners) {
                 prebindgen_conversions::InputTransfers::Report(receipt_counter.clone())
             } else {
                 prebindgen_conversions::InputTransfers::Forbidden
             },
             row_types: {
-                let mut schemas = Vec::new();
-                for slot in f.input_conversions()? {
-                    sequence::boundary_schemas((slot.input_node()).into(), &mut schemas);
-                }
-                sequence::boundary_schemas(
-                    (&f.output_conversion()?.output_outcomes().success).into(),
-                    &mut schemas,
-                );
                 let stem = if export.rust == export.name {
                     format!("__PbRow_{base}")
                 } else {
                     format!("__PbExportRow_{}", export.name)
                 };
                 schemas
-                    .into_iter()
+                    .iter()
                     .map(|(wire, _, _)| {
                         (wire.name.to_string(), format_ident!("{stem}_{}", wire.name))
                     })
@@ -2378,27 +2377,16 @@ where
             &context,
             &source,
             &syn::parse_quote!(()),
-            &crate::group::function_parameters(f)?
+            &prebindgen_conversions::boundary_wires(f.input_nodes()?)
                 .map(|w| w.name.clone())
                 .collect::<Vec<_>>(),
         )?;
-        let mut all_wires = crate::group::function_parameters(f)?
-            .chain(crate::group::result_packet_fields(
-                &f.output_conversion()?.output_outcomes().success,
-            ))
-            .collect::<Vec<_>>();
-        let mut schemas = Vec::new();
-        for slot in f.input_conversions()? {
-            sequence::boundary_schemas((slot.input_node()).into(), &mut schemas);
-        }
-        sequence::boundary_schemas(
-            (&f.output_conversion()?.output_outcomes().success).into(),
-            &mut schemas,
-        );
-        for (_, element, _) in schemas {
-            all_wires.extend(element.fields());
-        }
-        for wire in all_wires {
+        let outer = prebindgen_conversions::boundary_wires(f.input_nodes()?)
+            .chain(outcomes.success.boundary_wires());
+        let rows = schemas
+            .into_iter()
+            .flat_map(|(_, element, _)| element.fields());
+        for wire in outer.chain(rows) {
             validate_wire_declaration(wire, pointers, &enums)?;
         }
         calls.push((f, export, body, context));
@@ -2595,10 +2583,10 @@ The pointer must be null or a live allocation of the declared type returned by t
         )?;
     }
     for f in functions.iter() {
-        for input in f.input_conversions()? {
+        for node in f.input_nodes()? {
             tagged::emit(
                 flat,
-                input.input_node(),
+                node,
                 &mut tagged_seen,
                 &mut symbols,
                 &mut tokens,
@@ -2616,7 +2604,7 @@ The pointer must be null or a live allocation of the declared type returned by t
     }
     let mut callbacks = std::collections::BTreeMap::new();
     for f in functions.iter() {
-        for wire in f.input_wire_definitions()? {
+        for wire in prebindgen_conversions::wire_definitions(f.input_nodes()?) {
             if let CWire::Callback { callback } = &wire.kind {
                 if let Some(previous) = callbacks.insert(callback.name.clone(), callback.clone()) {
                     if previous.signature != callback.signature {
@@ -2640,18 +2628,23 @@ The pointer must be null or a live allocation of the declared type returned by t
         for param in &f.params {
             {
                 let slot = param.ty.slot;
-                let callbacks =
-                    prebindgen_conversions::wire_definitions(std::iter::once(slot.input_node()))
-                        .filter_map(|w| {
-                            if let CWire::Callback { callback } = &w.kind {
-                                Some((w, callback))
-                            } else {
-                                None
-                            }
-                        })
-                        .collect::<Vec<_>>();
-                for (wire, callback) in &callbacks {
-                    let alias = if callbacks.len() == 1 {
+                let mut callbacks = slot
+                    .input_node()
+                    .wire_definitions()
+                    .filter_map(|w| {
+                        if let CWire::Callback { callback } = &w.kind {
+                            Some((w, callback))
+                        } else {
+                            None
+                        }
+                    })
+                    .peekable();
+                let Some(first) = callbacks.next() else {
+                    continue;
+                };
+                let single_callback = callbacks.peek().is_none();
+                for (wire, callback) in std::iter::once(first).chain(callbacks) {
+                    let alias = if single_callback {
                         format!("{name}_{}", param.name.to_string().trim_start_matches("r#"))
                     } else {
                         format!(
@@ -2666,10 +2659,11 @@ The pointer must be null or a live allocation of the declared type returned by t
                     let carrier = callback.public_name(module);
                     header.push_str(&format!("typedef {carrier} {alias};\n"));
                     let callback_context = callback.context();
-                    let returned = callback.return_fields();
-                    if !returned.is_empty() {
-                        let ty = if returned.len() == 1 {
-                            c_ty(returned[0], module, pointers, &callback_context)
+                    let mut returned = callback.return_fields();
+                    if let Some(first) = returned.next() {
+                        let single = returned.next().is_none();
+                        let ty = if single {
+                            c_ty(first, module, pointers, &callback_context)
                         } else {
                             format!("{carrier}_result")
                         };
@@ -2678,7 +2672,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                             return Err("C callback return alias collision".into());
                         }
                         header.push_str(&format!("typedef {ty} {result_alias};\n"));
-                        if returned.len() == 1 && matches!(returned[0].kind, CWire::Rows) {
+                        if single && matches!(first.kind, CWire::Rows) {
                             let row = format!(
                                 "{}_row",
                                 ty.strip_suffix("_rows")
@@ -2693,7 +2687,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                             header.push_str(&format!("typedef {row} {row_alias};\n"));
                         }
                     }
-                    for (index, arg) in callback.argument_fields().into_iter().enumerate() {
+                    for (index, arg) in callback.argument_fields().enumerate() {
                         if matches!(arg.kind, CWire::Rows) {
                             let ty = c_ty(arg, module, pointers, &callback_context);
                             let arg_alias = format!("{alias}_arg{index}");
@@ -2716,7 +2710,11 @@ The pointer must be null or a live allocation of the declared type returned by t
         validate_layout(&error.plan()?.outcomes.success)?;
         let mut schemas = Vec::new();
         sequence::boundary_schemas((&error.plan()?.outcomes.success).into(), &mut schemas);
-        for wire in crate::group::result_packet_fields(&error.plan()?.outcomes.success)
+        for wire in error
+            .plan()?
+            .outcomes
+            .success
+            .boundary_wires()
             .chain(schemas.iter().flat_map(|(_, element, _)| element.fields()))
         {
             validate_wire_declaration(wire, pointers, &enums)?;
@@ -2738,8 +2736,8 @@ The pointer must be null or a live allocation of the declared type returned by t
             rust: rust_name,
         } = &export;
         let mut schemas = Vec::new();
-        for slot in f.input_conversions()? {
-            sequence::boundary_schemas((slot.input_node()).into(), &mut schemas);
+        for node in f.input_nodes()? {
+            sequence::boundary_schemas(node.into(), &mut schemas);
         }
         let mut output_schemas = Vec::new();
         sequence::boundary_schemas(
@@ -2763,10 +2761,14 @@ The pointer must be null or a live allocation of the declared type returned by t
         )?;
         let out = &context.output_pointer;
         let result = format_ident!("{rust_name}_result");
-        let inputs = crate::group::function_parameters(f)?.collect::<Vec<_>>();
-        let outputs =
-            crate::group::result_packet_fields(&f.output_conversion()?.output_outcomes().success)
-                .collect::<Vec<_>>();
+        // Group descriptions index these same fields before signature emission.
+        let inputs = prebindgen_conversions::boundary_wires(f.input_nodes()?).collect::<Vec<_>>();
+        let outputs = f
+            .output_conversion()?
+            .output_outcomes()
+            .success
+            .boundary_wires()
+            .collect::<Vec<_>>();
         if outputs.iter().any(|w| {
             matches!(&w.kind, CWire::Pointer { pointer, .. } if pointer.access != Access::Move)
                 || matches!(
@@ -2843,7 +2845,7 @@ The pointer must be null or a live allocation of the declared type returned by t
         }
         let mut params = Vec::new();
         let mut cparams = emission::CParameters::default();
-        for w in crate::group::function_parameters(f)? {
+        for w in inputs {
             let n = &w.name;
             let ty = w.kind.rust_type();
             params.push(quote!(#n:#ty));
@@ -2858,14 +2860,15 @@ The pointer must be null or a live allocation of the declared type returned by t
             let (_, element, _) =
                 sequence::return_sequence(&f.output_conversion()?.output_outcomes().success)
                     .ok_or("missing callback element schema")?;
-            let types = crate::group::callback_parameters(element)
+            let types = element
+                .boundary_wires()
                 .map(|wire| wire.rust_type())
                 .collect::<Vec<_>>();
             params.push(quote!(__pb_callback:Option<unsafe extern "C" fn(*mut ::core::ffi::c_void,#(#types),*)>));
             params.push(quote!(__pb_callback_context:*mut ::core::ffi::c_void));
             let mut fields = emission::CParameters::default();
             fields.push("void *", "context");
-            for (i, wire) in crate::group::callback_parameters(element).enumerate() {
+            for (i, wire) in element.boundary_wires().enumerate() {
                 fields.push(
                     format!("{} ", c_ty(wire, module, pointers, &context)),
                     format!("v{i}"),
@@ -2900,10 +2903,7 @@ The pointer must be null or a live allocation of the declared type returned by t
                 &mut next_option_label,
                 "return",
             );
-            let consumes = f
-                .input_conversions()?
-                .iter()
-                .any(|i| takes_input_owners(i.input_node()));
+            let consumes = f.input_nodes()?.any(takes_input_owners);
             errors::result_function(
                 &export,
                 error_ty,
@@ -3018,7 +3018,7 @@ where
     // has reached its final address. Temporary source inputs cannot own it.
     // Getters take only the owner, and other non-static getter loans are rejected
     // by validate_getter_output; both restrictions are required for this bypass.
-    if crate::group::result_packet_fields(output).any(|w| matches!(&w.kind,
+    if output.boundary_wires().any(|w| matches!(&w.kind,
         CWire::Pointer {pointer,..} if pointer.access == Access::Move && pointer_owns_value(&pointer.ty, function.ret.ty))) {
         return Ok(());
     }
@@ -3169,11 +3169,12 @@ fn describe_groups<
                 };
                 let path = field_path.join(".");
                 if metadata == CSequence::Buffered {
-                    out.push_str(&format!("/* Collection {path}: {} carries rows of {} ABI fields; element-owned fields are released separately from row storage. */\n",carrier.name,crate::group::row_fields(element).len()));
+                    out.push_str(&format!("/* Collection {path}: {} carries rows of {} ABI fields; element-owned fields are released separately from row storage. */\n",carrier.name,element.boundary_wires().count()));
                 } else {
-                    out.push_str(&format!("/* Callback sequence {path}: {} reports the delivered element count; the visitor receives {} fields per element. */\n",carrier.name,crate::group::row_fields(element).len()));
+                    out.push_str(&format!("/* Callback sequence {path}: {} reports the delivered element count; the visitor receives {} fields per element. */\n",carrier.name,element.boundary_wires().count()));
                 }
-                let row_names = crate::group::row_fields(element)
+                let row_names = element
+                    .boundary_wires()
                     .enumerate()
                     .map(|(i, w)| (w.name.to_string(), format!("row.v{i}")))
                     .collect();
@@ -3221,7 +3222,8 @@ fn describe_groups<
         {
             if let Some(name) = metadata.field() {
                 field_path.push(name.to_string().trim_start_matches("r#").into());
-                let values = crate::group::record_fields(node)
+                let values = node
+                    .boundary_wires()
                     .map(|w| names[&w.name.to_string()].clone())
                     .collect::<Vec<_>>();
                 let values = if values.is_empty() {
@@ -3401,7 +3403,10 @@ mod generation_tests {
             .prepare().unwrap();
         for name in ["bytes", "maybe", "nested", "fallible", "optional"] {
             let plan = test_output(&flat, name);
-            let views = crate::group::result_packet_fields(&plan.outcomes.success)
+            let views = plan
+                .outcomes
+                .success
+                .boundary_wires()
                 .filter(|w| matches!(w.kind, CWire::MutableView))
                 .count();
             assert_eq!(views, 1, "{name}");
@@ -3590,7 +3595,10 @@ mod generation_tests {
             let output = test_output(&flat, name);
             assert!(!output.statements.to_string().contains("Clone"));
             assert!(!output.statements.to_string().contains("Box"));
-            let pointers = crate::group::result_packet_fields(&output.outcomes.success)
+            let pointers = output
+                .outcomes
+                .success
+                .boundary_wires()
                 .filter_map(|w| match &w.kind {
                     CWire::Pointer { pointer, .. } => Some(pointer),
                     _ => None,
@@ -3600,7 +3608,10 @@ mod generation_tests {
             assert_eq!(pointers[0].access, Access::Shared);
         }
         assert_eq!(
-            crate::group::result_packet_fields(&test_output(&flat, "nested").outcomes.success)
+            test_output(&flat, "nested")
+                .outcomes
+                .success
+                .boundary_wires()
                 .count(),
             2
         );
@@ -3627,7 +3638,7 @@ mod generation_tests {
             let output = &function.metadata.bindings[0].call().unwrap().output;
             assert!(!output.statements.to_string().contains("Clone"));
             assert!(!output.statements.to_string().contains("Box"));
-            assert!(crate::group::result_packet_fields(&output.outcomes.success)
+            assert!(output.outcomes.success.boundary_wires()
                 .all(|w| matches!(&w.kind,CWire::Pointer {pointer,..} if pointer.access==Access::Exclusive)));
         }
         let generated = generate(&flat).unwrap();
@@ -3703,7 +3714,10 @@ mod generation_tests {
                 assert!(
                     code.find("Box :: into_raw").unwrap() < code.find("crate :: child").unwrap()
                 );
-                let access = crate::group::result_packet_fields(&output.outcomes.success)
+                let access = output
+                    .outcomes
+                    .success
+                    .boundary_wires()
                     .map(|w| match &w.kind {
                         CWire::Pointer { pointer, .. } => pointer.access,
                         _ => panic!(),
@@ -3786,8 +3800,9 @@ mod generation_tests {
                 "{name}: {}",
                 output.statements
             );
-            assert!(crate::group::result_packet_fields(&output.outcomes.success)
-                .all(|w| matches!(&w.kind,CWire::Pointer { pointer,..} if pointer.access == Access::Move)));
+            assert!(output.outcomes.success.boundary_wires().all(
+                |w| matches!(&w.kind,CWire::Pointer { pointer,..} if pointer.access == Access::Move)
+            ));
         }
     }
 
@@ -3868,6 +3883,48 @@ mod generation_tests {
     }
 
     #[test]
+    fn callbacks_in_rows_are_registered_without_adding_parameters() {
+        let model = error_model(
+            "pub type Handler=String;
+             pub fn make(cb:impl Fn(i64)->i64)->Handler{}
+             pub fn nested(handlers:Vec<Handler>)->i64{}",
+        );
+        let prepared = Cbindgen::new(model)
+            .function(crate::fun!(nested).expand_param(
+                "handlers",
+                CInputConfig::for_type(
+                    syn::parse_quote!(Handler),
+                    CInputConfig::constructor("make", [callback!(impl Fn(i64) -> i64).into()]),
+                ),
+            ))
+            .panic()
+            .prepare()
+            .unwrap();
+        let f = test_export(&prepared, "nested");
+        let mut parameters = prebindgen_conversions::boundary_wires(f.input_nodes().unwrap());
+        assert!(matches!(parameters.next().unwrap().kind, CWire::Rows));
+        assert!(parameters.next().is_none());
+        let callback = prebindgen_conversions::wire_definitions(f.input_nodes().unwrap())
+            .find_map(|wire| match &wire.kind {
+                CWire::Callback { callback } => Some(callback.public_name(&prepared.metadata)),
+                _ => None,
+            })
+            .unwrap();
+        let generated = generate(&prepared).unwrap();
+        assert!(generated.header.contains(&format!("}} {callback};")));
+        assert!(generated
+            .header
+            .contains(&format!("typedef {callback} pb_nested_handlers;")));
+        let signature = generated
+            .header
+            .lines()
+            .find(|line| line.contains(" pb_nested("))
+            .unwrap();
+        assert!(!signature.contains(','), "{signature}");
+        syn::parse_file(&generated.rust).unwrap();
+    }
+
+    #[test]
     fn callback_borrows_copies_and_expansions_have_distinct_stable_abis() {
         use crate::fun;
         fn prepared(reverse: bool, global_copy: bool) -> CBindings {
@@ -3900,9 +3957,9 @@ mod generation_tests {
         fn callbacks(flat: &CBindings) -> std::collections::BTreeMap<String, String> {
             ["borrowed","copied","expanded"].into_iter().map(|name| {
                 let function=test_export(flat,name);
-                let wire=group::function_parameters(&function).unwrap().next().unwrap();
+                let wire=prebindgen_conversions::boundary_wires(function.input_nodes().unwrap()).next().unwrap();
                 let CWire::Callback {callback}= &wire.kind else {panic!()};
-                let field=callback.argument_fields()[0];
+                let field=callback.argument_fields().next().unwrap();
                 match name {
                     "borrowed" => assert!(matches!(&field.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)),
                     "copied" => assert!(matches!(&field.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Move)),
@@ -3922,15 +3979,14 @@ mod generation_tests {
         assert_eq!(first, callbacks(&prepared(true, false)));
         let global = prepared(false, true);
         let function = test_export(&global, "borrowed");
-        let wire = group::function_parameters(&function)
-            .unwrap()
+        let wire = prebindgen_conversions::boundary_wires(function.input_nodes().unwrap())
             .next()
             .unwrap();
         let CWire::Callback { callback } = &wire.kind else {
             panic!()
         };
         assert!(
-            matches!(&callback.argument_fields()[0].kind,CWire::Pointer{pointer,..} if pointer.access==Access::Move)
+            matches!(&callback.argument_fields().next().unwrap().kind,CWire::Pointer{pointer,..} if pointer.access==Access::Move)
         );
         assert_eq!(callback.name, first["copied"]);
     }
@@ -3953,11 +4009,9 @@ mod generation_tests {
         )
         .unwrap();
         assert!(!output.statements.to_string().contains("Clone"));
-        assert!(
-            crate::group::result_packet_fields(&output.outcomes.success).all(
-                |w| matches!(&w.kind, CWire::Pointer {pointer,..} if pointer.access == Access::Shared)
-            )
-        );
+        assert!(output.outcomes.success.boundary_wires().all(
+            |w| matches!(&w.kind, CWire::Pointer {pointer,..} if pointer.access == Access::Shared)
+        ));
     }
 
     #[test]
@@ -3986,9 +4040,7 @@ mod generation_tests {
                 )
                 .unwrap()
                 .unwrap();
-            let wire = crate::group::result_packet_fields(&plan.outcomes.success)
-                .next()
-                .unwrap();
+            let wire = plan.outcomes.success.boundary_wires().next().unwrap();
             let release = sequence::release(
                 &plan.outcomes.success,
                 &[(wire, quote!(child))],
@@ -4123,11 +4175,20 @@ mod generation_tests {
         let decl = fun!(f).callback_return();
         declarations.fill(&mut flat, &codec, &decl, &()).unwrap();
         let normal = test_export(&flat, "f");
-        assert_eq!(normal.input_wire_definitions().unwrap().count(), 3);
         assert_eq!(
-            crate::group::function_parameters(&normal).unwrap().count(),
-            2
+            prebindgen_conversions::wire_definitions(normal.input_nodes().unwrap()).count(),
+            3
         );
+        let mut parameters = prebindgen_conversions::boundary_wires(normal.input_nodes().unwrap());
+        assert!(matches!(
+            parameters.next().unwrap().kind,
+            CWire::Scalar {
+                primitive: Primitive::I32,
+                ..
+            }
+        ));
+        assert!(matches!(parameters.next().unwrap().kind, CWire::Rows));
+        assert!(parameters.next().is_none());
         let output = normal.output_conversion().unwrap();
         let prebindgen_conversions::Outcomes {
             success,
@@ -4138,45 +4199,31 @@ mod generation_tests {
             panic!("all three completion channels must be declared")
         };
 
-        assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(success)).count(),
-            4
-        );
+        assert_eq!(success.wire_definitions().count(), 4);
 
+        assert_eq!(errors.wire_definitions().count(), 3);
         assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(errors)).count(),
+            flat.type_info(&ty)
+                .unwrap()
+                .metadata
+                .error
+                .as_ref()
+                .unwrap()
+                .plan()
+                .unwrap()
+                .outcomes
+                .success
+                .boundary_wires()
+                .count(),
             3
         );
-        assert_eq!(
-            crate::group::result_packet_fields(
-                &flat
-                    .type_info(&ty)
-                    .unwrap()
-                    .metadata
-                    .error
-                    .as_ref()
-                    .unwrap()
-                    .plan()
-                    .unwrap()
-                    .outcomes
-                    .success
-            )
-            .count(),
-            3
-        );
-        assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(binding_failure)).count(),
-            1
-        );
+        assert_eq!(binding_failure.wire_definitions().count(), 1);
         assert_ne!(
             prebindgen_conversions::wire_definitions([success, errors, binding_failure]).count(),
             output.values.len()
         );
         assert!(matches!(
-            prebindgen_conversions::wire_definitions(std::iter::once(success))
-                .last()
-                .unwrap()
-                .kind,
+            success.wire_definitions().last().unwrap().kind,
             CWire::Scalar {
                 primitive: Primitive::I64,
                 ..
@@ -4207,7 +4254,10 @@ mod generation_tests {
             expected_paths
         );
         assert!(matches!(
-            crate::group::result_packet_fields(&callback.output_outcomes().success)
+            callback
+                .output_outcomes()
+                .success
+                .boundary_wires()
                 .nth(1)
                 .unwrap()
                 .kind,
@@ -4399,7 +4449,11 @@ mod generation_tests {
                     .unwrap();
             bind_output(&mut flat, &CCodec::raw(), "f", &recipe, &()).unwrap();
             assert_eq!(
-                crate::group::result_packet_fields(&test_output(&flat, "f").outcomes.success).len(),
+                test_output(&flat, "f")
+                    .outcomes
+                    .success
+                    .boundary_wires()
+                    .count(),
                 2
             );
             Cbindgen::new(flat).build().unwrap();
@@ -4514,12 +4568,17 @@ mod generation_tests {
             };
             bind_input(&mut flat, &CCodec::raw(), "echo", "value", &selector, &()).unwrap();
             assert_eq!(
-                crate::group::argument_parameters(test_input(&flat, "echo", 0).input_node()).len(),
+                test_input(&flat, "echo", 0)
+                    .input_node()
+                    .boundary_wires()
+                    .count(),
                 3
             );
             // Check suppression before an outer option can clear the arm niches.
-            for wire in
-                crate::group::argument_parameters(test_input(&flat, "echo", 0).input_node()).skip(1)
+            for wire in test_input(&flat, "echo", 0)
+                .input_node()
+                .boundary_wires()
+                .skip(1)
             {
                 assert!(matches!(
                     wire.kind,
@@ -4547,7 +4606,10 @@ mod generation_tests {
             // Presence flag + selector + two char carriers. Even a remaining
             // niche of an optional arm cannot describe the outer option.
             assert_eq!(
-                crate::group::argument_parameters(test_input(&flat, "echo", 0).input_node()).len(),
+                test_input(&flat, "echo", 0)
+                    .input_node()
+                    .boundary_wires()
+                    .count(),
                 4
             );
             let prebindgen_conversions::WireNode::Chain {
@@ -4561,7 +4623,9 @@ mod generation_tests {
             assert!(optional.niche().is_none());
             assert_eq!(
                 *optional.discriminator(),
-                crate::group::argument_parameters(test_input(&flat, "echo", 0).input_node())
+                test_input(&flat, "echo", 0)
+                    .input_node()
+                    .boundary_wires()
                     .next()
                     .unwrap()
                     .name
@@ -4966,7 +5030,7 @@ mod abort_policy_tests {
 }
 
 fn takes_input_owners(node: &CInputWireNode) -> bool {
-    prebindgen_conversions::wire_definitions(std::iter::once(node)).any(|w| match &w.kind {
+    node.wire_definitions().any(|w| match &w.kind {
         CWire::Pointer { pointer, .. } => pointer.access == Access::Move,
         CWire::Owned { access, .. } => *access == Access::Move,
         CWire::Callback { .. } => true,

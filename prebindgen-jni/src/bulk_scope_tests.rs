@@ -1,7 +1,7 @@
 //! Bulk is an inherited encoding, not a second sequence delivery policy.
 use super::*;
 
-use prebindgen_conversions::{InputConversion, WireNode};
+use prebindgen_conversions::WireNode;
 use prebindgen_declarations::SequenceDelivery;
 
 fn sequence(child: JniOutput) -> JniOutput {
@@ -64,7 +64,9 @@ fn prefer_jvm_rows(node: &mut JniOutputWireNode) {
 fn one_bulk_scope_controls_nested_rows_and_overrides_ordinary_jvm_preferences() {
     let (mut model, mut plan) = prepared();
     assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(&plan.outcomes.success))
+        plan.outcomes
+            .success
+            .wire_definitions()
             .filter(|wire| matches!(wire.kind, JniWire::FrameRowRange { .. }))
             .count(),
         2
@@ -128,12 +130,15 @@ fn bulk_scope_does_not_leak_to_the_next_function_parameter() {
         .package(package!().fun(fun!(mixed).expand_param("packed", JniInputConfig::auto().bulk())))
         .prepare()
         .unwrap();
-    let call = model.function("mixed").unwrap().metadata[0].call().unwrap();
-    let packed = group::argument_parameters(call.inputs[0].input_node()).collect::<Vec<_>>();
-    let ordinary = group::argument_parameters(call.inputs[1].input_node()).collect::<Vec<_>>();
-    assert!(matches!(packed[0].kind, JniWire::KBulkBytes { .. }));
+    let f = model.function("mixed").unwrap();
+    let parameters = prebindgen_conversions::boundary_wires(f.input_nodes().unwrap())
+        .map(|wire| wire.kind.jvm_descriptor())
+        .collect::<Vec<_>>();
+    // Packed bytes and length precede the ordinary array. Neither row is a parameter.
+    assert_eq!(parameters, ["[B", "I", "[Ljava/lang/Object;"]);
     assert!(
-        matches!(ordinary.as_slice(), [wire] if matches!(wire.kind, JniWire::KRowArray { .. }))
+        prebindgen_conversions::wire_definitions(f.input_nodes().unwrap())
+            .any(|wire| matches!(wire.kind, JniWire::FrameRowRange { .. }))
     );
     generate(&model).unwrap();
 }

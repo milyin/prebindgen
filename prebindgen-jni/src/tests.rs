@@ -1354,14 +1354,18 @@ fn optional_niches_and_nested_presence_preserve_distinct_states() {
         .unwrap();
         let f = flat.function(name).unwrap();
         assert_eq!(
-            crate::group::argument_parameters(f.input_conversions().unwrap()[0].input_node()).len(),
+            f.input_conversions().unwrap()[0]
+                .input_node()
+                .boundary_wires()
+                .count(),
             count
         );
         assert_eq!(
-            crate::group::result_packet_fields(
-                &(f.output_conversion().unwrap()).output_outcomes().success
-            )
-            .len(),
+            (f.output_conversion().unwrap())
+                .output_outcomes()
+                .success
+                .boundary_wires()
+                .count(),
             count
         );
     }
@@ -1488,12 +1492,12 @@ fn reference_and_presence_flag_niches_keep_nested_wire_counts_bounded() {
                 2
             };
             assert_eq!(
-                crate::group::argument_parameters(input.input_node()).len(),
+                input.input_node().boundary_wires().count(),
                 count,
                 "input {ty}"
             );
             assert_eq!(
-                crate::group::result_packet_fields(&output.output_outcomes().success).len(),
+                output.output_outcomes().success.boundary_wires().count(),
                 count,
                 "output {ty}"
             );
@@ -1552,19 +1556,20 @@ fn nested_optional_selectors_reserve_distinct_tags_and_disable_arm_niches() {
     let prebindgen_declarations::ConfiguredSlot::Prepared(input) = &call.inputs[0] else {
         panic!()
     };
+    assert_eq!(input.input_node().boundary_wires().count(), 3); // one tag + two arm payloads, no option flags
     assert_eq!(
-        crate::group::argument_parameters(input.input_node()).len(),
-        3
-    ); // one tag + two arm payloads, no option flags
-    assert_eq!(
-        crate::group::argument_parameters(input.input_node())
+        input
+            .input_node()
+            .boundary_wires()
             .next()
             .unwrap()
             .kind
             .available_niche(),
         Some(JniNiche::Integer(-3))
     );
-    assert!(crate::group::argument_parameters(input.input_node())
+    assert!(input
+        .input_node()
+        .boundary_wires()
         .skip(1)
         .all(|w| w.kind.available_niche().is_none()));
 }
@@ -1873,44 +1878,26 @@ fn logical_outcomes_keep_typed_errors_and_match_both_jni_sequence_deliveries() {
         panic!("all three completion channels must be declared")
     };
 
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(success)).count(),
-        3
-    );
+    assert_eq!(success.wire_definitions().count(), 3);
 
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(error)).count(),
-        2
-    );
+    assert_eq!(error.wire_definitions().count(), 2);
     assert!(matches!(
-        prebindgen_conversions::wire_definitions(std::iter::once(error))
-            .next()
-            .unwrap()
-            .kind,
+        error.wire_definitions().next().unwrap().kind,
         JniWire::RScalar {
             primitive: Primitive::I64,
             ..
         }
     ));
     assert!(matches!(
-        prebindgen_conversions::wire_definitions(std::iter::once(error))
-            .nth(1)
-            .unwrap()
-            .kind,
+        error.wire_definitions().nth(1).unwrap().kind,
         JniWire::KString { .. }
     ));
-    assert_eq!(
-        prebindgen_conversions::wire_definitions(std::iter::once(binding_failure)).count(),
-        1
-    );
+    assert_eq!(binding_failure.wire_definitions().count(), 1);
     assert_eq!(
         prebindgen_conversions::wire_definitions([success, error, binding_failure]).count(),
         6
     );
-    assert_eq!(
-        crate::group::result_packet_fields(&output.output_outcomes().success).count(),
-        1
-    );
+    assert_eq!(output.output_outcomes().success.boundary_wires().count(), 1);
     let shape = |layout: &JniOutputWireNode| {
         prebindgen_conversions::wire_definitions_with_paths(std::iter::once(layout))
             .map(|e| (e.path, prebindgen_flat::type_key(&e.wire.rust_type())))
@@ -1976,49 +1963,53 @@ fn manual_jni_plans_share_one_tree_through_flat_and_configuration_hooks() {
         let function = model.function("echo")?;
         let input = function.input_conversions()?[0];
         assert!(std::ptr::eq(
-            prebindgen_conversions::wire_definitions(std::iter::once(input.input_node()))
-                .next()
-                .unwrap(),
-            crate::group::argument_parameters(input.input_node())
-                .next()
-                .unwrap()
+            input.input_node().wire_definitions().next().unwrap(),
+            input.input_node().boundary_wires().next().unwrap()
         ));
         let output = function.output_conversion()?;
         assert!(std::ptr::eq(
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &output.output_outcomes().success
-            ))
-            .next()
-            .unwrap(),
-            crate::group::result_packet_fields(&output.output_outcomes().success)
+            output
+                .output_outcomes()
+                .success
+                .wire_definitions()
+                .next()
+                .unwrap(),
+            output
+                .output_outcomes()
+                .success
+                .boundary_wires()
                 .next()
                 .unwrap()
         ));
         assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                function.input_conversions()?[0].input_node()
-            ))
-            .next()
-            .expect("logical wire index out of range")
-            .name,
+            function.input_conversions()?[0]
+                .input_node()
+                .wire_definitions()
+                .next()
+                .expect("logical wire index out of range")
+                .name,
             "native_input"
         );
         assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(
-                &function.output_conversion()?.output_outcomes().success
-            ))
-            .next()
-            .expect("logical wire index out of range")
-            .name,
+            function
+                .output_conversion()?
+                .output_outcomes()
+                .success
+                .wire_definitions()
+                .next()
+                .expect("logical wire index out of range")
+                .name,
             "native_output"
         );
         assert_eq!(
-            crate::group::result_packet_fields(
-                &function.output_conversion()?.output_outcomes().success
-            )
-            .next()
-            .unwrap()
-            .name,
+            function
+                .output_conversion()?
+                .output_outcomes()
+                .success
+                .boundary_wires()
+                .next()
+                .unwrap()
+                .name,
             "native_output"
         );
         Ok(())
@@ -3338,7 +3329,10 @@ fn type_derived_bulk_runtime_names_are_also_reserved() {
 
 fn bulk_result(model: &JniBindings, name: &str) -> bool {
     let output = test_export(model, name).ret.slot;
-    group::result_packet_fields(&output.output_outcomes().success)
+    output
+        .output_outcomes()
+        .success
+        .boundary_wires()
         .any(|wire| matches!(wire.kind, JniWire::KBulkBytes { .. }))
 }
 
@@ -3502,7 +3496,7 @@ fn boxed_record_fields_pack_only_direct_values() {
         .unwrap();
     for name in ["borrow", "take", "plain", "converted"] {
         let input = model.function(name).unwrap().input_conversions().unwrap()[0];
-        let wires = group::argument_parameters(input.input_node()).collect::<Vec<_>>();
+        let wires = input.input_node().boundary_wires().collect::<Vec<_>>();
         if matches!(name, "borrow" | "take") {
             assert!(
                 matches!(wires[0].kind, JniWire::KBulkBytes { .. }),
@@ -3715,7 +3709,11 @@ fn expanded_result_uses_bulk_for_automatic_collection_without_packing_string_sib
         .package(package!().fun(fun!(make).expand_return(expand_return!(Outer).fields_into(fields!(parts)))))
         .prepare().unwrap();
     let plan = model.function("make").unwrap().output_conversion().unwrap();
-    let fields = group::result_packet_fields(&plan.output_outcomes().success).collect::<Vec<_>>();
+    let fields = plan
+        .output_outcomes()
+        .success
+        .boundary_wires()
+        .collect::<Vec<_>>();
     assert_eq!(fields.len(), 2);
     assert!(matches!(fields[0].kind, JniWire::KBulkBytes { .. }));
     assert!(matches!(fields[1].kind, JniWire::KString { .. }));
@@ -4086,7 +4084,7 @@ fn callback_element_is_bulk(model: &JniBindings, function: &str) -> bool {
     let (_, element, delivery) =
         sequence::return_sequence(&output.output_outcomes().success).unwrap();
     assert!(matches!(delivery, JniOutputWireContainer::KCallbackRows));
-    let fields = group::callback_parameters(element).collect::<Vec<_>>();
+    let fields = element.boundary_wires().collect::<Vec<_>>();
     matches!(fields.as_slice(), [wire] if matches!(wire.kind, JniWire::KBulkBytes { .. }))
 }
 
@@ -4283,7 +4281,7 @@ fn resolved_callback_elements_can_keep_optional_presence_outside_a_bulk_frame() 
         prebindgen_declarations::compile_output(&model, &JniCodec::raw(), "rows", &recipe, &())
             .unwrap();
     let (_, element, _) = sequence::return_sequence(&conversion.output_outcomes().success).unwrap();
-    let fields = group::callback_parameters(element).collect::<Vec<_>>();
+    let fields = element.boundary_wires().collect::<Vec<_>>();
     // The optional uses a null frame, so presence stays outside its payload
     // without adding a separate discriminator argument.
     assert!(
@@ -5414,7 +5412,10 @@ fn callback_exports_preserve_native_inputs_without_cloning_source_functions() {
                 &prepared.function("rows").unwrap().path
             ));
             assert_eq!(
-                view.input_wire_definitions().unwrap().next().unwrap().name,
+                prebindgen_conversions::boundary_wires(view.input_nodes().unwrap())
+                    .next()
+                    .unwrap()
+                    .name,
                 "native_count"
             );
         }
@@ -5474,14 +5475,12 @@ fn prebound_converters_are_adopted_by_nested_or_renamed_exports() {
             .unwrap();
         assert_eq!(prepared.function("echo").unwrap().metadata.len(), 1);
         assert_eq!(
-            prepared
-                .function("echo")
-                .unwrap()
-                .input_wire_definitions()
-                .unwrap()
-                .next()
-                .unwrap()
-                .name,
+            prebindgen_conversions::boundary_wires(
+                prepared.function("echo").unwrap().input_nodes().unwrap()
+            )
+            .next()
+            .unwrap()
+            .name,
             "custom_wire"
         );
         let output = generate(&prepared).unwrap();

@@ -72,7 +72,7 @@ fn signature_defaults_and_local_overrides_are_independent() {
 
 #[test]
 fn local_result_and_nested_constructor_overrides_inherit_arguments() {
-    let output = builder()
+    let prepared = builder()
         .package(package!("handlers").class(declaration()))
         .package(
             package!()
@@ -101,8 +101,34 @@ fn local_result_and_nested_constructor_overrides_inherit_arguments() {
                     ),
                 ),
         )
-        .build()
+        .prepare()
         .unwrap();
+    let f = prepared.function("nested").unwrap();
+    let mut parameters = prebindgen_conversions::boundary_wires(f.input_nodes().unwrap());
+    assert!(matches!(
+        parameters.next().unwrap().kind,
+        JniWire::KRowArray { .. }
+    ));
+    assert!(parameters.next().is_none());
+    let callbacks = prebindgen_conversions::wire_definitions(f.input_nodes().unwrap())
+        .filter_map(|wire| match &wire.kind {
+            JniWire::KCallback { callback } => Some(callback.fqn()),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(callbacks, ["example.handlers.Nested"]);
+    let output = generate(&prepared).unwrap();
+    let rust = syn::parse_file(&output.rust).unwrap();
+    let nested_wrapper = rust
+        .items
+        .iter()
+        .find_map(|item| match item {
+            syn::Item::Fn(f) if f.sig.ident.to_string().contains("_call_1nested_1") => Some(&f.sig),
+            _ => None,
+        })
+        .unwrap();
+    // Environment, class, row array and return sink.
+    assert_eq!(nested_wrapper.inputs.len(), 4);
     let number = &output.kotlin["example/handlers/NumberResult.kt"];
     assert!(number.contains("Long, arg1_0: Long): Long"), "{number}");
     let nested = &output.kotlin["example/handlers/Nested.kt"];

@@ -211,12 +211,15 @@ impl JniOutputConverter {
         self.packet_only = true;
         self
     }
-    /// Successful packet fields in native order; excludes status/error framing.
+    /// Validate the success layout and stream its boundary wires in native order.
+    /// This excludes status and error framing. Use `.count()` for the field count
+    /// or collect the iterator if you need indexed access.
     pub fn result_packet_fields(
         &self,
-    ) -> Result<std::vec::IntoIter<&prebindgen_conversions::Wire<JniWire>>> {
-        group::validate_fragment(&self.output_outcomes().success)?;
-        Ok(group::result_packet_fields(&self.output_outcomes().success))
+    ) -> Result<impl Iterator<Item = &prebindgen_conversions::Wire<JniWire>>> {
+        let success = &self.output_outcomes().success;
+        group::validate_fragment(success)?;
+        Ok(success.boundary_wires())
     }
 }
 impl std::fmt::Debug for JniOutputConverter {
