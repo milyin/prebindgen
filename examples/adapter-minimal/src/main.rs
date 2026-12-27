@@ -6,7 +6,7 @@ use prebindgen_declarations::{
     compile_call, Codec, CodecInputPlan, CodecOutputPlan, Compiler, Condition, GroupKind,
     InputLeaf, InputNode, InputOps, InputOptional, OptionalEncoding, OutputLeaf, OutputNode,
     OutputOps, OutputOptional, Presence, Representation, ResolvedCall, ResolvedInput,
-    ResolvedOutput, ResolvedSlot, ValueAccess, WireValues,
+    ResolvedOutput, ResolvedSlot, SequenceInput, SequenceInputRequest, ValueAccess, WireValues,
 };
 use prebindgen_flat::{same_type, Flat, Result};
 use proc_macro2::TokenStream;
@@ -19,18 +19,23 @@ struct Incoming;
 #[derive(Clone, Debug)]
 struct Outgoing;
 #[derive(Clone, Debug)]
-enum Unary {
+enum InputUnary {
+    Optional,
+    Sequence,
+}
+#[derive(Clone, Debug)]
+enum OutputUnary {
     Optional,
 }
 impl InputOps for Incoming {
     type Leaf = ();
-    type Unary = Unary;
+    type Unary = InputUnary;
     type Branch = Infallible;
     type Arrow = Infallible;
 }
 impl OutputOps for Outgoing {
     type Leaf = ();
-    type Unary = Unary;
+    type Unary = OutputUnary;
     type Branch = Infallible;
     type Arrow = Infallible;
 }
@@ -94,12 +99,16 @@ impl Codec for Adapter {
                 active,
             )),
             Input::Unary {
-                operation: Unary::Optional,
+                operation: InputUnary::Optional,
                 child,
             } => {
                 // The compiler recurses into the child and guards its conversion.
                 cx.input_optional(ty, extra, active, names, cx.name(), child)
             }
+            Input::Unary {
+                operation: InputUnary::Sequence,
+                child,
+            } => cx.input_sequence(ty, child, extra, active, names, cx.name(), false),
             Input::Branch { operation, .. } | Input::Arrow { operation, .. } => match *operation {},
         }
     }
@@ -129,7 +138,7 @@ impl Codec for Adapter {
                 },
             )),
             Output::Unary {
-                operation: Unary::Optional,
+                operation: OutputUnary::Optional,
                 child,
             } => cx.output_optional(ty, extra, source, borrowed, wire, child),
             Output::Branch { operation, .. } | Output::Arrow { operation, .. } => {
@@ -157,9 +166,39 @@ impl Codec for Adapter {
     fn input_optional(&self, r: InputOptional<'_, Self>) -> Result<OptionalEncoding<Type, ()>> {
         self.optional_encoding(r.presence, vec![])
     }
+    fn sequence_input(&self, r: SequenceInputRequest<'_, Self>) -> Result<SequenceInput<Type, ()>> {
+        // Borrow a slice of tuples. Each tuple contains one row's exposed fields.
+        let SequenceInputRequest {
+            wire,
+            length,
+            index,
+            element,
+            ..
+        } = r;
+        let mut types = vec![];
+        let mut validation_values = vec![];
+        for (i, field) in element.boundary_wires().enumerate() {
+            let column = syn::Index::from(i);
+            types.push(field.rust_type());
+            validation_values.push((field.name.clone(), quote!(#wire[#index].#column)));
+        }
+        Ok(SequenceInput {
+            metadata: (),
+            wires: vec![Wire {
+                name: wire.clone(),
+                kind: syn::parse_quote!(&[(#(#types,)*)]),
+            }],
+            open: quote!(let #length = #wire.len();),
+            bind: quote!(),
+            validation_values,
+            release: quote!(),
+        })
+    }
     fn output_optional(&self, r: OutputOptional<'_, Self>) -> Result<OptionalEncoding<Type, ()>> {
         // On absence the compiler emits flag 0. Supply the inactive payload by name.
-        let absent = boundary_wires([&*r.payload])
+        let absent = r
+            .payload
+            .boundary_wires()
             .map(|wire| (wire.name.clone(), quote!(0)))
             .collect();
         self.optional_encoding(r.presence, absent)
@@ -218,14 +257,16 @@ fn bridge(
     let export = format_ident!("bridge_{name}");
     // The prepared call borrows the authoritative signature, with no slot edits.
     let view = prepared.view(source, &export, &())?;
-    let wires: Vec<_> = view.input_wire_definitions()?.collect();
-    let names: Vec<_> = wires.iter().map(|wire| wire.name.clone()).collect();
-    let params = wires.iter().map(|wire| {
-        let name = &wire.name;
-        let ty = wire.rust_type();
-        quote!(#name: #ty)
-    });
-    let types: Vec<_> = boundary_wires([&view.ret.slot.outcomes.success])
+    // A sequence contributes one slice here. Its fields belong to each row.
+    let (names, param_types): (Vec<_>, Vec<_>) = boundary_wires(view.input_nodes()?)
+        .map(|wire| (wire.name.clone(), wire.rust_type()))
+        .unzip();
+    let types: Vec<_> = view
+        .ret
+        .slot
+        .outcomes
+        .success
+        .boundary_wires()
         .map(Wire::rust_type)
         .collect();
     let result = syn::parse2(delivery(&types)).map_err(|e| e.to_string())?;
@@ -237,7 +278,7 @@ fn bridge(
         &names,
     )?;
     Ok(quote! {
-        fn #export(#(#params),*) -> Result<#result, String> { #body }
+        fn #export(#(#names: #param_types),*) -> Result<#result, String> { #body }
     })
 }
 
@@ -256,6 +297,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
              let expected = [None, Some(0), Some(i64::MIN), Some(i64::MAX)][case as usize];
              assert_eq!(value, expected);
              expected
+         }
+         pub fn rows(case:i64, values:Vec<Option<i64>>, tail:i64) {
+             assert_eq!(tail, 42);
+             match case {
+                 0 => assert!(values.is_empty()),
+                 1 => assert_eq!(values, [Some(-7), None, Some(0), Some(23)]),
+                 _ => panic!(),
+             }
          }",
     )?;
     let flat = Flat::parse(
@@ -287,7 +336,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         Output::None,
     )?;
     let optional = Input::Unary {
-        operation: Unary::Optional,
+        operation: InputUnary::Optional,
         child: Box::new(Input::Leaf(())),
     };
     let rejection = bridge(
@@ -308,11 +357,26 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         &Adapter::Flagged,
         &flat,
         "checked",
-        vec![Input::Leaf(()), optional],
+        vec![Input::Leaf(()), optional.clone()],
         Output::Unary {
-            operation: Unary::Optional,
+            operation: OutputUnary::Optional,
             child: Box::new(Output::Leaf(())),
         },
+    )?;
+
+    let rows = bridge(
+        &Adapter::Flagged,
+        &flat,
+        "rows",
+        vec![
+            Input::Leaf(()),
+            Input::Unary {
+                operation: InputUnary::Sequence,
+                child: Box::new(optional),
+            },
+            Input::Leaf(()),
+        ],
+        Output::None,
     )?;
 
     let generated = output.join("generated.rs");
@@ -324,6 +388,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             #observe
             #unit
             #checked
+            #rows
             fn main() {
                 assert_eq!(bridge_add(20, 22).unwrap(), 42);
                 bridge_observe(42).unwrap();
@@ -338,6 +403,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 assert_eq!(bridge_checked(3, 1, i64::MAX).unwrap(), (1, i64::MAX));
                 assert_eq!(bridge_checked(0, 2, 0).unwrap_err(), "invalid option presence");
                 println!("generated optional input/output and invalid flag assertions passed");
+
+                bridge_rows(0, &[], 42).unwrap();
+                bridge_rows(1, &[(1, -7), (0, 99), (1, 0), (1, 23)], 42).unwrap();
+                assert_eq!(
+                    bridge_rows(1, &[(1, -7), (2, 99)], 42).unwrap_err(),
+                    "invalid option presence"
+                );
+                println!("generated empty and populated collection assertions passed");
             }
         })?,
     )?;
