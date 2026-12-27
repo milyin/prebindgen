@@ -1,0 +1,112 @@
+--- dispatch.c
++++ controls.c
+@@ -38,5 +38,5 @@
+ #endif
+
+-enum { ITEM = 5, BATCH = 6, ROWS = 16 };
++enum { ITEM = 5, BATCH = 6, LENGTH = 7, DIRECT = 8, ROWS = 16 };
+
+ typedef struct {
+@@ -45,4 +45,5 @@
+     Batch *batch;
+     uint64_t sum, deliveries, drops;
++    Row direct_rows[ROWS];
+ } Case;
+
+@@ -77,8 +78,35 @@
+ }
+
++#ifdef LEGACY
++static void length(const Row *rows, uintptr_t len, void *context) {
++#else
++static void length(void *context, labelled_payload_slice_view view) {
++    const Row *rows = view.data;
++    size_t len = view.len;
++#endif
++    Case *c = context;
++    assert(rows && len == ROWS);
++    ++c->deliveries;
++    c->sum += len;
++}
++
++// Load the volatile target once per window. Keep one indirect call per iteration.
++static __typeof__(batch) *volatile target = batch;
++
++__attribute__((noipa))
++static void direct(Case *c, uint64_t calls) {
++    __typeof__(batch) *call = target;
++    for (uint64_t i = 0; i < calls; ++i) {
++#ifdef LEGACY
++        call(c->direct_rows, ROWS, c);
++#else
++        call(c, (labelled_payload_slice_view){c->direct_rows, ROWS});
++#endif
++    }
++}
++
+ static uint64_t prepare(Case *c, int op, size_t n, int present) {
+-    assert((op == ITEM && n == 1) || (op == BATCH && n == ROWS));
+-    c->storage = new_storage();
+-    Row rows[ROWS];
++    assert((op == ITEM && n == 1) || (op >= BATCH && op <= DIRECT && n == ROWS));
++    Row *rows = c->direct_rows;
+     uint64_t expected = 0;
+     for (size_t i = 0; i < n; ++i) {
+@@ -86,4 +114,7 @@
+         expected += (i + 1) * (7 + i + 13 * present);
+     }
++    if (op == DIRECT) return expected;
++    c->storage = new_storage();
++    __typeof__(batch) *callback = op == LENGTH ? length : batch;
+ #ifdef LEGACY
+     storage_put_slice(c->storage, rows, n);
+@@ -91,5 +122,5 @@
+         c->item = payload_handler_new((closure_payload_t){c, item, drop_context});
+     else
+-        c->batch = payload_vec_handler_new((closure_payload_vec_t){c, batch, drop_context});
++        c->batch = payload_vec_handler_new((closure_payload_vec_t){c, callback, drop_context});
+ #else
+     labelled_storage_put_slice(c->storage, (labelled_payload_slice_view){rows, n});
+@@ -97,16 +128,21 @@
+         c->item = labelled_item_handler_new((labelled_item_handler_new_f){item, c, drop_context});
+     else
+-        c->batch = labelled_batch_handler_new((labelled_batch_handler_new_f){batch, c, drop_context});
++        c->batch = labelled_batch_handler_new((labelled_batch_handler_new_f){callback, c, drop_context});
+ #endif
+     for (size_t i = 0; i < n; ++i) drop_row(&rows[i]);
+     assert(!c->deliveries && !c->drops);
+-    return expected;
++    return op == LENGTH ? n : expected;
+ }
+
+ static void finish(Case *c) {
+     assert(!c->drops);
+-    if (c->item) drop_item(c->item);
+-    else drop_batch(c->batch);
+-    drop_storage(c->storage);
++    if (c->storage) {
++        if (c->item) drop_item(c->item);
++        else drop_batch(c->batch);
++        drop_storage(c->storage);
++    } else {
++        for (size_t i = 0; i < ROWS; ++i) drop_row(&c->direct_rows[i]);
++        drop_context(c);
++    }
+     assert(c->drops == 1);
+ }
+@@ -115,5 +151,7 @@
+ static void run(Case *c, uint64_t calls) {
+     c->sum = c->deliveries = 0;
+-    if (c->item) {
++    if (!c->storage) {
++        direct(c, calls);
++    } else if (c->item) {
+         for (uint64_t i = 0; i < calls; ++i) dispatch_item(c->storage, c->item);
+     } else {
+@@ -138,5 +176,5 @@
+     puts(lib.dli_fname);
+     if (argc == 1) {
+-        for (int op = ITEM; op <= BATCH; ++op) {
++        for (int op = ITEM; op <= DIRECT; ++op) {
+             for (int present = 0; present <= 1; ++present) {
+                 Case c = {0};

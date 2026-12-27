@@ -10,6 +10,8 @@ on the visible-record branch. The CSVs call these builds `legacy` and
 
 The [lower-noise recheck on develop](recheck/README.md) found a repeatable
 loss for the unlabelled 16-row batch in both windows (+15.06% and +15.87%).
+The [isolation runs](isolation/README.md) compare that workload with
+constant callback work, direct C calls and controlled callback placement.
 The original measurements follow.
 
 ## Results on 26 December 2026
