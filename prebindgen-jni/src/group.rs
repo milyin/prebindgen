@@ -389,7 +389,8 @@ impl JniPresence {
     ) -> Result<TokenStream> {
         let name = self.discriminator();
         if let Some(niche) = self.niche() {
-            let wire = argument_parameters(child)
+            let wire = child
+                .boundary_wires()
                 .find(|wire| wire.name == *name)
                 .ok_or("missing callback return optional discriminator")?;
             Ok(niche.present(&wire.kind, quote!(#name)))
@@ -432,21 +433,6 @@ impl JniPresence {
     }
 }
 
-// Definitions in one native scope; sequence element definitions belong to row scopes.
-pub(crate) fn values<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    prebindgen_conversions::boundary_wires(std::iter::once(node))
-        .collect::<Vec<_>>()
-        .into_iter()
-}
-pub(crate) fn values_mut<Chain, Branch, Annotation, Container>(
-    node: &mut JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&mut Wire<JniWire>> {
-    prebindgen_conversions::boundary_wires_mut(std::iter::once(node))
-        .collect::<Vec<_>>()
-        .into_iter()
-}
 pub(crate) fn validate_layout<
     Chain: group::ChainMetadata,
     Branch: group::BranchMetadata,
@@ -489,10 +475,8 @@ fn validate_scope<
     node: &JniWireNode<Chain, Branch, Annotation, Container>,
     bulk: Option<bool>,
 ) -> Result<()> {
-    prebindgen_conversions::validate_wire_names(prebindgen_conversions::wire_definitions(
-        std::iter::once(node),
-    ))?;
-    for wire in values(node) {
+    prebindgen_conversions::validate_wire_names(node.wire_definitions())?;
+    for wire in node.boundary_wires() {
         wire.kind.validate()?;
     }
     fn visit<
@@ -573,7 +557,7 @@ fn validate_scope<
                             "typed output row constructor exceeds 254 JVM parameter slots".into(),
                         );
                     }
-                    if values(element).len() == 0
+                    if element.boundary_wires().next().is_none()
                         && matches!(carrier.kind, JniWire::KRowArray { .. })
                     {
                         return Err("sequence requires a nonempty element layout".into());
@@ -613,7 +597,8 @@ fn validate_scope<
                     ));
                 }
                 if let Some(niche) = o.niche() {
-                    let wire = crate::group::values(element)
+                    let wire = element
+                        .boundary_wires()
                         .find(|w| w.name == *o.discriminator())
                         .ok_or("optional discriminator outside payload")?;
                     wire.kind.validate_niche(niche)?;
@@ -733,59 +718,6 @@ fn validate_scope<
     )
 }
 
-/// Native parameters contributed by a source argument.
-pub(crate) fn argument_parameters<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    values(node)
-}
-pub(crate) fn function_parameters<
-    'a,
-    I: prebindgen_conversions::InputConversion<
-        Wire = JniWire,
-        Chain = JniInputWireChain,
-        Branch = JniInputWireBranch,
-        Annotation = JniInputWireAnnotation,
-        Container = JniInputWireContainer,
-    >,
-    O: prebindgen_conversions::Conversion,
-    M,
->(
-    f: &'a prebindgen_conversions::BoundFunction<'_, I, O, M>,
-) -> Result<std::vec::IntoIter<&'a Wire<JniWire>>> {
-    let mut out = vec![];
-    for input in f.input_conversions()? {
-        out.extend(argument_parameters(input.input_node()));
-    }
-    Ok(out.into_iter())
-}
-pub(crate) fn result_packet_fields<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    values(node)
-}
-pub(crate) fn result_packet<'a, Chain, Branch, Annotation, Container>(
-    node: &'a JniWireNode<Chain, Branch, Annotation, Container>,
-    bindings: &'a [(syn::Ident, TokenStream)],
-) -> Result<Vec<(&'a Wire<JniWire>, &'a TokenStream)>> {
-    prebindgen_conversions::match_output_fields(result_packet_fields(node), bindings)
-}
-pub(crate) fn row_fields<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    values(node)
-}
-pub(crate) fn row_values<'a, Chain, Branch, Annotation, Container>(
-    node: &'a JniWireNode<Chain, Branch, Annotation, Container>,
-    bindings: &'a [(syn::Ident, TokenStream)],
-) -> Result<Vec<(&'a Wire<JniWire>, &'a TokenStream)>> {
-    prebindgen_conversions::match_output_fields(row_fields(node), bindings)
-}
-pub(crate) fn callback_parameters<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    values(node)
-}
 pub(crate) fn prepare_optional<
     Chain: group::ChainMetadata,
     Branch,
@@ -796,7 +728,7 @@ pub(crate) fn prepare_optional<
     wrap: impl FnOnce(JniPresence) -> Chain,
 ) -> Result<OptionalEncoding<JniWire, Chain>> {
     let prepared = prebindgen_declarations::prepare_optional_payload(
-        values_mut(request.payload),
+        request.payload.boundary_wires_mut(),
         direction,
         JniWire::available_niche,
         JniWire::set_niche,
@@ -845,18 +777,12 @@ pub(crate) fn retire_niches<
     reservation: Option<&prebindgen_declarations::NicheReservation<JniNiche>>,
 ) -> Result<()> {
     prebindgen_declarations::retire_optional_niches(
-        values_mut(node),
+        node.boundary_wires_mut(),
         reservation,
         optional::remaining,
         JniWire::set_niche,
     )
 }
-pub(crate) fn kotlin_result_fields<Chain, Branch, Annotation, Container>(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> std::vec::IntoIter<&Wire<JniWire>> {
-    values(node)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -958,7 +884,7 @@ mod tests {
             };
             validate_layout(&node).unwrap();
             assert_eq!(
-                prebindgen_conversions::wire_definitions(std::iter::once(&node))
+                node.wire_definitions()
                     .next()
                     .unwrap()
                     .kind
@@ -982,7 +908,7 @@ mod tests {
             ))])),
         };
         let prepared = prebindgen_declarations::prepare_optional_payload(
-            values_mut(&mut node),
+            node.boundary_wires_mut(),
             prebindgen_declarations::Direction::Input,
             JniWire::available_niche,
             |w, n| w.set_niche(n),
@@ -992,7 +918,8 @@ mod tests {
         )
         .unwrap();
         assert!(prepared.reservation.is_none());
-        let inner = prebindgen_conversions::wire_definitions(std::iter::once(&node))
+        let inner = node
+            .wire_definitions()
             .find(|w| w.name == "internal_tag")
             .unwrap();
         assert_eq!(inner.kind.available_niche(), Some(JniNiche::Integer(-1)));
@@ -1118,7 +1045,7 @@ mod tests {
     fn nested_optional_references_and_presence_bindings_are_validated() {
         let mut tree: JniInputWireNode =
             prebindgen_conversions::WireNode::Leaf(vec![leaf("value")]);
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut tree))
+        tree.wire_definitions_mut()
             .next()
             .expect("logical wire index out of range")
             .kind
@@ -1127,7 +1054,7 @@ mod tests {
         enclose_optional_metadata(&mut tree, optional("inner", "value", Some(-1)));
         enclose_optional_metadata(&mut tree, optional("outer", "value", Some(-2)));
         validate_layout(&tree).unwrap();
-        assert_eq!(crate::group::values(&tree).len(), 1);
+        assert_eq!(tree.boundary_wires().count(), 1);
         let mut bad = tree.clone();
         enclose_optional_metadata(&mut bad, optional("missing", "elsewhere", Some(-3)));
         assert!(validate_layout(&bad)
@@ -1136,7 +1063,7 @@ mod tests {
         enclose_optional_metadata(&mut tree, optional("inner", "value", Some(-1)));
         assert!(validate_layout(&tree).unwrap_err().contains("duplicate"));
         let mut flag: JniInputWireNode = prebindgen_conversions::WireNode::Leaf(vec![leaf("flag")]);
-        crate::group::values_mut(&mut flag).next().unwrap().kind = JniWire::selector();
+        flag.boundary_wires_mut().next().unwrap().kind = JniWire::selector();
         enclose_optional_metadata(&mut flag, optional("flag", "flag", None));
         validate_layout(&flag).unwrap();
         assert!(JniPresence::from_parts(
@@ -1242,9 +1169,9 @@ mod tests {
             }]);
         enclose_optional_metadata(&mut tree, optional("present", "value", Some(-1)));
         validate_layout(&tree).unwrap();
-        crate::group::values_mut(&mut tree).next().unwrap().kind = JniWire::scalar(Primitive::I64);
+        tree.boundary_wires_mut().next().unwrap().kind = JniWire::scalar(Primitive::I64);
         assert!(validate_layout(&tree).unwrap_err().contains("incompatible"));
-        crate::group::values_mut(&mut tree).next().unwrap().kind = JniWire::RScalar {
+        tree.boundary_wires_mut().next().unwrap().kind = JniWire::RScalar {
             primitive: Primitive::Char,
             valid_range: None,
             next_integer_niche: Some(0),
@@ -1263,10 +1190,7 @@ mod tests {
                 &prebindgen_declarations::Condition::default(),
             ))
             .unwrap();
-        crate::group::values_mut(&mut input.node)
-            .next()
-            .unwrap()
-            .kind = JniWire::RScalar {
+        input.node.boundary_wires_mut().next().unwrap().kind = JniWire::RScalar {
             primitive: Primitive::I64,
             valid_range: None,
             next_integer_niche: Some(-1),
@@ -1285,18 +1209,19 @@ mod tests {
                 prebindgen_declarations::ValueAccess::Owned,
             ))
             .unwrap();
-        crate::group::values_mut(&mut output.outcomes.success)
+        output
+            .outcomes
+            .success
+            .boundary_wires_mut()
             .next()
             .unwrap()
-            .kind = crate::group::values(&input.node)
-            .next()
-            .unwrap()
-            .kind
-            .clone();
+            .kind = input.node.boundary_wires().next().unwrap().kind.clone();
         assert!(JniCodec::raw()
             .finish_output(&mut output, &())
             .unwrap_err()
             .contains("incompatible"));
+        let converter = JniOutputConverter::from(output);
+        assert!(matches!(converter.result_packet_fields(), Err(e) if e.contains("incompatible")));
     }
     #[test]
     fn optional_reservations_cannot_overlap_each_other_or_available_state() {
@@ -1306,7 +1231,7 @@ mod tests {
         assert!(validate_layout(&tree)
             .unwrap_err()
             .contains("already reserved"));
-        prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut tree))
+        tree.wire_definitions_mut()
             .next()
             .expect("logical wire index out of range")
             .kind
@@ -1324,15 +1249,12 @@ mod tests {
 mod abi_tests {
     use super::*;
     #[test]
-    fn function_parameters_result_packets_and_sequence_fields_have_explicit_roles() {
+    fn container_bindings_and_row_bindings_match_independently() {
         let scalar = |name: &str| prebindgen_conversions::Wire {
             name: syn::parse_str(name).unwrap(),
             kind: JniWire::scalar(Primitive::I32),
         };
-        let element: JniInputWireNode =
-            prebindgen_conversions::WireNode::Leaf(vec![scalar("first"), scalar("second")]);
-        let mut sequence = element.clone();
-        sequence = prebindgen_conversions::WireNode::Container {
+        let sequence: JniInputWireNode = WireNode::Container {
             wires: vec![prebindgen_conversions::Wire {
                 name: syn::parse_quote!(rows),
                 kind: JniWire::KRowArray {
@@ -1341,27 +1263,28 @@ mod abi_tests {
                 },
             }],
             meta: JniInputWireContainer::KList,
-            child: Box::new(std::mem::take(&mut sequence)),
+            child: Box::new(WireNode::Leaf(vec![scalar("first"), scalar("second")])),
         };
-        let result = prebindgen_conversions::Outcomes {
-            success: sequence.clone(),
-            source_error: Some(WireNode::Leaf(vec![scalar("error")])),
-            binding_failure: None,
+        let WireNode::Container { child: element, .. } = &sequence else {
+            unreachable!()
         };
         assert_eq!(
-            result_packet_fields(&result.success)
+            sequence
+                .boundary_wires()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
             ["rows"]
         );
         assert_eq!(
-            row_fields(&element)
+            sequence
+                .wire_definitions()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
-            ["first", "second"]
+            ["rows", "first", "second"]
         );
         assert_eq!(
-            callback_parameters(&element)
+            element
+                .boundary_wires()
                 .map(|w| w.name.to_string())
                 .collect::<Vec<_>>(),
             ["first", "second"]
@@ -1370,41 +1293,21 @@ mod abi_tests {
             (syn::parse_quote!(second), quote!(2)),
             (syn::parse_quote!(first), quote!(1)),
         ];
-        let ordered = row_values(&element, &bindings).unwrap();
+        let ordered =
+            prebindgen_conversions::match_output_fields(element.boundary_wires(), &bindings)
+                .unwrap();
         assert_eq!(ordered[0].1.to_string(), "1");
         assert_eq!(ordered[1].1.to_string(), "2");
         let packet = vec![(syn::parse_quote!(rows), quote!(buffer))];
-        assert_eq!(result_packet(&result.success, &packet).unwrap().len(), 1);
-        assert!(result_packet(&result.success, &bindings).is_err());
-        let source = syn::parse_file("pub fn f(value:i32){}").unwrap();
-        let mut flat: JniBindings =
-            Flat::parse(source.items.into_iter().map(|i| (i, Default::default()))).unwrap();
-        let mut input = JniCodec::raw()
-            .input_leaf(prebindgen_declarations::InputLeaf::new(
-                &JniBindings::parse([]).unwrap(),
-                &syn::parse_quote!(i32),
-                &(),
-                syn::parse_quote!(raw),
-                syn::parse_quote!(value),
-                &prebindgen_declarations::Condition::default(),
-            ))
-            .unwrap();
-        input.node = sequence;
-        bindings::set_input(&mut flat, "f", "value", input.clone().into()).unwrap();
-        let output = prebindgen_declarations::compile_output(
-            &flat,
-            &JniCodec::raw(),
-            "f",
-            &JniOutput::None,
-            &(),
-        )
-        .unwrap();
-        bindings::set_output(&mut flat, "f", output).unwrap();
         assert_eq!(
-            argument_parameters(&input.node)
-                .map(|w| w.name.to_string())
-                .collect::<Vec<_>>(),
-            ["rows"]
+            prebindgen_conversions::match_output_fields(sequence.boundary_wires(), &packet)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(
+            prebindgen_conversions::match_output_fields(sequence.boundary_wires(), &bindings)
+                .is_err()
         );
     }
 }
@@ -1518,10 +1421,10 @@ pub(crate) fn error_wire_shape<
                     match optional {
                         JniPresence::Flag(_) => "optional:flag".into(),
                         JniPresence::Niche { reservation, .. } => {
-                            let index = prebindgen_conversions::wire_definitions(std::iter::once(
-                                child.as_ref(),
-                            ))
-                            .position(|wire| wire.name == reservation.discriminator);
+                            let index = child
+                                .as_ref()
+                                .wire_definitions()
+                                .position(|wire| wire.name == reservation.discriminator);
                             format!("optional:niche:{:?}:{index:?}", reservation.niche)
                         }
                     }
@@ -1553,7 +1456,8 @@ pub(crate) fn error_wire_shape<
                         )
                     }
                 } else if meta.is_bulk() {
-                    let mut fields = group::row_fields(child)
+                    let mut fields = child
+                        .boundary_wires()
                         .map(|w| {
                             type_key(
                                 &bulk::field_type(&w.kind).expect("prepared bulk storage type"),
@@ -1581,5 +1485,3 @@ pub(crate) fn error_wire_shape<
     visit(node, &mut out, false)?;
     Ok(out)
 }
-
-use prebindgen_conversions::FunctionConversions as _;

@@ -27,7 +27,7 @@ pub(crate) fn kinds<Chain, Branch, Annotation, Container>(
     node: &JniWireNode<Chain, Branch, Annotation, Container>,
 ) -> Vec<BoxedWire> {
     let mut kinds = BTreeMap::new();
-    for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+    for wire in node.wire_definitions() {
         if let JniWire::RHandle { handle, .. } = &wire.kind {
             kinds
                 .entry(key(handle))
@@ -76,7 +76,8 @@ pub(crate) fn column_groups(node: &JniInputWireNode) -> Result<String> {
     if groups.len() <= 1 {
         return Ok("null".into());
     }
-    let columns = crate::group::row_fields(node)
+    let columns = node
+        .boundary_wires()
         .map(|wire| {
             let local = if let JniWire::RHandle { handle, .. } = &wire.kind {
                 vec![(**handle).clone()]

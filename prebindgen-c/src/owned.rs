@@ -588,7 +588,10 @@ mod tests {
             .prepare()
             .unwrap();
         let native = test_output(&model, "f");
-        assert!(group::result_packet_fields(&native.outcomes.success)
+        assert!(native
+            .outcomes
+            .success
+            .boundary_wires()
             .any(|w| matches!(w.kind, CWire::Owned { by_value: true, .. })));
         let visitor = test_output(&model, "f_each");
         assert!(sequence::callback_delivery(&visitor.outcomes.success).unwrap());

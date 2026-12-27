@@ -107,7 +107,7 @@ impl JniContext {
                 if self.is_domain_error {
                     return Err("domain errors require capture or packet delivery".into());
                 }
-                if crate::group::result_packet_fields(node).len() > 1 {
+                if node.boundary_wires().count() > 1 {
                     return Err("direct delivery requires at most one wire".into());
                 }
                 crate::returns::delivery(

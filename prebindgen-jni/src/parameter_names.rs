@@ -30,12 +30,19 @@ pub(crate) fn package_roots<I: KotlinInputConversion, O: KotlinOutputConversion>
             names.push(exception.clone());
         }
     }
-    let nodes = crate::metadata::nodes(flat)?;
-    for wire in nodes.into_iter().flat_map(metadata::BoundaryNode::wires) {
-        match &wire.kind {
-            JniWire::KCallback { callback } => names.push(callback.fqn()),
-            JniWire::REnumTag { enum_type, .. } => names.push(enum_type.class_name.clone()),
-            _ => {}
+    let mut add_package = |wire: &prebindgen_conversions::Wire<JniWire>| match &wire.kind {
+        JniWire::KCallback { callback } => names.push(callback.fqn()),
+        JniWire::REnumTag { enum_type, .. } => names.push(enum_type.class_name.clone()),
+        _ => {}
+    };
+    for root in crate::metadata::nodes(flat)? {
+        match root {
+            metadata::BoundaryNode::Input(node) => {
+                node.wire_definitions().for_each(&mut add_package)
+            }
+            metadata::BoundaryNode::Output(node) => {
+                node.wire_definitions().for_each(&mut add_package)
+            }
         }
     }
     Ok(names

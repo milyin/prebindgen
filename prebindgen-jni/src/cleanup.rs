@@ -104,7 +104,7 @@ impl Row {
         }
         let mut fields = Vec::new();
         let mut labels = Vec::new();
-        for (index, wire) in group::row_fields(node).enumerate() {
+        for (index, wire) in node.boundary_wires().enumerate() {
             // Preserve the complete physical row shape, including fields that
             // need no destruction. No occurrence-local wire names enter the key.
             parts.push(wire.kind.jvm_descriptor().into());
@@ -184,7 +184,7 @@ impl Row {
             carrier,
             layout,
             selection: crate::selected::Selection::new(node)?,
-            wires: group::row_fields(node).map(|w| w.kind.clone()).collect(),
+            wires: node.boundary_wires().map(|w| w.kind.clone()).collect(),
             fields,
             parts,
             label: labels.into_iter().take(2).collect::<Vec<_>>().join("_"),
@@ -391,7 +391,7 @@ impl Helpers {
         match root {
             metadata::BoundaryNode::Output(node) => self.visit(node, false, types),
             metadata::BoundaryNode::Input(node) => {
-                for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+                for wire in node.wire_definitions() {
                     if let JniWire::KCallback { callback } = &wire.kind {
                         for root in callback.bulk_nodes() {
                             self.visit_boundary(root, types)?;

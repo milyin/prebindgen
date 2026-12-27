@@ -11,7 +11,8 @@ pub(crate) fn supported<
 >(
     element: &JniWireNode<Chain, Branch, Annotation, Container>,
 ) -> bool {
-    group::row_fields(element)
+    element
+        .boundary_wires()
         .map(|w| w.kind.parameter_slots())
         .sum::<usize>()
         <= 254
@@ -65,7 +66,7 @@ fn visit_boundary<'a>(root: metadata::BoundaryNode<'a>, rows: &mut Vec<&'a JniOu
     match root {
         metadata::BoundaryNode::Output(node) => visit(node, rows, false),
         metadata::BoundaryNode::Input(node) => {
-            for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+            for wire in node.wire_definitions() {
                 if let JniWire::KCallback { callback } = &wire.kind {
                     for root in callback.bulk_nodes() {
                         visit_boundary(root, rows);
@@ -103,7 +104,8 @@ pub(crate) fn emit<I: KotlinInputConversion, O: KotlinOutputConversion>(
     let mut classes = Vec::new();
     for (index, (name, row)) in schemas.into_iter().enumerate() {
         let cache = cache(row)?;
-        let descriptors = group::row_fields(row)
+        let descriptors = row
+            .boundary_wires()
             .map(|w| w.kind.jvm_descriptor())
             .collect::<Vec<_>>();
         rust.extend(quote! {

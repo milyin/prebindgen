@@ -279,7 +279,7 @@ pub(crate) fn fixed_input_comment(wire: &Wire, indent: &str, subject: &str) -> S
 pub(crate) fn has_loans<Chain, Branch, Annotation, Container>(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
 ) -> bool {
-    prebindgen_conversions::wire_definitions(std::iter::once(node)).any(|wire| {
+    node.wire_definitions().any(|wire| {
         matches!(
             wire.kind,
             CWire::View
@@ -307,7 +307,7 @@ pub(crate) fn collect<
     node: &CWireNode<Chain, Branch, Annotation, Container>,
     out: &mut BTreeMap<String, (Primitive, bool)>,
 ) {
-    for wire in prebindgen_conversions::wire_definitions(std::iter::once(node)) {
+    for wire in node.wire_definitions() {
         match &wire.kind {
             CWire::SliceView { element } | CWire::SliceViewMut { element, .. } => {
                 let mutable = matches!(&wire.kind, CWire::SliceViewMut { .. });

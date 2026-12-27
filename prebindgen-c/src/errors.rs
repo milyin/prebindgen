@@ -98,8 +98,9 @@ fn field_names(layout: &COutputWireNode) -> Vec<String> {
                 ..
             } = node
             {
-                for _ in crate::group::record_fields(node) {
-                    names.push(if crate::group::record_fields(node).len() == 1 {
+                let count = node.boundary_wires().count();
+                for _ in 0..count {
+                    names.push(if count == 1 {
                         name.to_string().trim_start_matches("r#").to_owned()
                     } else {
                         format!("v{}", names.len())
@@ -110,16 +111,15 @@ fn field_names(layout: &COutputWireNode) -> Vec<String> {
     }
     let keywords="auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Alignas _Alignof _Atomic _Bool _Complex _Generic _Imaginary _Noreturn _Static_assert _Thread_local bool true false NULL";
     let mut unique = std::collections::BTreeSet::new();
-    if names.len() != crate::group::result_packet_fields(layout).len()
+    let count = layout.boundary_wires().count();
+    if names.len() != count
         || names.iter().any(|name| {
             !name.is_ascii()
                 || keywords.split_whitespace().any(|word| word == name)
                 || !unique.insert(name.clone())
         })
     {
-        return (0..crate::group::result_packet_fields(layout).len())
-            .map(|i| format!("v{i}"))
-            .collect();
+        return (0..count).map(|i| format!("v{i}")).collect();
     }
     names
 }
@@ -213,13 +213,13 @@ pub(crate) fn emit<R, E, P>(
         let mut fields = Vec::new();
         let mut drops = TokenStream::new();
         header.push_str("typedef struct {\n");
-        for (i, wire) in crate::group::result_packet_fields(&plan.outcomes.success).enumerate() {
+        // The header, destructor and field comments share one ordered layout.
+        let wires = plan.outcomes.success.boundary_wires().collect::<Vec<_>>();
+        for (i, wire) in wires.iter().enumerate() {
             let field = format_ident!("v{i}");
             let ty = wire.rust_type();
             fields.push((field, ty));
-            let c_field = if error.fields.len()
-                == crate::group::result_packet_fields(&plan.outcomes.success).len()
-            {
+            let c_field = if error.fields.len() == wires.len() {
                 error.fields[i].trim_start_matches("r#").to_owned()
             } else {
                 format!("v{i}")
@@ -230,7 +230,9 @@ pub(crate) fn emit<R, E, P>(
                 c_ty(wire, module, pointers, &context)
             ));
         }
-        let values = crate::group::result_packet_fields(&plan.outcomes.success)
+        let values = wires
+            .iter()
+            .copied()
             .enumerate()
             .map(|(i, wire)| {
                 let field = format_ident!("v{i}");
@@ -280,7 +282,6 @@ pub(crate) fn emit<R, E, P>(
             header.push_str("    uint8_t unused;\n");
         }
         header.push_str(&format!("}} {c_name};\n/* Frees owned error fields and clears them; repeated calls are harmless. */\nvoid {drop_name}({c_name} *error);\n"));
-        let wires = crate::group::result_packet_fields(&plan.outcomes.success).collect::<Vec<_>>();
         let mut comments = describe_groups(&plan.outcomes.success, &wires, true, &mut 0, "error");
         for i in (0..wires.len()).rev() {
             let field = if error.fields.len() == wires.len() {
@@ -358,7 +359,11 @@ pub(crate) fn result_function<
     let (rust_error, c_error, report_binding) = if let Some(typed) = typed {
         let rust = format_ident!("__PbError_{}", typed.name);
         let report = helper(&typed.name);
-        let mut empty_fields = crate::group::result_packet_fields(&typed.plan()?.outcomes.success)
+        let mut empty_fields = typed
+            .plan()?
+            .outcomes
+            .success
+            .boundary_wires()
             .enumerate()
             .map(|(i, wire)| {
                 let field = format_ident!("v{i}");

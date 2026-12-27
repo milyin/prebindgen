@@ -9,19 +9,6 @@ pub(crate) enum BoundaryNode<'a> {
     Input(&'a JniInputWireNode),
     Output(&'a JniOutputWireNode),
 }
-impl<'a> BoundaryNode<'a> {
-    pub(crate) fn wires(self) -> Vec<&'a prebindgen_conversions::Wire<JniWire>> {
-        match self {
-            Self::Input(node) => {
-                prebindgen_conversions::wire_definitions(std::iter::once(node)).collect()
-            }
-            Self::Output(node) => {
-                prebindgen_conversions::wire_definitions(std::iter::once(node)).collect()
-            }
-        }
-    }
-}
-
 /// Prepared boundary roots, including typed error converters and declarations
 /// whose callback interfaces are emitted without a direct exported occurrence.
 pub(crate) fn nodes<I: KotlinInputConversion, O: KotlinOutputConversion>(

@@ -1,5 +1,5 @@
 //! Prepared foreign callables attached to a source function by a language adapter.
-use crate::{Conversion, FunctionConversions, InputConversion, Wire, WireNode};
+use crate::{Conversion, FunctionConversions, InputConversion, WireNode};
 use prebindgen_flat::{Function, Result};
 
 /// Conversions and export data for one foreign use of a source function.
@@ -98,13 +98,6 @@ impl<I: Conversion, O: Conversion, M> FunctionConversions<I, O> for BoundFunctio
     }
     fn output_conversion(&self) -> Result<&O> {
         Ok(self.ret.slot)
-    }
-    fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
-    where
-        I: InputConversion,
-        I::Wire: 'a,
-    {
-        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }
 
@@ -206,13 +199,6 @@ impl<C, R, I: Conversion, O: Conversion, M> FunctionConversions<I, O>
     }
     fn output_conversion(&self) -> Result<&O> {
         Ok(&FunctionBinding::single_call(self)?.output)
-    }
-    fn input_wire_definitions<'a>(&'a self) -> Result<impl Iterator<Item = &'a Wire<I::Wire>>>
-    where
-        I: InputConversion,
-        I::Wire: 'a,
-    {
-        Ok(crate::wire_definitions(self.input_nodes()?))
     }
 }
 

@@ -301,8 +301,8 @@ fn converted_field(
     let member = &field.member;
     let input = cx.input(&field.ty, &recipes.0, &(), &Default::default())?;
     let output = cx.output(&field.ty, &recipes.1, &(), quote!(source.#member), false)?;
-    let mut incoming = group::values(&input.node);
-    let mut outgoing = group::values(&output.outcomes.success);
+    let mut incoming = input.node.boundary_wires();
+    let mut outgoing = output.outcomes.success.boundary_wires();
     let (Some(i), Some(o), None, None) = (
         incoming.next(),
         outgoing.next(),

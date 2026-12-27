@@ -56,11 +56,9 @@ fn placeholder_reference_spelling_preserves_direct_c_loans() {
     .prepare()
     .unwrap();
     let output = test_output(&prepared, "view");
-    assert!(
-        crate::group::result_packet_fields(&output.outcomes.success).all(
-            |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
-        )
-    );
+    assert!(output.outcomes.success.boundary_wires().all(
+        |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
+    ));
     assert!(!output.statements.to_string().contains("Clone"));
 }
 
@@ -119,11 +117,9 @@ fn boxed_loans_keep_their_source_lifetime() {
         .prepare()
         .unwrap();
     let output = test_output(&prepared, "view");
-    assert!(
-        crate::group::result_packet_fields(&output.outcomes.success).any(
-            |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
-        )
-    );
+    assert!(output.outcomes.success.boundary_wires().any(
+        |wire| matches!(&wire.kind,CWire::Pointer{pointer,..} if pointer.access==Access::Shared)
+    ));
     let error = Cbindgen::new(model(source))
         .function(fun!(temporary).expand_param(
             "value",

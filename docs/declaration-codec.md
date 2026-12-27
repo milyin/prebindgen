@@ -18,7 +18,7 @@ cargo tree --offline --manifest-path "$manifest"
 cargo run --offline --manifest-path "$manifest" -- "$(mktemp -d)"
 ```
 
-The example compiles `i64`, unit and `Option<i64>` calls through
+The example compiles scalar, unit, optional and collection calls through
 `ResolvedCall` → `compile_call` → `PreparedCall::view` → `staged::emit_call`.
 It invokes `rustc` and runs the emitted wrappers. Pull request CI runs this
 separate workspace explicitly. It has no C/JNI or private test dependencies.
@@ -521,6 +521,43 @@ language adapter such as the minimal example.
 
 ## Progressing to richer conversions
 
+When replacing `f.input_wire_definitions()?`, first decide what will consume
+the wires. Both walkers borrow the selected roots in source order. Select
+them again for each pass. For a function with several exports, first obtain
+`f` with `binding.prepared(source)?` for the intended export.
+
+```rust
+use prebindgen_conversions::{
+    boundary_wires, wire_definitions, FunctionConversions, OutputConversion,
+};
+
+let parameters = boundary_wires(f.input_nodes()?);
+let definitions = wire_definitions(f.input_nodes()?);
+let channels = f.output_conversion()?.output_outcomes();
+let success = channels.success.boundary_wires();
+let source_error = channels.source_error.as_ref().map(|n| n.boundary_wires());
+let failure = channels.binding_failure.as_ref().map(|n| n.boundary_wires());
+```
+
+The [minimal adapter](../examples/adapter-minimal/src/main.rs) passes a scalar,
+a slice and another scalar. The slice carries rows of `Option<i64>`. Selecting
+the container's child with `child.boundary_wires()` gives the presence flag
+and integer, in that order. The three parameters plus those two fields make
+five definitions. A container with no carriers still hides its child.
+
+Use all definitions for name checks and callback discovery, including
+`arg.input_node().wire_definitions()` for a single source argument. A retained
+callback reverses direction. Select `arg.output_outcomes().success.boundary_wires()`
+for each argument sent to the foreign caller and `ret.input_node().boundary_wires()`
+for its reply. Match expressions by name with
+`match_output_fields(success, &bindings)?`. Keep an absent error channel
+distinct from a present channel with zero fields.
+
+Walkers stream borrowed wires. Collect once where the adapter needs indexed
+access or multiple passes, such as JNI frame offsets or the fields shared by a
+C declaration and its ownership comments. The adapter still chooses the physical
+parameters, packing, hidden arguments, lifetime and cleanup rules.
+
 Add operations only for representations the adapter can implement. Optional
 feature defaults reject unsupported work; a custom interpreter must also enforce
 its own representation choices, including bulk opt-in. Source helpers resolve
@@ -537,8 +574,9 @@ constructors/getters/fields without requiring support for every other feature.
 
 These links identify coverage sources, not a promise that every shape works in
 every position or language. The minimal example exercises a Rust boundary for
-scalars, unit and optional integers. C/JNI changes require their actual
-generated foreign-boundary checks. Reference-valued collection elements and
+scalars, unit, optional integers and collections of optional integers.
+Check C and JNI changes with the generated foreign clients.
+Reference-valued collection elements and
 full lifetime-bearing records remain outside the documented supported subset.
 
 ## Migration

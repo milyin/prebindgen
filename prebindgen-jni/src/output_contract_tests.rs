@@ -295,7 +295,9 @@ impl KotlinOutputConversion for TextOutput {
 }
 fn callback(flat: &JniBindings, name: &str) -> JniCallback {
     let input = flat.function(name).unwrap().input_conversions().unwrap()[0];
-    prebindgen_conversions::wire_definitions(std::iter::once(input.input_node()))
+    input
+        .input_node()
+        .wire_definitions()
         .find_map(|wire| {
             if let JniWire::KCallback { callback } = &wire.kind {
                 Some(callback.as_ref().clone())
@@ -447,7 +449,7 @@ fn nested_error_layouts_must_match_even_with_the_same_outer_byte_array() {
         .as_ref()
         .unwrap();
     let top = |node: &JniOutputWireNode| {
-        group::result_packet_fields(node)
+        node.boundary_wires()
             .map(|wire| wire.kind.jvm_descriptor())
             .collect::<Vec<_>>()
     };

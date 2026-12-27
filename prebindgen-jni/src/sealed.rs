@@ -121,7 +121,7 @@ pub(crate) fn encoding<
     }
     for arm in request.arms.iter_mut() {
         prebindgen_declarations::retire_optional_niches(
-            crate::group::values_mut(arm),
+            arm.boundary_wires_mut(),
             None,
             |_, _| None,
             |w, niche| w.set_niche(niche),
@@ -136,7 +136,7 @@ pub(crate) fn encoding<
             .arms
             .iter()
             .map(|arm| {
-                crate::group::values(arm)
+                arm.boundary_wires()
                     .map(|wire| {
                         Ok((
                             wire.name.clone(),
@@ -380,7 +380,7 @@ pub(crate) fn output(
         } else {
             kotlin::output_kotlin_scoped(node, &ctx, owners)?
         };
-        let count = crate::group::kotlin_result_fields(node).len();
+        let count = node.boundary_wires().count();
         kotlin::remap_output(&mut child, context.result, context.result, offset, count);
         offset += count;
         out.output_locals.push_str(&child.output_locals);
@@ -781,8 +781,8 @@ pub(crate) fn emit_tags<I: KotlinInputConversion, O: KotlinOutputConversion>(
     for f in crate::bindings::views(flat)? {
         {
             let metadata = f.metadata;
-            for input in f.input_conversions()? {
-                visit(input.input_node(), &metadata.package, &mut packages)?;
+            for node in f.input_nodes()? {
+                visit(node, &metadata.package, &mut packages)?;
             }
             let outcomes = f.output_conversion()?.output_outcomes();
             for node in std::iter::once(&outcomes.success)

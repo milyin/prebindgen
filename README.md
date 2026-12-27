@@ -45,10 +45,10 @@ comments may predate support for the same shapes in other fixtures.
 
 Language-adapter authors can start with the separate
 [minimal public-API adapter](examples/adapter-minimal/README.md). It compiles and
-runs emitted Rust for `i64`, unit and `Option<i64>` calls. Scalar mode also checks
-the diagnostic for unsupported optional input. Pull request CI runs this separate
-workspace explicitly. The [adapter guide](docs/declaration-codec.md) explains
-how to extend it.
+runs emitted Rust for scalar, unit, optional and collection calls. Scalar mode
+also checks the diagnostic for unsupported optional input. Pull request CI runs
+this separate workspace explicitly. The [adapter guide](docs/declaration-codec.md)
+explains how to extend it.
 
 | Example | Currently active |
 |---|---|
@@ -777,12 +777,18 @@ callback-only delivery does not compile an unused ordinary export.
 - `wire_definitions(nodes)` visits all definitions, including container internals
   and every alternative once. Select an output channel before traversing its tree.
   `wire_definitions_mut` edits definitions without cloning metadata.
-  Import `prebindgen_conversions::FunctionConversions` to use
-  `function.input_wire_definitions()` on standard conversion attachments.
   `wire_definitions_with_paths` includes structural `WirePath` addresses;
   `wire_at_path` resolves a definition. These operations accept filtered or
   chained root iterators. Paths are relative to that selection and must be
   rebuilt after structural edits or changing the selected roots.
+- To migrate from `f.input_wire_definitions()?`, import `FunctionConversions`,
+  `wire_definitions` and `boundary_wires` from `prebindgen_conversions`.
+  Use `wire_definitions(f.input_nodes()?)` to keep discovering callbacks inside
+  collections. Use `boundary_wires(f.input_nodes()?)` to emit parameters.
+  For one argument, use `arg.input_node().boundary_wires()`. For a collection
+  row, use `child.boundary_wires()` on the container's child.
+  The [adapter guide](docs/declaration-codec.md#progressing-to-richer-conversions)
+  shows the same choice for results and callbacks.
 - Each generator defines its request enum. Requests can borrow names, settings,
   paths and currently bound elements. There is no mandatory context, phase order
   or physical per-wire request protocol in the common trait.

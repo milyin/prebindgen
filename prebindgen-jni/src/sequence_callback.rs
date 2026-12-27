@@ -16,18 +16,17 @@ pub(crate) fn transport(
     let mut encode = TokenStream::new();
     let mut args = Vec::new();
     let mut needs_frame = false;
-    let slots: usize = crate::group::callback_parameters(element)
+    let slots: usize = element
+        .boundary_wires()
         .map(|w| w.kind.parameter_slots())
         .sum();
     if slots > 254 {
         return Err("sequence callback exceeds JVM parameter limit".into());
     }
-    for (i, (field, value)) in prebindgen_conversions::match_output_fields(
-        crate::group::callback_parameters(element),
-        values,
-    )?
-    .into_iter()
-    .enumerate()
+    for (i, (field, value)) in
+        prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?
+            .into_iter()
+            .enumerate()
     {
         descriptor.push_str(field.kind.jvm_descriptor());
         let local = format_ident!("{wire}_callback_object_{i}");
@@ -40,8 +39,7 @@ pub(crate) fn transport(
     }
     descriptor.push_str(")V");
     let (enter, leave) = if needs_frame {
-        let capacity = i32::try_from(crate::group::callback_parameters(element).len() + 8)
-            .map_err(|_| "too many callback fields")?;
+        let capacity = i32::try_from(args.len() + 8).map_err(|_| "too many callback fields")?;
         (
             quote!(let #frame=unsafe{::prebindgen_jni_runtime::LocalFrame::new(&#env,#capacity)}?;),
             quote!(drop(#frame);),
@@ -105,7 +103,7 @@ pub(crate) fn capture<
     element: &JniWireNode<Chain, Branch, Annotation, Container>,
     names: &mut names::Names,
 ) -> Result<(String, String)> {
-    let fields = crate::group::callback_parameters(element).collect::<Vec<_>>();
+    let fields = element.boundary_wires().collect::<Vec<_>>();
     let signature = fields
         .iter()
         .map(|w| w.kind.jvm_descriptor())
@@ -152,7 +150,8 @@ pub(crate) fn fold<O: KotlinOutputConversion>(
     let optional = crate::sequence::callback_optional(layout)?;
     let (carrier, element, _) =
         crate::sequence::return_sequence(layout).ok_or("missing sequence callback layout")?;
-    let position = crate::group::result_packet_fields(layout)
+    let position = layout
+        .boundary_wires()
         .position(|w| w.name == carrier.name)
         .unwrap();
     let row = "__pb_fold_row";
@@ -188,7 +187,7 @@ pub(crate) fn fold<O: KotlinOutputConversion>(
             _ => false,
         }
     }
-    let fields = crate::group::callback_parameters(element).collect::<Vec<_>>();
+    let fields = element.boundary_wires().collect::<Vec<_>>();
     let fields_read = (0..fields.len())
         .map(|i| format!("__pb_fold_row.c{i}"))
         .collect::<Vec<_>>();

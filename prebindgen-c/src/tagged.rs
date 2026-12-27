@@ -66,7 +66,7 @@ pub(crate) fn encoding<
         ));
     }
     for arm in request.arms.iter_mut() {
-        for wire in group::values_mut(arm) {
+        for wire in arm.boundary_wires_mut() {
             wire.kind.clear_niche();
         }
     }
@@ -75,7 +75,7 @@ pub(crate) fn encoding<
             .arms
             .iter()
             .map(|arm| {
-                group::values(arm)
+                arm.boundary_wires()
                     .map(|wire| {
                         let absent = match &wire.kind {
                             CWire::Owned { owner, by_value: true, .. } => {
@@ -178,7 +178,7 @@ fn arm_fields<
             let Some(name) = meta.field() else {
                 return Err("enum payload requires named source fields".into());
             };
-            Ok((name, group::values(node).collect()))
+            Ok((name, node.boundary_wires().collect()))
         })
         .collect()
 }
@@ -241,7 +241,7 @@ fn stored_wires<
 >(
     node: &CWireNode<Chain, Branch, Annotation, Container>,
 ) -> Vec<Wire> {
-    group::values(node)
+    node.boundary_wires()
         .map(|w| {
             let mut w = w.clone();
             match &mut w.kind {
@@ -365,7 +365,9 @@ pub(crate) fn input(
                     .map(|slot| (w, quote!(::core::ptr::read(#slot))))
             })
             .collect::<Vec<_>>();
-        let original = group::values(&plan.node)
+        let original = plan
+            .node
+            .boundary_wires()
             .map(|w| {
                 let n = &w.name;
                 (w, quote!(#n))
@@ -535,7 +537,8 @@ pub(crate) fn emit<
             let signature = format!(
                 "{}|{}",
                 layout.definition(),
-                group::values(child)
+                child
+                    .boundary_wires()
                     .map(|w| match &w.kind {
                         CWire::Owned { owner, access, .. } =>
                             format!("owned:{}:{access:?}", type_key(&owner.ty)),

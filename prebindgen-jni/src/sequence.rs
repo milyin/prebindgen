@@ -13,12 +13,12 @@ pub(crate) fn input(
 ) -> Result<SequenceInput<JniWire, crate::JniInputWireContainer>> {
     let env = prebindgen_conversions::template_parameter("environment");
     let row = format_ident!("{wire}_row");
-    let count = crate::group::row_fields(element).len();
+    let count = element.boundary_wires().count();
     let capacity = i32::try_from(count + 8).map_err(|_| "too many collection element fields")?;
     let frame = format_ident!("{wire}_frame");
     let mut bind = quote! {let #frame=unsafe {::prebindgen_jni_runtime::LocalFrame::new(&#env,#capacity)}?;let #row=::prebindgen_jni_runtime::row(&mut #env,&#wire,#index,#count)?;};
     let mut validation_values = Vec::new();
-    for (position, field) in crate::group::row_fields(element).enumerate() {
+    for (position, field) in element.boundary_wires().enumerate() {
         let name = &field.name;
         let read = field.kind.read_array_element(&quote!(#row), position);
         bind.extend(quote! {
@@ -56,19 +56,17 @@ pub(crate) fn output(
 ) -> Result<SequenceOutput<JniWire, crate::JniOutputWireContainer>> {
     let env = prebindgen_conversions::template_parameter("environment");
     let row = format_ident!("{wire}_row");
-    let count = crate::group::row_fields(element).len();
+    let fields = prebindgen_conversions::match_output_fields(element.boundary_wires(), values)?;
+    let count = fields.len();
     let capacity = i32::try_from(count + 8).map_err(|_| "too many collection fields")?;
     let typed = typed_rows::supported(element);
-    let needs_frame = !typed || group::row_fields(element).any(|w| w.kind.is_reference());
+    let needs_frame = !typed || fields.iter().any(|(w, _)| w.kind.is_reference());
     let constructor = format_ident!("{wire}_row_constructor");
     let (prepare, encode) = if typed {
         let cache = typed_rows::cache(element)?;
         let mut statements = TokenStream::new();
         let mut arguments = Vec::new();
-        for (i, (field, value)) in crate::group::row_values(element, values)?
-            .into_iter()
-            .enumerate()
-        {
+        for (i, (field, value)) in fields.into_iter().enumerate() {
             let argument = field
                 .kind
                 .output_argument(value, &format_ident!("{wire}_row_argument_{i}"));
@@ -80,16 +78,11 @@ pub(crate) fn output(
             quote!(#statements let #row=unsafe {#constructor.construct(&mut #env,&[#(#arguments),*])}?;),
         )
     } else {
+        let encode = encode_array(fields, &row, 0);
         (
             quote!(),
-            quote!(let #row=::prebindgen_jni_runtime::array(&mut #env,#count)?;),
+            quote!(let #row=::prebindgen_jni_runtime::array(&mut #env,#count)?; #encode),
         )
-    };
-    let encode = if typed {
-        encode
-    } else {
-        let fields = encode_array(crate::group::row_values(element, values)?, &row, 0);
-        quote!(#encode #fields)
     };
     let frame = format_ident!("{wire}_frame");
     let (enter, leave) = if needs_frame {
@@ -203,22 +196,25 @@ pub(crate) fn input_list(
     let snapshot = format!("{name}_snapshot");
     let index = format!("{name}_index");
     let rows = format!("kotlin.Array<kotlin.Any?>({snapshot}.size) {{ {index} -> val {parameter} = {snapshot}[{index}]\n{setup}kotlin.arrayOf<kotlin.Any?>({}) }}",values.join(", "));
-    let columns =
-        if crate::group::row_fields(element).any(|w| matches!(w.kind, JniWire::RHandle { .. })) {
-            format!(
-                "intArrayOf({})",
-                crate::group::row_fields(element)
-                    .map(|w| match &w.kind {
-                        JniWire::RHandle { handle, .. } if handle.access == Access::Move => "2",
-                        JniWire::RHandle { .. } => "1",
-                        _ => "0",
-                    })
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )
-        } else {
-            "null".into()
-        };
+    let columns = if element
+        .boundary_wires()
+        .any(|w| matches!(w.kind, JniWire::RHandle { .. }))
+    {
+        format!(
+            "intArrayOf({})",
+            element
+                .boundary_wires()
+                .map(|w| match &w.kind {
+                    JniWire::RHandle { handle, .. } if handle.access == Access::Move => "2",
+                    JniWire::RHandle { .. } => "1",
+                    _ => "0",
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    } else {
+        "null".into()
+    };
     let expression = if resources {
         let count = crate::handles::kinds(element).len();
         let groups = crate::handles::column_groups(element)?;
@@ -278,7 +274,7 @@ pub(crate) fn output_list(
     };
     let mut child = crate::kotlin::output_kotlin_scoped(element, &ctx, owners)?;
     if typed {
-        let fields = group::row_fields(element).collect::<Vec<_>>();
+        let fields = element.boundary_wires().collect::<Vec<_>>();
         let values = (0..fields.len())
             .map(|i| format!("{row}.c{i}"))
             .collect::<Vec<_>>();
@@ -341,7 +337,7 @@ pub(crate) fn return_sequence(
         })
 }
 pub(crate) fn callback_target(layout: &JniOutputWireNode) -> Result<syn::Ident> {
-    if outer_sequences(layout).len() != 1 || crate::group::result_packet_fields(layout).len() > 2 {
+    if outer_sequences(layout).len() != 1 || layout.boundary_wires().count() > 2 {
         return Err(
             "callback_return permits only one sequence and its optional presence flag; cannot discard additional return values".into(),
         );
@@ -362,7 +358,7 @@ pub(crate) fn callback_delivery(node: &JniOutputWireNode) -> Result<bool> {
     }
     callback_optional(node)?;
     callback_target(node)?;
-    if crate::group::result_packet_fields(node).len() != 1 {
+    if node.boundary_wires().count() != 1 {
         return Err("callback_return cannot discard additional return values".into());
     }
     Ok(true)

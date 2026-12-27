@@ -37,7 +37,7 @@ impl KotlinReturnContext<'_> {
         outcomes: &prebindgen_conversions::Outcomes<JniOutputWireNode>,
         mut output: KotlinOutput,
     ) -> Result<KotlinOutput> {
-        let fields = crate::group::result_packet_fields(&outcomes.success).collect::<Vec<_>>();
+        let fields = outcomes.success.boundary_wires().collect::<Vec<_>>();
         if self.delivery != JniReturnDelivery::Packet && fields.len() != self.values.len() {
             return Err("native return values do not match successful output fields".into());
         }
@@ -772,16 +772,6 @@ pub(crate) fn record_cleanup_failure(context: &KotlinContext<'_>, error: &str) -
     }
 }
 
-pub(crate) fn leaf_wires<
-    Chain: group::ChainMetadata,
-    Branch,
-    Annotation: group::AnnotationMetadata,
-    Container: group::ContainerMetadata,
->(
-    node: &JniWireNode<Chain, Branch, Annotation, Container>,
-) -> Vec<&Wire<JniWire>> {
-    crate::group::kotlin_result_fields(node).collect()
-}
 pub(crate) fn has_optional<
     Chain: group::ChainMetadata,
     Branch: group::BranchMetadata,
@@ -1155,7 +1145,7 @@ pub(crate) fn output_components(
         .iter()
         .all(|n| matches!(n, prebindgen_conversions::WireNode::Leaf(_)))
     {
-        let wires = nodes.iter().flat_map(leaf_wires).collect::<Vec<_>>();
+        let wires = prebindgen_conversions::boundary_wires(nodes).collect::<Vec<_>>();
         return output_leaves(&wires, context, owners);
     }
     output_components_checked(nodes, context, owners, |_| Ok(()))
@@ -1177,7 +1167,7 @@ pub(crate) fn output_components_checked(
             output_prefix: &prefix,
             ..*context
         };
-        let count = crate::group::kotlin_result_fields(node).len();
+        let count = node.boundary_wires().count();
         let mut c = output_kotlin_scoped(node, &ctx, owners)?;
         check(&mut c)?;
         remap_output(&mut c, &local, context.result, offset, count);
@@ -1242,11 +1232,12 @@ mod tests {
                 &prebindgen_declarations::Condition::default(),
             ))
             .unwrap();
-        let JniWire::RHandle { condition, .. } =
-            &mut prebindgen_conversions::wire_definitions_mut(std::iter::once(&mut plan.node))
-                .next()
-                .expect("logical wire index out of range")
-                .kind
+        let JniWire::RHandle { condition, .. } = &mut plan
+            .node
+            .wire_definitions_mut()
+            .next()
+            .expect("logical wire index out of range")
+            .kind
         else {
             panic!()
         };
@@ -1257,7 +1248,9 @@ mod tests {
         let scalar = JniWire::scalar(Primitive::I64);
         assert_eq!(
             prebindgen_flat::type_key(
-                &prebindgen_conversions::wire_definitions(std::iter::once(input.input_node()))
+                &input
+                    .input_node()
+                    .wire_definitions()
                     .next()
                     .unwrap()
                     .kind
@@ -1266,7 +1259,9 @@ mod tests {
             prebindgen_flat::type_key(&scalar.rust_type())
         );
         assert_eq!(
-            prebindgen_conversions::wire_definitions(std::iter::once(input.input_node()))
+            input
+                .input_node()
+                .wire_definitions()
                 .next()
                 .unwrap()
                 .kind

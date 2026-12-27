@@ -33,12 +33,9 @@ pub(crate) fn packet_delivery<
     values: &[(syn::Ident, TokenStream)],
 ) -> Result<Delivery> {
     let env = prebindgen_conversions::template_parameter("environment");
-    let count = crate::group::result_packet_fields(node).len() + 1;
-    let encode = encode_array(
-        crate::group::result_packet(node, values)?,
-        &syn::parse_quote!(result),
-        1,
-    );
+    let fields = prebindgen_conversions::match_output_fields(node.boundary_wires(), values)?;
+    let count = fields.len() + 1;
+    let encode = encode_array(fields, &syn::parse_quote!(result), 1);
     let mark = prebindgen_conversions::template_parameter("mark_output");
     Ok(Delivery {
         policy: ::prebindgen_conversions::DeliveryPolicy::AdapterSelected,
@@ -50,13 +47,16 @@ pub(crate) fn select<O: KotlinOutputConversion>(output: &O) -> Option<NativeRetu
     if output.delivery_policy() != prebindgen_conversions::DeliveryPolicy::AdapterSelected {
         return None;
     }
-    let fields =
-        crate::group::result_packet_fields(&output.output_outcomes().success).collect::<Vec<_>>();
-    Some(match fields.as_slice() {
-        [] => NativeReturn::Unit,
-        [wire] => NativeReturn::Direct(wire.kind.clone()),
+    Some(native_return(
+        output.output_outcomes().success.boundary_wires(),
+    ))
+}
+fn native_return<'a>(mut fields: impl Iterator<Item = &'a Wire<JniWire>>) -> NativeReturn {
+    match (fields.next(), fields.next()) {
+        (None, _) => NativeReturn::Unit,
+        (Some(wire), None) => NativeReturn::Direct(wire.kind.clone()),
         _ => NativeReturn::Callback,
-    })
+    }
 }
 pub(crate) fn prepare<O: KotlinOutputConversion>(
     output: &O,
@@ -101,7 +101,7 @@ pub(crate) fn callback_delivery<
     domain: bool,
 ) -> Result<Delivery> {
     let env = prebindgen_conversions::template_parameter("environment");
-    let fields = crate::group::result_packet(node, values)?;
+    let fields = prebindgen_conversions::match_output_fields(node.boundary_wires(), values)?;
     let wires = fields.iter().map(|(wire, _)| *wire).collect::<Vec<_>>();
     let mut prepare = TokenStream::new();
     let mut arguments = Vec::new();
@@ -151,16 +151,12 @@ pub(crate) fn delivery<
     if domain {
         return callback_delivery(node, values, sink, true);
     }
-    let fields = crate::group::result_packet_fields(node).collect::<Vec<_>>();
-    let kind = match fields.as_slice() {
-        [] => NativeReturn::Unit,
-        [wire] => NativeReturn::Direct(wire.kind.clone()),
-        _ => NativeReturn::Callback,
-    };
+    let kind = native_return(node.boundary_wires());
     let delivery = match kind {
         NativeReturn::Unit => Delivery::default(),
         NativeReturn::Direct(wire) => {
-            let fields = crate::group::result_packet(node, values)?;
+            let fields =
+                prebindgen_conversions::match_output_fields(node.boundary_wires(), values)?;
             let argument = wire.output_argument(fields[0].1, &format_ident!("__pb_direct_object"));
             let prepare = argument.statements;
             let argument = argument.value;
