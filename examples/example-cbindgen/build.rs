@@ -32,10 +32,10 @@ fn main() {
         */
         .prefix("example");
 
-    // The opaque `Calculator` handle (Box-owned; `calculator_drop` generated).
+    // The opaque `Calculator` handle (Box-owned; `example_drop_calculator` generated).
     cbindgen = cbindgen.opaque_ptr("calculator", pq!(Calculator));
 
-    // Keep String opaque behind its original allocation in direct Box fields.
+    // String is opaque both in direct Box fields and as calculator_to_string's return.
     cbindgen = cbindgen
         .opaque_ptr("string", pq!(String))
         .opaque_error(pq!(Error), fun!(error_get_message))
@@ -78,6 +78,10 @@ fn main() {
 
     for function in [
         fun!(calculator_new),
+        fun!(calculator_new_clone),
+        fun!(calculator_get_value),
+        fun!(calculator_get_count),
+        fun!(calculator_to_string),
         fun!(labelled_new),
         fun!(labelled_echo),
         fun!(labelled_read),
@@ -120,11 +124,7 @@ fn main() {
 
     /* Unsupported: these signatures require unsupported conversions.
     for function in [
-            pq!(calculator_new_clone),
-            pq!(calculator_get_value),
-            pq!(calculator_get_count),
             pq!(calculator_is),
-            pq!(calculator_to_string),
             pq!(calculator_get_history),
             pq!(calculator_for_each),
         ] {

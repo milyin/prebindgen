@@ -9,7 +9,7 @@
 // The API is plain idiomatic Rust:
 //
 // - [`Calculator`] is an opaque handle returned **by value**; the adapter boxes it
-//   and emits a typed `calculator_drop`.
+//   and emits a typed `example_drop_calculator`.
 // - [`Error`] is a boxed `std` error rendered to a message by [`error_get_message`];
 //   fallible calls return `Result<T, Error>`.
 // - [`Operation`] is a primitive-repr enum (`#[repr(i32)]`, like zenoh-flat's
@@ -265,7 +265,7 @@ pub fn drawing_get_shape(d: Drawing) -> Shape {
 }
 
 // A stateful accumulator. This is a plain Rust type used as an opaque handle:
-// the binding holds it behind a pointer and frees it with `calculator_drop`.
+// the binding holds it behind a pointer and frees it with `example_drop_calculator`.
 //
 // The definition lives in a private module and the flat API exports a marked
 // alias to it. That is how a handle whose contents never cross gets a name here
@@ -381,8 +381,7 @@ pub fn calculator_get_count(c: &Calculator) -> u64 {
 //     c.value == value
 // }
 
-// Render the accumulator as an owned string (`char*` to C, freed by the
-// adapter's `example_free`).
+// The C caller owns the returned string and releases it with `example_drop_string`.
 #[prebindgen]
 pub fn calculator_to_string(c: &Calculator) -> String {
     format!("Calculator({})", c.value)

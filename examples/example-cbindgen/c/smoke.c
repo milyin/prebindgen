@@ -154,20 +154,34 @@ static void check_simple_notes(void) {
     }
 }
 
-int main(void) {
-    example_calculator * result = {0};
-    result = example_calculator_new();
-    assert(result != 0);
+static void check_calculator(void) {
+    example_calculator *original = example_calculator_new();
+    assert(original != NULL);
 #ifdef EXAMPLE_UNSTABLE
-    example_calculator_reset(result);
+    example_calculator_reset(original);
 #else
     void *program = dlopen(NULL, RTLD_NOW);
     assert(program != NULL);
     assert(dlsym(program, "example_calculator_reset") == NULL);
     dlclose(program);
 #endif
-    example_drop_calculator(result);
+    example_calculator *clone = example_calculator_new_clone(original);
+    assert(clone != NULL && clone != original);
+    example_drop_calculator(original);
+
+    assert(example_calculator_get_value(clone) == 0.0);
+    assert(example_calculator_get_count(clone) == 0);
+    example_string *rendered = example_calculator_to_string(clone);
+    example_drop_calculator(clone);
+
+    const unsigned char expected[] = "Calculator(0)";
+    check_text(rendered, (example_buffer){expected, sizeof(expected) - 1});
+    example_drop_string(rendered);
     example_drop_calculator(NULL);
+}
+
+int main(void) {
+    check_calculator();
     const unsigned char text[] = {'h', 'i', 0, 'x'};
     example_buffer bytes = {text, sizeof(text)};
     example_caption caption = example_caption_new(UINT64_MAX, bytes, 255);
