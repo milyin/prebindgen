@@ -5,6 +5,9 @@ before `#[repr(C)]`, only replacing 16 rows without labels met the
 loss rule. It took **2.84% and 2.79% longer**. This result is sensitive
 to the early batches. The other 11 comparisons were unresolved.
 
+The [independent repeat](repeat/README.md) compares just the two develop
+builds, with unlabelled slice puts as primary and text as the control.
+
 Changes below are paired percentages of time per public call in series
 1 / 2. Negative means faster. [Full results](tables.md) include times,
 intervals, launch orders, same-build noise and the batches 3–9 analysis.

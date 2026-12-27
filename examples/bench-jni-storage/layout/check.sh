@@ -4,21 +4,25 @@ out=$(realpath "$1")
 here=$(realpath "$(dirname "$0")")
 bench=$(dirname "$here")
 project=examples/perftest-kotlin
+shift
+if (( $# == 0 )); then set -- A B D; fi
 
-# The old generator writes into the source tree. Check against the original archive.
-mkdir "$out/snapshot"
-git archive 5e149f869710dfb71162c5af854c20e3ccb44cef \
-    "$project/src/generated_bindings.rs" "$project/kotlin/generated" | tar -x -C "$out/snapshot"
-for src in src/generated_bindings.rs kotlin/generated; do
-    diff -qr "$out/snapshot/$project/$src" "$out/A/$project/$src"
-done
+if [[ $1 == A ]]; then
+    # The old generator writes into the source tree. Check against the original archive.
+    mkdir "$out/snapshot"
+    git archive 5e149f869710dfb71162c5af854c20e3ccb44cef \
+        "$project/src/generated_bindings.rs" "$project/kotlin/generated" | tar -x -C "$out/snapshot"
+    for src in src/generated_bindings.rs kotlin/generated; do
+        diff -qr "$out/snapshot/$project/$src" "$out/A/$project/$src"
+    done
+fi
 for side in B D; do
     diff -qr "$out/$side/$project/generated" "$out/$side"/target/release/build/perftest-kotlin-*/out
 done
 diff -qr "$out/"{B,D}/"$project/generated"
 
 echo 'build,size,alignment,id,seq,value,flag,label' > "$out/layout.csv"
-for side in A B D; do
+for side in "$@"; do
     (
         cd "$out/$side"
         cfg=()
