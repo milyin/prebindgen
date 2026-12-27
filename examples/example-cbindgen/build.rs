@@ -1,5 +1,6 @@
 //! Migrated from main; unsupported declarations remain commented in place.
-use prebindgen_c::fun;
+use prebindgen_c::{fun, COutputConfig, COutputConfigExt, COutputUnary};
+use prebindgen_declarations::{ProjectionMode, SequenceDelivery};
 use syn::parse_quote as pq;
 
 fn main() {
@@ -35,8 +36,15 @@ fn main() {
     // The opaque `Calculator` handle (Box-owned; `example_drop_calculator` generated).
     cbindgen = cbindgen
         .opaque_ptr("calculator", pq!(Calculator))
-        // Keep the vector layout private even when generating cross-target headers.
-        .opaque_ptr("calculator_history", pq!(Vec<f64>));
+        // Copy straight into owned C rows. An empty slice needs no storage.
+        .function(fun!(calculator_get_history).output(COutputConfig::Unary {
+            operation: COutputUnary::Sequence {
+                delivery: SequenceDelivery::Value,
+                mode: Some(ProjectionMode::Borrowed),
+            },
+            child: Box::new(COutputConfig::auto()),
+        }))
+        .panic();
 
     // String is opaque both in direct Box fields and as calculator_to_string's return.
     cbindgen = cbindgen
@@ -78,8 +86,6 @@ fn main() {
         fun!(calculator_get_count),
         fun!(calculator_is),
         fun!(calculator_to_string),
-        fun!(calculator_get_history),
-        fun!(calculator_history_view),
         fun!(calculator_for_each),
         fun!(labelled_new),
         fun!(labelled_echo),

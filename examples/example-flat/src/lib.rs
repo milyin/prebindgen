@@ -372,17 +372,11 @@ pub fn calculator_to_string(c: &Calculator) -> String {
     format!("Calculator({})", c.value)
 }
 
-/// Copy the recorded history into an independent vector.
+/// Borrow recorded values in application order. The C binding copies them
+/// into a snapshot before returning to the caller.
 #[prebindgen]
-pub fn calculator_get_history(c: &Calculator) -> Vec<f64> {
-    c.history.clone()
-}
-
-/// Borrow the values while the opaque history owner remains live.
-#[prebindgen]
-#[allow(clippy::ptr_arg)]
-pub fn calculator_history_view(history: &Vec<f64>) -> &[f64] {
-    history.as_slice()
+pub fn calculator_get_history(c: &Calculator) -> &[f64] {
+    &c.history
 }
 
 /// Invoke `f` once per recorded value in application order — replays the history

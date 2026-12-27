@@ -157,6 +157,9 @@ static void check_simple_notes(void) {
 static void check_calculator(void) {
     example_calculator *original = example_calculator_new();
     assert(original != NULL);
+    example_calculator_get_history_ret_w0_rows empty = example_calculator_get_history(original);
+    assert(empty.len == 0 && empty.data == NULL);
+    example_calculator_get_history_ret_w0_rows_free(empty);
 #ifdef EXAMPLE_UNSTABLE
     example_calculator_reset(original);
 #else
@@ -221,20 +224,24 @@ static void check_calculator_history(void) {
     example_free_error(error);
     assert(example_calculator_get_value(calc) == 5.0 && example_calculator_get_count(calc) == 2);
 
-    example_calculator_history *history = example_calculator_get_history(calc);
-    assert(history);
+    example_calculator_get_history_ret_w0_rows history = example_calculator_get_history(calc);
     /* Replay is synchronous. The context stays live through the drop callback. */
     struct replay replay = {0};
     example_calculator_for_each(calc, (example_calculator_for_each_f){
         .run = record_value, .context = &replay, .drop = finish_replay
     });
     assert(replay.count == 2 && replay.drops == 1);
+
+    /* Recovery and destruction must leave the earlier snapshot intact. */
+    error = NULL;
+    assert(example_calculator_apply(calc, example_operation_Add, 1.0, &value, &error));
+    assert(!error && value == 6.0 && example_calculator_get_count(calc) == 3);
     example_drop_calculator(calc);
 
-    example_f64_slice_view view = example_calculator_history_view(history);
-    assert(view.len == 2 && view.data[0] == 3.0 && view.data[1] == 5.0);
-    assert(replay.values[0] == view.data[0] && replay.values[1] == view.data[1]);
-    example_drop_calculator_history(history);
+    assert(history.len == 2 && history.data);
+    assert(history.data[0].v0 == 3.0 && history.data[1].v0 == 5.0);
+    assert(replay.values[0] == history.data[0].v0 && replay.values[1] == history.data[1].v0);
+    example_calculator_get_history_ret_w0_rows_free(history);
 }
 
 static void check_calculator_transfers(void) {

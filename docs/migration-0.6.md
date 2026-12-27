@@ -124,13 +124,15 @@ using that calculator. Initialize `char *error = NULL`, free each returned
 message with `example_free_error(error)` and reset the slot to `NULL` before
 reuse. Success leaves the error slot untouched.
 
-For a history snapshot, keep the `example_calculator_history *` returned by
-`example_calculator_get_history(calc)`. It owns a copy, so you can drop
-`calc` before calling `example_calculator_history_view(history)`. Read the
-view's `data` and `len` while the history is live. Call
-`example_drop_calculator_history(history)` once after the last read.
-Never free the borrowed data. The vector stays behind a pointer, so
-cross-target generation needs no vector layout file for this example.
+Replace 0.5.1's separate history pointer and length with the rows returned by
+`example_calculator_get_history(calc)`. The wrapper copies the values in
+application order before returning. You can change or drop the calculator
+before reading the snapshot. An empty history returns `len == 0` and
+`data == NULL` without allocating. Read `history.data[i].v0` only for
+`i < history.len`. Release the whole result once, including an empty one,
+with `example_calculator_get_history_ret_w0_rows_free(history)`. Do not
+free the data separately. The C caller sees only rows and a length, so
+cross-target generation needs no Rust vector layout.
 
 ## C — transfer Shape and Note payloads
 

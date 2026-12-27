@@ -1,0 +1,116 @@
+{
+  "fixture": {
+    "compare.py": "5c18dfcbdc85cf4434ad0bbf865e4125a5c44213f3c53eb39855154822421507",
+    "history.c": "420dd26bd8e4412409063dc667a749982217a68909b59cb991a8a353df532364",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af"
+  },
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)\nbinary: rustc\ncommit-hash: 254b59607d4417e9dffbc307138ae5c86280fe4c\ncommit-date: 2026-01-19\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.0\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "valgrind": "valgrind-3.26.0",
+  "cpu": 6,
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "rounds": 16,
+  "ms": 18,
+  "python": "3.14.9",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--offline",
+      "--locked",
+      "-p",
+      "example-cbindgen",
+      "--message-format=json-render-diagnostics"
+    ],
+    "sha256": {
+      "Cargo.lock": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+      "bindings.h": "3176f7c52a9d6f9cfb5c2207449a06bb9a7544b5b3a43fb5f97a878a79ff6422",
+      "bindings.rs": "c92db72b74c147a697ccf3c160f3f84ddca3d72155125e8d86dbc958a2866ecf",
+      "libexample_cbindgen.so": "8a38c0d73ab15e9e1f1fd656a88b3b0654e004de390627f85e784e1f91cac417",
+      "time": "1712d667fa5159764d9be4ab2861ea931e58caa856b260eaed83f72307c48894",
+      "count": "f6ee41cfff73680af358b017ea9a0c5a8968d5af92ad4dce777f7aa6eb50afca"
+    }
+  },
+  "parent": {
+    "revision": "aba8af3a14b15991e7b6487bcc365c8c27aa8588",
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--offline",
+      "--locked",
+      "-p",
+      "example-cbindgen",
+      "--message-format=json-render-diagnostics"
+    ],
+    "sha256": {
+      "Cargo.lock": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+      "bindings.h": "f99b7a51855dcfcdc70460cd105b30e8dda462e58bf5535c3f16a6447e196ce4",
+      "bindings.rs": "2cdbe29201130ca95add9bbebde69bd8a1e7efee61eab78c9f756d7a4b0fb8ab",
+      "libexample_cbindgen.so": "ad8ce3879d29f09eacdce78e0e7f7c8a52d741b9ec7860764a90b7cb542d35f9",
+      "time": "18e79d9cc181810f409b36c1ee8b691ae3c8eef9f21df0048978a5907c95c7e5",
+      "count": "60911cc73d4bcf6613bd87df370dd49f06b56956e7c045bc06b7d7d6ede22237"
+    }
+  },
+  "rows": {
+    "revision": "75480014955c875746a9d03e400b31f9211fb15c",
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--offline",
+      "--locked",
+      "-p",
+      "example-cbindgen",
+      "--message-format=json-render-diagnostics"
+    ],
+    "sha256": {
+      "Cargo.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068",
+      "bindings.h": "cdefd848d2936d8658e698ea76ae77ca744ca9763ec21744805c8dfeb422fbcd",
+      "bindings.rs": "c88c56ec498592fa1300d7432afd637ee16b607b1a5f13c9356c79587b29f9eb",
+      "libexample_cbindgen.so": "6925aa2d6a34891c549f1e7bb11a42f220b23f191856878292bb3ccb2e74b9c3",
+      "time": "3b1cf95b00473d103a1a286507f3c2fae731782a54293e6a448bc33907e7639f",
+      "count": "38b15fbecd238b64b59d4ae5de66b052cc6f54ccefa725284de9cf6cb3017763"
+    }
+  }
+}

@@ -112,11 +112,11 @@ def verify_header(target, header, artifact):
                 f'{assertion}(sizeof(example_labelled) == 8 + sizeof(void *), "stride");',
                 f'{assertion}({alignment}(example_labelled) == {alignment}(void *), "alignment");',
                 "uint64_t read_id(const example_foo *f) { return f->id; }",
-                "size_t history_len(const example_calculator *calc) {",
-                "    example_calculator_history *history = example_calculator_get_history(calc);",
-                "    size_t len = example_calculator_history_view(history).len;",
-                "    example_drop_calculator_history(history);",
-                "    return len;",
+                "double history_last_or_zero(const example_calculator *calc) {",
+                "    example_calculator_get_history_ret_w0_rows h = example_calculator_get_history(calc);",
+                "    double last = h.len ? h.data[h.len - 1].v0 : 0.0;",
+                "    example_calculator_get_history_ret_w0_rows_free(h);",
+                "    return last;",
                 "}",
             ]
         if values:

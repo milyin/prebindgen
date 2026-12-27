@@ -1,0 +1,166 @@
+{
+  "history 0 null": {
+    "wall_ns": {
+      "legacy": [
+        8.389,
+        8.636,
+        8.978
+      ],
+      "rows": [
+        5.076,
+        5.149,
+        5.56
+      ]
+    },
+    "change_pct": [
+      -39.883,
+      -38.606,
+      -36.475
+    ],
+    "same_build_abs_pct": [
+      1.182,
+      2.626,
+      6.44
+    ],
+    "noise_p90_pct": 15.121,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rows": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "history 1 null": {
+    "wall_ns": {
+      "legacy": [
+        21.713,
+        22.465,
+        23.983
+      ],
+      "rows": [
+        13.632,
+        14.347,
+        14.676
+      ]
+    },
+    "change_pct": [
+      -38.621,
+      -37.605,
+      -36.683
+    ],
+    "same_build_abs_pct": [
+      0.538,
+      2.271,
+      7.444
+    ],
+    "noise_p90_pct": 13.993,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        2,
+        0,
+        16,
+        2
+      ],
+      "rows": [
+        1,
+        0,
+        8,
+        1
+      ]
+    }
+  },
+  "history 2 null": {
+    "wall_ns": {
+      "legacy": [
+        21.8,
+        22.151,
+        23.641
+      ],
+      "rows": [
+        14.24,
+        14.362,
+        15.256
+      ]
+    },
+    "change_pct": [
+      -37.386,
+      -34.904,
+      -33.952
+    ],
+    "same_build_abs_pct": [
+      0.886,
+      1.786,
+      9.724
+    ],
+    "noise_p90_pct": 18.918,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        2,
+        0,
+        32,
+        2
+      ],
+      "rows": [
+        1,
+        0,
+        16,
+        1
+      ]
+    }
+  },
+  "history 16 null": {
+    "wall_ns": {
+      "legacy": [
+        24.505,
+        24.64,
+        26.256
+      ],
+      "rows": [
+        14.494,
+        14.68,
+        15.554
+      ]
+    },
+    "change_pct": [
+      -41.215,
+      -40.907,
+      -39.512
+    ],
+    "same_build_abs_pct": [
+      0.734,
+      5.267,
+      7.436
+    ],
+    "noise_p90_pct": 9.779,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        2,
+        0,
+        256,
+        2
+      ],
+      "rows": [
+        1,
+        0,
+        128,
+        1
+      ]
+    }
+  }
+}

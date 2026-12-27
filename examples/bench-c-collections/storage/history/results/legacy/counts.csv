@@ -1,0 +1,17 @@
+op,n,label,side,repeat,alloc,realloc,bytes,free
+history,0,0,legacy,0,0,0,0,0
+history,0,0,legacy,1,0,0,0,0
+history,1,0,legacy,0,2,0,16,2
+history,1,0,legacy,1,2,0,16,2
+history,2,0,legacy,0,2,0,32,2
+history,2,0,legacy,1,2,0,32,2
+history,16,0,legacy,0,2,0,256,2
+history,16,0,legacy,1,2,0,256,2
+history,0,0,rows,0,0,0,0,0
+history,0,0,rows,1,0,0,0,0
+history,1,0,rows,0,1,0,8,1
+history,1,0,rows,1,1,0,8,1
+history,2,0,rows,0,1,0,16,1
+history,2,0,rows,1,1,0,16,1
+history,16,0,rows,0,1,0,128,1
+history,16,0,rows,1,1,0,128,1
