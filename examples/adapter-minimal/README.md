@@ -70,28 +70,25 @@ a collection between two scalars. The adapter passes the collection as one
 borrowed slice of `(i32, i64)` tuples. Each tuple holds a presence flag and a
 payload. The slice supplies its own length.
 
-`bridge` selects the input roots in source order with `view.input_nodes()?`.
-It returns the wrapper, the names used in its signature and the prepared input
-plans. In [`main`](src/main.rs), the `rows` example checks three lists
-independently before compiling the generated Rust.
+`bridge` uses `boundary_wires(view.input_nodes()?)` to build the parameter
+list in source order. Traversal stops at the slice, so the caller passes
+three arguments.
 
-| Selection | Names in order |
-| --- | --- |
-| Wrapper parameters from `boundary_wires(view.input_nodes()?)` | `p0_w0`, `p1_w1`, `p2_w0` |
-| One row from the container's `child.boundary_wires()` | `p1_w5`, `p1_w6` |
-| All definitions from `wire_definitions` over the prepared input nodes | `p0_w0`, `p1_w1`, `p1_w5`, `p1_w6`, `p2_w0` |
+```rust
+bridge_rows(1, &[(1, -7), (0, 99), (1, 0), (1, 23)], 42).unwrap();
+```
 
-The wrapper stops at the slice. Using every definition as a parameter would
-also require the caller to supply a separate flag and payload. In
-`sequence_input`, the shared compiler supplies the child as `element`. The
-adapter uses its boundary wires to build the tuple type and map each field
-name to a tuple position. The compiler loops over the slice and decodes each
-row using the same optional conversion as `checked`.
+Inside `sequence_input`, `element.boundary_wires()` describes one row.
+The adapter maps its two fields to tuple positions. The shared compiler
+decodes each row using the same optional conversion as `checked`.
 
-The generated program checks an empty slice and verifies that
-`[(1, -7), (0, 99), (1, 0), (1, 23)]` decodes to
-`[Some(-7), None, Some(0), Some(23)]` in order. A flag of `2` in the second
-row must return `invalid option presence`.
+Use `wire_definitions` when you need every definition, including the flag
+and payload inside the slice. Using it to build the wrapper signature would
+give the caller two extra parameters.
+
+The slice above decodes to `[Some(-7), None, Some(0), Some(23)]` in order.
+The generated program also checks an empty slice and verifies that a flag
+of `2` in the second row returns `invalid option presence`.
 
 Continue with the [adapter guide](../../docs/declaration-codec.md), especially
 [richer conversions](../../docs/declaration-codec.md#progressing-to-richer-conversions)
