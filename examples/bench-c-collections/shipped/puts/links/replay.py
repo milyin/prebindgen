@@ -37,15 +37,16 @@ def review():
     assert next(rows, None) is None
 
 
-def read(folder, offsets):
+def read(folder, offsets, label_bytes=13):
     if not offsets:
         with (folder / "counts.csv").open() as f:
             rows = csv.reader(f)
             assert next(rows) == COUNTS
             for (_, n, label), side, repeat in counts():
                 blocks = int(n > 0) + 32 * label
-                assert next(rows) == list(map(str, (n, label, side, repeat, blocks, 0,
-                                                    40 * n + 592 * label, blocks)))
+                requested = n * (40 + (24 + label_bytes) * label)
+                expected = (n, label, side, repeat, blocks, 0, requested, blocks)
+                assert next(rows) == list(map(str, expected))
             assert next(rows, None) is None
     samples = {}
     with (folder / "samples.csv").open() as f:
