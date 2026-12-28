@@ -7,6 +7,11 @@ the shipped library, a labelled write still takes 33 allocations and a
 labelled read takes 33, down from 34 in 0.5.1. The read includes visiting
 every row and releasing the result.
 
+The [owned-read comparison](reads/README.md) measures the original
+0.5.1 caller and the documented migration. Both release every successful
+single result, even when its label is null. It also reruns the conditional
+cleanup below with matching inputs.
+
 The separate [single-row comparison](slots/README.md) measures shared
 writes, updates and both output slots. Three write cases took longer on
 integrated develop, with no added allocations.
@@ -35,8 +40,10 @@ and repeated the full comparison when the core was quieter.
   Labelled vector reads changed by −5.33%, −5.23% and −5.20%. Neither
   resolved. Labelled single gets also remained within noise.
 - **Unlabelled reads** improved in every round. The single get was
-  57–61% faster and the 16-row vector was 26–27% faster. Both empty
-  vector controls also improved in all windows.
+  57–61% faster and the 16-row vector was 26–27% faster. These figures
+  apply to loops that skipped both single drops and all 16 legacy row
+  drops on null. The modern vector always had one batch drop. Both
+  empty vector controls also improved in all windows.
 - **Take** was faster with and without labels by median time. Only
   the final window resolved the unlabelled change. Both shorter windows
   resolved the labelled gain. The longer window left both open.
