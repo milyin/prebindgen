@@ -1,5 +1,8 @@
 # C single-row writes and output slots
 
+See the [borrowed-write follow-up](recovery) for the direct clone change,
+its remaining unlabelled cost and the getter controls.
+
 C callers who reuse one row pay more for three writes on integrated
 develop. For example, changing `storage_put_by_read(s, &p)` to
 `labelled_storage_put_by_read(s, &p)` with a null label raised the median

@@ -51,6 +51,40 @@ fn take_preserves_each_box_and_releases_the_previous_row() {
 }
 
 #[test]
+fn borrowed_writes_clone_the_label_before_updating_the_caller() {
+    unsafe {
+        let storage = labelled_storage_new();
+        *storage = (0..3).map(row).collect();
+        let owner = __PbRecord_payload::from_rust(row(0)).unwrap();
+        let mut slot = owner.0;
+        std::mem::forget(owner);
+        let label = slot.label;
+
+        // Replace three rows, including a nonempty string and an empty box.
+        check_cost(3, 4, || labelled_storage_put_by_read(storage, &slot));
+        assert_eq!((slot.label, slot.seq), (label, -1));
+        (*slot.label).push('!');
+        let [stored] = (*storage).as_slice() else {
+            panic!("expected one stored clone")
+        };
+        assert_eq!(stored.label.as_deref().unwrap(), "abc");
+
+        slot.seq = 73;
+        check_cost(3, 3, || {
+            labelled_storage_put_by_read_and_update(storage, &mut slot)
+        });
+        assert_eq!((slot.label, slot.seq), (label, 74));
+        check_cost(0, 2, || labelled_drop_payload(&mut slot));
+        let [stored] = (*storage).as_slice() else {
+            panic!("expected one stored clone")
+        };
+        assert_eq!(stored.seq, 73);
+        assert_eq!(stored.label.as_deref().unwrap(), "abc!");
+        check_cost(0, 4, || labelled_drop_storage(storage));
+    }
+}
+
+#[test]
 fn clones_and_typed_cleanup_pay_only_for_source_owners() {
     unsafe {
         let storage = labelled_storage_new();
