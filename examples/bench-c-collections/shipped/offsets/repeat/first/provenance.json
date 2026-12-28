@@ -1,0 +1,595 @@
+{
+  "fixture": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "isolate.py": "3db2ca4f534a85556dc80689670248eab38209118a90c72609a7aa0466185838",
+    "placement.h": "3075cbb9d8f58d7b477d7cdf92e55860e04cfedc23c4d74592b206d7051bc13e",
+    "controls.patch": "28f3688a472cfd3e6ec2b0e9e1091230056110e507fe7f1121cb59e1aeb3fcb2",
+    "offsets.py": "c1274b9443e01c9a5e986af4b2c440438e4a67b14e61506c08bdc29811796dd8"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "rounds": 16,
+  "ms": 100,
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "valgrind": "valgrind-3.26.0",
+  "sanitizers": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "groups": {
+    "original": {
+      "legacy": {
+        "symbols": {
+          "batch": "0x1d30",
+          "item": "0x1da0"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+        },
+        "sha256": {
+          "time": "7d91b531c24c449670d61a02aa6d207583be4d95303c22be4778844975cc3111",
+          "count": "36ed5c4391654c3fe8dd5dccf555997e19866b69b012d2035cde564d81fade78",
+          "san": "aed56cb97b581abbcf34c59cdbf077ede99ddb6aff827ae747aae9e1994504be",
+          "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae"
+        }
+      },
+      "develop": {
+        "symbols": {
+          "batch": "0x1d40",
+          "item": "0x1db0"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+        },
+        "sha256": {
+          "time": "9236a6c711081f0392432636c1fb342f1e37157399e597b3b97e3e866fdc0c29",
+          "count": "f4b15c823e0cc6b5131acb7a7d3696e28a4d5c4d172dd3223ee7b6851b01a214",
+          "san": "dfe619b55f17536b4c72cae888a5fde5f36bf7807362eed66395addf2b2089af",
+          "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd"
+        }
+      }
+    },
+    "retained-48": {
+      "legacy": {
+        "symbols": {
+          "batch": "0x1f30",
+          "item": "0x1d30"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+        },
+        "sha256": {
+          "time": "e959687d2ba37fc194521d88ca328ab33e03d07ffeeaf50fcadf09b710e9dca4",
+          "count": "804d95e57564859629734831bea4d31fb65295896651b50f8c5eade179a8ea77",
+          "san": "aed56cb97b581abbcf34c59cdbf077ede99ddb6aff827ae747aae9e1994504be",
+          "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae"
+        }
+      },
+      "develop": {
+        "symbols": {
+          "batch": "0x1f30",
+          "item": "0x1d40"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+        },
+        "sha256": {
+          "time": "283e10fe911aa023391796b23c807371541c4a2f067bba6698f405d23b946db1",
+          "count": "83d8476872f9975c6d15128b48948aede9bc99e5e2f4791a40f367bd64d5f6a9",
+          "san": "dfe619b55f17536b4c72cae888a5fde5f36bf7807362eed66395addf2b2089af",
+          "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd"
+        }
+      }
+    },
+    "direct-48": {
+      "legacy": {
+        "symbols": {
+          "batch": "0x20f0",
+          "length": "0x1f30",
+          "direct": "0x1810",
+          "indirect_call": "0x1841"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 195 allocs, 195 frees, 10,298 bytes"
+        },
+        "sha256": {
+          "time": "8c2bde21a193ad4c34ce7999f6a9de65104f27b1fb93d1730ff1ac373b52be53",
+          "count": "49fca5ae85ad342da7c1ec0642766e3aa336fdacf50f3ef9c57f1fc6132815bc",
+          "san": "96e93308c5f4254252d8983d6a1d4ca07d52eda4e7d7d1cb8d22e8a5d50dbd51",
+          "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae"
+        }
+      },
+      "develop": {
+        "symbols": {
+          "batch": "0x20f0",
+          "length": "0x1f30",
+          "direct": "0x1810",
+          "indirect_call": "0x184f"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 189 allocs, 189 frees, 10,154 bytes"
+        },
+        "sha256": {
+          "time": "e4b3f5ba3d0db2a0eef6b18ce805a6a005f3e6497c9e2b3fa0e531a281683547",
+          "count": "84673f4ef5c103c2dbdb959dfec31a7da9ec00296ce8ec895faf91a2412f329a",
+          "san": "c657d18c7027d080564e1f4f38c7833f1e7e8c93e6d27c0c0566a7a7e6e76cf7",
+          "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd"
+        }
+      }
+    },
+    "retained-0": {
+      "legacy": {
+        "symbols": {
+          "batch": "0x1f00",
+          "item": "0x1d30"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+        },
+        "sha256": {
+          "time": "25e3981288d4ec361980da733c82b114c3a0148bb89b2d7a3f784936b154c693",
+          "count": "0cb76e038d060f5459584ea4989fdfb81c7e69bbe1819c5cf214181048a8cc4f",
+          "san": "aed56cb97b581abbcf34c59cdbf077ede99ddb6aff827ae747aae9e1994504be",
+          "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae"
+        }
+      },
+      "develop": {
+        "symbols": {
+          "batch": "0x1f00",
+          "item": "0x1d40"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+        },
+        "sha256": {
+          "time": "f90dc14469dc9aa07258ecfc46b5e695ac5fc4da253f3a7cafb633464c389674",
+          "count": "da310deebb574bc37e8ce42c70837e85768c2fc696fc2c2a895fb47b519b19c9",
+          "san": "dfe619b55f17536b4c72cae888a5fde5f36bf7807362eed66395addf2b2089af",
+          "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd"
+        }
+      }
+    },
+    "direct-0": {
+      "legacy": {
+        "symbols": {
+          "batch": "0x20c0",
+          "length": "0x1f30",
+          "direct": "0x1810",
+          "indirect_call": "0x1841"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 195 allocs, 195 frees, 10,298 bytes"
+        },
+        "sha256": {
+          "time": "93fcbdb57b4d5e5284a046c63a46ed46952e86432ae8c605c77440be47423a41",
+          "count": "1bcd020c21e29d1ae8ab9e08a7d58bb8d312129e467f3532292829aa5675232f",
+          "san": "66c149a7ff806397c4177f178578bb3604332e733db5950f20774f4c591fe1a9",
+          "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae"
+        }
+      },
+      "develop": {
+        "symbols": {
+          "batch": "0x20c0",
+          "length": "0x1f30",
+          "direct": "0x1810",
+          "indirect_call": "0x184f"
+        },
+        "loop": "4883c528488b7d20488b5d004983c4014885ff75d5490fafdc49015d184d39f475de",
+        "checks": {
+          "sanitizers": "passed",
+          "valgrind": "total heap usage: 189 allocs, 189 frees, 10,154 bytes"
+        },
+        "sha256": {
+          "time": "03301260908b6e70ea9af549c3e2c0a89c807ef02049ed83bdc3a6a8c93870d4",
+          "count": "aa6395abf70339b611206a1c23defbd158b2e3bf167ae86a115f8ed73e0cc905",
+          "san": "0a4f0bb71e86ee0fc0f9a919b84efeef54658137732cc025413639c496bf1f81",
+          "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd"
+        }
+      }
+    }
+  },
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "44215ccfd47ff80ba23e6cb00acb46deb30202c5a69c136fb388420bda0ed0ae",
+      "time": "7d91b531c24c449670d61a02aa6d207583be4d95303c22be4778844975cc3111",
+      "count": "36ed5c4391654c3fe8dd5dccf555997e19866b69b012d2035cde564d81fade78"
+    }
+  },
+  "develop": {
+    "revision": "fbcadc373d4d01418d48952cf1cc1fa86deec83f",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "6d802c2d3259d974cc5065b83670e62ea7ff3598c4c4faac8497002e1f4875cd",
+      "time": "9236a6c711081f0392432636c1fb342f1e37157399e597b3b97e3e866fdc0c29",
+      "count": "f4b15c823e0cc6b5131acb7a7d3696e28a4d5c4d172dd3223ee7b6851b01a214"
+    }
+  },
+  "cpu": 2,
+  "windows": {
+    "original": {
+      "before": {
+        "utc": "2026-12-28T07:33:20Z",
+        "load": [
+          1.91455078125,
+          3.0361328125,
+          3.89501953125
+        ],
+        "ticks": {
+          "cpu2": [
+            30165497,
+            25072484
+          ],
+          "cpu6": [
+            30187778,
+            25089399
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T07:33:25Z",
+        "load": [
+          1.84130859375,
+          3.001953125,
+          3.87939453125
+        ],
+        "ticks": {
+          "cpu2": [
+            30165994,
+            25072938
+          ],
+          "cpu6": [
+            30188275,
+            25089879
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T07:34:46Z",
+        "load": [
+          2.60107421875,
+          2.88720703125,
+          3.76025390625
+        ],
+        "ticks": {
+          "cpu2": [
+            30174092,
+            25072938
+          ],
+          "cpu6": [
+            30196308,
+            25097399
+          ]
+        }
+      }
+    },
+    "retained-48": {
+      "before": {
+        "utc": "2026-12-28T07:35:51Z",
+        "load": [
+          4.990234375,
+          3.51904296875,
+          3.91943359375
+        ],
+        "ticks": {
+          "cpu2": [
+            30180552,
+            25075102
+          ],
+          "cpu6": [
+            30202778,
+            25099423
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T07:35:56Z",
+        "load": [
+          4.75048828125,
+          3.49365234375,
+          3.90869140625
+        ],
+        "ticks": {
+          "cpu2": [
+            30181051,
+            25075583
+          ],
+          "cpu6": [
+            30203277,
+            25099914
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T07:36:34Z",
+        "load": [
+          3.927734375,
+          3.4453125,
+          3.8759765625
+        ],
+        "ticks": {
+          "cpu2": [
+            30184840,
+            25075583
+          ],
+          "cpu6": [
+            30207044,
+            25103257
+          ]
+        }
+      }
+    },
+    "direct-48": {
+      "before": {
+        "utc": "2026-12-28T07:36:34Z",
+        "load": [
+          3.927734375,
+          3.4453125,
+          3.8759765625
+        ],
+        "ticks": {
+          "cpu2": [
+            30184845,
+            25075583
+          ],
+          "cpu6": [
+            30207047,
+            25103260
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T07:36:39Z",
+        "load": [
+          3.77294921875,
+          3.4208984375,
+          3.86572265625
+        ],
+        "ticks": {
+          "cpu2": [
+            30185343,
+            25076055
+          ],
+          "cpu6": [
+            30207545,
+            25103728
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T07:37:45Z",
+        "load": [
+          3.1552734375,
+          3.30859375,
+          3.79443359375
+        ],
+        "ticks": {
+          "cpu2": [
+            30192021,
+            25076055
+          ],
+          "cpu6": [
+            30214192,
+            25109745
+          ]
+        }
+      }
+    },
+    "retained-0": {
+      "before": {
+        "utc": "2026-12-28T07:39:25Z",
+        "load": [
+          3.26513671875,
+          3.42919921875,
+          3.79638671875
+        ],
+        "ticks": {
+          "cpu2": [
+            30201958,
+            25081819
+          ],
+          "cpu6": [
+            30224135,
+            25114917
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T07:39:30Z",
+        "load": [
+          3.08349609375,
+          3.388671875,
+          3.78125
+        ],
+        "ticks": {
+          "cpu2": [
+            30202455,
+            25082277
+          ],
+          "cpu6": [
+            30224632,
+            25115381
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T07:40:10Z",
+        "load": [
+          2.24658203125,
+          3.13427734375,
+          3.677734375
+        ],
+        "ticks": {
+          "cpu2": [
+            30206357,
+            25082277
+          ],
+          "cpu6": [
+            30228527,
+            25119138
+          ]
+        }
+      }
+    },
+    "direct-0": {
+      "before": {
+        "utc": "2026-12-28T07:40:15Z",
+        "load": [
+          2.06640625,
+          3.08203125,
+          3.65771484375
+        ],
+        "ticks": {
+          "cpu2": [
+            30206855,
+            25082756
+          ],
+          "cpu6": [
+            30229026,
+            25119571
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T07:40:20Z",
+        "load": [
+          1.98095703125,
+          3.04736328125,
+          3.64306640625
+        ],
+        "ticks": {
+          "cpu2": [
+            30207351,
+            25083229
+          ],
+          "cpu6": [
+            30229520,
+            25120038
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T07:40:57Z",
+        "load": [
+          1.75048828125,
+          2.8671875,
+          3.5595703125
+        ],
+        "ticks": {
+          "cpu2": [
+            30211069,
+            25083229
+          ],
+          "cpu6": [
+            30233229,
+            25123586
+          ]
+        }
+      }
+    }
+  }
+}
