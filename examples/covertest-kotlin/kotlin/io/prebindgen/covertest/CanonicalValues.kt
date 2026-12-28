@@ -156,7 +156,7 @@ internal fun checkBoundedDuration() {
     check(native.returnType == java.lang.Long.TYPE)
     check(native.parameterCount == 2 && native.parameterTypes.first() == java.lang.Long.TYPE)
     for (bits in listOf(-1L, 0L, Long.MIN_VALUE, -2L)) {
-        check(native.invokePacket(bits).contentEquals(arrayOf(null, bits)))
+        check(native.invoke(null, bits, HandleValidationFailure) == bits)
     }
 
     check(boundedDurationOptional(ULong.MAX_VALUE, onError = JniErrorHandler {
@@ -181,7 +181,7 @@ private fun checkDurationCalls() {
     check(native.parameterCount == 2 && native.parameterTypes.first() == java.lang.Long.TYPE)
     check(native.returnType == java.lang.Long.TYPE)
     val marker = day + 1uL
-    check(native.invokePacket(marker.toLong()).contentEquals(arrayOf(null, marker.toLong())))
+    check(native.invoke(null, marker.toLong(), HandleValidationFailure) == marker.toLong())
     check(durationOptional(null) == null)
 
     val values = listOf(0uL, 12_345uL, day)
@@ -329,7 +329,7 @@ internal fun checkLocalBoundedDuration() {
     check(native.returnType == java.lang.Long.TYPE)
     check(native.parameterCount == 2 && native.parameterTypes.first() == java.lang.Long.TYPE)
     for (bits in listOf(-1L, 0L, Long.MIN_VALUE, -2L)) {
-        check(native.invokePacket(bits).contentEquals(arrayOf(null, bits)))
+        check(native.invoke(null, bits, HandleValidationFailure) == bits)
     }
 
     check(localDurationOptional(ULong.MAX_VALUE, onError = JniErrorHandler {
