@@ -121,8 +121,12 @@ are outside the sample.
 
 On both sides, the vacant loop uses the generated row destructor for a
 present label. The original loop called `string_drop` on that field.
-A null label owns nothing. Both getters stop on an unexpected absence
-before touching the result. Assertions are required at compile time.
+A null label owns nothing. The [cleanup comparison](cleanup) measures
+the original field cleanup against the documented unconditional record
+drop and keeps this conditional loop as a control.
+
+Both getters stop on an unexpected absence before touching the result.
+Assertions are required at compile time.
 The puts have a zero checksum. Getters must sum to 55 times the call
 count. For updates, the driver starts at zero and bounds every batch
 including warmup and calibration by the remaining signed 32-bit range.
