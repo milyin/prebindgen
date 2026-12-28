@@ -35,7 +35,7 @@ pub fn labelled_storage_put_by_take(s: &mut LabelledStorage, payload: LabelledPa
 
 #[prebindgen]
 pub fn labelled_storage_put_by_read(s: &mut LabelledStorage, payload: &LabelledPayload) {
-    labelled_storage_put_by_take(s, payload.clone());
+    *s = vec![payload.clone()];
 }
 
 /// Store an independent copy before advancing the caller's sequence.
