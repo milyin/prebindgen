@@ -32,6 +32,16 @@ void labelled_drop_batch_handler(labelled_batch_handler *ptr);
 typedef struct { const uint8_t *data; size_t len; } labelled_buffer_view;
 /* Exclusive borrowed bytes; never free or consume. Keep the owner alive, and do not access it or overlapping storage until the view's last use. */
 typedef struct { uint8_t *data; size_t len; } labelled_buffer_view_mut;
+typedef struct {
+#ifdef __cplusplus
+    alignas(8)
+#else
+    _Alignas(8)
+#endif
+    unsigned char _storage[24];
+} labelled_batch;
+/* Owning value: move, never duplicate ownership. Drop after the last use of its views; consumption replaces it with an empty value. */
+void labelled_drop_batch(labelled_batch *value);
 /* Direct mirror. Preserve valid Rust fields (bool 0 or 1, declared enum values) and unique Box ownership. Loans require stable storage and mutable loans are exclusive. */
 typedef struct {
     int64_t id;
@@ -46,6 +56,10 @@ void labelled_drop_payload(labelled_payload *value);
 labelled_payload labelled_take_payload(labelled_payload *value);
 /* Shared loan. Keep all records and their pointees alive and immutable. */
 typedef struct { const labelled_payload *data; size_t len; } labelled_payload_slice_view;
+size_t labelled_batch_len(const labelled_batch *value);
+labelled_payload_slice_view labelled_batch_view(const labelled_batch *value);
+/* Borrowed element; index must be smaller than the owner length. */
+const labelled_payload *labelled_batch_get(const labelled_batch *value,size_t index);
 /* Rust signature: (& perftest_flat :: LabelledPayload)->(). The callback context transfers and counts as one consumed input; drop(context) runs once when the Rust closure is released. run must support the source's thread bounds. Owning values passed to run are callback-owned; borrowed views are valid only during run. Returned buffers, rows and descriptors must remain live and unchanged until Rust finishes decoding them, including source constructor invocations; optional release_result runs after decoding (also on failure) and frees only returned buffer/row storage, never moved handles or inline owners (including owners left in returned rows). */
 typedef struct {
     void (*run)(void *context, const labelled_payload * arg0);
@@ -68,7 +82,10 @@ void labelled_storage_callback(const labelled_storage * p0_w1, const labelled_it
 void labelled_storage_callback_vec(const labelled_storage * p0_w1, const labelled_batch_handler * p1_w1);
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
 int32_t labelled_storage_get(const labelled_storage * p0_w1, labelled_payload *out1);
+/* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
+int32_t labelled_storage_get_vec(const labelled_storage * p0_w1, labelled_batch *out1);
 labelled_storage * labelled_storage_new(void);
+void labelled_storage_put_by_take(labelled_storage * p0_w1, labelled_payload * p1_w1);
 void labelled_storage_put_slice(labelled_storage * p0_w1, labelled_payload_slice_view p1_w1);
 uintptr_t labelled_string_len(const labelled_string * p0_w1);
 labelled_string * labelled_string_new(labelled_buffer p0_w1);

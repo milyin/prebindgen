@@ -6,6 +6,7 @@ struct Allocator;
 thread_local! {
     static COUNTING: Cell<bool> = const { Cell::new(false) };
     static ALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+    static DEALLOCATIONS: Cell<usize> = const { Cell::new(0) };
     static ALLOCATED_BYTES: Cell<usize> = const { Cell::new(0) };
     static REALLOCATIONS: Cell<usize> = const { Cell::new(0) };
 }
@@ -26,6 +27,9 @@ unsafe impl GlobalAlloc for Allocator {
         unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
+        if COUNTING.try_with(Cell::get).unwrap_or(false) {
+            let _ = DEALLOCATIONS.try_with(|n| n.set(n.get().wrapping_add(1)));
+        }
         unsafe { System.dealloc(pointer, layout) }
     }
     unsafe fn realloc(&self, pointer: *mut u8, layout: Layout, size: usize) -> *mut u8 {
@@ -41,6 +45,7 @@ fn allocations(call: impl FnOnce()) -> usize {
         }
     }
     ALLOCATIONS.with(|n| n.set(0));
+    DEALLOCATIONS.with(|n| n.set(0));
     ALLOCATED_BYTES.with(|n| n.set(0));
     REALLOCATIONS.with(|n| n.set(0));
     COUNTING.with(|flag| flag.set(true));
@@ -48,6 +53,12 @@ fn allocations(call: impl FnOnce()) -> usize {
     call();
     drop(stop);
     ALLOCATIONS.with(Cell::get)
+}
+
+pub(super) fn check_cost(allocs: usize, frees: usize, call: impl FnOnce()) {
+    assert_eq!(allocations(call), allocs);
+    assert_eq!(DEALLOCATIONS.with(Cell::get), frees);
+    assert_eq!(REALLOCATIONS.with(Cell::get), 0);
 }
 
 #[test]

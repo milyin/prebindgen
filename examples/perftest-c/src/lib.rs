@@ -22,4 +22,7 @@ pub mod inline_owners {
 
 pub mod labelled {
     include!(concat!(env!("OUT_DIR"), "/labelled.rs"));
+
+    #[cfg(test)]
+    mod owned;
 }

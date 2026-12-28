@@ -1,3 +1,13 @@
+#[allow(dead_code, clippy::ptr_arg)]
+fn __pb_owned_batch_len(value: &Vec<perftest_flat::LabelledPayload>) -> usize {
+    value.len()
+}
+#[allow(dead_code, clippy::ptr_arg)]
+fn __pb_owned_batch_view(
+    value: &Vec<perftest_flat::LabelledPayload>,
+) -> &[perftest_flat::LabelledPayload] {
+    value.as_slice()
+}
 #[allow(dead_code)]
 struct __PbOutputOwner<T: ?Sized>(*mut T);
 impl<T: ?Sized> Drop for __PbOutputOwner<T> {
@@ -119,6 +129,86 @@ pub unsafe extern "C" fn labelled_drop_batch_handler(
     if let Err(error) = ::prebindgen_runtime::boundary(|| {
         if !ptr.is_null() {
             drop(Box::from_raw(ptr));
+        }
+        Ok(())
+    }) {
+        panic!("C destructor failed: {}", error);
+    }
+}
+#[allow(non_camel_case_types)]
+#[repr(C, align(8))]
+#[derive(Clone, Copy)]
+pub struct __PbOwned_batch {
+    storage: ::core::mem::MaybeUninit<[u8; 24usize]>,
+}
+const _: () = {
+    assert!(
+        ::core::mem::size_of:: < __PbOwned_batch > () == ::core::mem::size_of:: < Vec <
+        perftest_flat::LabelledPayload > > (),
+        "opaque owner size differs from its Rust type"
+    );
+    assert!(
+        ::core::mem::align_of:: < __PbOwned_batch > () == ::core::mem::align_of:: < Vec <
+        perftest_flat::LabelledPayload > > (),
+        "opaque owner alignment differs from its Rust type"
+    );
+};
+#[allow(non_camel_case_types)]
+struct __PbOwnedGuard_batch(__PbOwned_batch);
+impl Drop for __PbOwnedGuard_batch {
+    fn drop(&mut self) {
+        unsafe {
+            ::core::ptr::drop_in_place(
+                &mut self.0 as *mut __PbOwned_batch
+                    as *mut Vec<perftest_flat::LabelledPayload>,
+            );
+        }
+    }
+}
+#[allow(dead_code)]
+impl __PbOwned_batch {
+    fn from_rust(value: Vec<perftest_flat::LabelledPayload>) -> Self {
+        let mut storage = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write(
+                storage.as_mut_ptr().cast::<Vec<perftest_flat::LabelledPayload>>(),
+                value,
+            );
+            storage.assume_init()
+        }
+    }
+    fn guard(value: Vec<perftest_flat::LabelledPayload>) -> __PbOwnedGuard_batch {
+        __PbOwnedGuard_batch(Self::from_rust(value))
+    }
+    unsafe fn as_rust(&self) -> &Vec<perftest_flat::LabelledPayload> {
+        &*(self as *const Self as *const Vec<perftest_flat::LabelledPayload>)
+    }
+    unsafe fn as_rust_mut(&mut self) -> &mut Vec<perftest_flat::LabelledPayload> {
+        &mut *(self as *mut Self as *mut Vec<perftest_flat::LabelledPayload>)
+    }
+    unsafe fn into_rust(self) -> Vec<perftest_flat::LabelledPayload> {
+        ::core::ptr::read(
+            &self as *const Self as *const Vec<perftest_flat::LabelledPayload>,
+        )
+    }
+    fn empty() -> Self {
+        Self::from_rust(
+            <Vec<perftest_flat::LabelledPayload> as ::core::default::Default>::default(),
+        )
+    }
+}
+/**# Safety
+The pointer must be null or point to one live owner of this exact type. The owner is replaced by its empty value; previous views become invalid.*/
+#[no_mangle]
+pub unsafe extern "C" fn labelled_drop_batch(value: *mut __PbOwned_batch) {
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        if !value.is_null() {
+            let _previous = ::core::ptr::replace(
+                value as *mut Vec<perftest_flat::LabelledPayload>,
+                <Vec<
+                    perftest_flat::LabelledPayload,
+                > as ::core::default::Default>::default(),
+            );
         }
         Ok(())
     }) {
@@ -272,6 +362,33 @@ pub unsafe extern "C" fn labelled_take_payload(
 pub struct __PbRecordSlice_payload {
     pub data: *const __PbRecord_payload,
     pub len: usize,
+}
+/**# Safety
+The owner must be live, aligned, and of this exact type.*/
+#[no_mangle]
+pub unsafe extern "C" fn labelled_batch_len(value: *const __PbOwned_batch) -> usize {
+    (*value).as_rust().len()
+}
+/**# Safety
+Keep the owner and all elements live and immutable while the view is in use.*/
+#[no_mangle]
+pub unsafe extern "C" fn labelled_batch_view(
+    value: *const __PbOwned_batch,
+) -> __PbRecordSlice_payload {
+    let values = (*value).as_rust();
+    __PbRecordSlice_payload {
+        data: values.as_ptr().cast(),
+        len: values.len(),
+    }
+}
+/**# Safety
+The owner must remain live and unmodified while an element pointer is used. The index must be smaller than the owner length.*/
+#[no_mangle]
+pub unsafe extern "C" fn labelled_batch_get(
+    value: *const __PbOwned_batch,
+    index: usize,
+) -> *const perftest_flat::LabelledPayload {
+    (*value).as_rust().get_unchecked(index) as *const perftest_flat::LabelledPayload
 }
 struct __PbCallbackOwner {
     context: *mut ::core::ffi::c_void,
@@ -648,6 +765,68 @@ pub unsafe extern "C" fn labelled_storage_get(
     value.v0
 }
 #[repr(C)]
+pub struct labelled_storage_get_vec_result {
+    pub v0: i32,
+    pub v1: __PbOwned_batch,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_get_vec(
+    p0_w1: *const perftest_flat::LabelledStorage,
+    out1: *mut __PbOwned_batch,
+) -> i32 {
+    let mut storage = std::mem::MaybeUninit::<labelled_storage_get_vec_result>::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &perftest_flat::LabelledStorage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let source_value = perftest_flat::labelled_storage_get_vec(
+                __prebindgen_argument_0,
+            );
+            let (ret_w0, (ret_w0_value0,), ret_w0_commit) = if let Some(ret_w1) = source_value {
+                let ret_w2 = __PbOwned_batch::guard(ret_w1);
+                let ret_w0_values = (ret_w2.0,);
+                (
+                    1i32,
+                    ret_w0_values,
+                    Some(move || {
+                        ::core::mem::forget(ret_w2);
+                    }),
+                )
+            } else {
+                (0i32, (__PbOwned_batch::empty(),), None)
+            };
+            let result = labelled_storage_get_vec_result {
+                v0: ret_w0,
+                v1: ret_w0_value0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {
+                if let Some(ret_w0_action) = ret_w0_commit {
+                    ret_w0_action();
+                }
+            };
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    std::ptr::write(out1, value.v1);
+    value.v0
+}
+#[repr(C)]
 pub struct labelled_storage_new_result {
     pub v0: *mut perftest_flat::LabelledStorage,
 }
@@ -686,6 +865,57 @@ pub unsafe extern "C" fn labelled_storage_new() -> *mut perftest_flat::LabelledS
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct labelled_storage_put_by_take_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_put_by_take(
+    p0_w1: *mut perftest_flat::LabelledStorage,
+    p1_w1: *mut __PbRecord_payload,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        labelled_storage_put_by_take_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &mut perftest_flat::LabelledStorage = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0 = unsafe {
+                ::core::ptr::replace(p1_w1, __PbRecord_payload::empty())
+            };
+            {}
+            let p1_w0 = unsafe { p1_w0.into_rust() }?;
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::labelled_storage_put_by_take(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = labelled_storage_put_by_take_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
 }
 #[repr(C)]
 pub struct labelled_storage_put_slice_result {
