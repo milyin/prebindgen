@@ -41,3 +41,128 @@ not reproduce. Otherwise run two more short series with the same design
 and report all four, using ranks 10 and 23 of 32 for the combined check.
 Flag any residual ambiguity. Intervals describe scatter under these
 assumptions, with no guarantee after adaptive repetition.
+
+## Build and verification
+
+Linux x86-64 7.0.0-56-generic, i7-7700K (four physical cores, SMT),
+Rust 1.93.0 (254b59607), Cargo 1.93.0 (083ac5135), Kotlin/JVM 2.1.0,
+Temurin OpenJDK 17.0.21.1+2, Python 3.14.9. The builds used Cargo's
+offline release profile without profile or Rust flag overrides.
+Both worktrees reported clean. The SHA-256 of the common fixture
+(`flat.rs`, `bindings.rs`, `CallbackBench.kt` concatenated) was
+`c23bd3f6839c3ea08ddb7b3bf8074ad7548318e245a2529fff591f6713c11f6b`.
+
+| SHA-256 | A | B |
+| --- | --- | --- |
+| Cargo.lock | `3d72fcd8f5a639cd5dcc7afe998d0d3a3f9a43fcb758942e3cee1e8bfaa1ac30` | `7be8f67dfdcd58f58cfe582300532c5847d46786d77d233de2c325ae6a410ecd` |
+| bench.jar | `35b477ab2c595003578569888f04a499a977d0c2e511d08067dfc2169aaf226d` | `5aebba9790828771a93b729d19f46195feb7a2b7b7189fd8385e537f73169ae9` |
+| libcallback_bench.so | `a47fa584bfed39a12ec50520974e8cbffac5c3fa566030207fac7edb550c188f` | `a97bc99222250df3a258441248e5f7360abdf2db746d3a84fdfac50f35a338f0` |
+
+The [control](../integrated.md#reproduce) compiled to `Echo.class` with SHA-256
+`aa940cf21b4f5c1b3cb280408159a0ee9d01d0d67df13a0df9c12008b5908120`.
+These hashes identify this build. Paths can affect native library hashes.
+
+* In both jars, `calls$lambda$26(int)` loads the index as a long and
+  passes the same singleton error handler to `echoScalar`. The only
+  difference in the disassembly is the owner (`BenchKt` on A and
+  `FunctionsKt` on B). Bytecode offsets 34, 40 and 61 contain the call,
+  comparison against the same index and throw on mismatch. The same
+  checked loop runs inside the long control.
+* A resets a thread-local error handler, invokes the instance native
+  `echoScalar(long, Object)` and checks `failed`. B reserves a thread-local
+  frame, calls static `call_echo_scalar_e26326d94c1a83a8` with a long and
+  a typed capture, checks status and releases in `finally`. B can reserve
+  a separate frame on reentry. Both Rust wrappers call the same
+  [identity function](../flat.rs). Both release JNI entries are exactly
+  `48 89 d0 c3` (move the third argument to the return register and return).
+  This leaves the wrapper and JVM transition as possible sources of a
+  difference. Identical native instructions alone cannot establish parity.
+* Separate checked JVMs passed `run.py` validation on A and B including
+  ownership, callbacks, calls and directions. [Recovery.kt](Recovery.kt)
+  passed on both, reentering echo from a live callback and a closed-handler
+  error handler, propagating a sentinel exception and checking reuse.
+  [CheckInput.kt](../CheckInput.kt) passed on B including malformed UTF-16
+  and subsequent successful calls. No JNI warnings appeared.
+
+## Reproduce
+
+From the repository root with the tools above on PATH and Cargo
+dependencies cached, follow the scalar part of the
+[isolated preparation](../../bench-jni-storage/slice/isolated/prepare.sh).
+Use the same CPU topology or adjust the CPU and its sibling together.
+
+```bash
+set -eu
+w=$(realpath "$(mktemp -d ../echo.XXXXXXXX)")
+cb=examples/bench-callbacks
+export KOTLINC="$(command -v kotlinc)" CARGO_INCREMENTAL=0 PYTHONDONTWRITEBYTECODE=1
+export TMPDIR="$w" JAVA_OPTS="-Xms128m -Xmx1g -Djava.io.tmpdir=$w"
+unset CARGO_TARGET_DIR RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+for s in A B; do
+    rev=5e149f869710dfb71162c5af854c20e3ccb44cef
+    if [[ $s == B ]]; then rev=a44c87f10568f731a7ca24f9f9676d8ef0788550; fi
+    git worktree add --detach "$w/src-$s" "$rev"
+    d="$w/$s"
+    mkdir -p "$d/fixture"
+    lock="examples/bench-jni-storage/take/$s.scalar.lock.snapshot"
+    cp "$lock" "$d/fixture/Cargo.lock"
+    python3 "$cb/run.py" --checkout "$w/src-$s" --output "$d" --jvms 1 --iterations 1024 --warmup 1 --batches 1
+    cmp "$lock" "$d/fixture/Cargo.lock"
+    javap -p -c -classpath "$d/bench.jar" CallbackBenchKt > "$d/loop"
+    javap -p -classpath "$d/bench.jar" bench.JNINative > "$d/native"
+done
+kotlinc -cp "$d/bench.jar" "$cb/CheckInput.kt" -d "$d/check-input.jar"
+java -Xcheck:jni -Xms256m -Xmx256m -Djava.library.path="$d/target/release" -cp "$d/bench.jar:$d/check-input.jar" CheckInputKt
+sed -n '/^public class Echo {/,/^}$/p' "$cb/integrated.md" > "$w/Echo.java"
+javac "$w/Echo.java"
+for s in A B; do
+    d="$w/$s"
+    kotlinc -cp "$d/bench.jar" "$cb/echo/Recovery.kt" -d "$d/recovery.jar"
+    java -Xms256m -Xmx256m -Xcheck:jni -Djava.library.path="$d/target/release" \
+        -cp "$d/bench.jar:$d/recovery.jar" RecoveryKt
+    sed -n '/calls\$lambda\$26(int);/,/lreturn/p' "$d/loop"
+    grep -i echo "$d/native"
+    out=("$d"/target/release/build/callback-bench-*/out)
+    test "${#out[@]}" = 1
+    grep -rh -A10 'fun echoScalar' "$out/kotlin"
+    sed -n '/fn Java_.*echo.*[sS]calar/,/^}/p' "$out/bindings.rs"
+    lib="$d/target/release/libcallback_bench.so"
+    objdump -d --disassemble="$(nm -D "$lib" | awk '/echo.*[sS]calar/{print $3}')" "$lib"
+done
+(cd "$w" && sha256sum {A,B}/{bench.jar,target/release/libcallback_bench.so,fixture/Cargo.lock} Echo.class > hashes)
+python3 "$cb/echo/measure.py" "$w" short 1
+python3 "$cb/echo/measure.py" "$w" long 1
+# If the first two short series are ambiguous, repeat with short 3.
+(cd "$w" && sha256sum -c hashes)
+mkdir "$w/export"
+python3 "$cb/echo/results.py" --export "$w" "$w/export"
+```
+
+## Reading the files
+
+[measure.py](measure.py) waits for a two-second sample with at most
+one busy CPU and at most 10% busy on each thread of the selected core.
+It pins the whole comparison process including its children. Each short
+block runs one two-variant comparison, so the second round reverses the
+first. Each long block runs four separate control JVMs. The monitor stays
+outside the pinned process. It reads `/proc/stat` at both ends and every
+second during the block, counting user, nice, system, IRQ, soft IRQ and
+steal ticks. It uses `getrusage(RUSAGE_CHILDREN)` for the process tree.
+
+* `activity.csv` lists attempts in launch order. `seconds` is wall time,
+  `child_cpu` is CPU seconds, and `host`, `pinned` and `sibling` are
+  busy CPU seconds per second including the benchmark. Subtract
+  `child_cpu / seconds` from host and pinned for outside load. Tick
+  resolution can produce small negative estimates. `peak` is the maximum
+  load outside the selected logical CPU over full one-second samples.
+  `quiet=0` marks a discarded attempt. The next attempt repeats its order.
+* [results.py](results.py) joins the original logs to the schedule and
+  compares every short sample and JVM median with the runner JSON.
+  `raw.csv` stores all attempts, keyed by suite, series, block and attempt.
+  Position is the launch within a block. Each case has nine integer
+  nanosecond totals in batch order. Divide by the call count for ns/call.
+  The short sink is 19 × (3 × 80,000 + 2 × 5,000) = 4,750,000. The
+  isolated long control invokes only the checked lambda and has no sink.
+  Run `python3 examples/bench-callbacks/echo/results.py DIRECTORY` on
+  the two CSV files to recheck the schedule, load flags, counts and
+  sinks and print the paired summaries for the accepted blocks.
