@@ -8,6 +8,9 @@ The [direct slice comparison](direct/README.md) shows how to lend a batch
 of records with optional boxed strings and when to keep reconstruction.
 The [owned record comparison](owned/README.md) keeps the projection as
 a control and measures boxed label transfer and typed batch cleanup.
+The [shipped storage comparison](shipped/README.md) measures direct
+writes and owned reads in one release library with the original retained
+callback control.
 
 This fixture measures native allocation and complete C produce/read/free cycles
 for converted collection outputs. It exercises opaque handles, two-handle
