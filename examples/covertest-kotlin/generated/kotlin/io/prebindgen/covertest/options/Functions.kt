@@ -34,19 +34,13 @@ val nativeResult = try { run { val __pb_handle0: io.prebindgen.covertest.NativeH
 }
 
 public fun <R> optionNestedU32(valuePresent: Boolean, valueSome: Long?, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Boolean, Long?) -> R): R = run {
-    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
-    try {
-val nativeResult = try { run { run { val nativeArgument0 = try { if (valuePresent) run { val value = if ((true) && (valueSome != null)) run { val value = requireNotNull(valueSome); require(value != -1L) { "invalid option payload" }; value } else -1L; require(value != -2L) { "invalid option payload" }; value } else -2L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_nested_u32_2e0792d512f0f24f(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-    if (returnCapture.status == 2) {
-        return@run onError.run(returnCapture.message) }
-
+    val nativeResult = try { run { run { val nativeArgument0 = try { if (valuePresent) run { val value = if ((true) && (valueSome != null)) run { val value = requireNotNull(valueSome); require(value != -1L) { "invalid option payload" }; value } else -1L; require(value != -2L) { "invalid option payload" }; value } else -2L } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { io.prebindgen.covertest.HandleValidationFailure } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_nested_u32_2e0792d512f0f24f(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
                 if (nativeResult != -2L) {
             if (nativeResult != -1L) {
             }
             }
 
 build(nativeResult != -2L, if (nativeResult != -2L) if (nativeResult != -1L) nativeResult else null else null)
-    } finally { returnCapture.release() }
 }
 
 public fun <R> optionTripleText(valuePresent: Boolean, valueSomePresent: Boolean, valueSomeSome: String?, onError: io.prebindgen.covertest.JniErrorHandler<R?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Boolean, String?) -> R): R? = run {
@@ -542,31 +536,19 @@ if (returnCapture.s0 == 1) returnCapture.s1 else null
 }
 
 public fun optionChar(value_c2da6115cd444ccd: Int?, onError: io.prebindgen.covertest.JniErrorHandler<Int?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Int? = run {
-    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
-    try {
-val nativeResult = try { run { run { val nativeArgument0 = try { if (value_c2da6115cd444ccd != null) run { val value = requireNotNull(value_c2da6115cd444ccd); require(value != -1) { "invalid option payload" }; value } else -1 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_char_8b0e6ac80fbfb499(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-    if (returnCapture.status == 2) {
-        return@run onError.run(returnCapture.message) }
-
+    val nativeResult = try { run { run { val nativeArgument0 = try { if (value_c2da6115cd444ccd != null) run { val value = requireNotNull(value_c2da6115cd444ccd); require(value != -1) { "invalid option payload" }; value } else -1 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { io.prebindgen.covertest.HandleValidationFailure } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_char_8b0e6ac80fbfb499(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
                 if (nativeResult != -1) {
             }
 
 if (nativeResult != -1) nativeResult else null
-    } finally { returnCapture.release() }
 }
 
 public fun optionU8(value_c2da6115cd444ccd: Int?, onError: io.prebindgen.covertest.JniErrorHandler<Int?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Int? = run {
-    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
-    try {
-val nativeResult = try { run { run { val nativeArgument0 = try { if (value_c2da6115cd444ccd != null) run { val value = requireNotNull(value_c2da6115cd444ccd); require(value != -1) { "invalid option payload" }; value } else -1 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_u8_28e6cb3d73ac58b7(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-    if (returnCapture.status == 2) {
-        return@run onError.run(returnCapture.message) }
-
+    val nativeResult = try { run { run { val nativeArgument0 = try { if (value_c2da6115cd444ccd != null) run { val value = requireNotNull(value_c2da6115cd444ccd); require(value != -1) { "invalid option payload" }; value } else -1 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { io.prebindgen.covertest.HandleValidationFailure } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_u8_28e6cb3d73ac58b7(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
                 if (nativeResult != -1) {
             }
 
 if (nativeResult != -1) nativeResult else null
-    } finally { returnCapture.release() }
 }
 
 public fun optionBool(`value`: Boolean?, onError: io.prebindgen.covertest.JniErrorHandler<Boolean?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): Boolean? = run {
@@ -642,19 +624,13 @@ build(returnCapture.s0 != -1, if (returnCapture.s0 != -1) if (returnCapture.s0 =
 }
 
 public fun <R> optionNestedChar(valuePresent: Boolean, valueSome: Int?, onError: io.prebindgen.covertest.JniErrorHandler<R> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }, build: (Boolean, Int?) -> R): R = run {
-    val returnCapture = io.prebindgen.covertest.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
-    try {
-val nativeResult = try { run { run { val nativeArgument0 = try { if (valuePresent) run { val value = if ((true) && (valueSome != null)) run { val value = requireNotNull(valueSome); require(value != -1) { "invalid option payload" }; value } else -1; require(value != -2) { "invalid option payload" }; value } else -2 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_nested_char_0fbb5a6359c6a2ee(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
-    if (returnCapture.status == 2) {
-        return@run onError.run(returnCapture.message) }
-
+    val nativeResult = try { run { run { val nativeArgument0 = try { if (valuePresent) run { val value = if ((true) && (valueSome != null)) run { val value = requireNotNull(valueSome); require(value != -1) { "invalid option payload" }; value } else -1; require(value != -2) { "invalid option payload" }; value } else -2 } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { io.prebindgen.covertest.HandleValidationFailure } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.JNINative.call_option_nested_char_0fbb5a6359c6a2ee(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.HandleValidationFailure) { return@run onError.run(failure.message) }
                 if (nativeResult != -2) {
             if (nativeResult != -1) {
             }
             }
 
 build(nativeResult != -2, if (nativeResult != -2) if (nativeResult != -1) nativeResult else null else null)
-    } finally { returnCapture.release() }
 }
 
 public fun optionResourceNew(present: Boolean, onError: io.prebindgen.covertest.JniErrorHandler<io.prebindgen.covertest.resources.OwnedResource?> = io.prebindgen.covertest.JniErrorHandler { message -> throw IllegalArgumentException(message) }): io.prebindgen.covertest.resources.OwnedResource? = run {
