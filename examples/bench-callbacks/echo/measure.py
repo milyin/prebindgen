@@ -77,7 +77,7 @@ def control(root, order, dest):
             subprocess.run(cmd, stdout=log, check=True)
 
 
-def run(root, suite, first, resume=False):
+def run(root, suite, first, resume=False, isolate=False):
     out = root / f"{suite}-{first}"
     log = out / "host.csv"
     header = "series block attempt order utc seconds child_cpu host pinned sibling peak quiet".split()
@@ -94,8 +94,9 @@ def run(root, suite, first, resume=False):
         if not resume:
             writer.writerow(header)
             stream.flush()
-        for series in (first, first + 1):
-            for number in range(1, 9):
+        series_count, blocks = (1, 4) if isolate else (2, 8)
+        for series in range(first, first + series_count):
+            for number in range(1, blocks + 1):
                 order = "ABBA" if (series + number) % 2 == 0 else "BAAB"
                 attempt = 0
                 while True:
@@ -135,7 +136,9 @@ if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve()
     if sys.argv[2] == "control":
         control(root, sys.argv[3], Path(sys.argv[4]))
+    elif sys.argv[2] == "isolate":
+        run(root, "short", 1, isolate=True)
     elif sys.argv[2] in ("short", "long"):
         run(root, sys.argv[2], int(sys.argv[3]), resume=sys.argv[4:] == ["--resume"])
     else:
-        sys.exit("expected short or long")
+        sys.exit("expected short, long or isolate")

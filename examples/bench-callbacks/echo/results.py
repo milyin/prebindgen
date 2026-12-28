@@ -127,12 +127,17 @@ def summarize(name, blocks):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--isolate", action="store_true", help="four blocks with the same native library")
     parser.add_argument("--export", type=Path, help="directory with the original logs")
     parser.add_argument("directory", nargs="?", type=Path, default=HERE)
     args = parser.parse_args()
     if args.export:
         export(args.export, args.directory)
     groups = replay(args.directory)
+    if args.isolate:
+        assert list(groups) == [("short", 1)] and len(groups["short", 1]) == 4
+        summarize("isolation", groups["short", 1])
+        raise SystemExit
     for suite in ("short", "long"):
         combined = []
         for series in range(1, 5):

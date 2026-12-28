@@ -6,10 +6,18 @@ the checked call `echoScalar(i.toLong(), ::fail)` took 13.26 ns on 0.5.1
 and 14.36 ns on develop on one busy CPU. The question is whether the short
 loop still loses time under low load.
 
-The [initial measurements](initial/README.md) include all seven short
-attempts, with four accepted blocks and three contended attempts.
-The comparison is incomplete. No generator change is proposed from
-this sample.
+The two short series confirmed a slowdown on reviewed develop. It lost
+29 of 32 pairs with a median change of +1.881%. Both orders favoured
+0.5.1. The block median was +2.096% with a sign interval of +0.951% to
++2.818%. The median absolute repeat changes were 0.323% and 0.802%.
+The separate long control favoured develop by 0.446%, which does not
+resolve short-call cost.
+
+[Raw batches](reviewed/raw.csv) and [activity](reviewed/activity.csv)
+include the [initial sample](https://github.com/milyin/prebindgen/tree/a35dff7be6f2bece1bf32864e1ece98c1a24754c/examples/bench-callbacks/echo/initial)
+once. The short comparison resumed at series 1 block 5 with identical
+hashes. Five short attempts and one long attempt exceeded the load
+limits. Each was repeated in the same order.
 
 ## Protocol fixed before timing
 
