@@ -6,6 +6,11 @@ the checked call `echoScalar(i.toLong(), ::fail)` took 13.26 ns on 0.5.1
 and 14.36 ns on develop on one busy CPU. The question is whether the short
 loop still loses time under low load.
 
+The [initial measurements](initial/README.md) include all seven short
+attempts, with four accepted blocks and three contended attempts.
+The comparison is incomplete. No generator change is proposed from
+this sample.
+
 ## Protocol fixed before timing
 
 Build clean 0.5.1 (A, `5e149f869710dfb71162c5af854c20e3ccb44cef`) and
