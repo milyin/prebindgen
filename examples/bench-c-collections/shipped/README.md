@@ -11,6 +11,11 @@ The separate [single-row comparison](slots/README.md) measures shared
 writes, updates and both output slots. Three write cases took longer on
 integrated develop, with no added allocations.
 
+The [ID-only callback comparison](ids/README.md) restores the 0.5.1
+subscriber that sums IDs 0 through 15 to 120 even with text on every row.
+All four comparisons remain unresolved. The callback timings below
+include label lengths and positional weights.
+
 ## What changed
 
 **In the original three windows, no storage case added allocations or
