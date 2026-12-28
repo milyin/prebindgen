@@ -1,8 +1,5 @@
-struct batch_context {
-    perftest_storage_put_slice_p1_w2_rows expected;
-    size_t calls;
-    size_t drops;
-};
+#include "retained_context.h"
+#include <assert.h>
 
 static void receive_batch(void *context, perftest_payload_vec_handler_new_f_arg0 batch) {
     struct batch_context *ctx = context;
@@ -15,11 +12,6 @@ static void receive_batch(void *context, perftest_payload_vec_handler_new_f_arg0
                               batch.data[i].v2, batch.data[i].v3);
     }
     perftest_payload_vec_handler_new_f_arg0_free(batch);
-}
-
-static void drop_batch_context(void *context) {
-    struct batch_context *ctx = context;
-    ++ctx->drops;
 }
 
 static void check_retained_batch(void) {
