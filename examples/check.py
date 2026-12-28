@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -50,6 +51,7 @@ def run_c(name, directory, flags=(), *, client="smoke"):
                          "-L" + str(lib), "-l" + name.replace("-", "_"), "-ldl",
                          "-Wl,-rpath," + str(lib), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
+    return executable
 
 
 # Each build replaces the native library. Run its caller immediately, leaving
@@ -99,8 +101,12 @@ subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
                cwd=adapter, check=True)
 
 run_c("perftest-c", outputs["perftest-c"])
-# Other smoke headers re-enable assertions. Exercise the storage client in isolation.
+# Other smoke headers re-enable assertions. Exercise each release client in isolation.
 run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"], client="labelled_storage")
+retained = run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"], client="retained_labelled")
+missing = subprocess.run([str(retained), "--missing"], capture_output=True, text=True)
+if missing.returncode != -signal.SIGABRT or "Missing first row after retained callbacks" not in missing.stderr:
+    raise RuntimeError(f"expected a stop at the missing first row, got {missing}")
 # Public headers remain usable from C++, including aligned inline owners.
 for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h"),("perftest-c","labelled.h")]:
     subprocess.run([os.environ.get("CXX","c++"),"-std=c++11","-Wall","-Wextra","-Werror","-fsyntax-only","-x","c++","-include",str(outputs[name]/header),"/dev/null"],check=True)
