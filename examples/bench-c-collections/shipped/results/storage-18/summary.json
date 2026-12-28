@@ -1,0 +1,494 @@
+{
+  "storage_put_by_take 1 null": {
+    "wall_ns": {
+      "legacy": [
+        17.077,
+        17.175,
+        17.591
+      ],
+      "develop": [
+        13.738,
+        13.842,
+        13.961
+      ]
+    },
+    "change_pct": [
+      -20.278,
+      -19.285,
+      -18.46
+    ],
+    "same_build_abs_pct": [
+      0.566,
+      1.617,
+      3.646
+    ],
+    "noise_p90_pct": 21.377,
+    "agreeing_rounds": 15,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        1,
+        0,
+        40,
+        1
+      ],
+      "develop": [
+        1,
+        0,
+        40,
+        1
+      ]
+    }
+  },
+  "storage_put_by_take 1 str": {
+    "wall_ns": {
+      "legacy": [
+        43.849,
+        44.088,
+        44.843
+      ],
+      "develop": [
+        33.1,
+        33.363,
+        33.849
+      ]
+    },
+    "change_pct": [
+      -25.412,
+      -24.063,
+      -21.335
+    ],
+    "same_build_abs_pct": [
+      0.513,
+      1.781,
+      3.665
+    ],
+    "noise_p90_pct": 23.324,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        3,
+        0,
+        77,
+        3
+      ],
+      "develop": [
+        3,
+        0,
+        77,
+        3
+      ]
+    }
+  },
+  "storage_get 1 null": {
+    "wall_ns": {
+      "legacy": [
+        7.328,
+        7.354,
+        7.496
+      ],
+      "develop": [
+        2.905,
+        2.927,
+        2.952
+      ]
+    },
+    "change_pct": [
+      -60.762,
+      -60.374,
+      -59.911
+    ],
+    "same_build_abs_pct": [
+      0.49,
+      0.796,
+      2.939
+    ],
+    "noise_p90_pct": 5.137,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_get 1 str": {
+    "wall_ns": {
+      "legacy": [
+        23.521,
+        23.714,
+        23.877
+      ],
+      "develop": [
+        22.396,
+        22.565,
+        22.802
+      ]
+    },
+    "change_pct": [
+      -5.48,
+      -4.869,
+      -3.6
+    ],
+    "same_build_abs_pct": [
+      0.634,
+      1.433,
+      2.616
+    ],
+    "noise_p90_pct": 7.664,
+    "agreeing_rounds": 14,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        2,
+        0,
+        37,
+        2
+      ],
+      "develop": [
+        2,
+        0,
+        37,
+        2
+      ]
+    }
+  },
+  "storage_put_slice 0 null": {
+    "wall_ns": {
+      "legacy": [
+        8.015,
+        8.046,
+        8.098
+      ],
+      "develop": [
+        8.219,
+        8.263,
+        8.302
+      ]
+    },
+    "change_pct": [
+      1.328,
+      2.216,
+      2.896
+    ],
+    "same_build_abs_pct": [
+      0.548,
+      0.767,
+      2.283
+    ],
+    "noise_p90_pct": 6.642,
+    "agreeing_rounds": 13,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_put_slice 0 str": {
+    "wall_ns": {
+      "legacy": [
+        7.997,
+        8.051,
+        8.161
+      ],
+      "develop": [
+        8.239,
+        8.283,
+        8.365
+      ]
+    },
+    "change_pct": [
+      0.737,
+      2.272,
+      3.971
+    ],
+    "same_build_abs_pct": [
+      0.762,
+      0.976,
+      2.14
+    ],
+    "noise_p90_pct": 3.939,
+    "agreeing_rounds": 12,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_put_slice 16 null": {
+    "wall_ns": {
+      "legacy": [
+        50.538,
+        50.842,
+        51.399
+      ],
+      "develop": [
+        52.796,
+        53.128,
+        53.647
+      ]
+    },
+    "change_pct": [
+      3.358,
+      4.751,
+      5.295
+    ],
+    "same_build_abs_pct": [
+      0.667,
+      1.308,
+      5.582
+    ],
+    "noise_p90_pct": 11.081,
+    "agreeing_rounds": 15,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        1,
+        0,
+        640,
+        1
+      ],
+      "develop": [
+        1,
+        0,
+        640,
+        1
+      ]
+    }
+  },
+  "storage_put_slice 16 str": {
+    "wall_ns": {
+      "legacy": [
+        724.636,
+        730.485,
+        735.734
+      ],
+      "develop": [
+        719.063,
+        725.026,
+        732.038
+      ]
+    },
+    "change_pct": [
+      -1.523,
+      -0.565,
+      -0.137
+    ],
+    "same_build_abs_pct": [
+      0.66,
+      1.043,
+      2.465
+    ],
+    "noise_p90_pct": 7.066,
+    "agreeing_rounds": 13,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        33,
+        0,
+        1232,
+        33
+      ],
+      "develop": [
+        33,
+        0,
+        1232,
+        33
+      ]
+    }
+  },
+  "storage_get_vec 0 null": {
+    "wall_ns": {
+      "legacy": [
+        3.828,
+        3.843,
+        3.868
+      ],
+      "develop": [
+        1.831,
+        1.837,
+        1.851
+      ]
+    },
+    "change_pct": [
+      -52.767,
+      -52.113,
+      -51.872
+    ],
+    "same_build_abs_pct": [
+      0.53,
+      0.97,
+      1.485
+    ],
+    "noise_p90_pct": 6.879,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_get_vec 0 str": {
+    "wall_ns": {
+      "legacy": [
+        3.816,
+        3.84,
+        3.885
+      ],
+      "develop": [
+        1.832,
+        1.84,
+        1.855
+      ]
+    },
+    "change_pct": [
+      -52.407,
+      -51.887,
+      -51.365
+    ],
+    "same_build_abs_pct": [
+      0.532,
+      1.402,
+      3.464
+    ],
+    "noise_p90_pct": 9.598,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_get_vec 16 null": {
+    "wall_ns": {
+      "legacy": [
+        78.47,
+        78.995,
+        79.539
+      ],
+      "develop": [
+        57.79,
+        58.309,
+        58.82
+      ]
+    },
+    "change_pct": [
+      -27.003,
+      -26.383,
+      -25.375
+    ],
+    "same_build_abs_pct": [
+      0.509,
+      1.067,
+      2.514
+    ],
+    "noise_p90_pct": 7.602,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        2,
+        0,
+        1280,
+        2
+      ],
+      "develop": [
+        1,
+        0,
+        640,
+        1
+      ]
+    }
+  },
+  "storage_get_vec 16 str": {
+    "wall_ns": {
+      "legacy": [
+        751.938,
+        758.931,
+        773.841
+      ],
+      "develop": [
+        711.514,
+        716.467,
+        726.023
+      ]
+    },
+    "change_pct": [
+      -6.257,
+      -5.329,
+      -1.557
+    ],
+    "same_build_abs_pct": [
+      0.688,
+      1.584,
+      8.837
+    ],
+    "noise_p90_pct": 16.426,
+    "agreeing_rounds": 12,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        34,
+        0,
+        1872,
+        34
+      ],
+      "develop": [
+        33,
+        0,
+        1232,
+        33
+      ]
+    }
+  }
+}
