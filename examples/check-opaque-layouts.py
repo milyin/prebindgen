@@ -58,6 +58,8 @@ def check(label, target, artifact=None, *, features=False, failure=None, package
         measurements = (json.loads(Path(artifact).read_text())
                         if artifact and package == "perftest-c" else None)
         verify_header(target, header, measurements)
+        if package == "perftest-c":
+            verify_header(target, header.with_name("labelled.h"), None)
         if package == "example-cbindgen" and target == HOST:
             check_example_aliases(scripts[package], env)
     print(label + " PASS", flush=True)
@@ -117,6 +119,15 @@ def verify_header(target, header, artifact):
                 "    double last = h.len ? h.data[h.len - 1].v0 : 0.0;",
                 "    example_calculator_get_history_ret_w0_rows_free(h);",
                 "    return last;",
+                "}",
+            ]
+        if header.name == "labelled.h":
+            # The checked targets place the optional Box after the four scalar fields.
+            lines += [
+                f'{assertion}(offsetof(labelled_payload, label) == (sizeof(void *) == 8 ? 32 : 24), "label");',
+                f'{assertion}(sizeof(labelled_payload) == offsetof(labelled_payload, label) + sizeof(void *), "stride");',
+                "uint8_t read_slot(const labelled_storage *s, labelled_payload *slot, bool live) {",
+                "    return live ? labelled_storage_get_into_init(s, slot) : labelled_storage_get_into_uninit(s, slot);",
                 "}",
             ]
         if values:
