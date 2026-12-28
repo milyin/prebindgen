@@ -16,6 +16,17 @@ mod independent_input_contracts {
 mod output_rows;
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
+pub(crate) fn fresh_resources(count: i64) -> Vec<perftest_flat::OwnedResource> {
+    (1..=count)
+        .rev()
+        .map(perftest_flat::collection_resource_new)
+        .collect()
+}
+
+pub(crate) fn fresh_resources_opt(count: i64) -> Option<Vec<perftest_flat::OwnedResource>> {
+    (count >= 0).then(|| fresh_resources(count))
+}
+
 pub(crate) fn summary_if_nonempty(s: &perftest_flat::Summary) -> Option<&perftest_flat::Summary> {
     (perftest_flat::summary_count(s) > 0).then_some(s)
 }

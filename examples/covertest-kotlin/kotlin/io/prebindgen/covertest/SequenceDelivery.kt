@@ -4,8 +4,46 @@ import io.prebindgen.covertest.analytics.summarySeriesFold
 import io.prebindgen.covertest.analytics.summarySeriesOptFold
 import io.prebindgen.covertest.collections.*
 import io.prebindgen.covertest.enums.Code
+import io.prebindgen.covertest.resources.OwnedResource
 import io.prebindgen.covertest.resources.ownedResourceDrops
 import io.prebindgen.covertest.resources.ownedResourceId
+
+private fun checkFreshPair(produce: () -> List<OwnedResource>) {
+    val start = ownedResourceDrops()
+    val owners = produce()
+    check(ownedResourceDrops() == start)
+    check(owners.map { ownedResourceId(it) } == listOf(2L, 1L))
+    val (first, second) = owners
+    repeat(2) {
+        first.close()
+        check(first.isClosed && ownedResourceDrops() == start + 1uL)
+    }
+    check(ownedResourceId(second) == 1L)
+    repeat(2) {
+        second.close()
+        check(second.isClosed && ownedResourceDrops() == start + 2uL)
+    }
+}
+
+private fun checkFreshResources() {
+    val start = ownedResourceDrops()
+    check(freshResources(0L).isEmpty())
+    check(freshResourcesOpt(-1L) == null)
+    check(freshResourcesOpt(0L)?.isEmpty() == true)
+    val initial = Any()
+    check(freshResourcesFold(0L, initial) { _, _ -> error("fold on empty vector") } === initial)
+    check(freshResourcesOptFold(-1L, initial) { _, _ -> error("fold on absent vector") } == null)
+    check(freshResourcesOptFold(0L, initial) { _, _ -> error("fold on present empty vector") } === initial)
+    check(ownedResourceDrops() == start)
+
+    checkFreshPair { freshResources(2L) }
+    checkFreshPair { checkNotNull(freshResourcesOpt(2L)) }
+    // Keep both fold results alive past callback return, just like the list elements.
+    checkFreshPair { freshResourcesFold(2L, emptyList<OwnedResource>()) { acc, owner -> acc + owner } }
+    checkFreshPair {
+        checkNotNull(freshResourcesOptFold(2L, emptyList<OwnedResource>()) { acc, owner -> acc + owner })
+    }
+}
 
 private fun checkSummarySeriesFolds() {
     val pairs = summarySeriesFold(3L, 10L, emptyList<Pair<Long, Double>>()) { acc, count, total ->
@@ -32,6 +70,7 @@ private fun checkSummarySeriesFolds() {
 }
 
 fun checkSequenceDelivery() {
+    checkFreshResources()
     checkSummarySeriesFolds()
     val fail = ResultFailureHandler<Nothing> { error("unexpected source error $it") }
     check(collectionI64Fold(listOf(1L, 2L, 3L), 10L) { a, v -> a + v } == 16L)
