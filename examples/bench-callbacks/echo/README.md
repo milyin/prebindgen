@@ -19,6 +19,29 @@ once. The short comparison resumed at series 1 block 5 with identical
 hashes. Five short attempts and one long attempt exceeded the load
 limits. Each was repeated in the same order.
 
+## Isolating the change
+
+I changed only the generated scalar error route in a local build of
+reviewed develop. The fixture's generated Rust and compiled
+`CallbackBenchKt` loop matched B. The only generated Kotlin differences
+were the body of `echoScalar` and the type of its final native parameter.
+Both jars loaded B's **same** release library. In four balanced blocks
+the modified wrapper won 8/8 pairs by a median 22.640%
+([batches](isolation/raw.csv), [activity](isolation/activity.csv)).
+This diagnostic used the working-tree version of the generator edit.
+Its jar matched the subsequent clean candidate byte for byte.
+
+The [generator](../../../prebindgen-jni/src/lib.rs) now reuses the
+synchronous binding error sink for direct scalar results with only
+scalar wire inputs. Successful calls no longer acquire, check and release
+a thread-local frame. A native binding failure invokes the sink, which
+throws the internal exception already caught by the Kotlin wrapper.
+The caller still receives the message through the same handler. Nested
+calls have no mutable sink state to overwrite. Domain errors, callback
+delivery, consumed inputs and results with cleanup stay on their existing
+paths. The comparison isolates this change as a whole. It cannot divide
+the gain among thread-local access, status updates and JVM code layout.
+
 ## Protocol fixed before timing
 
 Build clean 0.5.1 (A, `5e149f869710dfb71162c5af854c20e3ccb44cef`) and
@@ -61,7 +84,7 @@ Linux x86-64 7.0.0-56-generic, i7-7700K (four physical cores, SMT),
 Rust 1.93.0 (254b59607), Cargo 1.93.0 (083ac5135), Kotlin/JVM 2.1.0,
 Temurin OpenJDK 17.0.21.1+2, Python 3.14.9. The builds used Cargo's
 offline release profile without profile or Rust flag overrides.
-Both worktrees reported clean. The SHA-256 of the common fixture
+All three comparison worktrees reported clean. The SHA-256 of the common fixture
 (`flat.rs`, `bindings.rs`, `CallbackBench.kt` concatenated) was
 `c23bd3f6839c3ea08ddb7b3bf8074ad7548318e245a2529fff591f6713c11f6b`.
 
@@ -71,11 +94,21 @@ Both worktrees reported clean. The SHA-256 of the common fixture
 | bench.jar | `35b477ab2c595003578569888f04a499a977d0c2e511d08067dfc2169aaf226d` | `5aebba9790828771a93b729d19f46195feb7a2b7b7189fd8385e537f73169ae9` |
 | libcallback_bench.so | `a47fa584bfed39a12ec50520974e8cbffac5c3fa566030207fac7edb550c188f` | `a97bc99222250df3a258441248e5f7360abdf2db746d3a84fdfac50f35a338f0` |
 
+Candidate C uses the same lock as B. The clean measured revision was
+[`aa53cb9be5400ae62e6d8d1f8df97e207d20ed50`](https://github.com/milyin/prebindgen/commit/aa53cb9be5400ae62e6d8d1f8df97e207d20ed50).
+C's jar SHA-256 was
+`13ef3ab477ba5d38bb34615695fe2526070d299ebb34eb3fa17255a1d1f5a439`
+and its native library SHA-256 was
+`f3124689a012a75939bcbdce9eeca60c233a2e242f3f0b299b4fa3253f5f0fac`.
+The [compiled loop](../CallbackBench.kt#L67-L71) and generated Rust in C
+matched B, including the same two native instructions. The candidate
+passed the same checks as B with its own regenerated wrappers.
+
 The [control](../integrated.md#reproduce) compiled to `Echo.class` with SHA-256
 `aa940cf21b4f5c1b3cb280408159a0ee9d01d0d67df13a0df9c12008b5908120`.
 These hashes identify this build. Paths can affect native library hashes.
 
-* In both jars, `calls$lambda$26(int)` loads the index as a long and
+* In A and B, `calls$lambda$26(int)` loads the index as a long and
   passes the same singleton error handler to `echoScalar`. The only
   difference in the disassembly is the owner (`BenchKt` on A and
   `FunctionsKt` on B). Bytecode offsets 34, 40 and 61 contain the call,
@@ -86,7 +119,7 @@ These hashes identify this build. Paths can affect native library hashes.
   frame, calls static `call_echo_scalar_e26326d94c1a83a8` with a long and
   a typed capture, checks status and releases in `finally`. B can reserve
   a separate frame on reentry. Both Rust wrappers call the same
-  [identity function](../flat.rs). Both release JNI entries are exactly
+  [identity function](../flat.rs). All three release JNI entries are exactly
   `48 89 d0 c3` (move the third argument to the return register and return).
   This leaves the wrapper and JVM transition as possible sources of a
   difference. Identical native instructions alone cannot establish parity.
@@ -119,24 +152,32 @@ cb=examples/bench-callbacks
 export KOTLINC="$(command -v kotlinc)" CARGO_INCREMENTAL=0 PYTHONDONTWRITEBYTECODE=1
 export TMPDIR="$w" JAVA_OPTS="-Xms128m -Xmx1g -Djava.io.tmpdir=$w"
 unset CARGO_TARGET_DIR RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
-for s in A B; do
+for s in A B C; do
     rev=5e149f869710dfb71162c5af854c20e3ccb44cef
     if [[ $s == B ]]; then rev=a44c87f10568f731a7ca24f9f9676d8ef0788550; fi
+    if [[ $s == C ]]; then rev=aa53cb9be5400ae62e6d8d1f8df97e207d20ed50; fi
     git worktree add --detach "$w/src-$s" "$rev"
     d="$w/$s"
     mkdir -p "$d/fixture"
-    lock="examples/bench-jni-storage/take/$s.scalar.lock.snapshot"
+    lock="examples/bench-jni-storage/take/${s/C/B}.scalar.lock.snapshot"
     cp "$lock" "$d/fixture/Cargo.lock"
     python3 "$cb/run.py" --checkout "$w/src-$s" --output "$d" --jvms 1 --iterations 1024 --warmup 1 --batches 1
     cmp "$lock" "$d/fixture/Cargo.lock"
     javap -p -c -classpath "$d/bench.jar" CallbackBenchKt > "$d/loop"
     javap -p -classpath "$d/bench.jar" bench.JNINative > "$d/native"
 done
-kotlinc -cp "$d/bench.jar" "$cb/CheckInput.kt" -d "$d/check-input.jar"
-java -Xcheck:jni -Xms256m -Xmx256m -Djava.library.path="$d/target/release" -cp "$d/bench.jar:$d/check-input.jar" CheckInputKt
+for s in B C; do
+    d="$w/$s"
+    kotlinc -cp "$d/bench.jar" "$cb/CheckInput.kt" -d "$d/check-input.jar"
+    java -Xcheck:jni -Xms256m -Xmx256m -Djava.library.path="$d/target/release" \
+        -cp "$d/bench.jar:$d/check-input.jar" CheckInputKt
+done
+cmp "$w"/{B,C}/loop
+cmp "$w"/B/target/release/build/callback-bench-*/out/bindings.rs \
+    "$w"/C/target/release/build/callback-bench-*/out/bindings.rs
 sed -n '/^public class Echo {/,/^}$/p' "$cb/integrated.md" > "$w/Echo.java"
 javac "$w/Echo.java"
-for s in A B; do
+for s in A B C; do
     d="$w/$s"
     kotlinc -cp "$d/bench.jar" "$cb/echo/Recovery.kt" -d "$d/recovery.jar"
     java -Xms256m -Xmx256m -Xcheck:jni -Djava.library.path="$d/target/release" \
@@ -150,13 +191,31 @@ for s in A B; do
     lib="$d/target/release/libcallback_bench.so"
     objdump -d --disassemble="$(nm -D "$lib" | awk '/echo.*[sS]calar/{print $3}')" "$lib"
 done
-(cd "$w" && sha256sum {A,B}/{bench.jar,target/release/libcallback_bench.so,fixture/Cargo.lock} Echo.class > hashes)
-python3 "$cb/echo/measure.py" "$w" short 1
-python3 "$cb/echo/measure.py" "$w" long 1
-# If the first two short series are ambiguous, repeat with short 3.
-(cd "$w" && sha256sum -c hashes)
-mkdir "$w/export"
-python3 "$cb/echo/results.py" --export "$w" "$w/export"
+compare_echo() {
+    local root=$1
+    (cd "$root" && sha256sum {A,B}/{bench.jar,target/release/libcallback_bench.so,fixture/Cargo.lock} Echo.class > hashes)
+    python3 "$cb/echo/measure.py" "$root" short 1
+    python3 "$cb/echo/measure.py" "$root" long 1
+    # If the first two short series are ambiguous, repeat with short 3.
+    (cd "$root" && sha256sum -c hashes)
+    mkdir "$root/export"
+    python3 "$cb/echo/results.py" --export "$root" "$root/export"
+}
+compare_echo "$w"
+
+# Change the jar only, keeping B's native library on both sides.
+mkdir -p "$w/isolation/B" "$w/isolation/export"
+ln -s ../B "$w/isolation/A"
+ln -s ../../B/target "$w/isolation/B/target"
+ln -s ../../C/bench.jar "$w/isolation/B/bench.jar"
+ln -s ../../C/results.json "$w/isolation/B/results.json"
+python3 "$cb/echo/measure.py" "$w/isolation" isolate
+python3 "$cb/echo/results.py" --isolate --export "$w/isolation" "$w/isolation/export"
+
+# Compare the complete candidate with the same A.
+mkdir "$w/final"
+(cd "$w/final" && ln -s ../A A && ln -s ../C B && ln -s ../Echo.class Echo.class)
+compare_echo "$w/final"
 ```
 
 After a pause between blocks, keep the same host, jars, native libraries,

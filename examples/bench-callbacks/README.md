@@ -1,5 +1,7 @@
 # JNI call and callback benchmark
 
+See [short scalar echo](echo/README.md) for the low-load comparison,
+error handling change and separate long-loop control.
 See [integrated JNI timings](integrated.md) for the comparison with 0.5.1
 after the list, scalar and retained callback changes landed together.
 See [balanced takeBatch timings](balanced.md) for the follow-up on
