@@ -1,4 +1,4 @@
-#include "labelled.h"
+#include "retire_labelled.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -66,18 +66,34 @@ static void check_labelled_storage(const char *text) {
     CHECK_LABELLED(labelled_storage_get_into_uninit(storage, &vacant));
     check_labelled_row(&vacant, 41, text);
     CHECK_LABELLED(!text || vacant.label != slot.label);
-    labelled_drop_payload(&vacant);
+    retire_labelled_row(&vacant);
     CHECK_LABELLED(labelled_storage_get_into_uninit(storage, &vacant));
     labelled_payload fresh;
     CHECK_LABELLED(labelled_storage_get_into_uninit(storage, &fresh));
+    CHECK_LABELLED(!text || (fresh.label != vacant.label && fresh.label != slot.label));
     labelled_drop_storage(storage);
 
     check_labelled_row(&slot, 41, text);
     labelled_drop_payload(&slot);
     check_labelled_row(&vacant, 41, text);
-    labelled_drop_payload(&vacant);
+    retire_labelled_row(&vacant);
     check_labelled_row(&fresh, 41, text);
-    labelled_drop_payload(&fresh);
+    retire_labelled_row(&fresh);
+}
+
+/* Reuse the same bytes across changes in ownership, including an empty box. */
+static void check_vacant_reuse(void) {
+    labelled_storage *storage = labelled_storage_new();
+    labelled_payload slot;
+    const char *labels[] = {NULL, "", "hello, payload", NULL, "again", ""};
+    for (size_t i = 0; i < sizeof(labels) / sizeof(labels[0]); ++i) {
+        labelled_payload input = {8, (int32_t)i, 2.5, 1, new_label(labels[i])};
+        labelled_storage_put_by_take(storage, &input);
+        CHECK_LABELLED(labelled_storage_get_into_uninit(storage, &slot));
+        check_labelled_row(&slot, (int32_t)i, labels[i]);
+        retire_labelled_row(&slot);
+    }
+    labelled_drop_storage(storage);
 }
 
 #undef CHECK_LABELLED

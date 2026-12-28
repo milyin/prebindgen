@@ -184,6 +184,27 @@ separately. Use a unique `labelled_string_new` handle or null, a flag of
   drops the previous contents. Passing a live owner here would leak it.
   Zero leaves the bytes untouched. Only inspect or drop the record on success.
 
+For repeated vacant reads of this [five-field row](../examples/perftest-flat/src/labelled_storage.rs),
+you can skip the drop when discarding a result with no label. For example,
+to add ID 55 to a running sum, change the unconditional
+`labelled_drop_payload(&p)` after a successful read to the pointer check below.
+
+```c
+labelled_payload p;
+if (labelled_storage_get_into_uninit(s, &p)) {
+    sum += p.id;
+    if (p.label) labelled_drop_payload(&p);
+}
+```
+
+The [client helper](../examples/perftest-c/c/retire_labelled.h) relies on
+`label` being the only owner. Even an empty string has a non-null box.
+Never test length to decide whether to drop. After the last use, a null
+label leaves only stale scalars, so treat the slot as vacant and overwrite
+it before reading again. Use the unconditional record drop if you need the
+fields reset, or if the record acquires another owner. Keep using the live
+getter for replacement.
+
 The [C storage checks](../examples/perftest-c/c/labelled_storage.h) keep
 the returned copies alive across `labelled_drop_storage(s)` and reuse a
 vacated slot for text, empty strings and absent labels.
