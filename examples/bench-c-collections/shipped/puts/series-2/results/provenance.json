@@ -1,0 +1,203 @@
+{
+  "fixture": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "series.py": "87ad01191d4844973a03d4f8142c53a02d844280f5bbe2388ecb7e2c68b03582"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "rounds": 16,
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15) (built from a source tarball)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "valgrind": "valgrind-3.26.0",
+  "sanitizers": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "6c9046b89a6181156f03f5f1f2a1d3163099e8039408637d6bbeedd2b6db98aa",
+      "time": "6b3ba7284708d415686bb8871dc6cf4adb052389700ef22f537977ccc075c550",
+      "count": "a413cf4baae554c189a7719aa6a4442ce78e8698b21cfe460232be5ae4073fd9",
+      "san": "2166708dcd52069c6908899e615deb69f6f70877dff9b90f21c1d32a80f88877"
+    },
+    "checks": {
+      "storage": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 487 allocs, 487 frees, 32,521 bytes"
+      },
+      "callbacks": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+      }
+    },
+    "storage": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "libperftest_c.so": "6c9046b89a6181156f03f5f1f2a1d3163099e8039408637d6bbeedd2b6db98aa",
+      "time": "b3e43d2cd899cc0b7a8b96f9f4c8e2a89788133e2d9afc290df942d9f05e67b6",
+      "count": "8db9391522c7092ffe822b7e17524db2b97a4f226566f14ffd97d41e90321299",
+      "san": "bdd3b4ff0fced376d75b55b60c07820059b21286027d6d229b7de27a77b68516"
+    },
+    "callback_addresses": {
+      "batch": "0x1d30",
+      "item": "0x1da0"
+    }
+  },
+  "develop": {
+    "revision": "fbcadc373d4d01418d48952cf1cc1fa86deec83f",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "6e6c4f8c771c614e201317c0bba3eed834e1bc281f5948ffd32326d81429da04",
+      "time": "711b212ecad0a48e0e1517dcd498e0200986358a50d4d8e2b244c66907084ca9",
+      "count": "6a28ed7aa2065c6d881396d46170078d2e66f6a6000f966cdd5f2a01a5630eb0",
+      "san": "d90a592779b8c674e6009da9e3a97877dca35ba837493aec2acce031ccd45d0a"
+    },
+    "checks": {
+      "storage": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 467 allocs, 467 frees, 24,521 bytes"
+      },
+      "callbacks": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+      }
+    },
+    "storage": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "libperftest_c.so": "6e6c4f8c771c614e201317c0bba3eed834e1bc281f5948ffd32326d81429da04",
+      "time": "b85f1048b14cfaac994e9e806fd1d9af547229d81e2ee9bffceba6859add1775",
+      "count": "6ccf86c9999e5a522b639356292772cd5e92f406cbcdd242e29ef4cc4e33e908",
+      "san": "a25eb641db97332520820db108c5e85c4629b76c18a96963ce7e460880f4d2ab"
+    },
+    "callback_addresses": {
+      "batch": "0x1d40",
+      "item": "0x1db0"
+    }
+  },
+  "cpu": 3,
+  "windows": {
+    "storage-100": {
+      "start": {
+        "utc": "2026-12-28T08:06:05Z",
+        "load": [
+          1.47998046875,
+          2.97216796875,
+          3.4384765625
+        ],
+        "ticks": {
+          "cpu3": [
+            30378746,
+            25206544
+          ],
+          "cpu7": [
+            30381149,
+            25244168
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T08:07:17Z",
+        "load": [
+          1.36279296875,
+          2.6298828125,
+          3.28369140625
+        ],
+        "ticks": {
+          "cpu3": [
+            30386007,
+            25206544
+          ],
+          "cpu7": [
+            30388351,
+            25251130
+          ]
+        }
+      }
+    }
+  }
+}
