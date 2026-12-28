@@ -18,6 +18,21 @@ fn row(id: i64) -> LabelledPayload {
 }
 
 #[test]
+fn null_label_has_no_other_owner() {
+    // Keep this exhaustive even after regenerating the bindings. Revisit
+    // retire_labelled_row in the C client if the record gains another field.
+    let LabelledPayload {
+        id,
+        seq,
+        value,
+        flag,
+        label,
+    } = row(2);
+    let _: (i64, i32, f64, bool) = (id, seq, value, flag);
+    assert!(label.is_none());
+}
+
+#[test]
 fn take_preserves_each_box_and_releases_the_previous_row() {
     unsafe {
         let storage = labelled_storage_new();
