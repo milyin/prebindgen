@@ -19,7 +19,9 @@ No generator changes or release certification here.
 [After the shared getters were inlined](getters/README.md), all four
 reads still beat 0.5.1. Against the preceding develop build, reading
 16 unlabelled rows took about 2% longer and taking one text row took
-about 3% longer in the mixed caller.
+about 3% longer in the mixed caller. In the [fresh mixed and isolated
+runs](getters/isolation/README.md), neither loss repeated. Both operations
+beat 0.5.1 in isolation with either label setting.
 
 The [isolated release comparison](slice/isolated/README.md) shows why
 mixed storage calls missed a slowdown in unlabelled slice writes. It

@@ -41,9 +41,18 @@ for pair in release direct; do
     ln -s "../$side" "$out/$pair/A"
     ln -s ../D "$out/$pair/B"
 done
-bash "$bench/compile.sh" "$out"
-cp "$bench/Bench.kt" "$out/"
-sed 's/for side in A B/for side in B/' "$bench/compile.sh" > "$out/compile-d.sh"
+# Each build uses one jar across all requested workloads. The compiler
+# reads Bench.kt next to its driver, including for the D-only invocation.
+cp "$bench/compile.sh" "$out/"
+if [[ ${2:-} == --isolation ]]; then
+    sed '/"time" -> timeCalls()/a\    "vector" -> timeVectors()\n    "take" -> timeTakes()
+         s/expected check or time/unknown workload/' "$bench/Bench.kt" > "$out/Bench.kt"
+    cat "$bench/layout/isolation/Isolated.kt" "$here/isolation/Take.kt" >> "$out/Bench.kt"
+else
+    cp "$bench/Bench.kt" "$out/"
+fi
+bash "$out/compile.sh" "$out"
+sed 's/for side in A B/for side in B/' "$out/compile.sh" > "$out/compile-d.sh"
 bash "$out/compile-d.sh" "$out/direct"
 cmp "$out/"{B,D}/bench.jar
 
