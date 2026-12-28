@@ -28,6 +28,12 @@ the mixed slowdown for unlabelled delivery did not repeat. Both labels
 beat 0.5.1 in mixed calls and alone. Against preceding develop, the mixed
 vector and text replacement losses reappeared.
 
+[Varying the two hints independently](getters/isolation/hints/README.md)
+showed faster unlabelled single reads with the single-row hint. Neither
+hint consistently slowed vector reads or text replacement. With both
+hints versus neither, text replacement met the loss rule only over
+batches 3–9.
+
 The [isolated release comparison](slice/isolated/README.md) shows why
 mixed storage calls missed a slowdown in unlabelled slice writes. It
 measures the bounded Kotlin writer against 0.5.1 and unchanged develop.
