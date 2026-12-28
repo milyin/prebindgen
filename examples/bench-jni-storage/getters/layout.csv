@@ -1,0 +1,4 @@
+build,size,alignment,id,seq,value,flag,label
+A,40,8,0,8,16,24,32
+B,40,8,0,8,16,24,32
+D,40,8,0,8,16,24,32
