@@ -1,0 +1,740 @@
+{
+  "fixture": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "series.py": "6d61ce1b57edcd7d543679f172c6eaa3995473fa91594793749a0524ba1c3168",
+    "ids.c": "1655877bab1a0a2fb1b8bebd10bdd0eef0675a95dd3b55169acd0cd46a01e126",
+    "compare_ids.py": "ea96d76c520bcee34a66de13c1f6cdb257369285ab2d8626659bb2bdcc5664df",
+    "batches.py": "57ae6d07ed2b1d69196455893c95219d6e55aad874321ccc4ecf95b18be2f7f9"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "rounds": 16,
+  "ms": 100,
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15) (built from a source tarball)",
+  "jobs": "3",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "sanitizers": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "valgrind": "valgrind-3.26.0",
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+      "time": "a296888790bd73a41b5a707e424b916b733a1b1039fa524eeb3a663b6dea18c6",
+      "count": "f5cb05b4a2501a1df9289a99a7fb234db9414f6d54099326b7d56ba81897c670",
+      "san": "b7c90b99a5803f6ed34afde2d6c1880ca55be14553d26ed546c64b387bc44fc7"
+    },
+    "checks": {
+      "sanitizers": "passed",
+      "valgrind": "total heap usage: 167 allocs, 167 frees, 9,900 bytes"
+    },
+    "weighted_checks": {
+      "sanitizers": "passed",
+      "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+    },
+    "weighted": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+      "time": "2d25aab9cbfbd1648781f83272ee714024824f43b58a7d1d0ad28d0f34776fbd",
+      "count": "fb8b1169b2741d09d12d7f15121d7d2ff2ef5b6bdab909a1e2e73c55da44015c",
+      "san": "b47b565d60b768957dde75597430b7816f7a4202023f4e38ff56c747a17e7ac2"
+    },
+    "linked": {
+      "entry": [
+        "0000000000009140 <storage_callback_vec>:",
+        "    9140:\t53                   \tpush   %rbx",
+        "    9141:\t48 83 ec 30          \tsub    $0x30,%rsp",
+        "    9145:\t48 85 ff             \ttest   %rdi,%rdi",
+        "    9148:\t74 15                \tje     915f <storage_callback_vec+0x1f>",
+        "    914a:\t48 85 f6             \ttest   %rsi,%rsi",
+        "    914d:\t0f 84 88 00 00 00    \tje     91db <storage_callback_vec+0x9b>",
+        "    9153:\tff 15 bf c6 04 00    \tcall   *0x4c6bf(%rip)        # 55818 <_GLOBAL_OFFSET_TABLE_+0x38>",
+        "    9159:\t48 83 c4 30          \tadd    $0x30,%rsp",
+        "    915d:\t5b                   \tpop    %rbx",
+        "    915e:\tc3                   \tret",
+        "    915f:\tff 15 03 cd 04 00    \tcall   *0x4cd03(%rip)        # 55e68 <_GLOBAL_OFFSET_TABLE_+0x688>",
+        "    9165:\tbb 14 00 00 00       \tmov    $0x14,%ebx",
+        "    916a:\tbf 14 00 00 00       \tmov    $0x14,%edi",
+        "    916f:\tbe 01 00 00 00       \tmov    $0x1,%esi",
+        "    9174:\tff 15 f6 cc 04 00    \tcall   *0x4ccf6(%rip)        # 55e70 <_GLOBAL_OFFSET_TABLE_+0x690>",
+        "    917a:\t48 85 c0             \ttest   %rax,%rax",
+        "    917d:\t74 7c                \tje     91fb <storage_callback_vec+0xbb>",
+        "    917f:\t0f 10 05 04 af 03 00 \tmovups 0x3af04(%rip),%xmm0        # 4408a <_fini+0x6ee>",
+        "    9186:\t0f 11 00             \tmovups %xmm0,(%rax)",
+        "    9189:\tc7 40 10 6e 74 65 72 \tmovl   $0x7265746e,0x10(%rax)",
+        "    9190:\t48 c7 44 24 18 14 00 00 00 \tmovq   $0x14,0x18(%rsp)",
+        "    9199:\t48 89 44 24 20       \tmov    %rax,0x20(%rsp)",
+        "    919e:\t48 c7 44 24 28 14 00 00 00 \tmovq   $0x14,0x28(%rsp)",
+        "    91a7:\t48 8d 5c 24 18       \tlea    0x18(%rsp),%rbx",
+        "    91ac:\t48 89 5c 24 08       \tmov    %rbx,0x8(%rsp)",
+        "    91b1:\t48 8d 05 c8 fa ff ff \tlea    -0x538(%rip),%rax        # 8c80 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h10fc52f42f8df97dE>",
+        "    91b8:\t48 89 44 24 10       \tmov    %rax,0x10(%rsp)",
+        "    91bd:\t48 8d 3d 81 bc 03 00 \tlea    0x3bc81(%rip),%rdi        # 44e45 <anon.d98d5db9594a13d3af44af3bb7bfd0a9.81.llvm.14599618763864219946>",
+        "    91c4:\t48 8d 15 8d ab 04 00 \tlea    0x4ab8d(%rip),%rdx        # 53d58 <__do_global_dtors_aux_fini_array_entry+0xb0>",
+        "    91cb:\t48 8d 74 24 08       \tlea    0x8(%rsp),%rsi",
+        "    91d0:\tff 15 b2 cc 04 00    \tcall   *0x4ccb2(%rip)        # 55e88 <_GLOBAL_OFFSET_TABLE_+0x6a8>",
+        "    91d6:\te9 8b 00 00 00       \tjmp    9266 <storage_callback_vec+0x126>",
+        "    91db:\tff 15 87 cc 04 00    \tcall   *0x4cc87(%rip)        # 55e68 <_GLOBAL_OFFSET_TABLE_+0x688>",
+        "    91e1:\tbb 1e 00 00 00       \tmov    $0x1e,%ebx",
+        "    91e6:\tbf 1e 00 00 00       \tmov    $0x1e,%edi",
+        "    91eb:\tbe 01 00 00 00       \tmov    $0x1,%esi",
+        "    91f0:\tff 15 7a cc 04 00    \tcall   *0x4cc7a(%rip)        # 55e70 <_GLOBAL_OFFSET_TABLE_+0x690>",
+        "    91f6:\t48 85 c0             \ttest   %rax,%rax",
+        "    91f9:\t75 10                \tjne    920b <storage_callback_vec+0xcb>",
+        "    91fb:\tbf 01 00 00 00       \tmov    $0x1,%edi",
+        "    9200:\t48 89 de             \tmov    %rbx,%rsi",
+        "    9203:\tff 15 07 ca 04 00    \tcall   *0x4ca07(%rip)        # 55c10 <_GLOBAL_OFFSET_TABLE_+0x430>",
+        "    9209:\teb 5b                \tjmp    9266 <storage_callback_vec+0x126>",
+        "    920b:\t0f 10 05 b5 ae 03 00 \tmovups 0x3aeb5(%rip),%xmm0        # 440c7 <_fini+0x72b>",
+        "    9212:\t0f 11 40 0e          \tmovups %xmm0,0xe(%rax)",
+        "    9216:\t0f 10 05 9c ae 03 00 \tmovups 0x3ae9c(%rip),%xmm0        # 440b9 <_fini+0x71d>",
+        "    921d:\t0f 11 00             \tmovups %xmm0,(%rax)",
+        "    9220:\t48 c7 44 24 18 1e 00 00 00 \tmovq   $0x1e,0x18(%rsp)",
+        "    9229:\t48 89 44 24 20       \tmov    %rax,0x20(%rsp)",
+        "    922e:\t48 c7 44 24 28 1e 00 00 00 \tmovq   $0x1e,0x28(%rsp)",
+        "    9237:\t48 8d 5c 24 18       \tlea    0x18(%rsp),%rbx",
+        "    923c:\t48 89 5c 24 08       \tmov    %rbx,0x8(%rsp)",
+        "    9241:\t48 8d 05 38 fa ff ff \tlea    -0x5c8(%rip),%rax        # 8c80 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h10fc52f42f8df97dE>",
+        "    9248:\t48 89 44 24 10       \tmov    %rax,0x10(%rsp)",
+        "    924d:\t48 8d 3d f1 bb 03 00 \tlea    0x3bbf1(%rip),%rdi        # 44e45 <anon.d98d5db9594a13d3af44af3bb7bfd0a9.81.llvm.14599618763864219946>",
+        "    9254:\t48 8d 15 e5 aa 04 00 \tlea    0x4aae5(%rip),%rdx        # 53d40 <__do_global_dtors_aux_fini_array_entry+0x98>",
+        "    925b:\t48 8d 74 24 08       \tlea    0x8(%rsp),%rsi",
+        "    9260:\tff 15 22 cc 04 00    \tcall   *0x4cc22(%rip)        # 55e88 <_GLOBAL_OFFSET_TABLE_+0x6a8>",
+        "    9266:\t0f 0b                \tud2",
+        "    9268:\t48 8b 3b             \tmov    (%rbx),%rdi",
+        "    926b:\t48 8b 73 08          \tmov    0x8(%rbx),%rsi",
+        "    926f:\te8 7c f8 ff ff       \tcall   8af0 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h2e3e6030272c8a95E>",
+        "    9274:\tff 15 56 cc 04 00    \tcall   *0x4cc56(%rip)        # 55ed0 <_GLOBAL_OFFSET_TABLE_+0x6f0>",
+        "    927a:\t48 8b 3b             \tmov    (%rbx),%rdi",
+        "    927d:\t48 8b 73 08          \tmov    0x8(%rbx),%rsi",
+        "    9281:\te8 6a f8 ff ff       \tcall   8af0 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h2e3e6030272c8a95E>",
+        "    9286:\tff 15 44 cc 04 00    \tcall   *0x4cc44(%rip)        # 55ed0 <_GLOBAL_OFFSET_TABLE_+0x6f0>",
+        "    928c:\tff 15 3e cc 04 00    \tcall   *0x4cc3e(%rip)        # 55ed0 <_GLOBAL_OFFSET_TABLE_+0x6f0>"
+      ],
+      "dispatch": [
+        "000000000000a870 <_ZN13perftest_flat20storage_callback_vec17h1b762d4f4a24314eE>:",
+        "    a870:\t48 8b 47 08          \tmov    0x8(%rdi),%rax",
+        "    a874:\t48 8b 57 10          \tmov    0x10(%rdi),%rdx",
+        "    a878:\t48 8b 3e             \tmov    (%rsi),%rdi",
+        "    a87b:\t48 8b 4e 08          \tmov    0x8(%rsi),%rcx",
+        "    a87f:\t48 8b 49 28          \tmov    0x28(%rcx),%rcx",
+        "    a883:\t48 89 c6             \tmov    %rax,%rsi",
+        "    a886:\tff e1                \tjmp    *%rcx"
+      ],
+      "got": "0x55818",
+      "ids": [
+        "0000000000001690 <on_payload_vec>:",
+        "    1690:\tf3 0f 1e fa          \tendbr64",
+        "    1694:\t48 85 f6             \ttest   %rsi,%rsi",
+        "    1697:\t74 26                \tje     16bf <on_payload_vec+0x2f>",
+        "    1699:\t48 8d 0c b6          \tlea    (%rsi,%rsi,4),%rcx",
+        "    169d:\t48 8b 02             \tmov    (%rdx),%rax",
+        "    16a0:\t48 8d 0c cf          \tlea    (%rdi,%rcx,8),%rcx",
+        "    16a4:\t90                   \tnop",
+        "    16a5:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+        "    16b0:\t48 03 07             \tadd    (%rdi),%rax",
+        "    16b3:\t48 83 c7 28          \tadd    $0x28,%rdi",
+        "    16b7:\t48 89 02             \tmov    %rax,(%rdx)",
+        "    16ba:\t48 39 f9             \tcmp    %rdi,%rcx",
+        "    16bd:\t75 f1                \tjne    16b0 <on_payload_vec+0x20>",
+        "    16bf:\tc3                   \tret"
+      ],
+      "weighted": [
+        "0000000000001d30 <batch>:",
+        "    1d30:\tf3 0f 1e fa          \tendbr64",
+        "    1d34:\t41 56                \tpush   %r14",
+        "    1d36:\t49 89 f6             \tmov    %rsi,%r14",
+        "    1d39:\t41 55                \tpush   %r13",
+        "    1d3b:\t49 89 d5             \tmov    %rdx,%r13",
+        "    1d3e:\t41 54                \tpush   %r12",
+        "    1d40:\t45 31 e4             \txor    %r12d,%r12d",
+        "    1d43:\t55                   \tpush   %rbp",
+        "    1d44:\t48 89 fd             \tmov    %rdi,%rbp",
+        "    1d47:\t53                   \tpush   %rbx",
+        "    1d48:\t48 83 42 20 01       \taddq   $0x1,0x20(%rdx)",
+        "    1d4d:\t48 85 f6             \ttest   %rsi,%rsi",
+        "    1d50:\t75 20                \tjne    1d72 <batch+0x42>",
+        "    1d52:\teb 3c                \tjmp    1d90 <batch+0x60>",
+        "    1d54:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+        "    1d58:\tff 15 8a 22 00 00    \tcall   *0x228a(%rip)        # 3fe8 <string_len>",
+        "    1d5e:\t48 01 c3             \tadd    %rax,%rbx",
+        "    1d61:\t49 0f af dc          \timul   %r12,%rbx",
+        "    1d65:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+        "    1d69:\t4d 39 f4             \tcmp    %r14,%r12",
+        "    1d6c:\t74 22                \tje     1d90 <batch+0x60>",
+        "    1d6e:\t48 83 c5 28          \tadd    $0x28,%rbp",
+        "    1d72:\t48 8b 7d 20          \tmov    0x20(%rbp),%rdi",
+        "    1d76:\t48 8b 5d 00          \tmov    0x0(%rbp),%rbx",
+        "    1d7a:\t49 83 c4 01          \tadd    $0x1,%r12",
+        "    1d7e:\t48 85 ff             \ttest   %rdi,%rdi",
+        "    1d81:\t75 d5                \tjne    1d58 <batch+0x28>",
+        "    1d83:\t49 0f af dc          \timul   %r12,%rbx",
+        "    1d87:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+        "    1d8b:\t4d 39 f4             \tcmp    %r14,%r12",
+        "    1d8e:\t75 de                \tjne    1d6e <batch+0x3e>",
+        "    1d90:\t5b                   \tpop    %rbx",
+        "    1d91:\t5d                   \tpop    %rbp",
+        "    1d92:\t41 5c                \tpop    %r12",
+        "    1d94:\t41 5d                \tpop    %r13",
+        "    1d96:\t41 5e                \tpop    %r14",
+        "    1d98:\tc3                   \tret"
+      ]
+    }
+  },
+  "develop": {
+    "revision": "46fa9e5d95e5ee3bfb2bd6513cf2de3a5870399d",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0",
+      "time": "a61a19a55d8e0e61b6ebec3889ef0f1811841517af56f6b667eff6b0ecf39c75",
+      "count": "e834d612982b4ada44076e8d4348bf17b6034e9d29034283221354a7ade9db8c",
+      "san": "032072a0ebb8a0af06b3a0ecffeeb07e74fa98bf6917c6f4f918613fa2196296"
+    },
+    "checks": {
+      "sanitizers": "passed",
+      "valgrind": "total heap usage: 161 allocs, 161 frees, 9,756 bytes"
+    },
+    "weighted_checks": {
+      "sanitizers": "passed",
+      "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+    },
+    "weighted": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0",
+      "time": "b2786e091fbb3cdb8f9d91b3d7cfea14ca30aa967af9b0d8cccee4180f6b86b5",
+      "count": "24c64b7812b0beff9582c84324f6db23ca01452d8d1da891607569f0ab012c25",
+      "san": "9010dc63e37ee972235ba3b5bc291c9b231937e21ecebbb03f4768701e8a0a95"
+    },
+    "linked": {
+      "entry": [
+        "000000000004d990 <labelled_storage_callback_vec>:",
+        "   4d990:\t41 57                \tpush   %r15",
+        "   4d992:\t41 56                \tpush   %r14",
+        "   4d994:\t53                   \tpush   %rbx",
+        "   4d995:\t48 83 ec 30          \tsub    $0x30,%rsp",
+        "   4d999:\tff 15 69 b2 08 00    \tcall   *0x8b269(%rip)        # d8c08 <_GLOBAL_OFFSET_TABLE_+0xe48>",
+        "   4d99f:\t48 83 c4 30          \tadd    $0x30,%rsp",
+        "   4d9a3:\t5b                   \tpop    %rbx",
+        "   4d9a4:\t41 5e                \tpop    %r14",
+        "   4d9a6:\t41 5f                \tpop    %r15",
+        "   4d9a8:\tc3                   \tret",
+        "   4d9a9:\t48 89 c7             \tmov    %rax,%rdi",
+        "   4d9ac:\tff 15 fe b3 08 00    \tcall   *0x8b3fe(%rip)        # d8db0 <_GLOBAL_OFFSET_TABLE_+0xff0>",
+        "   4d9b2:\t48 89 c3             \tmov    %rax,%rbx",
+        "   4d9b5:\t49 89 d6             \tmov    %rdx,%r14",
+        "   4d9b8:\tff 15 22 b3 08 00    \tcall   *0x8b322(%rip)        # d8ce0 <_GLOBAL_OFFSET_TABLE_+0xf20>",
+        "   4d9be:\tbf 17 00 00 00       \tmov    $0x17,%edi",
+        "   4d9c3:\tbe 01 00 00 00       \tmov    $0x1,%esi",
+        "   4d9c8:\tff 15 1a b3 08 00    \tcall   *0x8b31a(%rip)        # d8ce8 <_GLOBAL_OFFSET_TABLE_+0xf28>",
+        "   4d9ce:\t48 85 c0             \ttest   %rax,%rax",
+        "   4d9d1:\t75 15                \tjne    4d9e8 <labelled_storage_callback_vec+0x58>",
+        "   4d9d3:\tbf 01 00 00 00       \tmov    $0x1,%edi",
+        "   4d9d8:\tbe 17 00 00 00       \tmov    $0x17,%esi",
+        "   4d9dd:\tff 15 6d ad 08 00    \tcall   *0x8ad6d(%rip)        # d8750 <_GLOBAL_OFFSET_TABLE_+0x990>",
+        "   4d9e3:\te9 84 00 00 00       \tjmp    4da6c <labelled_storage_callback_vec+0xdc>",
+        "   4d9e8:\t49 89 c7             \tmov    %rax,%r15",
+        "   4d9eb:\t0f 10 05 cf b7 05 00 \tmovups 0x5b7cf(%rip),%xmm0        # a91c1 <anon.06f2e82c38848d330ac75de51c682128.47.llvm.16408035912765281613+0x35>",
+        "   4d9f2:\t0f 11 00             \tmovups %xmm0,(%rax)",
+        "   4d9f5:\t48 b8 70 61 6e 69 63 6b 65 64 \tmovabs $0x64656b63696e6170,%rax",
+        "   4d9ff:\t49 89 47 0f          \tmov    %rax,0xf(%r15)",
+        "   4da03:\t49 8b 06             \tmov    (%r14),%rax",
+        "   4da06:\t48 85 c0             \ttest   %rax,%rax",
+        "   4da09:\t74 05                \tje     4da10 <labelled_storage_callback_vec+0x80>",
+        "   4da0b:\t48 89 df             \tmov    %rbx,%rdi",
+        "   4da0e:\tff d0                \tcall   *%rax",
+        "   4da10:\t49 8b 76 08          \tmov    0x8(%r14),%rsi",
+        "   4da14:\t48 85 f6             \ttest   %rsi,%rsi",
+        "   4da17:\t74 0d                \tje     4da26 <labelled_storage_callback_vec+0x96>",
+        "   4da19:\t49 8b 56 10          \tmov    0x10(%r14),%rdx",
+        "   4da1d:\t48 89 df             \tmov    %rbx,%rdi",
+        "   4da20:\tff 15 9a a8 08 00    \tcall   *0x8a89a(%rip)        # d82c0 <_GLOBAL_OFFSET_TABLE_+0x500>",
+        "   4da26:\t48 c7 44 24 08 17 00 00 00 \tmovq   $0x17,0x8(%rsp)",
+        "   4da2f:\t4c 89 7c 24 10       \tmov    %r15,0x10(%rsp)",
+        "   4da34:\t48 c7 44 24 18 17 00 00 00 \tmovq   $0x17,0x18(%rsp)",
+        "   4da3d:\t48 8d 44 24 08       \tlea    0x8(%rsp),%rax",
+        "   4da42:\t48 89 44 24 20       \tmov    %rax,0x20(%rsp)",
+        "   4da47:\t48 8d 05 02 f4 ff ff \tlea    -0xbfe(%rip),%rax        # 4ce50 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h10fc52f42f8df97dE>",
+        "   4da4e:\t48 89 44 24 28       \tmov    %rax,0x28(%rsp)",
+        "   4da53:\t48 8d 3d 80 8c 05 00 \tlea    0x58c80(%rip),%rdi        # a66da <anon.f33aa1ded2a80c46aeba3e9a9e05eecc.13.llvm.15487051245484696170+0xab>",
+        "   4da5a:\t48 8d 15 77 6f 08 00 \tlea    0x86f77(%rip),%rdx        # d49d8 <anon.06f2e82c38848d330ac75de51c682128.51.llvm.16408035912765281613+0xf8>",
+        "   4da61:\t48 8d 74 24 20       \tlea    0x20(%rsp),%rsi",
+        "   4da66:\tff 15 a4 b2 08 00    \tcall   *0x8b2a4(%rip)        # d8d10 <_GLOBAL_OFFSET_TABLE_+0xf50>",
+        "   4da6c:\t0f 0b                \tud2",
+        "   4da6e:\t49 8b 76 08          \tmov    0x8(%r14),%rsi",
+        "   4da72:\t48 85 f6             \ttest   %rsi,%rsi",
+        "   4da75:\t74 33                \tje     4daaa <labelled_storage_callback_vec+0x11a>",
+        "   4da77:\t49 8b 56 10          \tmov    0x10(%r14),%rdx",
+        "   4da7b:\t48 89 df             \tmov    %rbx,%rdi",
+        "   4da7e:\tff 15 3c a8 08 00    \tcall   *0x8a83c(%rip)        # d82c0 <_GLOBAL_OFFSET_TABLE_+0x500>",
+        "   4da84:\tff 15 36 b3 08 00    \tcall   *0x8b336(%rip)        # d8dc0 <_GLOBAL_OFFSET_TABLE_+0x1000>",
+        "   4da8a:\t48 8b 7c 24 08       \tmov    0x8(%rsp),%rdi",
+        "   4da8f:\t48 8b 74 24 10       \tmov    0x10(%rsp),%rsi",
+        "   4da94:\te8 87 f2 ff ff       \tcall   4cd20 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h763ad2b9bcb7c7b2E>",
+        "   4da99:\tff 15 21 b3 08 00    \tcall   *0x8b321(%rip)        # d8dc0 <_GLOBAL_OFFSET_TABLE_+0x1000>",
+        "   4da9f:\t48 89 df             \tmov    %rbx,%rdi",
+        "   4daa2:\t4c 89 f6             \tmov    %r14,%rsi",
+        "   4daa5:\te8 96 f2 ff ff       \tcall   4cd40 <_ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17hda7b5b7927fbe772E>",
+        "   4daaa:\tff 15 10 b3 08 00    \tcall   *0x8b310(%rip)        # d8dc0 <_GLOBAL_OFFSET_TABLE_+0x1000>",
+        "   4dab0:\tff 15 02 b5 08 00    \tcall   *0x8b502(%rip)        # d8fb8 <_GLOBAL_OFFSET_TABLE_+0x11f8>",
+        "   4dab6:\tff 15 04 b3 08 00    \tcall   *0x8b304(%rip)        # d8dc0 <_GLOBAL_OFFSET_TABLE_+0x1000>"
+      ],
+      "dispatch": [
+        "0000000000061490 <_ZN13perftest_flat16labelled_storage29labelled_storage_callback_vec17h579a200d368df8dcE>:",
+        "   61490:\t48 8b 47 08          \tmov    0x8(%rdi),%rax",
+        "   61494:\t48 8b 57 10          \tmov    0x10(%rdi),%rdx",
+        "   61498:\t48 8b 3e             \tmov    (%rsi),%rdi",
+        "   6149b:\t48 8b 4e 08          \tmov    0x8(%rsi),%rcx",
+        "   6149f:\t48 8b 49 28          \tmov    0x28(%rcx),%rcx",
+        "   614a3:\t48 89 c6             \tmov    %rax,%rsi",
+        "   614a6:\tff e1                \tjmp    *%rcx"
+      ],
+      "got": "0xd8c08",
+      "ids": [
+        "0000000000001680 <on_payload_vec>:",
+        "    1680:\tf3 0f 1e fa          \tendbr64",
+        "    1684:\t48 85 d2             \ttest   %rdx,%rdx",
+        "    1687:\t74 26                \tje     16af <on_payload_vec+0x2f>",
+        "    1689:\t48 8d 14 92          \tlea    (%rdx,%rdx,4),%rdx",
+        "    168d:\t48 8b 07             \tmov    (%rdi),%rax",
+        "    1690:\t48 8d 14 d6          \tlea    (%rsi,%rdx,8),%rdx",
+        "    1694:\t90                   \tnop",
+        "    1695:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+        "    16a0:\t48 03 06             \tadd    (%rsi),%rax",
+        "    16a3:\t48 83 c6 28          \tadd    $0x28,%rsi",
+        "    16a7:\t48 89 07             \tmov    %rax,(%rdi)",
+        "    16aa:\t48 39 f2             \tcmp    %rsi,%rdx",
+        "    16ad:\t75 f1                \tjne    16a0 <on_payload_vec+0x20>",
+        "    16af:\tc3                   \tret"
+      ],
+      "weighted": [
+        "0000000000001d40 <batch>:",
+        "    1d40:\tf3 0f 1e fa          \tendbr64",
+        "    1d44:\t41 56                \tpush   %r14",
+        "    1d46:\t49 89 d6             \tmov    %rdx,%r14",
+        "    1d49:\t41 55                \tpush   %r13",
+        "    1d4b:\t49 89 fd             \tmov    %rdi,%r13",
+        "    1d4e:\t41 54                \tpush   %r12",
+        "    1d50:\t45 31 e4             \txor    %r12d,%r12d",
+        "    1d53:\t55                   \tpush   %rbp",
+        "    1d54:\t48 89 f5             \tmov    %rsi,%rbp",
+        "    1d57:\t53                   \tpush   %rbx",
+        "    1d58:\t48 83 47 20 01       \taddq   $0x1,0x20(%rdi)",
+        "    1d5d:\t48 85 d2             \ttest   %rdx,%rdx",
+        "    1d60:\t75 20                \tjne    1d82 <batch+0x42>",
+        "    1d62:\teb 3c                \tjmp    1da0 <batch+0x60>",
+        "    1d64:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+        "    1d68:\tff 15 4a 22 00 00    \tcall   *0x224a(%rip)        # 3fb8 <labelled_string_len>",
+        "    1d6e:\t48 01 c3             \tadd    %rax,%rbx",
+        "    1d71:\t49 0f af dc          \timul   %r12,%rbx",
+        "    1d75:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+        "    1d79:\t4d 39 f4             \tcmp    %r14,%r12",
+        "    1d7c:\t74 22                \tje     1da0 <batch+0x60>",
+        "    1d7e:\t48 83 c5 28          \tadd    $0x28,%rbp",
+        "    1d82:\t48 8b 7d 20          \tmov    0x20(%rbp),%rdi",
+        "    1d86:\t48 8b 5d 00          \tmov    0x0(%rbp),%rbx",
+        "    1d8a:\t49 83 c4 01          \tadd    $0x1,%r12",
+        "    1d8e:\t48 85 ff             \ttest   %rdi,%rdi",
+        "    1d91:\t75 d5                \tjne    1d68 <batch+0x28>",
+        "    1d93:\t49 0f af dc          \timul   %r12,%rbx",
+        "    1d97:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+        "    1d9b:\t4d 39 f4             \tcmp    %r14,%r12",
+        "    1d9e:\t75 de                \tjne    1d7e <batch+0x3e>",
+        "    1da0:\t5b                   \tpop    %rbx",
+        "    1da1:\t5d                   \tpop    %rbp",
+        "    1da2:\t41 5c                \tpop    %r12",
+        "    1da4:\t41 5d                \tpop    %r13",
+        "    1da6:\t41 5e                \tpop    %r14",
+        "    1da8:\tc3                   \tret"
+      ]
+    }
+  },
+  "generated": {
+    "bindings.h": "1367afb27f96ac5a6dcfcb717180112ada3c55c986ff2a7bff1ae94ccf11fefa",
+    "bindings.rs": "7c18c544e295dcfc5d1741edd6252c3518e291679dd92c2b6a68f7942bc3f995",
+    "labelled.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+    "labelled.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+    "owners.h": "8f5627dd437f3b434b6e7b610a47af031ecb7f2ae93374c37a56e98d8be9f0cd",
+    "owners.rs": "f3cf18aa4bb41742d4962505d3c6dd83ac81a37e78131f6766458915ffbf668a"
+  },
+  "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "cpu": 3,
+  "windows": [
+    {
+      "ids": {
+        "start": {
+          "utc": "2026-12-28T15:42:14Z",
+          "load": [
+            4.18701171875,
+            3.0810546875,
+            2.40087890625
+          ],
+          "ticks": {
+            "cpu3": [
+              33101586,
+              26513892
+            ],
+            "cpu7": [
+              33101397,
+              27081936
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:42:50Z",
+          "load": [
+            4.6474609375,
+            3.28662109375,
+            2.4931640625
+          ],
+          "ticks": {
+            "cpu3": [
+              33105217,
+              26513892
+            ],
+            "cpu7": [
+              33104995,
+              27084142
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "fb5ae4bb7278d398f385970900910fa0be9d590cf5953a2c25d10b7ae61b56ae",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "366f217fe34e824ee9b2d53e6a05054288482a2107ac49d1d11caa560bc67e32"
+        }
+      },
+      "weighted": {
+        "start": {
+          "utc": "2026-12-28T15:43:25Z",
+          "load": [
+            3.90966796875,
+            3.28076171875,
+            2.52294921875
+          ],
+          "ticks": {
+            "cpu3": [
+              33108706,
+              26515800
+            ],
+            "cpu7": [
+              33108465,
+              27086451
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:44:04Z",
+          "load": [
+            2.8095703125,
+            3.07177734375,
+            2.48388671875
+          ],
+          "ticks": {
+            "cpu3": [
+              33112572,
+              26515800
+            ],
+            "cpu7": [
+              33112324,
+              27090189
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "acccb9355d1997bb05e0f57dda9b3a5418471b82056f78c4ed91eddc11cd67e4",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "6d0ecd947e14a5c54f397809804210f20422be6f4ed981288c4b06a49b8cf0c5"
+        }
+      }
+    },
+    {
+      "ids": {
+        "start": {
+          "utc": "2026-12-28T15:44:09Z",
+          "load": [
+            2.66455078125,
+            3.037109375,
+            2.4755859375
+          ],
+          "ticks": {
+            "cpu3": [
+              33113081,
+              26516286
+            ],
+            "cpu7": [
+              33112829,
+              27090667
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:44:42Z",
+          "load": [
+            2.2138671875,
+            2.88916015625,
+            2.44287109375
+          ],
+          "ticks": {
+            "cpu3": [
+              33116440,
+              26516286
+            ],
+            "cpu7": [
+              33116181,
+              27093793
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "cf6d627ba6e0e4168e4739df2018f40a06e488c7365071e12b6f469bd3b8800a",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "d48d76086f0e087d1bd7d84459a240e380fa03135e6388cefe8a5b76d384803f"
+        }
+      },
+      "weighted": {
+        "start": {
+          "utc": "2026-12-28T15:44:47Z",
+          "load": [
+            2.1162109375,
+            2.857421875,
+            2.43505859375
+          ],
+          "ticks": {
+            "cpu3": [
+              33116942,
+              26516741
+            ],
+            "cpu7": [
+              33116678,
+              27094258
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:45:26Z",
+          "load": [
+            1.75048828125,
+            2.66943359375,
+            2.388671875
+          ],
+          "ticks": {
+            "cpu3": [
+              33120775,
+              26516741
+            ],
+            "cpu7": [
+              33120487,
+              27097971
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "d4fe6a13b4b17cb006c14265e996030e09bb0cf237c127e6e6dc0db084ccd4fb",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "c8fcf7f4e227636970db0750db5a20bb897450d7a5c19d1b7cd96791bf40043f"
+        }
+      }
+    },
+    {
+      "ids": {
+        "start": {
+          "utc": "2026-12-28T15:45:40Z",
+          "load": [
+            1.71923828125,
+            2.61962890625,
+            2.37646484375
+          ],
+          "ticks": {
+            "cpu3": [
+              33122240,
+              26518050
+            ],
+            "cpu7": [
+              33121936,
+              27099325
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:46:13Z",
+          "load": [
+            2.033203125,
+            2.5849609375,
+            2.37255859375
+          ],
+          "ticks": {
+            "cpu3": [
+              33125541,
+              26518050
+            ],
+            "cpu7": [
+              33125222,
+              27102535
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "7957ebaacde6da37b895447b8a0d28980437509ecd61a478c732ea94d102e846",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "d3fc0e277c20710c48dbe31f5f1d3f8d9bd92f39ac64cbf4fa09611518d7bb80"
+        }
+      },
+      "weighted": {
+        "start": {
+          "utc": "2026-12-28T15:46:23Z",
+          "load": [
+            1.94775390625,
+            2.548828125,
+            2.3623046875
+          ],
+          "ticks": {
+            "cpu3": [
+              33126541,
+              26518937
+            ],
+            "cpu7": [
+              33126205,
+              27103462
+            ]
+          }
+        },
+        "end": {
+          "utc": "2026-12-28T15:47:02Z",
+          "load": [
+            1.77880859375,
+            2.45263671875,
+            2.33740234375
+          ],
+          "ticks": {
+            "cpu3": [
+              33130436,
+              26518937
+            ],
+            "cpu7": [
+              33130085,
+              27107178
+            ]
+          }
+        },
+        "libraries": {
+          "legacy": "38462aa9673c30800c808af6c088ebe72016e41d53f2653a069fdd4d0973d009",
+          "develop": "89a5058230997154bd593f9217f0113090994b6521e52a93f4cf61cfcb0de9a0"
+        },
+        "sha256": {
+          "samples.csv": "4057a84be9f7c13e913f8aadb6a8be84c87664c0e26f2a716b07c031b02da6d8",
+          "counts.csv": "e8142e3735c87576d8f896156709c01b681c656ba41b894935bd219c927568a2",
+          "summary.json": "ae48c2661f8e921b083d7c487076a127b21aaffafe4a9bf4c4188e3d1c2a0e90"
+        }
+      }
+    }
+  ]
+}
