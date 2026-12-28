@@ -4,6 +4,8 @@ See [C storage across releases](storage/README.md) for the separate 0.5.1 versus
 develop comparison of storage operations with optional labels. The
 [getter comparison](get/README.md) measures the subsequent C output
 changes, including allocation reuse for projected record vectors.
+The [direct slice comparison](direct/README.md) shows how to lend a batch
+of records with optional boxed strings and when to keep reconstruction.
 
 This fixture measures native allocation and complete C produce/read/free cycles
 for converted collection outputs. It exercises opaque handles, two-handle

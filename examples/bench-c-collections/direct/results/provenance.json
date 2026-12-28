@@ -1,0 +1,163 @@
+{
+  "fixture": {
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "flat.rs": "69880d9ce52f9e380c8f7860b8594a3effac4e3c3b2ae64de5b1cd99a58b4df8",
+    "driver.c": "76c05568e15eca05956421cd8a6a96fe39394025d925580d7fc2160c7d951e35",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "develop.rs": "6c33a3be204fd0c8409b22d60a82f069629c55b1aa92e60717a4af2928a718a7",
+    "develop-flat.rs": "d049825cbefd111e9d2b6342e74b710df9371a6e4a1bd34c175ed1d93e23e250",
+    "legacy.rs": "cfdc4809427ffde2cac567c8e5751cac7f68ec5df5d1d57d9b99947cb34905f2",
+    "legacy-flat.rs": "874b5627cc536e6dd2c9e75d9e414b7390d00519a416745d4daf2b66838057b5",
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "develop.lock.snapshot": "b8cbd196b237f40deaccf3f70e87643ca5945de14ccf05ce6ec0e8f92be36d9b"
+  },
+  "extra": {
+    "measure.py": "d8a65a92ef00e2826fa64483081c96cb19acf8c16f3ae293aeba75b7319c1866",
+    "bindings.rs": "fdd20889729934e5c011e07c27747e86bf0027495806575f24f5c955fa05d6fe",
+    "direct-flat.rs": "cb49c1c5ad7f202f2d0ef83b5a7243f4965a28a5161cd4b892ccc772c49abc7a",
+    "driver.patch": "807ecef7e97e22a95d07e1a731ea712bed4c5906d53a0fd6f427e012b853122a",
+    "loans.c": "6d0211b5adf843b4257b9bc1e8da0e0e30a179c77b69eb0d0cb08aaf12dae13e",
+    "compare.py": "ab83874c9e28c2d77171f84a1371382ed9c9871088cc8f0edcd24d05f45e26da",
+    "shared.c": "832e35c6365463559c14dae210f580c3ac38e77b19aabe115624cb555120b97c"
+  },
+  "adjusted": {
+    "Cargo.lock": "e33458c6b4ea1ef548e62fe2ebf8a150a068896e043752e09a69b7aaa87d3062",
+    "Cargo.toml": "e3eb792a623396c3a977c82a8268ca3507c4af14d50a740df4cb5830eee0fbeb"
+  },
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)\nbinary: rustc\ncommit-hash: 254b59607d4417e9dffbc307138ae5c86280fe4c\ncommit-date: 2026-01-19\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.0\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "kernel": "7.0.0-56-generic",
+  "python": "3.14.9",
+  "valgrind": "valgrind-3.26.0",
+  "cpu": 6,
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "rounds": 18,
+  "ms": 18,
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "f610b141b1d77c77c2ddf2ec03c74c8c09cae428c4a06935704bd2f8acdeece0",
+      "bindings.rs": "2b58784f70e1a5d2bcdc8e2ddc8b1b6f4df1daae47cdfc1d2bcc8614147560ee",
+      "libperftest_c.so": "1e8d04a64baec7063fbc4166d272ece7b3d0c05999ba5f81435ab8c37f3b5d4f",
+      "time": "d85a4b7f2905973dacc4d7aaf3b2c0ea8319ecd7c291b30da5df16de4f47ea9a",
+      "count": "550bd1a0a8aa253e99c53c0f8e0e46861953dfd07a059ca220ac0fac15edcbba"
+    }
+  },
+  "develop": {
+    "revision": "a44c87f10568f731a7ca24f9f9676d8ef0788550",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "175c373912cd2c65115adc9d5bf757c78e6c4afba60b25b5eca3b4eacfef1fa0",
+      "bindings.rs": "e59cbcca3150a2e9cb5a6c7f988a02a9e1d7748cd4aef3c5fb927f8088dff93b",
+      "libperftest_c.so": "4269bacfbf144570331c723131477f19597f287b6868c12e614b3d92bf0187eb",
+      "time": "650e0635127125186b9f15e09957fe1f10c4fb7b1fd34710fdf4ef097bba496f",
+      "count": "928bdc94a8e7c6cc5b4f387d70f8855eef5d732fff38bef93bbc252b5e7a58d0"
+    }
+  },
+  "direct": {
+    "revision": "a44c87f10568f731a7ca24f9f9676d8ef0788550",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "136598be69e89815476bea38ffc3208cc7d03f2e2bcc0edfb9f5de954d1a6c7d",
+      "bindings.rs": "a0d97b9a7a3157ee6b45a499818ff079bbeb662cfc1ccf09f1afc3e9809220b2",
+      "libperftest_c.so": "48340014cb64a80c7eb0d78f022fd5b28580649530883c3eb055ef21572d89c1",
+      "time": "653028fde2eed73fe1fdb168d10e555ad20f26e81e72b411115bf2749f9827c1",
+      "count": "093685869b699dec9892c3796fe493d26fd25933d2fcf3893fbab744b0ae39b0"
+    }
+  }
+}
