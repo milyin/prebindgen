@@ -103,13 +103,14 @@ subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
                cwd=adapter, check=True)
 
 run_c("perftest-c", outputs["perftest-c"])
+run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"])
 # The combined smoke client hides unused helpers in the standalone examples.
 for example in ("retained_items", "retained_batch"):
     source = f'#include "{example}.h"\nint main(void) {{ check_{example}(); return 0; }}\n'
     subprocess.run(cc + ["-I" + str(outputs["perftest-c"]), "-Iexamples/perftest-c/c",
                          "-x", "c", "-c", "-o", os.devnull, "-"], input=source, text=True, check=True)
 
-# Other smoke headers re-enable assertions. Exercise each release client in isolation.
+# The combined smoke client enables assertions. Exercise each release client in isolation.
 run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"], client="labelled_storage")
 retained = run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"], client="retained_labelled")
 missing = subprocess.run([str(retained), "--missing"], capture_output=True, text=True)
