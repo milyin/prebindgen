@@ -1,0 +1,86 @@
+{
+  "scripts": {
+    "diagnostics.py": "c62ff9a31dd86a7a4cda84c6414e81e5eb143267164b92a0de2af5babe376c22",
+    "link.py": "b30c86acbb46e5e2a6e2f8aa38730d60ef6425b4c8f910417dff882278da43ff"
+  },
+  "legacy": {
+    "source_occurrences": 1,
+    "writers": {},
+    "normal": {
+      "common": "8ebfa0698febea77ad81d8643bcde371daea4d4b300ef69e6af9c3c7cf50957b",
+      "writer": "0x14b10",
+      "size": 604,
+      "normalized": "8ebfa0698febea77ad81d8643bcde371daea4d4b300ef69e6af9c3c7cf50957b",
+      "load": "4c8b2d",
+      "targets": {
+        "0x33": "_RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2",
+        "0x46": "_RNvCsdBezzDwma51_7___rustc12___rust_alloc",
+        "0xe6": "_RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2",
+        "0xf6": "_RNvCsdBezzDwma51_7___rustc12___rust_alloc",
+        "0x110": "_ZN60_$LT$alloc..string..String$u20$as$u20$core..clone..Clone$GT$5clone17h3201baa471bff1abE",
+        "0x17d": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x19d": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x1c3": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x1e1": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x212": "_ZN5alloc5alloc18handle_alloc_error17h96ccf7ea5a15db6bE",
+        "0x224": "_ZN5alloc7raw_vec12handle_error17h3a8c375904e593b2E",
+        "0x23a": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x24f": "_ZN4core3ptr66drop_in_place$LT$alloc..vec..Vec$LT$perftest_flat..Payload$GT$$GT$17he4e2f3d35ad027beE",
+        "0x257": "_Unwind_Resume@plt"
+      },
+      "paths": {
+        "time": {
+          "caller": {
+            "call": "0x24d3",
+            "slot": "0x4f48",
+            "loop": "4883c301488b9508030000488b7d00488d7508ff15000000004939dc75e2"
+          },
+          "entry": "0x14550",
+          "success": "4883ec284885ff741e4885f6480f44d6b808000000480f45c64889c6ff15000000004883c428c3",
+          "slot": "0x517f8"
+        }
+      }
+    },
+    "caller_text": "980023eee47bcbd9d623186994b4c198f33d5c0aee5d89cf737a36b1aec0af31"
+  },
+  "develop": {
+    "source_occurrences": 6,
+    "writers": {},
+    "normal": {
+      "common": "8ebfa0698febea77ad81d8643bcde371daea4d4b300ef69e6af9c3c7cf50957b",
+      "writer": "0x8a720",
+      "size": 604,
+      "normalized": "8ebfa0698febea77ad81d8643bcde371daea4d4b300ef69e6af9c3c7cf50957b",
+      "load": "4c8b2d",
+      "targets": {
+        "0x33": "_RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2",
+        "0x46": "_RNvCsdBezzDwma51_7___rustc12___rust_alloc",
+        "0xe6": "_RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2",
+        "0xf6": "_RNvCsdBezzDwma51_7___rustc12___rust_alloc",
+        "0x110": "_ZN60_$LT$alloc..string..String$u20$as$u20$core..clone..Clone$GT$5clone17h3201baa471bff1abE",
+        "0x17d": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x19d": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x1c3": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x1e1": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x212": "_ZN5alloc5alloc18handle_alloc_error17h96ccf7ea5a15db6bE",
+        "0x224": "_ZN5alloc7raw_vec12handle_error17h3a8c375904e593b2E",
+        "0x23a": "_RNvCsdBezzDwma51_7___rustc14___rust_dealloc",
+        "0x24f": "_ZN4core3ptr92drop_in_place$LT$alloc..vec..Vec$LT$perftest_flat..labelled_storage..LabelledPayload$GT$$GT$17h8512570dc7abb8e7E",
+        "0x257": "_Unwind_Resume@plt"
+      },
+      "paths": {
+        "time": {
+          "caller": {
+            "call": "0x2231",
+            "slot": "0x4fd8",
+            "loop": "4983c401488b3b488b93080300004c89eeff15000000004c39e575e4"
+          },
+          "entry": "0x74760",
+          "success": "41574156534883ec304889d04809f0b808000000480f44f0ff15000000004883c4305b415e415fc3",
+          "slot": "0xd4150"
+        }
+      }
+    },
+    "caller_text": "961ca06e9297008744bc0a04c69f46220c64421f02046ee9d5c5788c715f35f8"
+  }
+}

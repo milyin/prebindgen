@@ -11,6 +11,10 @@ the medians went from 51.06 to 42.08 ns.
 The faster build does not establish recovery. This study leaves the
 shipped implementation, error boundary and ABI unchanged.
 
+The [same-directory follow-up](upgrade/README.md) rebuilds both
+releases at each of the four upstream source lengths. It also compares
+the original unequal lengths using those same binaries.
+
 ## Normal links
 
 A is [0.5.1](https://github.com/milyin/prebindgen/commit/5e149f869710dfb71162c5af854c20e3ccb44cef)
