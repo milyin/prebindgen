@@ -9,7 +9,8 @@ every row and releasing the result.
 
 ## What changed
 
-**No storage case added allocations or cleared the slowdown rule.** Small
+**In the original three windows, no storage case added allocations or
+cleared the slowdown rule.** Small
 write losses remain plausible. The [paired tables](timings.md) show each
 case in the 18 ms, 100 ms and second 18 ms windows, in that order. Sibling
 activity rose to 14.53% during the longer storage window. We kept it
@@ -17,8 +18,9 @@ and repeated the full comparison when the core was quieter.
 
 - **Unlabelled 16-row writes** took 4.75%, 4.50% and 4.68% longer. Both
   orders agree in every window, with 42 of 48 rounds slower. Even the
-  lowest same-build p90 was 8.31%. Prioritize this case for a lower-noise
-  follow-up. Empty puts also tended slower under both settings, by
+  lowest same-build p90 was 8.31%. A [quieter follow-up](puts/README.md)
+  found slowdowns of 4.65% and 4.76%, both above noise.
+  Empty puts also tended slower under both settings, by
   2.22–3.15% (about 0.2 ns), below noise in every window.
 - **Labelled 16-row writes** changed by −0.56%, +1.07% and −0.45%.
   Labelled vector reads changed by −5.33%, −5.23% and −5.20%. Neither
