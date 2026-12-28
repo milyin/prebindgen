@@ -16,6 +16,10 @@ The [owned-read comparison](reads/README.md) measures the original
 single result, even when its label is null. It also reruns the conditional
 cleanup below with matching inputs.
 
+The [16-row write comparison](puts/links/README.md) reproduces a
+slowdown and a gain on ordinary links of the same two releases.
+Both directions occurred with the same upstream Rust distribution.
+
 The separate [single-row comparison](slots/README.md) measures shared
 writes, updates and both output slots. Three write cases took longer on
 integrated develop, with no added allocations.

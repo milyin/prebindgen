@@ -1,0 +1,163 @@
+{
+  "inputs": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "recover.py": "5a66984524e246599009571eb41815b9c1c5f557c7f475c0646562535b80fcb9",
+    "study.py": "3597bc4a01f74683041dd0bbbda3434a780541486a647c6cf7011f65ec9dbad2",
+    "mixed.c": "2f9a5c31d261258437ff1dacdf84c26ecf1dbeedf35169a95cb9b177e49c256d",
+    "owned_storage.h": "def289c9f659d815c28e797548766a3a381fb48075640cb865a7c7c11ceb3f4f"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15) (built from a source tarball)",
+  "jobs": "4",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "san": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "kernel": "7.0.0-56-generic",
+  "libc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "linker": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+    "source_bytes": 117,
+    "cache_bytes": 92,
+    "rodata": 23048,
+    "checks": [
+      "driver",
+      "count",
+      "ASan+UBSan+leaks",
+      "callbacks"
+    ],
+    "sha256": {
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "count": "9429355a0ed6a91fcab7ea979fb2faecf9866e249d1402c9900a6eeb85fc62b6",
+      "libperftest_c.so": "75955bd08bac85296579562a56b34ba25e9f32043faff304ca5f99bf6cb32a46",
+      "san": "79648f7d15def999416c720ca81a46a7a4a7a7af9870ccab61feabcfc9f57b5e",
+      "time": "e41fa24ca12887991201a37a95fbce59b0d0e782cf2b62030465153855098617",
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9"
+    }
+  },
+  "develop": {
+    "revision": "2d3c591fdfcca05bdeabc19e064c27f67738f98f",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "linker": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+    "source_bytes": 118,
+    "cache_bytes": 92,
+    "rodata": 37920,
+    "checks": [
+      "driver",
+      "count",
+      "ASan+UBSan+leaks",
+      "callbacks",
+      "mixed",
+      "mixed-san"
+    ],
+    "sha256": {
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "count": "a5a78151077392b33bbd7af99870c0b84d45c35d766f09a9853b1c275ab8f6a8",
+      "labelled.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "libperftest_c.so": "03718ccf72bb4b38b28d9821b704e482ac7b7848e3891fdafab8511acdcc6325",
+      "san": "3158f0739b28f81a5225d9f07025bdcfc3508a5fd8f9361536d475b2372961c8",
+      "time": "e30761a22d611c1a88a779c8a2c4f21b1f4a8825a85894f1af843bd2828692b0",
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "mixed-san": "df0908d8f6ac6fa6c0188c0f9fdbdab5d43b203537c5535d1e1efea5c8674569",
+      "mixed": "2d9c021e640282594cf51eec864e051f3bcf7773f3ece76baa0c55ee243f3794"
+    }
+  },
+  "cpu": 3,
+  "rounds": 16,
+  "ms": 100,
+  "windows": [
+    {
+      "host.csv": "cb91aa558e782a722d72ac8a9dd08f601b2ada72769cb70cd211aa402c9216c6",
+      "samples.csv": "956e6c5705aafe0444740580e4d2e78a388d253fcb9b60b0fba515257d9bfed6",
+      "counts.csv": "b50630e796b0c6f7de4203d436b6e216fa2975833aee5ec1d99745b7bcc57fdc"
+    },
+    {
+      "host.csv": "c59850adfcaf98930bbafa460aa15550fa14c6e85a353069bd5391c557f9e1e1",
+      "samples.csv": "7b8ca7c6cedb1a13d2adaf570fc0e795e1d3421db964a670f02c82cd4a28be84",
+      "counts.csv": "b50630e796b0c6f7de4203d436b6e216fa2975833aee5ec1d99745b7bcc57fdc"
+    }
+  ]
+}
