@@ -1,3 +1,6 @@
+/* Assertions run required calls, including owner initialization and worker joins.
+ * Keep them active before any header can include <assert.h>. */
+#undef NDEBUG
 #include "../../c_abort.h"
 #include "bindings.h"
 #include <assert.h>
