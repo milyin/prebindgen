@@ -65,7 +65,9 @@ for features in [("internal",), ("unstable",), ("internal", "unstable"), ()]:
     unstable = "unstable" in features
     if ("example_calculator_reset" in (directory / "bindings.h").read_text()) != unstable:
         raise RuntimeError(f"unexpected reset declaration for {features}")
-    run_c("example-cbindgen", directory, ["-DEXAMPLE_UNSTABLE"] if unstable else [])
+    flags = ["-DEXAMPLE_UNSTABLE"] if unstable else []
+    run_c("example-cbindgen", directory, flags)
+    run_c("example-cbindgen", directory, [*flags, "-O2", "-DNDEBUG"])
     print("example-cbindgen features PASS:", ",".join(features) or "default", flush=True)
 
 # Inspect the actual compiled wrappers. The default echo binding also exists,
