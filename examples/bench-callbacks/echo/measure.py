@@ -77,21 +77,44 @@ def control(root, order, dest):
             subprocess.run(cmd, stdout=log, check=True)
 
 
-def run(root, suite, first):
+def run(root, suite, first, resume=False):
     out = root / f"{suite}-{first}"
-    out.mkdir()
-    with (out / "host.csv").open("x") as stream:
+    log = out / "host.csv"
+    header = "series block attempt order utc seconds child_cpu host pinned sibling peak quiet".split()
+    if resume:
+        subprocess.run(["sha256sum", "-c", "hashes"], cwd=root, check=True)
+        previous = csv.DictReader(log.read_text().splitlines())
+        if previous.fieldnames != header:
+            raise ValueError("missing or invalid activity header")
+    else:
+        out.mkdir()
+        previous = iter(())
+    with log.open("a" if resume else "x") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow("series block attempt order utc seconds child_cpu host pinned sibling peak quiet".split())
+        if not resume:
+            writer.writerow(header)
+            stream.flush()
         for series in (first, first + 1):
             for number in range(1, 9):
                 order = "ABBA" if (series + number) % 2 == 0 else "BAAB"
                 attempt = 0
                 while True:
-                    while not quiet():
-                        pass
                     attempt += 1
                     dest = out / f"{series}-{number}-{attempt}"
+                    row = next(previous, None)
+                    if row is not None:
+                        key = [row[k] for k in ("series", "block", "attempt", "order")]
+                        if key != [str(series), str(number), str(attempt), order] or not dest.is_dir():
+                            raise ValueError("activity does not match the saved schedule")
+                        if row["quiet"] == "1":
+                            break
+                        if row["quiet"] != "0":
+                            raise ValueError("incomplete load record")
+                        continue
+                    if dest.exists():
+                        raise FileExistsError("unrecorded attempt, preserve it and use a fresh run")
+                    while not quiet():
+                        pass
                     dest.mkdir()
                     stamp = time.strftime("%FT%TZ", time.gmtime())
                     samples, used = block(root, suite, order, dest)
@@ -113,6 +136,6 @@ if __name__ == "__main__":
     if sys.argv[2] == "control":
         control(root, sys.argv[3], Path(sys.argv[4]))
     elif sys.argv[2] in ("short", "long"):
-        run(root, sys.argv[2], int(sys.argv[3]))
+        run(root, sys.argv[2], int(sys.argv[3]), resume=sys.argv[4:] == ["--resume"])
     else:
         sys.exit("expected short or long")

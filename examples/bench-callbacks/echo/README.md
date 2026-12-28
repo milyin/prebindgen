@@ -82,6 +82,14 @@ These hashes identify this build. Paths can affect native library hashes.
   `48 89 d0 c3` (move the third argument to the return register and return).
   This leaves the wrapper and JVM transition as possible sources of a
   difference. Identical native instructions alone cannot establish parity.
+* In separate HotSpot compilation traces the level 4 compilation of
+  `calls$lambda$26` inlined both Kotlin wrappers at offset 34. A inlined
+  the 26-byte acquire method. B inlined the 41-byte acquire and the
+  54-byte normal release (offset 185). Its other release sites at 129
+  and 195 were marked `too big`. These are bytecode sizes. The traces
+  rule out a missing hot wrapper inline in those JVMs, but cannot tell us
+  how much the remaining work costs. Neither diagnostic JVM contributes
+  any times to the comparison.
 * Separate checked JVMs passed `run.py` validation on A and B including
   ownership, callbacks, calls and directions. [Recovery.kt](Recovery.kt)
   passed on both, reentering echo from a live callback and a closed-handler
@@ -141,6 +149,26 @@ python3 "$cb/echo/measure.py" "$w" long 1
 (cd "$w" && sha256sum -c hashes)
 mkdir "$w/export"
 python3 "$cb/echo/results.py" --export "$w" "$w/export"
+```
+
+After a pause between blocks, keep the same host, jars, native libraries,
+control and logs. Append `--resume` to the interrupted measurement command,
+for example `python3 "$cb/echo/measure.py" "$w" short 1 --resume`.
+It verifies the saved hashes and replays the launch order, retrying an
+excluded attempt in the same order. A directory without a matching
+activity row signals a mid-block interruption. Preserve those files and
+start fresh in a different directory in that case.
+
+For a separate compilation trace on each build, run outside timing windows.
+
+```bash
+for s in A B; do
+    d="$w/$s"
+    taskset -c 5 java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation \
+        -Xms256m -Xmx256m -Djava.library.path="$d/target/release" \
+        -jar "$d/bench.jar" 80000 10 9 calls > "$d/inlining.log" 2>&1
+    grep -E 'calls\$lambda\$26|echoScalar|call_echo_scalar|::acquire|::release|SINK,' "$d/inlining.log"
+done
 ```
 
 ## Reading the files
