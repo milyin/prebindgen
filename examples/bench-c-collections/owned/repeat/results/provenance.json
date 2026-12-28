@@ -1,0 +1,198 @@
+{
+  "fixture": {
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "flat.rs": "69880d9ce52f9e380c8f7860b8594a3effac4e3c3b2ae64de5b1cd99a58b4df8",
+    "driver.c": "76c05568e15eca05956421cd8a6a96fe39394025d925580d7fc2160c7d951e35",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "develop.rs": "6c33a3be204fd0c8409b22d60a82f069629c55b1aa92e60717a4af2928a718a7",
+    "develop-flat.rs": "d049825cbefd111e9d2b6342e74b710df9371a6e4a1bd34c175ed1d93e23e250",
+    "legacy.rs": "cfdc4809427ffde2cac567c8e5751cac7f68ec5df5d1d57d9b99947cb34905f2",
+    "legacy-flat.rs": "874b5627cc536e6dd2c9e75d9e414b7390d00519a416745d4daf2b66838057b5",
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "develop.lock.snapshot": "b8cbd196b237f40deaccf3f70e87643ca5945de14ccf05ce6ec0e8f92be36d9b"
+  },
+  "extra": {
+    "measure.py": "6a80d938e321aeef470b45ece030c4ad3fe37a6c2f17cfd9e36d10b5f948c771",
+    "bindings.rs": "073d8a51468030524a69044a3c403c42ded3c4c9d097bec0b9e6b95c03a49fb8",
+    "driver.patch": "d886f36a8ae8f6a264cefe3dca8f0b0ca5991fa8d9733eb394b8fbcd1db89ac9",
+    "compare.py": "ab83874c9e28c2d77171f84a1371382ed9c9871088cc8f0edcd24d05f45e26da"
+  },
+  "adjusted": {
+    "Cargo.lock": "e33458c6b4ea1ef548e62fe2ebf8a150a068896e043752e09a69b7aaa87d3062",
+    "Cargo.toml": "e3eb792a623396c3a977c82a8268ca3507c4af14d50a740df4cb5830eee0fbeb"
+  },
+  "rustc": "rustc 1.93.0 (254b59607 2026-01-19)\nbinary: rustc\ncommit-hash: 254b59607d4417e9dffbc307138ae5c86280fe4c\ncommit-date: 2026-01-19\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.0\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "kernel": "7.0.0-56-generic",
+  "python": "3.14.9",
+  "valgrind": "valgrind-3.26.0",
+  "cpu": 3,
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "rounds": 24,
+  "ms": 18,
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "f610b141b1d77c77c2ddf2ec03c74c8c09cae428c4a06935704bd2f8acdeece0",
+      "bindings.rs": "2b58784f70e1a5d2bcdc8e2ddc8b1b6f4df1daae47cdfc1d2bcc8614147560ee",
+      "libperftest_c.so": "b4119e31d46a4c4a5950daa29663353c1c845c5fcb6d6f451ba1eab4bcd20325",
+      "time": "b71baefb03473fbd58dc463e5a07bc9de4abd568bab515ee3e3338605cd7835f",
+      "count": "9ba1ecda8149599316a388c23d00ce5beedd0a586ad16343b9e44a8fca8e3192"
+    }
+  },
+  "develop": {
+    "revision": "a44c87f10568f731a7ca24f9f9676d8ef0788550",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "175c373912cd2c65115adc9d5bf757c78e6c4afba60b25b5eca3b4eacfef1fa0",
+      "bindings.rs": "e59cbcca3150a2e9cb5a6c7f988a02a9e1d7748cd4aef3c5fb927f8088dff93b",
+      "libperftest_c.so": "067de4069ed10e9e35e7136e1a7a4d702626d4d6515d8137a7f17e53d9022997",
+      "time": "cc5b2a82852ae2cf7705e7565729e95ae3837d27fc01eb520a2218decf87fd90",
+      "count": "7240e1e8cfcf5c1c03d03ffc81bb35352a7a381426e3e5bb9e7ffa3b3cab3584"
+    }
+  },
+  "unhinted": {
+    "revision": "a44c87f10568f731a7ca24f9f9676d8ef0788550",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "286f070d829700d3acfba41c165700424558e11e78be91b4def2f7ff8e0cdbb7",
+      "bindings.rs": "3bb291e7591896d4024ed3ec4b6de664a23e30da9d3351acb4d3e3617630e71c",
+      "libperftest_c.so": "25b6b9996a80a716089ae3d23fe2e8874c91f59fbad8c9a33f4d1ea9b1e76c99",
+      "time": "5d39898911af59a30bf860837375f425d2230e092002554b30c8c0e795812c3c",
+      "count": "65a4ea4535a057154a666f8cde47b4207a419bdadd84959de2bbdb177fd857b0"
+    }
+  },
+  "owned": {
+    "revision": "a44c87f10568f731a7ca24f9f9676d8ef0788550",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "286f070d829700d3acfba41c165700424558e11e78be91b4def2f7ff8e0cdbb7",
+      "bindings.rs": "3bb291e7591896d4024ed3ec4b6de664a23e30da9d3351acb4d3e3617630e71c",
+      "libperftest_c.so": "2f22e66674e6d1ad3b7aafea5f899bd577c533cb06c5e8cda5a72ad5f55e9b5a",
+      "time": "5d39898911af59a30bf860837375f425d2230e092002554b30c8c0e795812c3c",
+      "count": "65a4ea4535a057154a666f8cde47b4207a419bdadd84959de2bbdb177fd857b0"
+    }
+  }
+}

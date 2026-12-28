@@ -26,6 +26,7 @@ static perftest_buffer_view bytes_view(const perftest_owned_vec_u8_672e72343c1b4
 #include "retained_items.h"
 #include "retained_batch.h"
 #include "retained_labelled.h"
+#include "owned_storage.h"
 #include "labelled_storage.h"
 #include "canonical_values.h"
 #include "payload_enums.h"
@@ -601,6 +602,7 @@ int main(void) {
     check_retained_items();
     check_retained_batch();
     check_retained_labelled();
+    check_owned_storage();
     check_labelled_storage("update");
     check_labelled_storage("");
     check_labelled_storage(NULL);

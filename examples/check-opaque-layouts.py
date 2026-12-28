@@ -59,7 +59,7 @@ def check(label, target, artifact=None, *, features=False, failure=None, package
                         if artifact and package == "perftest-c" else None)
         verify_header(target, header, measurements)
         if package == "perftest-c":
-            verify_header(target, header.with_name("labelled.h"), None)
+            verify_header(target, header.with_name("labelled.h"), measurements)
         if package == "example-cbindgen" and target == HOST:
             check_example_aliases(scripts[package], env)
     print(label + " PASS", flush=True)
@@ -121,21 +121,38 @@ def verify_header(target, header, artifact):
                 "    return last;",
                 "}",
             ]
-        if header.name == "labelled.h":
-            # The checked targets place the optional Box after the four scalar fields.
-            lines += [
-                f'{assertion}(offsetof(labelled_payload, label) == (sizeof(void *) == 8 ? 32 : 24), "label");',
-                f'{assertion}(sizeof(labelled_payload) == offsetof(labelled_payload, label) + sizeof(void *), "stride");',
-                "uint8_t read_slot(const labelled_storage *s, labelled_payload *slot, bool live) {",
-                "    return live ? labelled_storage_get_into_init(s, slot) : labelled_storage_get_into_uninit(s, slot);",
-                "}",
-            ]
         if values:
             lines.append(f'{assertion}(offsetof(example_foo, {arch}_field) == 8, "architecture");')
             for variant, value in zip(("DouddleDee", "DouddleDum"), values):
                 lines.append(f'{assertion}(example_inside_foo_{variant} == {value}, "InsideFoo");')
             lines.append("int32_t round_trip(void) { return example_inside_foo_value(example_inside_foo_default()); }")
-        if artifact:
+        if header.name == "labelled.h":
+            alignment = "alignof" if language == "c++" else "_Alignof"
+            # The checked i686 ABI aligns doubles to four bytes.
+            narrow = target == "i686-unknown-linux-gnu"
+            offsets = (0, 8, 12, 20, 24) if narrow else (0, 8, 16, 24, 32)
+            for field, offset in zip(("id", "seq", "value", "flag", "label"), offsets):
+                lines.append(f'{assertion}(offsetof(labelled_payload, {field}) == {offset}, "{field}");')
+            lines += [
+                f'{assertion}(sizeof(labelled_payload) == {28 if narrow else 40}, "stride");',
+                f'{assertion}({alignment}(labelled_payload) == {4 if narrow else 8}, "alignment");',
+                "uint8_t read_slot(const labelled_storage *s, labelled_payload *slot, bool live) {",
+                "    return live ? labelled_storage_get_into_init(s, slot) : labelled_storage_get_into_uninit(s, slot);",
+                "}",
+                "void read_rows(const labelled_storage *s) {",
+                "    labelled_batch batch;",
+                "    if (labelled_storage_get_vec(s, &batch)) {",
+                "        labelled_payload_slice_view rows = labelled_batch_view(&batch);",
+                "        if (rows.len && rows.data[0].label) labelled_string_len(rows.data[0].label);",
+                "        labelled_drop_batch(&batch);",
+                "    }",
+                "}",
+            ]
+            if artifact:
+                vec = artifact["layouts"]["std.vec"]
+                lines.append(f'{assertion}(sizeof(labelled_batch) == {vec["size"]}, "batch size");')
+                lines.append(f'{assertion}({alignment}(labelled_batch) == {vec["alignment"]}, "batch alignment");')
+        elif artifact:
             for owner, key in [("bytes", "std.vec"), ("numbers", "std.vec"),
                                ("text", "std.string"), ("packet", "packet"), ("payload", "payload")]:
                 layout = artifact["layouts"][key]

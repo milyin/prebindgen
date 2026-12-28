@@ -54,6 +54,7 @@ pub fn labelled_storage_put_slice(s: &mut LabelledStorage, payloads: &[LabelledP
 }
 
 #[prebindgen]
+#[inline]
 pub fn labelled_storage_get(s: &LabelledStorage) -> Option<LabelledPayload> {
     s.first().cloned()
 }
@@ -82,6 +83,7 @@ pub fn labelled_storage_get_into_uninit(
 }
 
 #[prebindgen]
+#[inline]
 pub fn labelled_storage_get_vec(s: &LabelledStorage) -> Option<Vec<LabelledPayload>> {
     (!s.is_empty()).then(|| s.clone())
 }

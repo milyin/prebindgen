@@ -218,6 +218,47 @@ non-null handle and length zero.
   concurrently. Release the handlers with `labelled_drop_item_handler` and
   `labelled_drop_batch_handler`, then release storage with `labelled_drop_storage`.
 
+## C — transfer a labelled row and keep independent snapshots
+
+With the same [generated API](../examples/perftest-c/generated/labelled.h),
+replace `storage_get(s, &p)` with `labelled_storage_get(s, &p)` and
+`payload_drop(&p)` with `labelled_drop_payload(&p)`. Pass vacant output
+slots to `labelled_storage_get` and `labelled_storage_get_vec`, even when
+you expect empty storage. Zero means absent, with no result to release.
+If `p` already owns a row, use `labelled_storage_get_into_init(s, &p)`
+to replace it only on success.
+
+Replace `storage_put_by_take(s, &p)` with
+`labelled_storage_put_by_take(s, &p)`. It replaces the stored rows and
+moves the original box into storage. The caller's slot is empty and safe
+to drop. Reinitialize it before using it as input again. A successful
+single get can supply that input directly.
+
+The old `storage_get_vec(s, &rows, &len)` required a loop over
+`payload_drop(&rows[i])` followed by `perftest_free(rows)`. Now the
+[bindings](../examples/perftest-c/build.rs) keep the cloned vector in
+one inline `labelled_batch`. Regenerate with matching target and features,
+including the external `std.vec` measurement for cross builds.
+
+```c
+labelled_batch batch;
+if (labelled_storage_get_vec(s, &batch)) {
+    labelled_payload_slice_view rows = labelled_batch_view(&batch);
+    for (size_t i = 0; i < rows.len; ++i) {
+        const labelled_payload *p = &rows.data[i];
+        if (p->label) (void)labelled_string_len(p->label);
+    }
+    labelled_drop_batch(&batch);
+}
+```
+
+The [C client](../examples/perftest-c/c/owned_storage.h) keeps two
+snapshots across replacement and storage destruction. Keep each batch
+stationary and live while reading its view. Never copy the owner, take
+a borrowed row, or free individual labels or the view's data pointer.
+The typed batch drop releases all labels and the block together. Explicit
+field projections still use their own generated row types and cleanup.
+
 ## Kotlin — read the first payload and close Storage
 
 Keep the [0.5.1 package and loader](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/build.rs#L24-L57)

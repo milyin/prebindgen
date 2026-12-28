@@ -55,6 +55,12 @@ fn allocations(call: impl FnOnce()) -> usize {
     ALLOCATIONS.with(Cell::get)
 }
 
+pub(super) fn check_cost(allocs: usize, frees: usize, call: impl FnOnce()) {
+    assert_eq!(allocations(call), allocs);
+    assert_eq!(DEALLOCATIONS.with(Cell::get), frees);
+    assert_eq!(REALLOCATIONS.with(Cell::get), 0);
+}
+
 #[test]
 fn borrowed_callbacks_allocate_only_when_copying_is_requested() {
     unsafe extern "C" fn borrowed(
