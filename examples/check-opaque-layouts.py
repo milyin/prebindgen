@@ -136,6 +136,9 @@ def verify_header(target, header, artifact):
             lines += [
                 f'{assertion}(sizeof(labelled_payload) == {28 if narrow else 40}, "stride");',
                 f'{assertion}({alignment}(labelled_payload) == {4 if narrow else 8}, "alignment");',
+                "uint8_t read_slot(const labelled_storage *s, labelled_payload *slot, bool live) {",
+                "    return live ? labelled_storage_get_into_init(s, slot) : labelled_storage_get_into_uninit(s, slot);",
+                "}",
                 "void read_rows(const labelled_storage *s) {",
                 "    labelled_batch batch;",
                 "    if (labelled_storage_get_vec(s, &batch)) {",

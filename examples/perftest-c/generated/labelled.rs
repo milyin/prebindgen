@@ -765,6 +765,106 @@ pub unsafe extern "C" fn labelled_storage_get(
     value.v0
 }
 #[repr(C)]
+pub struct labelled_storage_get_into_init_result {
+    pub v0: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_get_into_init(
+    p0_w1: *const perftest_flat::LabelledStorage,
+    p1_w1: *mut __PbRecord_payload,
+) -> u8 {
+    let mut storage = std::mem::MaybeUninit::<
+        labelled_storage_get_into_init_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &perftest_flat::LabelledStorage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: &mut perftest_flat::LabelledPayload = unsafe {
+                &mut *p1_w1.cast::<perftest_flat::LabelledPayload>()
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::labelled_storage_get_into_init(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = u8::from(source_value);
+            let result = labelled_storage_get_into_init_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
+pub struct labelled_storage_get_into_uninit_result {
+    pub v0: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_get_into_uninit(
+    p0_w1: *const perftest_flat::LabelledStorage,
+    p1_w1: *mut __PbRecord_payload,
+) -> u8 {
+    let mut storage = std::mem::MaybeUninit::<
+        labelled_storage_get_into_uninit_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &perftest_flat::LabelledStorage = unsafe { &(*p0_w1_pointer) };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: &mut ::core::mem::MaybeUninit<perftest_flat::LabelledPayload> = unsafe {
+                &mut *p1_w1.cast()
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::labelled_storage_get_into_uninit(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let ret_w0 = u8::from(source_value);
+            let result = labelled_storage_get_into_uninit_result {
+                v0: ret_w0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+    let value = storage.assume_init();
+    value.v0
+}
+#[repr(C)]
 pub struct labelled_storage_get_vec_result {
     pub v0: i32,
     pub v1: __PbOwned_batch,
@@ -865,6 +965,104 @@ pub unsafe extern "C" fn labelled_storage_new() -> *mut perftest_flat::LabelledS
     }
     let value = storage.assume_init();
     value.v0
+}
+#[repr(C)]
+pub struct labelled_storage_put_by_read_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_put_by_read(
+    p0_w1: *mut perftest_flat::LabelledStorage,
+    p1_w1: *const __PbRecord_payload,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        labelled_storage_put_by_read_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &mut perftest_flat::LabelledStorage = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: &perftest_flat::LabelledPayload = unsafe {
+                &*p1_w1.cast::<perftest_flat::LabelledPayload>()
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::labelled_storage_put_by_read(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = labelled_storage_put_by_read_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
+}
+#[repr(C)]
+pub struct labelled_storage_put_by_read_and_update_result {
+    pub unused: u8,
+}
+/**# Safety
+Additional output pointers must be writable and disjoint from live inputs. Input buffers must be readable for their lengths. Collection rows and descriptors must remain live and unchanged for the whole call, including source constructor invocations. Opaque pointers must be live allocations of the declared type. Owned inputs transfer to Rust; borrowed inputs obey Rust aliasing rules. Binding errors and Rust panics abort this non-Result call.*/
+#[allow(
+    clippy::let_and_return,
+    clippy::needless_range_loop,
+    clippy::needless_borrow,
+    clippy::let_unit_value,
+    clippy::unnecessary_cast,
+    clippy::useless_conversion
+)]
+#[no_mangle]
+pub unsafe extern "C" fn labelled_storage_put_by_read_and_update(
+    p0_w1: *mut perftest_flat::LabelledStorage,
+    p1_w1: *mut __PbRecord_payload,
+) {
+    let mut storage = std::mem::MaybeUninit::<
+        labelled_storage_put_by_read_and_update_result,
+    >::uninit();
+    let output = storage.as_mut_ptr();
+    if let Err(error) = ::prebindgen_runtime::boundary(|| {
+        {
+            let p0_w1_pointer = p0_w1 as *mut perftest_flat::LabelledStorage;
+            let p0_w0: &mut perftest_flat::LabelledStorage = unsafe {
+                &mut (*p0_w1_pointer)
+            };
+            let __prebindgen_argument_0 = p0_w0;
+            let p1_w0: &mut perftest_flat::LabelledPayload = unsafe {
+                &mut *p1_w1.cast::<perftest_flat::LabelledPayload>()
+            };
+            let __prebindgen_argument_1 = p1_w0;
+            let source_value = perftest_flat::labelled_storage_put_by_read_and_update(
+                __prebindgen_argument_0,
+                __prebindgen_argument_1,
+            );
+            let result = labelled_storage_put_by_read_and_update_result {
+                unused: 0,
+            };
+            std::ptr::write(output, result);
+            let _: () = {};
+            Ok(())
+        }
+    }) {
+        panic!("C binding failed: {}", error);
+    }
 }
 #[repr(C)]
 pub struct labelled_storage_put_by_take_result {

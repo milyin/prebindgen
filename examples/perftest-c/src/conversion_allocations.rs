@@ -969,6 +969,86 @@ fn shared_input_native_owners_and_nested_slice_constructors_avoid_copies() {
 }
 
 #[test]
+fn labelled_storage_releases_only_live_labels() {
+    use super::labelled::*;
+    use std::mem::MaybeUninit;
+
+    fn row(text: Option<&str>) -> __PbRecord_payload {
+        __PbRecord_payload {
+            id: 8,
+            seq: 41,
+            value: 2.5,
+            flag: 1,
+            label: text.map_or(std::ptr::null_mut(), |s| unsafe {
+                labelled_string_new(__PbBuffer {
+                    data: s.as_ptr(),
+                    len: s.len(),
+                })
+            }),
+        }
+    }
+
+    fn counts(call: impl FnOnce()) -> (usize, usize) {
+        (allocations(call), DEALLOCATIONS.with(Cell::get))
+    }
+
+    // One allocation for the Box and one for nonempty UTF-8 bytes.
+    for (text, cost) in [(Some("update"), 2), (Some(""), 1), (None, 0)] {
+        unsafe {
+            let storage = labelled_storage_new();
+            let mut slot = row(Some("old"));
+            let old = slot.label;
+            let mut vacant = MaybeUninit::uninit();
+            assert_eq!(
+                counts(|| {
+                    assert_eq!(labelled_storage_get_into_init(storage, &mut slot), 0);
+                    assert_eq!(
+                        labelled_storage_get_into_uninit(storage, vacant.as_mut_ptr()),
+                        0
+                    );
+                }),
+                (0, 0)
+            );
+            assert_eq!(slot.label, old);
+            assert_eq!(slot.label.as_ref().map(String::as_str), Some("old"));
+
+            let mut caller = row(text);
+            labelled_storage_put_by_read(storage, &caller);
+            assert_eq!(
+                counts(|| {
+                    assert_eq!(labelled_storage_get_into_init(storage, &mut slot), 1);
+                }),
+                (cost, 2)
+            );
+            caller.seq = 50;
+            labelled_storage_put_by_read_and_update(storage, &mut caller);
+            assert_eq!(
+                counts(|| {
+                    assert_eq!(
+                        labelled_storage_get_into_uninit(storage, vacant.as_mut_ptr()),
+                        1
+                    );
+                }),
+                (cost, 0)
+            );
+            let mut fresh = vacant.assume_init();
+            assert_eq!((slot.seq, fresh.seq, caller.seq), (41, 50, 51));
+            if text.is_some() {
+                assert_ne!(caller.label, slot.label);
+                assert_ne!(caller.label, fresh.label);
+                assert_ne!(slot.label, fresh.label);
+            }
+            labelled_drop_storage(storage);
+            for record in [&mut caller, &mut slot, &mut fresh] {
+                assert_eq!(record.label.as_ref().map(String::as_str), text);
+                assert_eq!(counts(|| labelled_drop_payload(record)), (0, cost));
+                assert_eq!(counts(|| labelled_drop_payload(record)), (0, 0));
+            }
+        }
+    }
+}
+
+#[test]
 fn storage_getters_keep_independent_results_within_the_clone_budget() {
     use super::*;
     unsafe {

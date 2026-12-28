@@ -44,9 +44,9 @@ def cargo_build(*arguments, features=()):
     return outputs
 
 
-def run_c(name, directory, flags=()):
-    executable = build / name
-    subprocess.run(cc + [*flags, "-I" + str(directory), f"examples/{name}/c/smoke.c",
+def run_c(name, directory, flags=(), *, client="smoke"):
+    executable = build / (name if client == "smoke" else client)
+    subprocess.run(cc + [*flags, "-I" + str(directory), f"examples/{name}/c/{client}.c",
                          "-L" + str(lib), "-l" + name.replace("-", "_"), "-ldl",
                          "-Wl,-rpath," + str(lib), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
@@ -99,6 +99,8 @@ subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
                cwd=adapter, check=True)
 
 run_c("perftest-c", outputs["perftest-c"])
+# Other smoke headers re-enable assertions. Exercise the storage client in isolation.
+run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"], client="labelled_storage")
 # Public headers remain usable from C++, including aligned inline owners.
 for name, header in [("example-cbindgen","bindings.h"),("perftest-c","bindings.h"),("perftest-c","owners.h"),("perftest-c","labelled.h")]:
     subprocess.run([os.environ.get("CXX","c++"),"-std=c++11","-Wall","-Wextra","-Werror","-fsyntax-only","-x","c++","-include",str(outputs[name]/header),"/dev/null"],check=True)

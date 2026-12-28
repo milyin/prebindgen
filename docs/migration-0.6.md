@@ -161,6 +161,33 @@ the empty slot with `example_drop_note`. Any nonzero byte in the converted
 `note.payload.Flagged.v0` means true. Direct Rust boolean fields such as
 `example_labelled.active` require 0 or 1.
 
+## C — replace a live payload or initialize a vacant slot
+
+The [0.5.1 storage client](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-c/c/perftest.c#L109-L134)
+freed individual strings with `string_drop(p.label)`. With the generated
+[labelled header](../examples/perftest-c/generated/labelled.h), release each
+owned record with `labelled_drop_payload(&p)`. This releases its optional
+boxed string too. Never copy a live owner by assignment or free its label
+separately. Use a unique `labelled_string_new` handle or null, a flag of
+0 or 1 and aligned, writable slots disjoint from storage and other live loans.
+
+- Change `storage_put_by_read(s, &p)` to `labelled_storage_put_by_read(s, &p)`.
+  Storage clones the record and the caller keeps the original label.
+  `labelled_storage_put_by_read_and_update(s, &p)` requires exclusive access.
+  It stores sequence 41 before advancing the caller to 42.
+- Change `storage_get_into_init(s, &p)` to `labelled_storage_get_into_init(s, &p)`
+  for a live record. Zero preserves the same label. Success releases the
+  previous label and leaves an independent copy. Drop the live record once
+  in either case.
+- Change `storage_get_into_uninit(s, &p)` to `labelled_storage_get_into_uninit(s, &p)`
+  for fresh storage or a slot vacated by a drop or move. It never reads or
+  drops the previous contents. Passing a live owner here would leak it.
+  Zero leaves the bytes untouched. Only inspect or drop the record on success.
+
+The [C storage checks](../examples/perftest-c/c/labelled_storage.h) keep
+the returned copies alive across `labelled_drop_storage(s)` and reuse a
+vacated slot for text, empty strings and absent labels.
+
 ## C — retain callbacks for records with optional labels
 
 For the [0.5.1 storage callbacks](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-c/include/perftest.h#L34-L75),
@@ -195,9 +222,11 @@ non-null handle and length zero.
 
 With the same [generated API](../examples/perftest-c/generated/labelled.h),
 replace `storage_get(s, &p)` with `labelled_storage_get(s, &p)` and
-`payload_drop(&p)` with `labelled_drop_payload(&p)`. Both getters below
-write to vacant slots. Never pass a live owner as output, even when you
-expect empty storage. Zero means absent, with no result to release.
+`payload_drop(&p)` with `labelled_drop_payload(&p)`. Pass vacant output
+slots to `labelled_storage_get` and `labelled_storage_get_vec`, even when
+you expect empty storage. Zero means absent, with no result to release.
+If `p` already owns a row, use `labelled_storage_get_into_init(s, &p)`
+to replace it only on success.
 
 Replace `storage_put_by_take(s, &p)` with
 `labelled_storage_put_by_take(s, &p)`. It replaces the stored rows and

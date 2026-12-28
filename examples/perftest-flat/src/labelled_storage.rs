@@ -1,6 +1,7 @@
 //! The five-field 0.5.1 storage case for C and JNI. Keep the four-field Payload
 //! shared by the C layout checks and the callback examples unchanged.
 use prebindgen_proc_macro::prebindgen;
+use std::mem::MaybeUninit;
 
 #[prebindgen]
 #[repr(C)]
@@ -37,6 +38,16 @@ pub fn labelled_storage_put_by_read(s: &mut LabelledStorage, payload: &LabelledP
     labelled_storage_put_by_take(s, payload.clone());
 }
 
+/// Store an independent copy before advancing the caller's sequence.
+#[prebindgen]
+pub fn labelled_storage_put_by_read_and_update(
+    s: &mut LabelledStorage,
+    payload: &mut LabelledPayload,
+) {
+    labelled_storage_put_by_read(s, payload);
+    payload.seq += 1;
+}
+
 #[prebindgen]
 pub fn labelled_storage_put_slice(s: &mut LabelledStorage, payloads: &[LabelledPayload]) {
     *s = payloads.to_vec();
@@ -46,6 +57,29 @@ pub fn labelled_storage_put_slice(s: &mut LabelledStorage, payloads: &[LabelledP
 #[inline]
 pub fn labelled_storage_get(s: &LabelledStorage) -> Option<LabelledPayload> {
     s.first().cloned()
+}
+
+/// Replace a live record, dropping its old label only on success.
+#[prebindgen]
+pub fn labelled_storage_get_into_init(s: &LabelledStorage, slot: &mut LabelledPayload) -> bool {
+    let Some(payload) = labelled_storage_get(s) else {
+        return false;
+    };
+    *slot = payload;
+    true
+}
+
+/// Initialize a vacant slot without reading it. On failure it remains vacant.
+#[prebindgen]
+pub fn labelled_storage_get_into_uninit(
+    s: &LabelledStorage,
+    slot: &mut MaybeUninit<LabelledPayload>,
+) -> bool {
+    let Some(payload) = labelled_storage_get(s) else {
+        return false;
+    };
+    slot.write(payload);
+    true
 }
 
 #[prebindgen]

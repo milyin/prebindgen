@@ -82,9 +82,14 @@ void labelled_storage_callback(const labelled_storage * p0_w1, const labelled_it
 void labelled_storage_callback_vec(const labelled_storage * p0_w1, const labelled_batch_handler * p1_w1);
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
 int32_t labelled_storage_get(const labelled_storage * p0_w1, labelled_payload *out1);
+uint8_t labelled_storage_get_into_init(const labelled_storage * p0_w1, labelled_payload * p1_w1);
+/* p1_w1 (slot): exclusive writable storage. Follow the source function's initialization and consumption contract. */
+uint8_t labelled_storage_get_into_uninit(const labelled_storage * p0_w1, labelled_payload * p1_w1);
 /* Option option0: return value: 0 = None, 1 = Some; other active flags are errors. */
 int32_t labelled_storage_get_vec(const labelled_storage * p0_w1, labelled_batch *out1);
 labelled_storage * labelled_storage_new(void);
+void labelled_storage_put_by_read(labelled_storage * p0_w1, const labelled_payload * p1_w1);
+void labelled_storage_put_by_read_and_update(labelled_storage * p0_w1, labelled_payload * p1_w1);
 void labelled_storage_put_by_take(labelled_storage * p0_w1, labelled_payload * p1_w1);
 void labelled_storage_put_slice(labelled_storage * p0_w1, labelled_payload_slice_view p1_w1);
 uintptr_t labelled_string_len(const labelled_string * p0_w1);
