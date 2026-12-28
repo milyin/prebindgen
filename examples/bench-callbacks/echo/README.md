@@ -1,10 +1,16 @@
-# Short scalar echo on reviewed develop
+# Short scalar JNI calls
 
-[Issue 1171](https://github.com/milyin/prebindgen/issues/1171) concerns Kotlin
-callers of generated scalar JNI bindings. In the [review](https://github.com/milyin/prebindgen/issues/1042#issuecomment-8138657623)
-the checked call `echoScalar(i.toLong(), ::fail)` took 13.26 ns on 0.5.1
-and 14.36 ns on develop on one busy CPU. The question is whether the short
-loop still loses time under low load.
+Kotlin callers paid for a thread-local error frame on successful scalar
+JNI calls. The generator now passes a shared, synchronous error sink for
+direct scalar returns with scalar inputs. The public call stays
+`echoScalar(i.toLong(), ::fail)`. Against 0.5.1 the median paired time
+went from 1.881% slower on reviewed develop to 22.266% faster on the
+clean candidate.
+
+[Issue 1171](https://github.com/milyin/prebindgen/issues/1171) follows a
+[review](https://github.com/milyin/prebindgen/issues/1042#issuecomment-8138657623)
+where the checked call took 13.26 ns on 0.5.1 and 14.36 ns on develop
+on one busy CPU. We repeated the comparison under low load.
 
 The two short series confirmed a slowdown on reviewed develop. It lost
 29 of 32 pairs with a median change of +1.881%. Both orders favoured
@@ -19,13 +25,53 @@ once. The short comparison resumed at series 1 block 5 with identical
 hashes. Five short attempts and one long attempt exceeded the load
 limits. Each was repeated in the same order.
 
+The candidate won all 32 short pairs, 16 in each launch order. Median
+time was 10.626 ns on 0.5.1 and 8.243 ns on the candidate. The block
+median was −22.196% with a sign interval of −22.540% to −21.788%.
+Both short series favoured the candidate. The [decision rule](#protocol-fixed-before-timing)
+confirmed the original loss and found no remaining loss after the fix.
+Neither comparison required an additional series. These measurements
+describe one host and JDK. The umbrella [issue 1042](https://github.com/milyin/prebindgen/issues/1042)
+covers the integrated revision.
+
+The [candidate batches](candidate/raw.csv) and [activity](candidate/activity.csv)
+include one short attempt repeated due to contention. The long control
+resumed at series 2 block 4 after verifying the saved hashes. All 32
+long pairs favoured the candidate, with a median change of −9.634%.
+Across all three comparisons, including excluded attempts, we replayed
+8,748 timed batches from 300 JVMs. All 168 short-suite sinks were
+4,750,000.
+
+## Matched comparisons
+
+Each row shows medians [minimum, maximum] over fresh JVMs or adjacent
+pairs. Times are ns per checked call. Paired % uses the ratio within
+each pair. Negative favours the challenger. The two order columns
+show the median change and the challenger's wins. The last columns
+show absolute percentage changes on identical bytes, second JVM versus
+first within a block. Positions in the [raw records](#reading-the-files)
+identify which build launched first. Series 1 and 2 have eight blocks
+each. The four-block isolation experiment is diagnostic only.
+
+| Baseline → challenger | Series | Baseline ns | Challenger ns | Paired % | Baseline first | Challenger first | Baseline repeat % | Challenger repeat % |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.5.1 → reviewed | short 1 | 10.594 [10.509, 10.750] | 10.819 [10.602, 10.941] | 1.962 [0.013, 3.125] | +1.798 (0/8) | +2.402 (0/8) | 0.385 [0.039, 1.864] | 0.539 [0.020, 2.007] |
+| 0.5.1 → reviewed | short 2 | 10.640 [10.315, 10.976] | 10.825 [10.482, 11.090] | 1.806 [-1.839, 4.317] | +1.806 (2/8) | +1.826 (1/8) | 0.304 [0.005, 2.970] | 1.208 [0.143, 2.440] |
+| 0.5.1 → reviewed | long 1 | 10.659 [10.549, 10.897] | 10.600 [10.505, 10.936] | -0.498 [-2.550, 1.466] | -0.709 (7/8) | -0.376 (5/8) | 0.747 [0.053, 1.877] | 0.511 [0.022, 2.892] |
+| 0.5.1 → reviewed | long 2 | 10.609 [10.537, 10.688] | 10.580 [10.495, 10.661] | -0.261 [-1.366, 0.822] | -0.135 (6/8) | -0.441 (6/8) | 0.550 [0.189, 0.837] | 0.241 [0.040, 0.447] |
+| reviewed → modified jar | short 1 | 10.815 [10.728, 10.840] | 8.365 [8.218, 8.380] | -22.640 [-24.046, -22.091] | -22.640 (4/4) | -22.598 (4/4) | 0.526 [0.074, 0.882] | 0.678 [0.045, 1.847] |
+| 0.5.1 → candidate | short 1 | 10.629 [10.379, 10.713] | 8.251 [8.032, 8.403] | -22.449 [-23.875, -20.374] | -22.437 (8/8) | -22.479 (8/8) | 0.785 [0.108, 2.975] | 0.604 [0.125, 2.964] |
+| 0.5.1 → candidate | short 2 | 10.619 [10.308, 10.723] | 8.233 [8.048, 8.439] | -22.171 [-23.299, -20.586] | -22.168 (8/8) | -22.202 (8/8) | 0.599 [0.006, 3.432] | 0.702 [0.070, 3.444] |
+| 0.5.1 → candidate | long 1 | 10.594 [10.551, 10.760] | 9.573 [9.416, 9.650] | -9.682 [-11.680, -8.891] | -9.783 (8/8) | -9.372 (8/8) | 0.426 [0.202, 1.458] | 0.734 [0.145, 1.539] |
+| 0.5.1 → candidate | long 2 | 10.584 [10.511, 10.722] | 9.588 [9.498, 9.644] | -9.449 [-10.656, -8.909] | -9.449 (8/8) | -9.493 (8/8) | 0.458 [0.083, 0.827] | 0.435 [0.011, 1.115] |
+
 ## Isolating the change
 
 I changed only the generated scalar error route in a local build of
 reviewed develop. The fixture's generated Rust and compiled
 `CallbackBenchKt` loop matched B. The only generated Kotlin differences
 were the body of `echoScalar` and the type of its final native parameter.
-Both jars loaded B's **same** release library. In four balanced blocks
+Both jars loaded the same B release library. In four balanced blocks
 the modified wrapper won 8/8 pairs by a median 22.640%
 ([batches](isolation/raw.csv), [activity](isolation/activity.csv)).
 This diagnostic used the working-tree version of the generator edit.
@@ -43,6 +89,9 @@ paths. The comparison isolates this change as a whole. It cannot divide
 the gain among thread-local access, status updates and JVM code layout.
 
 ## Protocol fixed before timing
+
+The [original decision rule](https://github.com/milyin/prebindgen/commit/bb01b3d724ace14c13b065cc55e413b6bf385b65)
+also applies to the clean comparison with C in place of B.
 
 Build clean 0.5.1 (A, `5e149f869710dfb71162c5af854c20e3ccb44cef`) and
 develop (B, `a44c87f10568f731a7ca24f9f9676d8ef0788550`) once with the
@@ -95,11 +144,11 @@ All three comparison worktrees reported clean. The SHA-256 of the common fixture
 | libcallback_bench.so | `a47fa584bfed39a12ec50520974e8cbffac5c3fa566030207fac7edb550c188f` | `a97bc99222250df3a258441248e5f7360abdf2db746d3a84fdfac50f35a338f0` |
 
 Candidate C uses the same lock as B. The clean measured revision was
-[`aa53cb9be5400ae62e6d8d1f8df97e207d20ed50`](https://github.com/milyin/prebindgen/commit/aa53cb9be5400ae62e6d8d1f8df97e207d20ed50).
+[`708ea0b287a060f1dd4b18f6011c7851b4ef872b`](https://github.com/milyin/prebindgen/commit/708ea0b287a060f1dd4b18f6011c7851b4ef872b).
 C's jar SHA-256 was
 `13ef3ab477ba5d38bb34615695fe2526070d299ebb34eb3fa17255a1d1f5a439`
 and its native library SHA-256 was
-`f3124689a012a75939bcbdce9eeca60c233a2e242f3f0b299b4fa3253f5f0fac`.
+`0372a0df2d23189a7b100abc16347edffa12f1134407a35623b9fb384287489f`.
 The [compiled loop](../CallbackBench.kt#L67-L71) and generated Rust in C
 matched B, including the same two native instructions. The candidate
 passed the same checks as B with its own regenerated wrappers.
@@ -138,6 +187,34 @@ These hashes identify this build. Paths can affect native library hashes.
   [CheckInput.kt](../CheckInput.kt) passed on B including malformed UTF-16
   and subsequent successful calls. No JNI warnings appeared.
 
+## Checks outside timing
+
+The [generator test](../../../prebindgen-jni/src/tests.rs) checks scalar
+arguments and direct returns, plus counterexamples with a domain error,
+a reference input and a multi-field result. The
+[primitive client](../../covertest-kotlin/kotlin/io/prebindgen/covertest/Primitives.kt)
+reenters from an invalid Unicode scalar handler, handles a nested error,
+returns a valid value, checks thrown exception identity and then reuses
+the binding. The first client run exposed three raw duration probes that
+still tried to acquire a frame. The
+[updated probes](../../covertest-kotlin/kotlin/io/prebindgen/covertest/CanonicalValues.kt)
+pass the shared sink directly and verify the returned bits.
+
+On the candidate, 867 Rust tests passed, 520 example snapshots matched,
+and the sanitized boundary suite passed without JNI warnings, including
+the isolated worker's 200 batches. The bulk snapshot check and four
+checked bulk JVMs passed. Run the following in a clean checkout before
+any measurements.
+
+```bash
+export KOTLINC="$(command -v kotlinc)" CARGO_INCREMENTAL=0 JAVA_OPTS="-Xms128m -Xmx1g"
+cargo fmt -p prebindgen-jni -- --check
+cargo test --offline --workspace
+python3 examples/record-generated.py --check
+SANITIZE=1 python3 examples/check.py
+python3 examples/bench-bulk/run.py --check-generated --check-jni --jvms 2 --warmup 1 --batches 1 --target-ms 2
+```
+
 ## Reproduce
 
 From the repository root with the tools above on PATH and Cargo
@@ -155,7 +232,7 @@ unset CARGO_TARGET_DIR RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
 for s in A B C; do
     rev=5e149f869710dfb71162c5af854c20e3ccb44cef
     if [[ $s == B ]]; then rev=a44c87f10568f731a7ca24f9f9676d8ef0788550; fi
-    if [[ $s == C ]]; then rev=aa53cb9be5400ae62e6d8d1f8df97e207d20ed50; fi
+    if [[ $s == C ]]; then rev=708ea0b287a060f1dd4b18f6011c7851b4ef872b; fi
     git worktree add --detach "$w/src-$s" "$rev"
     d="$w/$s"
     mkdir -p "$d/fixture"
@@ -240,6 +317,11 @@ done
 
 ## Reading the files
 
+In each CSV the build letters refer to the two positions in that
+comparison. The reviewed pair uses A and B. In the isolation data, A
+is reviewed develop and B is the modified jar on the same library.
+In the candidate data, A is 0.5.1 and B is the clean candidate C.
+
 [measure.py](measure.py) waits for a two-second sample with at most
 one busy CPU and at most 10% busy on each thread of the selected core.
 It pins the whole comparison process including its children. Each short
@@ -263,6 +345,13 @@ steal ticks. It uses `getrusage(RUSAGE_CHILDREN)` for the process tree.
   nanosecond totals in batch order. Divide by the call count for ns/call.
   The short sink is 19 × (3 × 80,000 + 2 × 5,000) = 4,750,000. The
   isolated long control invokes only the checked lambda and has no sink.
-  Run `python3 examples/bench-callbacks/echo/results.py DIRECTORY` on
-  the two CSV files to recheck the schedule, load flags, counts and
-  sinks and print the paired summaries for the accepted blocks.
+
+Replay the CSV files to check the schedule, load flags, counts and sinks
+and print the paired summaries for accepted blocks.
+
+```bash
+echo_dir=examples/bench-callbacks/echo
+python3 "$echo_dir/results.py" "$echo_dir/reviewed"
+python3 "$echo_dir/results.py" --isolate "$echo_dir/isolation"
+python3 "$echo_dir/results.py" "$echo_dir/candidate"
+```
