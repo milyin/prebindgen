@@ -23,6 +23,11 @@ These results apply to the complete call on this host and these
 binaries. They leave the source of the extra time open. The p90 rule
 gives no confidence bound, and unresolved cases do not establish parity.
 
+The [follow-up on develop](placement/README.md) reproduced the
+loss and compared the same storage loop at both linked positions.
+Matching the positions removed the slower median at both offsets.
+The remaining wrapper cost is unresolved.
+
 ## Paired results
 
 A and B are median wall ns per call across 32 launches of 0.5.1 and
