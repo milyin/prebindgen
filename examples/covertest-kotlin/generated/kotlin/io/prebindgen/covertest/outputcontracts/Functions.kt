@@ -2,14 +2,8 @@
 package io.prebindgen.covertest.outputcontracts
 
 public fun durationEcho(milliseconds: Long, onError: io.prebindgen.covertest.outputcontracts.JniErrorHandler<java.time.Duration> = io.prebindgen.covertest.outputcontracts.JniErrorHandler { message -> throw IllegalArgumentException(message) }): java.time.Duration = run {
-    val returnCapture = io.prebindgen.covertest.outputcontracts.Return_Empty_ErrorEmpty_a7ee757e32992e01.acquire()
-    try {
-val nativeResult = try { run { run { val nativeArgument0 = try { milliseconds } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.outputcontracts.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { returnCapture } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.outputcontracts.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.outputcontracts.JNINative.call_duration_echo_9eff5d3e7eedf8fc(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.outputcontracts.HandleValidationFailure) { return@run onError.run(failure.message) }
-    if (returnCapture.status == 2) {
-        return@run onError.run(returnCapture.message) }
-
+    val nativeResult = try { run { run { val nativeArgument0 = try { milliseconds } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.outputcontracts.HandleValidationFailure(failure.message ?: "invalid input") }; val nativeArgument1 = try { io.prebindgen.covertest.outputcontracts.HandleValidationFailure } catch (failure: IllegalArgumentException) { throw io.prebindgen.covertest.outputcontracts.HandleValidationFailure(failure.message ?: "invalid input") }; io.prebindgen.covertest.outputcontracts.JNINative.call_duration_echo_9eff5d3e7eedf8fc(nativeArgument0, nativeArgument1) } } } catch (failure: io.prebindgen.covertest.outputcontracts.HandleValidationFailure) { return@run onError.run(failure.message) }
     java.time.Duration.ofMillis(nativeResult)
-    } finally { returnCapture.release() }
 }
 
 public fun durationPacket(milliseconds: Long, onError: io.prebindgen.covertest.outputcontracts.JniErrorHandler<java.time.Duration> = io.prebindgen.covertest.outputcontracts.JniErrorHandler { message -> throw IllegalArgumentException(message) }): java.time.Duration = run {

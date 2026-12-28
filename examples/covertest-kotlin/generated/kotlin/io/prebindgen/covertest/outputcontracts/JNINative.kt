@@ -4,7 +4,7 @@ internal object JNINative {
     init { io.prebindgen.covertest.NativeLibrary.ensureLoaded() }
     @JvmStatic external fun drop_DurationPair_a80e8ee6ea4081d2(id: Long)
     @JvmStatic external fun bulkLayouts(): LongArray
-    @JvmStatic external fun call_duration_echo_9eff5d3e7eedf8fc(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_duration_echo_9eff5d3e7eedf8fc(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_duration_packet_f309e8fdef6a1a5c(p0_w1: Long): Array<Any?>
     @JvmStatic external fun call_duration_pair_7f1ff9c108dc7c4e(returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_duration_series_0147306c7d8df97a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?

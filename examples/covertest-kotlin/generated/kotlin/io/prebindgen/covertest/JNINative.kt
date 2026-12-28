@@ -65,10 +65,10 @@ internal object JNINative {
     @JvmStatic external fun payloadEnumSchema(): Long
     init { require(payloadEnumSchema() == 7231606434570477699L) { "incompatible payload enum tag mapping" } }
     @JvmStatic external fun bulkLayouts(): LongArray
-    @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_local_duration_optional_9efd7439436ab710(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_local_duration_invalid_9919256610763fd1(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_local_duration_echo_88754b35dc73b88d(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_local_duration_overflow_0d78a476f8433a60(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_local_duration_optional_9efd7439436ab710(p0_w5: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_local_duration_invalid_9919256610763fd1(p0_w1: Boolean, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_wire_event_borrowed_09bf8d605d27949b(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_wire_self_name_echo_5724c1bd8adc5e81(p0_w1_tag: Int, p0_w1_a0_f0: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
     @JvmStatic external fun call_wire_nested_echo_76d3305595ab5ac4(p0_w1_tag: Int, p0_w1_a0_f0_tag: Int, p0_w1_a0_f0_a0_f0: Long, p0_w1_a0_f0_a1_f0: String?, p0_w1_a1_f0: String?, returns: Return_Int_Int_Long5_ErrorEmpty_b90cba981b507bba): Unit
@@ -79,7 +79,7 @@ internal object JNINative {
     @JvmStatic external fun call_wire_manual_owned_bench_0b32cc235edec714(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_bench_total_26bd797a8f4f3130(p0_w1_tag: Int, p0_w1_a0_f0: Long, p0_w1_a1_f0: Long, p0_w1_a1_f1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_bench_scalar_bulk_272bea75a88427d5(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_wire_manual_total_d00ad560a4738dfd(p0_w1: Int, p1_w1: Long, p2_w1: Long, p3_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_wire_manual_total_d00ad560a4738dfd(p0_w1: Int, p1_w1: Long, p2_w1: Long, p3_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_wire_bench_bulk_6cebf744a52d53cf(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_bench_objects_30b3c3482b78fce2(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wire_checked_new_622c9abaf30fd818(p0_w1: Long, returns: Return_Int_Long_Long4_ErrorString1_3b413a8eca251644): Unit
@@ -102,34 +102,34 @@ internal object JNINative {
     @JvmStatic external fun call_wire_result_echo_c1fb4e39160aa164(p0_w1_tag: Int, p0_w1_a0_f0: Long, p0_w1_a1_f0: String?, returns: Return_Int_Long_String3_ErrorEmpty_88f96e73723eb19e): Unit
     @JvmStatic external fun call_wire_result_callback_5f00a3d27cff8113(p0_callback: Any?, returns: Return_Int_Long_String3_ErrorEmpty_88f96e73723eb19e): Unit
     @JvmStatic external fun call_millis_accumulate_deb92bc2a8e7fdcd(p0_w1_f0: Long, p0_w1_f1: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
-    @JvmStatic external fun call_canonical_millis_borrow_785f06d63a7833ec(p0_w4: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_canonical_millis_borrow_785f06d63a7833ec(p0_w4: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_millis_from_token_29b5b9a7d4693cc6(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_binding_canonical_millis_echo_e079a1302b984387_f7765eedc5b5ae0f(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_binding_canonical_millis_echo_460d0194b3819cd1_3eb97bc75a2bdba1(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
-    @JvmStatic external fun call_binding_canonical_millis_echo_3e9ba567930aca1f_48e5850e8f4e1368(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_binding_canonical_millis_echo_e079a1302b984387_f7765eedc5b5ae0f(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_binding_canonical_millis_echo_460d0194b3819cd1_3eb97bc75a2bdba1(p0_w3: Int, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_binding_canonical_millis_echo_3e9ba567930aca1f_48e5850e8f4e1368(p0_w3: Int, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_millis_optional_a1a3b5cc3bee6c0c(p0_w1: Int, p0_w5: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
-    @JvmStatic external fun call_bounded_duration_optional_a9caf65bdc35b2ea(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_bounded_duration_required_c5c84477b3695e00(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_bounded_duration_invalid_21df756cd7faa883(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_bounded_duration_optional_a9caf65bdc35b2ea(p0_w5: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_bounded_duration_required_c5c84477b3695e00(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_bounded_duration_invalid_21df756cd7faa883(p0_w1: Boolean, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_millis_rows_1a2c665200830afe(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_canonical_millis_callback_7a6e8a46e55294f2(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_canonical_millis_notify_6b6d5b03e5d23260(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_canonical_millis_static_7c48cab6bf804c36(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_canonical_millis_static_7c48cab6bf804c36(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_millis_views_ada96198aef4e8f9(returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
-    @JvmStatic external fun call_canonical_celsius_7911a7eaf4d4cc9d(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_canonical_celsius_7911a7eaf4d4cc9d(p0_w3: Int, returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_canonical_percent_e5139562f8847d8b(p0_w1: Int, p0_w5: Int, returns: Return_Int_Int2_ErrorEmpty_1d2a9157b2d89875): Unit
-    @JvmStatic external fun call_canonical_percent_invalid_5b6e7123908f8a68(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_canonical_percent_invalid_5b6e7123908f8a68(returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_canonical_percent_callback_1cf4de9cee6bd4e1(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_canonical_percent_notify_085bf1b1c0f0c84f(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_canonical_label_echo_a05fdb0627a1339f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_canonical_settings_83f8e071e261c29e(p0_w1_f0: Long, p0_w1_f1_present: Int, p0_w1_f1_some: Long, p0_w2: Array<Any?>?, p0_w1_f3: String?, returns: Return_Long_Int_Long5_ErrorEmpty_c47a63cbc2ce1435): Unit
     @JvmStatic external fun call_canonical_settings_rows_0fc7aa0d7b8464de(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_canonical_settings_callback_5b78af5d7a99f7b2(p0_callback: Any?, returns: Return_Long_Int_Long5_ErrorEmpty_c47a63cbc2ce1435): Unit
-    @JvmStatic external fun call_canonical_view_echo_24a693eaade25f01(p0_w1_f0: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_canonical_view_echo_24a693eaade25f01(p0_w1_f0: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_domain_error_d7d0cad0f0b11ef5(p0_w3: Long, returns: Return_Empty_ErrorInt1_5ff51a1265add82b): Long
     @JvmStatic external fun call_canonical_token_new_395cad9680466497(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_canonical_token_value_6611e447afc30b2c(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_canonical_live_a0e805b1e44c8892(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_canonical_live_a0e805b1e44c8892(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_output_rows_3923c3720cf2c318(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_canonical_output_rows_plain_08df4e0deb89a7bc(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_canonical_output_notify_66c5ebf5a1007e56(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -138,14 +138,14 @@ internal object JNINative {
     @JvmStatic external fun call_canonical_consume_315782551208bc05(p0_w3: Long, p1_w3: Long, p2_w3: Long, ownership: LongArray, returns: Return_Empty_ErrorInt1_5ff51a1265add82b): Long
     @JvmStatic external fun call_canonical_owned_callback_676d03635ad3da67(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_canonical_millis_callback_local_0dc4639a5a3d89d9(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_canonical_millis_local_63762bf3eee320d5(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_canonical_millis_local_63762bf3eee320d5(p0_w3: Int, returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_type_input_a_new_a666cfeb0749bacc(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_type_input_a_read_752e87ac619cd2ab(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_type_input_b_new_0ac223fcf1a09c24(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_type_input_b_read_2a0fffe1bd334d9d(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_type_input_control_new_c01186712acd5471(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_type_input_live_03e8c255db4b9ee9(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_type_input_conversions_1b6cd416be082059(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_type_input_live_03e8c255db4b9ee9(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_type_input_conversions_1b6cd416be082059(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_type_input_fixed_157e836568a582a4(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_type_input_fixed_mut_1469d98e8752a26b(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_type_input_shared_lists_82c951ffa3f2a084(p0_w1: ByteArray?, p0_w1_length: Int, p1_w1: ByteArray?, p1_w1_length: Int, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -175,7 +175,7 @@ internal object JNINative {
     @JvmStatic external fun call_borrow_packet_emit_optional_f12e8c1950468f84(p0_w1: Long, p1_callback: Any?, p2_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_borrow_packet_emit_expanded_e83c8cf8dcff206e(p0_w1: Long, p1_callback: Any?, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_borrow_packet_emit_worker_dca4822cf131fe16(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_borrow_packet_counter_4b9e951a734376ce(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_borrow_packet_counter_4b9e951a734376ce(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_borrow_no_clone_new_62088c19c27300c5(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_borrow_no_clone_value_d9e7b7aca40dea2e(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_borrow_no_clone_emit_452f216be3572703(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -185,7 +185,7 @@ internal object JNINative {
     @JvmStatic external fun call_collection_input_custom_bulk_80b5719b93fcace3(p0_w1: ByteArray?, p0_w1_length: Int, p1_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_narrow_a2e0942031835410(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_narrow_bulk_01859c8a0312491b(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_collection_input_constructions_07412dbe4e08ef68(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_collection_input_constructions_07412dbe4e08ef68(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_collection_input_slice_009ff8f8b9e77cd5(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_array_517465a977f1d8a5(p0_w1: LongArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_input_optional_array_c11bc48fb5ea6c63(p0_w3: LongArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -215,7 +215,7 @@ internal object JNINative {
     @JvmStatic external fun call_bulk_cleanup_branches_callback_2b004ce485812a40(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_bulk_cleanup_pair_callback_f2f2462e96f2da09(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_bulk_replay_reset_ec26adbfb8cc43d7(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_bulk_replay_count_0e31779505af7ccf(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_bulk_replay_count_0e31779505af7ccf(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_bulk_patch_rows_d32fa8a44880666b(p0_w1: ByteArray?, p0_w1_length: Int, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_bulk_patch_callback_22fbb64046f78357(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_bulk_nested_envelope_fac9f0f836298b23(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -239,7 +239,7 @@ internal object JNINative {
     @JvmStatic external fun call_bulk_result_22b6c65613a56b35(p0_w1: ByteArray?, p0_w1_length: Int, p1_w1: Boolean, returns: Return_Empty_ErrorByteArray1_056b654d5078f47e): ByteArray?
     @JvmStatic external fun call_bulk_handle_new_e5a9aa77fa861745(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_bulk_handle_value_4d14e8e3b89bd1bd(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_bulk_drops_0c93c5a0b1492a12(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_bulk_drops_0c93c5a0b1492a12(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_bulk_late_051f1ea6dcd2506f(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_bulk_handle_views_c1f9da5de20e3fc3(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_bulk_handles_16b087b5f7f79484(p0_w1: ByteArray?, p0_w1_length: Int, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
@@ -290,7 +290,7 @@ internal object JNINative {
     @JvmStatic external fun call_nullability_text_optional_7c4699f3d1e235f0(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_nullability_bytes_ed1ce1214d744c8d(p0_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_nullability_bytes_optional_48809d71f31114f1(p0_w3: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_nullability_wide_9d858f42bb045bf8(p0_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_nullability_wide_9d858f42bb045bf8(p0_w1: ByteArray?, returns: HandleValidationFailure.Companion): ByteArray?
     @JvmStatic external fun call_nullability_wide_optional_675c57dd8593ffa4(p0_w1: Int, p0_w3: ByteArray?, returns: Return_Int_ByteArray2_ErrorEmpty_a2aad6159c8c4c14): Unit
     @JvmStatic external fun call_nullability_value_sum_9ffd3f4f4ef95c92(p0_w1: Int, p0_w3_f0: String?, p0_w3_f1: ByteArray?, p0_w3_f2: ByteArray?, p0_w3_f3: Int, p0_w3_f4: Long, p0_w6: String?, p0_w8: ByteArray?, p0_w10: ByteArray?, p0_w12: Int, p0_w14: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_nullability_value_bulk_cde4e2ae3684af79(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -301,13 +301,13 @@ internal object JNINative {
     @JvmStatic external fun call_nullability_text_callback_42d80e83e23401a2(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_nullability_optional_text_callback_426adf31f0aa74b4(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_nullability_callback_choose_6b3e84beed47a860(p0_w1: Int, p0_w3_f0: String?, p0_w3_f1: ByteArray?, p0_w3_f2: ByteArray?, p0_w3_f3: Int, p0_w3_f4: Long, p0_w6: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_parameter_sum_83f208ac1978fef1(p0_w2: Long, p0_w4: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_parameter_sum_83f208ac1978fef1(p0_w2: Long, p0_w4: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_parameter_optional_98841e5b8a3bad26(p0_w1: Int, p0_w4: Long, p0_w6: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_parameter_bulk_sum_b42ccdd89f7b8352(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_parameter_sum_object_f81116dd2577a97f(p0_w1_f0: Long, p0_w1_f1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_parameter_sum_object_f81116dd2577a97f(p0_w1_f0: Long, p0_w1_f1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_parameter_variants_8d7d583d82d7fc46(p0_w1: Int, p0_w3_f0: Long, p0_w3_f1: Long, p0_w6: Long, p0_w8: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_parameter_collisions_0fcb430c5f288a73(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, p5_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_parameter_escaped_names_3a6c23522a1c4542(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_parameter_collisions_0fcb430c5f288a73(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, p5_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_parameter_escaped_names_3a6c23522a1c4542(p0_w1: Long, p1_w1: Long, p2_w1: Long, p3_w1: Long, p4_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_parameter_record_306b9dc9d6961224(p0_w1_f0: Long, p0_w1_f1: String?, returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_parameter_records_3f3e92735953a16b(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_summary_track_drop_b76f180f14156d06(p0_w1: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -316,7 +316,7 @@ internal object JNINative {
     @JvmStatic external fun call_gc_resource_consume_9318049a3f0cf4e9(p0_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_gc_resource_fail_6be93bc9cd0b8290(p0_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     @JvmStatic external fun call_gc_resource_pair_6efba23f0576e080(p0_w1: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_gc_resource_drops_53900a369e1b88bb(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_gc_resource_drops_53900a369e1b88bb(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_gc_resource_three_a606daff102e146f(p0_w1: Long, p1_w1: Long, p2_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_gc_resource_consume_rows_75eea78d55b4e81f(p0_w1: Array<Any?>?, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_gc_resource_read_rows_57e058d6915b4e28(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -388,7 +388,7 @@ internal object JNINative {
     @JvmStatic external fun call_callback_config_pair_075058877ec579cf(p0_callback: Any?, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_config_nested_c023613beb216159(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_config_optional_c1ccbb78d74cca03(p0_w1: Int, p0_w4: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_callback_config_ordinary_7a1de11aa6329a97(p0_w2: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_callback_config_ordinary_7a1de11aa6329a97(p0_w2: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_callback_mixed_optional_batches_76b06f5cc7757da1(p0_callback: Any?, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_mixed_scalars_b3ffdfdc953994c9(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_return_resource_audit_start_a5392cdfc5cff176(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -423,7 +423,7 @@ internal object JNINative {
     @JvmStatic external fun call_callback_return_record_b21187a8bb28b01d(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_return_enum_01ed3ed2bab330bf(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_callback_return_resource_new_9e73b822affaedb3(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_callback_return_resource_live_b530072d9d196364(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_callback_return_resource_live_b530072d9d196364(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_callback_return_owned_5cfe5c76741495b8(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_return_take_3ffb2a58590a9f8f(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_return_owned_optional_3f9c79bb9e2a1c84(p0_callback: Any?, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
@@ -438,8 +438,8 @@ internal object JNINative {
     @JvmStatic external fun call_callback_return_owned_vector_catch_712110277489aed4(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_return_unit_dd4499fffb863427(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_return_handler_value_a23aec1750dc3226(p0_w2: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_row64_sum_e940fba019d95f21(p0_w2_f0_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f0: Long, p0_w2_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f1_f1_f1_f1_f1_f1_f0: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_row127_sum_8720ce31e852dd1a(p0_w2_f0_f0_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f1_f0: Long, p0_w2_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f1_f1_f1_f1_f1_f1_f0: Long, p0_w2_f2_f0_f0_f0_f0_f0: Long, p0_w2_f2_f0_f0_f0_f1_f0: Long, p0_w2_f2_f0_f0_f1_f0_f0: Long, p0_w2_f2_f0_f0_f1_f1_f0: Long, p0_w2_f2_f0_f1_f0_f0_f0: Long, p0_w2_f2_f0_f1_f0_f1_f0: Long, p0_w2_f2_f0_f1_f1_f0_f0: Long, p0_w2_f2_f0_f1_f1_f1_f0: Long, p0_w2_f2_f1_f0_f0_f0_f0: Long, p0_w2_f2_f1_f0_f0_f1_f0: Long, p0_w2_f2_f1_f0_f1_f0_f0: Long, p0_w2_f2_f1_f0_f1_f1_f0: Long, p0_w2_f2_f1_f1_f0_f0_f0: Long, p0_w2_f2_f1_f1_f0_f1_f0: Long, p0_w2_f2_f1_f1_f1_f0_f0: Long, p0_w2_f2_f1_f1_f1_f1_f0: Long, p0_w2_f3_f0_f0_f0_f0: Long, p0_w2_f3_f0_f0_f1_f0: Long, p0_w2_f3_f0_f1_f0_f0: Long, p0_w2_f3_f0_f1_f1_f0: Long, p0_w2_f3_f1_f0_f0_f0: Long, p0_w2_f3_f1_f0_f1_f0: Long, p0_w2_f3_f1_f1_f0_f0: Long, p0_w2_f3_f1_f1_f1_f0: Long, p0_w2_f4_f0_f0_f0: Long, p0_w2_f4_f0_f1_f0: Long, p0_w2_f4_f1_f0_f0: Long, p0_w2_f4_f1_f1_f0: Long, p0_w2_f5_f0_f0: Long, p0_w2_f5_f1_f0: Long, p0_w2_f6_f0: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_row64_sum_e940fba019d95f21(p0_w2_f0_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f0: Long, p0_w2_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f1_f1_f1_f1_f1_f1_f0: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_row127_sum_8720ce31e852dd1a(p0_w2_f0_f0_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f0_f1_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f0_f1_f1_f1_f1_f1_f1_f0: Long, p0_w2_f1_f0_f0_f0_f0_f0_f0: Long, p0_w2_f1_f0_f0_f0_f0_f1_f0: Long, p0_w2_f1_f0_f0_f0_f1_f0_f0: Long, p0_w2_f1_f0_f0_f0_f1_f1_f0: Long, p0_w2_f1_f0_f0_f1_f0_f0_f0: Long, p0_w2_f1_f0_f0_f1_f0_f1_f0: Long, p0_w2_f1_f0_f0_f1_f1_f0_f0: Long, p0_w2_f1_f0_f0_f1_f1_f1_f0: Long, p0_w2_f1_f0_f1_f0_f0_f0_f0: Long, p0_w2_f1_f0_f1_f0_f0_f1_f0: Long, p0_w2_f1_f0_f1_f0_f1_f0_f0: Long, p0_w2_f1_f0_f1_f0_f1_f1_f0: Long, p0_w2_f1_f0_f1_f1_f0_f0_f0: Long, p0_w2_f1_f0_f1_f1_f0_f1_f0: Long, p0_w2_f1_f0_f1_f1_f1_f0_f0: Long, p0_w2_f1_f0_f1_f1_f1_f1_f0: Long, p0_w2_f1_f1_f0_f0_f0_f0_f0: Long, p0_w2_f1_f1_f0_f0_f0_f1_f0: Long, p0_w2_f1_f1_f0_f0_f1_f0_f0: Long, p0_w2_f1_f1_f0_f0_f1_f1_f0: Long, p0_w2_f1_f1_f0_f1_f0_f0_f0: Long, p0_w2_f1_f1_f0_f1_f0_f1_f0: Long, p0_w2_f1_f1_f0_f1_f1_f0_f0: Long, p0_w2_f1_f1_f0_f1_f1_f1_f0: Long, p0_w2_f1_f1_f1_f0_f0_f0_f0: Long, p0_w2_f1_f1_f1_f0_f0_f1_f0: Long, p0_w2_f1_f1_f1_f0_f1_f0_f0: Long, p0_w2_f1_f1_f1_f0_f1_f1_f0: Long, p0_w2_f1_f1_f1_f1_f0_f0_f0: Long, p0_w2_f1_f1_f1_f1_f0_f1_f0: Long, p0_w2_f1_f1_f1_f1_f1_f0_f0: Long, p0_w2_f1_f1_f1_f1_f1_f1_f0: Long, p0_w2_f2_f0_f0_f0_f0_f0: Long, p0_w2_f2_f0_f0_f0_f1_f0: Long, p0_w2_f2_f0_f0_f1_f0_f0: Long, p0_w2_f2_f0_f0_f1_f1_f0: Long, p0_w2_f2_f0_f1_f0_f0_f0: Long, p0_w2_f2_f0_f1_f0_f1_f0: Long, p0_w2_f2_f0_f1_f1_f0_f0: Long, p0_w2_f2_f0_f1_f1_f1_f0: Long, p0_w2_f2_f1_f0_f0_f0_f0: Long, p0_w2_f2_f1_f0_f0_f1_f0: Long, p0_w2_f2_f1_f0_f1_f0_f0: Long, p0_w2_f2_f1_f0_f1_f1_f0: Long, p0_w2_f2_f1_f1_f0_f0_f0: Long, p0_w2_f2_f1_f1_f0_f1_f0: Long, p0_w2_f2_f1_f1_f1_f0_f0: Long, p0_w2_f2_f1_f1_f1_f1_f0: Long, p0_w2_f3_f0_f0_f0_f0: Long, p0_w2_f3_f0_f0_f1_f0: Long, p0_w2_f3_f0_f1_f0_f0: Long, p0_w2_f3_f0_f1_f1_f0: Long, p0_w2_f3_f1_f0_f0_f0: Long, p0_w2_f3_f1_f0_f1_f0: Long, p0_w2_f3_f1_f1_f0_f0: Long, p0_w2_f3_f1_f1_f1_f0: Long, p0_w2_f4_f0_f0_f0: Long, p0_w2_f4_f0_f1_f0: Long, p0_w2_f4_f1_f0_f0: Long, p0_w2_f4_f1_f1_f0: Long, p0_w2_f5_f0_f0: Long, p0_w2_f5_f1_f0: Long, p0_w2_f6_f0: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_typed_rows_worker_6b9e6aab9bf9dcf9(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_typed_rows_limit_2e92146cd4dd53c0(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_typed_rows_wide_3a9a88de1b1dce19(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
@@ -450,8 +450,8 @@ internal object JNINative {
     @JvmStatic external fun call_callback_rows_unique_019d8d474de1bdc3(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_rows_unique_error_40154160e9803c99(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_row_resource_id_dc9253bb393e6277(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_callback_row_resource_live_510223cb2d40d9e1(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_callback_row_resource_drops_01de29492e0e46ba(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_callback_row_resource_live_510223cb2d40d9e1(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_callback_row_resource_drops_01de29492e0e46ba(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_callback_row_resource_hold_a82671c2a7310f8d(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_rows_owned_probe_18cebe9ab6081eb8(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_rows_optional_probe_bed3ad3142d5a05b(p0_callback: Any?, p1_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -502,11 +502,11 @@ internal object JNINative {
     @JvmStatic external fun call_callback_job_join_3bface1ca474cf53(p0_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_owned_new_1ad5877d98b31f02(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_callback_owned_id_43797cc4da3830d1(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_callback_owned_drops_d617a886f0baab03(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_callback_owned_drops_d617a886f0baab03(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_callback_owned_fire_5ac0f47b60fb0ab1(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_owned_borrow_18156795b5ab342a(p0_w1: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_transferred_id_2de587e529e4f1e6(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_callback_transferred_drops_4ff92471b79e1575(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_callback_transferred_drops_4ff92471b79e1575(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_callback_transferred_fire_b5720cc21e6a881a(p0_callback: Any?, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_projection_fire_fab0fb05d382a2b3(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_callback_projected_id_ab694d1e4f294104(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
@@ -579,7 +579,7 @@ internal object JNINative {
     @JvmStatic external fun call_result_other_bf6ac73e7d98d05c(p0_w1: Boolean, returns: Return_Empty_ErrorString1_6b62d91b16305083): Long
     @JvmStatic external fun call_storage_try_with_label_1db3fb1ae12e2bed(p0_w1: String?, returns: Return_Empty_ErrorString1_6b62d91b16305083): Long
     @JvmStatic external fun call_storage_try_from_stamp_fbc1732df46cabfd(p0_w1_f0: Long, p0_w1_f1: Long, p1_w1: ByteArray?, returns: Return_Empty_ErrorString_Long2_fc8cbb43266d2684): Long
-    @JvmStatic external fun call_result_error_drops_37b19328e81c2636(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_result_error_drops_37b19328e81c2636(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_enum_boundary_probe_602c56993c15d467(p0_w1: ByteArray?, p1_w5: Int, p2_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_cache_config_weight_66cf49c758df7c19(p0_w1: Int, p0_w3_f0_f0: Int, p0_w3_f0_f1: Long, p0_w3_f1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_enum_payload_new_9a992a3f2e4e9d40(p0_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -598,7 +598,7 @@ internal object JNINative {
     @JvmStatic external fun call_enum_names_echo_45deb1696c7faead(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_niche_choice_new_a532294534010060(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_niche_choice_id_61dfc8efcd02257b(p0_w3: Int, p0_w8: Int, p0_w10: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_option_nested_u32_2e0792d512f0f24f(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_option_nested_u32_2e0792d512f0f24f(p0_w5: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_option_triple_text_cae6b50b503944e6(p0_w3: Int, p0_w7: String?, returns: Return_Int_String2_ErrorEmpty_7e68b805da700de5): Unit
     @JvmStatic external fun call_option_triple_bytes_4f662b4b06709c31(p0_w3: Int, p0_w7: ByteArray?, returns: Return_Int_ByteArray2_ErrorEmpty_a2aad6159c8c4c14): Unit
     @JvmStatic external fun call_option_triple_i64_53dfd00875940117(p0_w5: Int, p0_w7: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
@@ -626,14 +626,14 @@ internal object JNINative {
     @JvmStatic external fun call_option_resource_mut_6ada7b8856f978ef(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_option_projection_ref_00f05d41cfe82ce6(p0_w1: Long, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_option_i64_351387af348bdd22(p0_w1: Int, p0_w3: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
-    @JvmStatic external fun call_option_char_8b0e6ac80fbfb499(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
-    @JvmStatic external fun call_option_u8_28e6cb3d73ac58b7(p0_w3: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_option_char_8b0e6ac80fbfb499(p0_w3: Int, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_option_u8_28e6cb3d73ac58b7(p0_w3: Int, returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_option_bool_abd9a75cd1e6da39(p0_w1: Int, p0_w3: Boolean, returns: Return_Int_Boolean2_ErrorEmpty_2c463b65ab58550c): Unit
     @JvmStatic external fun call_option_text_1006bf1c6da09727(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_option_bytes_2c7d160b5c896230(p0_w3: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_option_unit_d5c35f5bcf4cdd85(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     @JvmStatic external fun call_option_nested_3c7b2ba952e35029(p0_w3: Int, p0_w5: Long, returns: Return_Int_Long2_ErrorEmpty_62eb913ef507b63c): Unit
-    @JvmStatic external fun call_option_nested_char_0fbb5a6359c6a2ee(p0_w5: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_option_nested_char_0fbb5a6359c6a2ee(p0_w5: Int, returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_option_resource_new_cd6aa3cab1e8ab93(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_option_resource_echo_2bb01ab528b6954b(p0_w3: Long, p1_w1: Int, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_option_resource_id_c42dbb9913c07a92(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
@@ -649,11 +649,11 @@ internal object JNINative {
     @JvmStatic external fun call_binding_storage_len_dac1850bb318e9ad_e2eb53882a6db8be(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_binding_storage_summary_f3315f448baba55f_e9fad5e710869267(p0_w1: Long, returns: Return_Long_Double2_ErrorEmpty_a4ec6c8f44b5ff7d): Unit
     @JvmStatic external fun call_binding_storage_matches_summary_29fb479a5352f533_79b61170a15c07a8(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
-    @JvmStatic external fun call___pb_constant_cover_magic_a27382d9d79d6e15_3055bf802950e32c(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call___pb_constant_cover_magic_a27382d9d79d6e15_3055bf802950e32c(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call___pb_constant_cover_tag_f2b335a0293b41d8_ece259f6a8cdecaa(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_bytes_0c1fdfdb3a29516d_960844de305457dc(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
-    @JvmStatic external fun call___pb_constant_foo_892074859df5e666_6f23733e0f6d776b(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call___pb_constant_foo_9f2994863baef2c6_bb330d9745cc5367(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call___pb_constant_foo_892074859df5e666_6f23733e0f6d776b(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call___pb_constant_foo_9f2994863baef2c6_bb330d9745cc5367(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call___pb_constant_cover_tag_runtime_0f1669ab9b0022c3_eea14851bacb129a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_version_ec944f744ce4bf08_44375cbd710b6cc2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call___pb_constant_cover_banner_49e311847e2cd473_76e1c9b60e7f3805(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
@@ -683,7 +683,7 @@ internal object JNINative {
     @JvmStatic external fun call_boxed_note_echo_2bd8cbcc1f0a3487(p0_w4: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_plain_note_echo_04effec8337b6f4f(p0_w3: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_wrapped_fields_sum_030620cb9267aa06(p0_w1_f0: Long, p0_w1_f1_present: Int, p0_w1_f1_some: Long, p0_w1_f2_present: Int, p0_w1_f2_some: Long, p0_w1_f3: Int, p0_w1_f4: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_boxed_payload_id_cdcd7e48aaef262c(p0_w2_f0: Long, p0_w2_f1: Int, p0_w2_f2: Double, p0_w2_f3: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_boxed_payload_id_cdcd7e48aaef262c(p0_w2_f0: Long, p0_w2_f1: Int, p0_w2_f2: Double, p0_w2_f3: Boolean, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_boxed_opt_payload_id_0dbe2b5298f61a4f(p0_w2: Int, p0_w4_f0: Long, p0_w4_f1: Int, p0_w4_f2: Double, p0_w4_f3: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_boxed_opt_priority_weight_c23a4320e49ae738(p0_w4: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_boxed_elem_id_sum_ddf3f1a9580fbf27(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -700,17 +700,17 @@ internal object JNINative {
     @JvmStatic external fun call_blob_value_with_chunks_750d617ee6269075(p0_w1: Long, p1_w1: ByteArray?, p2_w1: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
     @JvmStatic external fun call_chunk_list_echo_5e33acc4984ddacd(p0_w2: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Array<Any?>?
     @JvmStatic external fun call_blob_value_echo_711e78e87dab6447(p0_w1_f0_f0: Long, p0_w1_f0_f1: Long, p0_w1_f1: ByteArray?, p0_w2: Array<Any?>?, returns: Return_Long_Long_ByteArray4_ErrorEmpty_5366186af5f50096): Unit
-    @JvmStatic external fun call_duration_optional_50d68bb7891d1c4d(p0_w5: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_boxed_duration_echo_7224155f50e2988b(p0_w4: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_duration_optional_50d68bb7891d1c4d(p0_w5: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_boxed_duration_echo_7224155f50e2988b(p0_w4: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_duration_boundary_echo_1f8fcd49aa634be5(p0_w2_f0: Long, p0_w2_f1_some: Long, returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_duration_emit_024b9a6b1b27b65b(p0_w3: Long, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
-    @JvmStatic external fun call_duration_out_of_range_93e8327625245d1e(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_duration_out_of_range_93e8327625245d1e(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_summary_describe_b8c225285885a820(p0_w1: Int, p0_w5: Long, p0_w7: Double, p0_w10: Long, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_binding_storage_matches_summary_2cfc1f948d650ac1_d91cb28c20ed9b8a(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_binding_storage_summary_f3dda55909182c3a_bb4b7c319267c899(p0_w1: Long, returns: Return_Long_Double2_ErrorEmpty_a4ec6c8f44b5ff7d): Unit
     @JvmStatic external fun call_storage_summary_full_325f7316d133441f(p0_w1: Long, returns: Return_Long_Double_Long3_ErrorEmpty_bdbdca81223d917a): Unit
     @JvmStatic external fun call_binding_storage_summary_697e011fc717f1db_e0a4fe7ffce4ead7(p0_w1: Long, returns: Return_Long_Double_Long3_ErrorEmpty_bdbdca81223d917a): Unit
-    @JvmStatic external fun call_summary_clones_d1125bb16ab474f2(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_summary_clones_d1125bb16ab474f2(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_storage_expect_summary_3dfca7a5a3d3f911(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
     @JvmStatic external fun call_archive_new_e55a20288bf01013(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_archive_store_aee2ebbb250b7a73(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Double, p1_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
@@ -722,10 +722,10 @@ internal object JNINative {
     @JvmStatic external fun call_binding_storage_get_41bad9d748153fcf_0b29d03824d3285d(p0_w1: Long, returns: Return_Int_Long_Int5_ErrorEmpty_1e88956ed04b15f0): Unit
     @JvmStatic external fun call_binding_storage_get_b35fdbaba7d12d93_22b6f5a773960cf7(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_storage_put_opt_179bf292b0cec6bb(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Int, p1_w8: Double, p1_w10: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
-    @JvmStatic external fun call_millis_add_6588fd30d26e701e(p0_w3: Long, p1_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_millis_add_6588fd30d26e701e(p0_w3: Long, p1_w3: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_string_new_e13dcae0deb5ba72(p0_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_string_len_0599f1bfcc1a4ae6(p0_w2: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_i64_ref_double_fe479ebaa0f31f86(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_i64_ref_double_fe479ebaa0f31f86(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_text_echo_219b404084eaf51f(p0_w1: String?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_binding_bytes_echo_6616d1137a6d4035_d64882944eb30568(p0_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_report_new_8c29e03007e0b826(p0_w1: Long, p1_w1: Double, p2_w1: String?, returns: Return_Long_Double_Long6_ErrorEmpty_a10857827755376a): Unit
@@ -734,22 +734,22 @@ internal object JNINative {
     @JvmStatic external fun call_storage_with_payload_b44f150bf309e573(p0_w2: Long, p0_w4: Int, p0_w6: Double, p0_w8: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_summary_new_c8a7979c4a30e563(p0_w1: Long, p1_w1: Double, returns: Return_Long_Double2_ErrorEmpty_a4ec6c8f44b5ff7d): Unit
     @JvmStatic external fun call_summary_total_raw_1a3f55f0a5f07787(p0_w1: Int, p0_w4: Long, p0_w6: Double, p0_w8: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
-    @JvmStatic external fun call_primitive_i8_8b845afaa2c2b930(p0_w1: Byte, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Byte
-    @JvmStatic external fun call_primitive_i16_f014be4488893e1b(p0_w1: Short, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Short
-    @JvmStatic external fun call_primitive_i32_47001a8bec684907(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
-    @JvmStatic external fun call_primitive_i64_80af91ea21ca8b59(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_primitive_i128_7c7adcb71f399482(p0_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
-    @JvmStatic external fun call_primitive_isize_f73f4c9446afe299(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_primitive_u8_524c6ffed8776520(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
-    @JvmStatic external fun call_primitive_u16_f914d3a206cd401b(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
-    @JvmStatic external fun call_primitive_u32_c7f6c43082a5b737(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_primitive_u64_180c1433590aabe9(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_primitive_u128_ada5db066814cfea(p0_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
-    @JvmStatic external fun call_primitive_usize_c1dde3a165f98019(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_primitive_f32_0c5b24fab8306069(p0_w1: Float, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Float
-    @JvmStatic external fun call_primitive_f64_3ac16aca0f3ac727(p0_w1: Double, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Double
-    @JvmStatic external fun call_primitive_bool_044d0aea7d03630a(p0_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
-    @JvmStatic external fun call_primitive_char_60d88328057d650a(p0_w1: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_primitive_i8_8b845afaa2c2b930(p0_w1: Byte, returns: HandleValidationFailure.Companion): Byte
+    @JvmStatic external fun call_primitive_i16_f014be4488893e1b(p0_w1: Short, returns: HandleValidationFailure.Companion): Short
+    @JvmStatic external fun call_primitive_i32_47001a8bec684907(p0_w1: Int, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_primitive_i64_80af91ea21ca8b59(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_primitive_i128_7c7adcb71f399482(p0_w1: ByteArray?, returns: HandleValidationFailure.Companion): ByteArray?
+    @JvmStatic external fun call_primitive_isize_f73f4c9446afe299(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_primitive_u8_524c6ffed8776520(p0_w1: Int, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_primitive_u16_f914d3a206cd401b(p0_w1: Int, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_primitive_u32_c7f6c43082a5b737(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_primitive_u64_180c1433590aabe9(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_primitive_u128_ada5db066814cfea(p0_w1: ByteArray?, returns: HandleValidationFailure.Companion): ByteArray?
+    @JvmStatic external fun call_primitive_usize_c1dde3a165f98019(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_primitive_f32_0c5b24fab8306069(p0_w1: Float, returns: HandleValidationFailure.Companion): Float
+    @JvmStatic external fun call_primitive_f64_3ac16aca0f3ac727(p0_w1: Double, returns: HandleValidationFailure.Companion): Double
+    @JvmStatic external fun call_primitive_bool_044d0aea7d03630a(p0_w1: Boolean, returns: HandleValidationFailure.Companion): Boolean
+    @JvmStatic external fun call_primitive_char_60d88328057d650a(p0_w1: Int, returns: HandleValidationFailure.Companion): Int
     @JvmStatic external fun call_primitive_unit_d880ab199b1d4c5a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_report_label_364968097c832e7c(p0_w2: Int, p0_w5: Long, p0_w7: Double, p0_w9: Long, p0_w11: String?, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_report_relabel_3cf665ccef08aaa6(p0_w1: Long, p1_w1: String?, ownership: LongArray, returns: Return_Long_Double_Long6_ErrorEmpty_a10857827755376a): Unit
@@ -769,15 +769,15 @@ internal object JNINative {
     @JvmStatic external fun call_projection_pair_callback_7a64636be1de6f9f(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_projection_pair_mixed_833184fb3cea18c0(returns: Return_Long_Long2_ErrorEmpty_951bc171243c8a73): Unit
     @JvmStatic external fun call_projection_pair_views_05197d1569e216c6(returns: Return_Long_Long_Long4_ErrorEmpty_4a91da1fbd5b4965): Unit
-    @JvmStatic external fun call_projection_clones_4cb30df2ddad16fb(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_projection_drops_0b54af22f7d4ea40(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_projection_clones_4cb30df2ddad16fb(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_projection_drops_0b54af22f7d4ea40(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_resource_bundle_new_4c184c76ecdb9bcd(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_default_69a6f8678d97e5a4(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_fields_552abfd813e477ad(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
-    @JvmStatic external fun call_api_record_new_1c66bd6fa63a1f6a(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_api_record_new_1c66bd6fa63a1f6a(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_api_record_views_18103c07542f54c4(returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_owned_resource_id_226d1cb8f69ef53f(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_owned_resource_drops_27038bacb19950fb(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_owned_resource_drops_27038bacb19950fb(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_resource_bundle_views_98686c0f53809c0c(returns: Return_String_Long_Long8_ErrorEmpty_74faddb97f994c93): Unit
     @JvmStatic external fun call_data_primitives_echo_c1f83db309ac8aab(p0_w1: Int, p0_w3_f0: Byte, p0_w3_f1: Short, p0_w3_f2: Int, p0_w3_f3: Long, p0_w3_f4: ByteArray?, p0_w3_f5: Long, p0_w3_f6: Int, p0_w3_f7: Int, p0_w3_f8: Long, p0_w3_f9: Long, p0_w3_f10: ByteArray?, p0_w3_f11: Long, p0_w3_f12: Float, p0_w3_f13: Double, p0_w3_f14: Boolean, p0_w3_f15: Int, returns: Return_Byte_Short_Int16_ErrorEmpty_4320f95dddb29024): Unit
     @JvmStatic external fun call_data_primitives_zero_52866d71f82311ff(returns: Return_Byte_Short_Int16_ErrorEmpty_4320f95dddb29024): Unit
@@ -793,10 +793,10 @@ internal object JNINative {
     @JvmStatic external fun call_scoped_unsigned_select_product_81a62a9a7c0848e4(p0_w1: Int, p0_w4: Long, p0_w6: Long, p1_w1: Int, p1_w4: Long, p1_w6: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_new_70e3cb53d352b95c(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_scoped_input_id_62981d7db5d21b17(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
-    @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_scoped_input_drops_fa257e78897eb776(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_scoped_input_pair_6d47da5d16732d9b(scoped_first: Long, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_fallible_selector_constructions_2b2f2be8db5413db(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_fallible_selector_calls_7441c6c31f506300(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fallible_selector_constructions_2b2f2be8db5413db(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_fallible_selector_calls_7441c6c31f506300(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_fallible_selector_take_90b58a38bbd1a879(p0_w1: Int, p0_w4: String?, p0_w6: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_fallible_selector_read_60080eee7ed57449(p0_w1: Int, p0_w5: String?, p0_w8: Long, p1_w1: ByteArray?, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): Long
     @JvmStatic external fun call_scoped_input_select_348a9bf6a202336d(p0_w1: Long, p1_w1: Int, p1_w5: String?, p1_w8: Long, p2_w1: ByteArray?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

@@ -7,8 +7,8 @@ internal object JNINative {
     @JvmStatic external fun drop_RowReturnHandler_0972ff7cb1556afa(id: Long)
     @JvmStatic external fun drop_WideRowReturnHandler_ed750f04931eb9ca(id: Long)
     @JvmStatic external fun bulkLayouts(): LongArray
-    @JvmStatic external fun call_canonical_value_6b06907d41ff5474(p0_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_expanded_value_bb1afc8a668b541f(p0_w2: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_canonical_value_6b06907d41ff5474(p0_w3: Long, returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_expanded_value_bb1afc8a668b541f(p0_w2: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_canonical_values_4a18f6c897a6e47d(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_expanded_values_69fd56d541c804cc(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_canonical_value_callback_32a58c45934fa8ba(p0_callback: Any?, p1_w3: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
@@ -35,7 +35,7 @@ internal object JNINative {
     @JvmStatic external fun call_wide_row_return_handler_new_67f38d7168020371(p0_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_row_return_fire_434e8dbfa624de44(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_wide_row_return_fire_ea0468a8c78895fe(p0_w1: Long, p1_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_control_b0073ee32096caea(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_control_b0073ee32096caea(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_scalar_a4a5da3f79ebbcaf(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_row_sum_db65517187cece4c(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_numbers_sum_47543406a5cdf588(p0_w1: ByteArray?, p0_w1_length: Int, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long

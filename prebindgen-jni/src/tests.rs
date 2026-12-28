@@ -245,6 +245,54 @@ fn nested_bulk_modifiers_do_not_force_prepared_handle_rows() {
 }
 
 #[test]
+fn direct_scalar_calls_share_only_the_binding_error_sink() {
+    let source = "pub fn echo(v:i64)->i64{}
+        pub fn sum(a:i32, b:u16)->i64{}
+        pub fn fallible(v:i64)->Result<i64,i32>{}
+        pub fn label(v:String)->i64{}
+        pub struct Pair { pub a:i64, pub b:i64 } pub fn pair(v:i64)->Pair{}";
+    let generated = JniGen::builder()
+        .flat(flat(source))
+        .set_package_prefix("test")
+        .package(
+            package!()
+                .class(data_class!(Pair))
+                .fun(fun!(echo))
+                .fun(fun!(sum))
+                .fun(fun!(fallible))
+                .fun(fun!(label))
+                .fun(fun!(pair)),
+        )
+        .build()
+        .unwrap();
+    let native = &generated.kotlin["test/JNINative.kt"];
+    for name in ["echo", "sum", "fallible", "label", "pair"] {
+        let method = native
+            .lines()
+            .find(|line| line.contains(&format!("call_{name}_")))
+            .unwrap();
+        let wrapper = generated.kotlin["test/Functions.kt"]
+            .split_once(&format!("public fun {name}("))
+            .unwrap()
+            .1
+            .split("public fun ")
+            .next()
+            .unwrap();
+        if matches!(name, "echo" | "sum") {
+            assert!(
+                method.contains("returns: HandleValidationFailure.Companion"),
+                "{method}"
+            );
+            assert!(wrapper.contains("return@run onError.run(failure.message)"));
+            assert!(!wrapper.contains("returnCapture"));
+        } else {
+            assert!(method.contains("returns: Return_"), "{method}");
+            assert!(wrapper.contains("returnCapture.release()"));
+        }
+    }
+}
+
+#[test]
 fn stateless_write_keeps_capture_for_domain_errors_and_owner_transfers() {
     let source = "pub type Store=String;
         pub fn put(s:&mut Store, key:i64, label:Option<Box<String>>){}
