@@ -7,6 +7,10 @@ the shipped library, a labelled write still takes 33 allocations and a
 labelled read takes 33, down from 34 in 0.5.1. The read includes visiting
 every row and releasing the result.
 
+The [repeated transfer comparison](take/README.md) measures the caller
+that reused 0.5.1's scalar fields between takes. The take results below
+rebuild a fresh row and check its source label on both releases.
+
 The separate [single-row comparison](slots/README.md) measures shared
 writes, updates and both output slots. Three write cases took longer on
 integrated develop, with no added allocations.
