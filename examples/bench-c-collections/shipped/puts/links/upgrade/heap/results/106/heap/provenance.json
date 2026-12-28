@@ -1,0 +1,186 @@
+{
+  "inputs": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "recover.py": "5a66984524e246599009571eb41815b9c1c5f557c7f475c0646562535b80fcb9",
+    "study.py": "3597bc4a01f74683041dd0bbbda3434a780541486a647c6cf7011f65ec9dbad2",
+    "mixed.c": "2f9a5c31d261258437ff1dacdf84c26ecf1dbeedf35169a95cb9b177e49c256d",
+    "owned_storage.h": "def289c9f659d815c28e797548766a3a381fb48075640cb865a7c7c11ceb3f4f"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+  "jobs": "4",
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "san": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "kernel": "7.0.0-56-generic",
+  "libc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "850e4f5d2f2d512c3317f28266d06b058b3c8a24452685aa1065f08526725308"
+    },
+    "linker": "LLD 21.1.8",
+    "source_bytes": 106,
+    "cache_bytes": 92,
+    "rodata": 18128,
+    "checks": [
+      "heap",
+      "count",
+      "ASan+UBSan+leaks"
+    ],
+    "sha256": {
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "count": "cc36cbd873f2f146055b2b43a7ad1596de471965f40e5704fbbf0f8c8eea1ad3",
+      "libperftest_c.so": "92e37d53a5b0d465b446a8b2526f2acf860059997c7384024f5c8a790532b3cf",
+      "san": "93ad497955403e2482a9cce8edd57c3ce52b9c61e43bc585374632836efbfece",
+      "time": "3cf9c28a2d0d9b8745be641959c61c48b85ebcde62836f9ee9dc43faaad5d407",
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9"
+    }
+  },
+  "develop": {
+    "revision": "2d3c591fdfcca05bdeabc19e064c27f67738f98f",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "850e4f5d2f2d512c3317f28266d06b058b3c8a24452685aa1065f08526725308"
+    },
+    "linker": "LLD 21.1.8",
+    "source_bytes": 106,
+    "cache_bytes": 92,
+    "rodata": 31920,
+    "checks": [
+      "heap",
+      "count",
+      "ASan+UBSan+leaks"
+    ],
+    "sha256": {
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "count": "db1aabfb954e50fc5709d805f5a6c2437230047e2ed69677b10dc594767d66f4",
+      "libperftest_c.so": "c1bc905f5501e9d290e3acf77857a7debcd722423895d8d7435aa7ec63427399",
+      "san": "43ca2c0fae4c4620d421bb9bda1c86e614f01390a2f3b9d14547e4e6a9045e60",
+      "time": "13baebcd91c394e22c15b49356b0cd885bde4768203290d8d63153996493a3aa",
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4"
+    }
+  },
+  "cache": {
+    "bytes": 92,
+    "sha256": "e4cd167442b05e95c9533c44e659d81c0678123357658b776f269833725d9e9c"
+  },
+  "builder": {
+    "build.py": "ba3de33037d54e6a5d20b25d46ec0bd6dabac821980654bba644424cf928ca6a"
+  },
+  "trace": {
+    "trace.json": "d7ae7865cbb8df4b3cf8c30da234ab2b78a11d1a61fecedbf8f41847fdbb81de"
+  },
+  "experiment": {
+    "experiment.py": "28b06b3171351e7b31c0133a2ef58b2b7e9efd62868979d79d640856d0494622",
+    "heap.c": "79b6e65696ce9ee02a38f20c785762cc804146a8c6fe63ba595cc36bad11aafc"
+  },
+  "combined_trace": {
+    "trace.json": "ba0d936673397b952dd8e9801f40ebc99665b34ff876319167cb60adbdafb3ad"
+  },
+  "cpu": 3,
+  "rounds": 16,
+  "ms": 100,
+  "windows": [
+    {
+      "host.csv": "7f62ef46053b8a7c5e34ea3a9a9abb2d6af4a23811fe9a6ddb1f59e9588d2a96",
+      "samples.csv": "626b411133eab7ee56d2efec80d7e0a15e4b627e7d7132ffbff0932443e35635",
+      "counts.csv": "74a0109672e2ce293b83fdb75798dee54e1efe702b3641d024b6cbbb02fa39eb"
+    },
+    {
+      "host.csv": "fa7a79a80c0cced73d6e10c3275dd6e5fc0552cdbc36df87551fc2093404f4e8",
+      "samples.csv": "e56c03efa873f75d71e52d60c760ded35f8987bbe1391393f5ac270b379dea7f",
+      "counts.csv": "74a0109672e2ce293b83fdb75798dee54e1efe702b3641d024b6cbbb02fa39eb"
+    },
+    {
+      "host.csv": "4b17688f168eecd4d3e19385c9772450b86d4649b0f3d28a8d1f6ae5f89fb4b4",
+      "samples.csv": "4da01a98cbead1b96dae73b70939cb2c8a28d06c149d746a2bb93a0a4d08903c",
+      "counts.csv": "74a0109672e2ce293b83fdb75798dee54e1efe702b3641d024b6cbbb02fa39eb"
+    }
+  ]
+}

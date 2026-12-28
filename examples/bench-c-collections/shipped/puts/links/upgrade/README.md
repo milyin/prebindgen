@@ -7,6 +7,10 @@ upgrading in the same 106-byte directory. In the first series,
 took 52.79 ns on develop. **The loss survives an in-place upgrade.**
 At 119 and 120 bytes, the same upgrade made unlabelled writes faster.
 
+The [heap-array follow-up](heap/README.md) compares the original
+0.5.1 caller and its migration alongside this driver on the same
+106- and 119-byte release pairs.
+
 ## Results
 
 Positive paired changes mean develop took longer. Columns give the
