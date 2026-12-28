@@ -4,6 +4,8 @@ See [C storage across releases](storage/README.md) for the separate 0.5.1 versus
 develop comparison of storage operations with optional labels. The
 [getter comparison](get/README.md) measures the subsequent C output
 changes, including allocation reuse for projected record vectors.
+The [direct slice comparison](direct/README.md) shows how to lend a batch
+of records with optional boxed strings and when to keep reconstruction.
 The [owned record comparison](owned/README.md) keeps the projection as
 a control and measures boxed label transfer and typed batch cleanup.
 
