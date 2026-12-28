@@ -1,4 +1,5 @@
 #include "retained_context.h"
+#include <assert.h>
 
 static void receive_batch(void *context, perftest_payload_vec_handler_new_f_arg0 batch) {
     struct batch_context *ctx = context;

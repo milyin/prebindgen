@@ -1,4 +1,5 @@
 #include "retained_context.h"
+#include <assert.h>
 
 static void check_retained_items(void) {
     /* Keep this context live through the synchronous calls and handler drop. */

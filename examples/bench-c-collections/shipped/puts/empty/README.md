@@ -32,7 +32,7 @@ flag-off case. The **array** series also keeps the original unlabelled
 
 The [diagnostic](empty.py) copies the same source into the build directory
 and inserts one case before the normal put loop. This matches the
-[shipped clear](../../../../perftest-c/c/retained_labelled.h#L66-L72)
+[shipped clear](../../../../perftest-c/c/retained_labelled.h#L73-L78)
 on develop. The case selection happens once per run, outside the loop.
 
 ```c
