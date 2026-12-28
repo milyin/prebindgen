@@ -551,6 +551,8 @@ internal object JNINative {
     @JvmStatic external fun call_collection_borrow_0edafd22349f21ff(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_collection_slice_00044f8d9833eed8(p0_w1: Array<Any?>?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_collection_resource_new_7274517961a66222(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_fresh_resources_572dddad13fa7ed9(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_fresh_resources_opt_d9691d975143daf1(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
     @JvmStatic external fun call_collection_handles_62cdb8fbfb349eda(p0_w1: Array<Any?>?, p1_w1: Int, p2_w1: Int, ownership: LongArray, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): ByteArray?
     @JvmStatic external fun call_collection_alias_2250b76699c9c260(p0_w1: Array<Any?>?, p1_w1: Long, ownership: LongArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_collection_result_be11b22c862519eb(p0_w1: Array<Any?>?, p1_w1: Boolean, returns: Return_Empty_ErrorLong1_5ff51b1265add9de): ByteArray?
@@ -980,6 +982,20 @@ internal object JNINative {
         override fun run(v0: Long) { rows.add(SequenceRow_Long_1_127a3c24b600dbe0(v0)) }
     }
     @JvmStatic external fun call_collection_slice_fold_6f331d2d69f04ead(p0_w1: Array<Any?>?, callback: SequenceSink_collection_slice_fold_2b262532b9b8b02f, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    internal interface SequenceSink_fresh_resources_fold_eda4165b20fe7284 : SequenceCapacity { fun run(v0: Long) }
+    internal class SequenceCollector_fresh_resources_fold_7ab359bca26d4899 : SequenceSink_fresh_resources_fold_eda4165b20fe7284 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_1_127a3c24b600dbe0>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long) { rows.add(SequenceRow_Long_1_127a3c24b600dbe0(v0)) }
+    }
+    @JvmStatic external fun call_fresh_resources_fold_395cb6754ab1d1ce(p0_w1: Long, callback: SequenceSink_fresh_resources_fold_eda4165b20fe7284, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    internal interface SequenceSink_fresh_resources_opt_fold_d62ae1422a682178 : SequenceCapacity { fun run(v0: Long) }
+    internal class SequenceCollector_fresh_resources_opt_fold_e8742bd01e3229ad : SequenceSink_fresh_resources_opt_fold_d62ae1422a682178 {
+        @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_1_127a3c24b600dbe0>()
+        override fun reserve(capacity: Int) { rows.ensureCapacity(capacity) }
+        override fun run(v0: Long) { rows.add(SequenceRow_Long_1_127a3c24b600dbe0(v0)) }
+    }
+    @JvmStatic external fun call_fresh_resources_opt_fold_32c96bd2abbc67b2(p0_w1: Long, callback: SequenceSink_fresh_resources_opt_fold_d62ae1422a682178, outputAccepted: BooleanArray, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
     internal interface SequenceSink_collection_handles_fold_94b94355358878bd : SequenceCapacity { fun run(v0: Long) }
     internal class SequenceCollector_collection_handles_fold_d618321dfdd81036 : SequenceSink_collection_handles_fold_94b94355358878bd {
         @JvmField val rows = kotlin.collections.ArrayList<SequenceRow_Long_1_127a3c24b600dbe0>()
