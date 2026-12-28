@@ -35,6 +35,15 @@ fun checkPrimitives() {
     for (v in listOf(false, true)) check(primitiveBool(v) == v)
     for (v in listOf(0, 0xD7FF, 0xE000, 0x1F642, 0x10FFFF)) check(primitiveChar(v) == v)
     for (v in listOf(-1, 0xD800, 0xDFFF, 0x110000)) rejects { primitiveChar(v) }
+    // Reenter the same binding from its error handler before returning a fallback.
+    check(primitiveChar(0xD800) { outer ->
+        check(!outer.isNullOrEmpty())
+        check(primitiveChar(-1) { -2 } == -2)
+        primitiveChar(65)
+    } == 65)
+    val sentinel = IllegalStateException("scalar error handler")
+    check(runCatching { primitiveChar(-1) { throw sentinel } }.exceptionOrNull() === sentinel)
+    check(primitiveChar(0x1F642) == 0x1F642)
     for (v in listOf(0.0f, -0.0f, Float.MIN_VALUE, Float.MAX_VALUE, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY)) check(primitiveF32(v).toRawBits() == v.toRawBits())
     check(primitiveF32(Float.NaN).isNaN())
     for (v in listOf(0.0, -0.0, Double.MIN_VALUE, Double.MAX_VALUE, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)) check(primitiveF64(v).toRawBits() == v.toRawBits())

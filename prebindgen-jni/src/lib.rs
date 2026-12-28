@@ -2626,21 +2626,24 @@ pub fn generate<I: KotlinInputConversion, O: KotlinOutputConversion>(
         if delivered.len() != result_types.len() {
             return Err("Kotlin output expression/type count differs".into());
         }
-        // A shared scalar read or a unit write with flat value arguments
-        // needs no per-call state on success. Report binding failure through
-        // the synchronous throwing sink, caught outside the handle lock.
-        let scalar_read = matches!(
+        // A direct scalar from scalar arguments or one shared handle needs
+        // no result frame. The synchronous sink throws on binding failure,
+        // which the wrapper catches before calling the user's handler.
+        let scalar_result = matches!(
             native_return,
             Some(returns::NativeReturn::Direct(JniWire::RScalar { .. }))
-        ) && matches!(parameters, [wire] if matches!(&wire.kind,
-            JniWire::RHandle { handle, .. } if handle.access == Access::Shared));
+        ) && (parameters
+            .iter()
+            .all(|wire| matches!(wire.kind, JniWire::RScalar { .. }))
+            || matches!(parameters, [wire] if matches!(&wire.kind,
+                JniWire::RHandle { handle, .. } if handle.access == Access::Shared)));
         let unit_write = matches!(native_return, Some(returns::NativeReturn::Unit))
             && matches!(parameters, [receiver, args @ ..]
                 if matches!(&receiver.kind, JniWire::RHandle { handle, .. }
                     if handle.access == Access::Exclusive)
                 && args.iter().all(|arg| matches!(arg.kind,
                     JniWire::RScalar { .. } | JniWire::KString { .. })));
-        let stateless_error = (scalar_read || unit_write)
+        let stateless_error = (scalar_result || unit_write)
             && error.is_none()
             && !callback
             && !has_consumes
