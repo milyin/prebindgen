@@ -15,7 +15,7 @@ HEADER = ["series", "round", "position", "build", "case", "calls", "sink",
 
 def add_workload_options(parser):
     group = parser.add_mutually_exclusive_group()
-    for op in ("take", "slice", "vector", "batch"):
+    for op in ("take", "item", "slice", "vector", "batch"):
         group.add_argument(f"--{op}-only", action="store_const", const=op, dest="isolated",
                            help=f"isolate {op} for both labels")
 

@@ -23,6 +23,11 @@ about 3% longer in the mixed caller. In the [fresh mixed and isolated
 runs](getters/isolation/README.md), neither loss repeated. Both operations
 beat 0.5.1 in isolation with either label setting.
 
+In the [retained item callback study](getters/isolation/item/README.md),
+the mixed slowdown for unlabelled delivery did not repeat. Both labels
+beat 0.5.1 in mixed calls and alone. Against preceding develop, the mixed
+vector and text replacement losses reappeared.
+
 The [isolated release comparison](slice/isolated/README.md) shows why
 mixed storage calls missed a slowdown in unlabelled slice writes. It
 measures the bounded Kotlin writer against 0.5.1 and unchanged develop.

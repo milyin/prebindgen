@@ -48,6 +48,10 @@ if [[ ${2:-} == --isolation ]]; then
     sed '/"time" -> timeCalls()/a\    "vector" -> timeVectors()\n    "take" -> timeTakes()
          s/expected check or time/unknown workload/' "$bench/Bench.kt" > "$out/Bench.kt"
     cat "$bench/layout/isolation/Isolated.kt" "$here/isolation/Take.kt" >> "$out/Bench.kt"
+elif [[ ${2:-} == --item ]]; then
+    sed '/"time" -> timeCalls()/a\    "item" -> timeItems()
+         s/expected check or time/unknown workload/' "$bench/Bench.kt" > "$out/Bench.kt"
+    cat "$here/isolation/item/Item.kt" >> "$out/Bench.kt"
 else
     cp "$bench/Bench.kt" "$out/"
 fi
