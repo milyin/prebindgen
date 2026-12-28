@@ -1,0 +1,9 @@
+--- dispatch.c
++++ subtotal.c
+@@ -71,3 +71,5 @@
+     ++c->deliveries;
+-    for (size_t i = 0; i < len; ++i) c->sum += (i + 1) * read_row(&rows[i]);
++    uint64_t subtotal = 0;
++    for (size_t i = 0; i < len; ++i) subtotal += (i + 1) * read_row(&rows[i]);
++    c->sum += subtotal;
+ }

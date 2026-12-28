@@ -25,7 +25,9 @@ subscriber that sums IDs 0 through 15 to 120 even with text on every row.
 All four comparisons remain unresolved. The callback timings below
 include label lengths and positional weights.
 The [same-library comparison](batches/README.md) runs both 16-row
-subscribers against one pair of shipped builds.
+subscribers against one pair of shipped builds. The [subtotal
+experiment](subtotal/README.md) tests one sum update per weighted
+batch at the normal and both matched callback positions.
 
 ## What changed
 
