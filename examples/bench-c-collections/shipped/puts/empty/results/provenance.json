@@ -1,0 +1,1123 @@
+{
+  "cpu": 3,
+  "rounds": 16,
+  "ms": 100,
+  "fixture": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "series.py": "87ad01191d4844973a03d4f8142c53a02d844280f5bbe2388ecb7e2c68b03582",
+    "link.py": "699ae3466468abe60428f6632a6b53e82edd0bd6a45a57a49d1cfa20258c7715",
+    "placement.py": "ab16b70df41c47e057dd0aacec0e61c7148f6c4a846f4bcc70323f304702ff5b",
+    "clear.c": "a61cac823b76a6f17a72fd7ac9dc47af3795928078a1479330010382a2a0384a",
+    "empty.py": "9254870f4977cfadbbfff53d25a8a49addd89460eeb30dd1627009777aed3f78"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "sanitizers": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15) (built from a source tarball)",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "valgrind": "valgrind-3.26.0",
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "artifacts": {
+    "legacy": {
+      "release": {
+        "wrapper": 40288,
+        "flat": 41760,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "18039d0639ee9c2c47fe5c73c0ccd0ab749fa0f4dd483aebfea8477e7a120103",
+          "time": "23121f952ea7f06f7f55d54c474218636a8fee7535251e33d40c018a007be89e",
+          "count": "00bc1e5420080af9e0d4ad62395a7d1888fc491ef3ed49dccae64210b0ef6591"
+        }
+      },
+      "32": {
+        "wrapper": 40896,
+        "flat": 20576,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "2ccf252d82279bd338fa1092a7cee72af8405787e902507f90d7b5664162761f",
+          "time": "23121f952ea7f06f7f55d54c474218636a8fee7535251e33d40c018a007be89e",
+          "count": "00bc1e5420080af9e0d4ad62395a7d1888fc491ef3ed49dccae64210b0ef6591"
+        }
+      },
+      "48": {
+        "wrapper": 40896,
+        "flat": 20592,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "518f44d2dcd069fa882618d1b03b59bd58f8c80be0f1b6a2c0a5894684b2e2b6",
+          "time": "23121f952ea7f06f7f55d54c474218636a8fee7535251e33d40c018a007be89e",
+          "count": "00bc1e5420080af9e0d4ad62395a7d1888fc491ef3ed49dccae64210b0ef6591"
+        }
+      }
+    },
+    "develop": {
+      "release": {
+        "wrapper": 320720,
+        "flat": 404464,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "3d137b328dc6019c332649151c57ea7031fffcc225bda0533fdd17e4270cf17b",
+          "time": "0fa88f5225c02f72656bea96922b76e136fe3d70b2e58a81030fdbd9099d448a",
+          "count": "b31ca977467f96f0bfcc1ec71154169d6fcf6aaa12e8bfbb2c4c94354e171219"
+        }
+      },
+      "32": {
+        "wrapper": 321328,
+        "flat": 82016,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "f33e5848a2f81f47084c9ccdd273da366263f609848791f6969ac7e1976341af",
+          "time": "0fa88f5225c02f72656bea96922b76e136fe3d70b2e58a81030fdbd9099d448a",
+          "count": "b31ca977467f96f0bfcc1ec71154169d6fcf6aaa12e8bfbb2c4c94354e171219"
+        }
+      },
+      "48": {
+        "wrapper": 321328,
+        "flat": 82032,
+        "size": 604,
+        "normalized": "6208ab324630a6b6c94040336b2be1d2de2bdf792f2ebd79e805e16b959b03dc",
+        "sha256": {
+          "libperftest_c.so": "616fee9f516b79dbe3a0e772e0bb2b36f5d0e0c7e3e590a1491e0ae76a6a9f7a",
+          "time": "0fa88f5225c02f72656bea96922b76e136fe3d70b2e58a81030fdbd9099d448a",
+          "count": "b31ca977467f96f0bfcc1ec71154169d6fcf6aaa12e8bfbb2c4c94354e171219"
+        }
+      }
+    }
+  },
+  "windows": {
+    "1-release-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:07:08Z",
+        "load": [
+          0.990234375,
+          1.5546875,
+          2.0908203125
+        ],
+        "ticks": {
+          "cpu3": [
+            31101100,
+            25655812
+          ],
+          "cpu7": [
+            31103415,
+            25737768
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:07:13Z",
+        "load": [
+          0.91064453125,
+          1.52880859375,
+          2.07958984375
+        ],
+        "ticks": {
+          "cpu3": [
+            31101596,
+            25656280
+          ],
+          "cpu7": [
+            31103911,
+            25738245
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:07:32Z",
+        "load": [
+          1.07275390625,
+          1.52685546875,
+          2.06689453125
+        ],
+        "ticks": {
+          "cpu3": [
+            31103469,
+            25656280
+          ],
+          "cpu7": [
+            31105753,
+            25740077
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "c8657aa6a8caf2d80f50da1180f46f578ca6db0f877fd0124e18ced6e0f91186",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-release-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:07:42Z",
+        "load": [
+          1.0615234375,
+          1.50927734375,
+          2.05517578125
+        ],
+        "ticks": {
+          "cpu3": [
+            31104477,
+            25657163
+          ],
+          "cpu7": [
+            31106764,
+            25740931
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:07:47Z",
+        "load": [
+          1.216796875,
+          1.5341796875,
+          2.060546875
+        ],
+        "ticks": {
+          "cpu3": [
+            31104973,
+            25657612
+          ],
+          "cpu7": [
+            31107255,
+            25741400
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:08:06Z",
+        "load": [
+          1.21728515625,
+          1.5146484375,
+          2.04248046875
+        ],
+        "ticks": {
+          "cpu3": [
+            31106823,
+            25657612
+          ],
+          "cpu7": [
+            31109100,
+            25743234
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "88df2a7f146139d0f11f63bf63f01846c796d5826b0390fb9924fd410f1cb5dd",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-32-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:08:06Z",
+        "load": [
+          1.21728515625,
+          1.5146484375,
+          2.04248046875
+        ],
+        "ticks": {
+          "cpu3": [
+            31106829,
+            25657612
+          ],
+          "cpu7": [
+            31109106,
+            25743240
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:08:11Z",
+        "load": [
+          1.11962890625,
+          1.4892578125,
+          2.03125
+        ],
+        "ticks": {
+          "cpu3": [
+            31107321,
+            25658080
+          ],
+          "cpu7": [
+            31109603,
+            25743713
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:08:29Z",
+        "load": [
+          1.1474609375,
+          1.47314453125,
+          2.01318359375
+        ],
+        "ticks": {
+          "cpu3": [
+            31109180,
+            25658080
+          ],
+          "cpu7": [
+            31111457,
+            25745546
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "f301b2da676bea69bacf9a23a62292bd9600d9610b772c17663792aad9c9bc13",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-32-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:08:29Z",
+        "load": [
+          1.1474609375,
+          1.47314453125,
+          2.01318359375
+        ],
+        "ticks": {
+          "cpu3": [
+            31109186,
+            25658080
+          ],
+          "cpu7": [
+            31111462,
+            25745551
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:08:34Z",
+        "load": [
+          1.2158203125,
+          1.48193359375,
+          2.0126953125
+        ],
+        "ticks": {
+          "cpu3": [
+            31109684,
+            25658564
+          ],
+          "cpu7": [
+            31111959,
+            25746000
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:08:53Z",
+        "load": [
+          1.16748046875,
+          1.45751953125,
+          1.9951171875
+        ],
+        "ticks": {
+          "cpu3": [
+            31111544,
+            25658564
+          ],
+          "cpu7": [
+            31113815,
+            25747829
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "3974b46742b880c7ed8f14f7971230e3d814bc00c5a4940d92e533536112dba4",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-48-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:08:53Z",
+        "load": [
+          1.16748046875,
+          1.45751953125,
+          1.9951171875
+        ],
+        "ticks": {
+          "cpu3": [
+            31111551,
+            25658564
+          ],
+          "cpu7": [
+            31113822,
+            25747835
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:08:58Z",
+        "load": [
+          1.07373046875,
+          1.43310546875,
+          1.984375
+        ],
+        "ticks": {
+          "cpu3": [
+            31112048,
+            25659054
+          ],
+          "cpu7": [
+            31114319,
+            25748285
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:09:17Z",
+        "load": [
+          1.1142578125,
+          1.42041015625,
+          1.96875
+        ],
+        "ticks": {
+          "cpu3": [
+            31113902,
+            25659054
+          ],
+          "cpu7": [
+            31116168,
+            25750121
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "e96ca295d7aa86cc3c9e7766a4fa73f63b8368ed8715a29f75431b5fb2e39928",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-48-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:09:17Z",
+        "load": [
+          1.1142578125,
+          1.42041015625,
+          1.96875
+        ],
+        "ticks": {
+          "cpu3": [
+            31113909,
+            25659054
+          ],
+          "cpu7": [
+            31116174,
+            25750127
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:09:22Z",
+        "load": [
+          1.185546875,
+          1.43017578125,
+          1.96923828125
+        ],
+        "ticks": {
+          "cpu3": [
+            31114402,
+            25659538
+          ],
+          "cpu7": [
+            31116673,
+            25750600
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:09:40Z",
+        "load": [
+          1.34814453125,
+          1.451171875,
+          1.96484375
+        ],
+        "ticks": {
+          "cpu3": [
+            31116265,
+            25659538
+          ],
+          "cpu7": [
+            31118528,
+            25752430
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "3ca9c5b3a3f435cc56eebc7a9764ab7421e8f5af86a08f525e7ba433fd46ad9f",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "1-release-array-16": {
+      "before": {
+        "utc": "2026-12-28T10:09:40Z",
+        "load": [
+          1.34814453125,
+          1.451171875,
+          1.96484375
+        ],
+        "ticks": {
+          "cpu3": [
+            31116271,
+            25659538
+          ],
+          "cpu7": [
+            31118534,
+            25752436
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:09:45Z",
+        "load": [
+          1.23974609375,
+          1.4267578125,
+          1.9541015625
+        ],
+        "ticks": {
+          "cpu3": [
+            31116768,
+            25660006
+          ],
+          "cpu7": [
+            31119027,
+            25752899
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:10:01Z",
+        "load": [
+          1.72265625,
+          1.52197265625,
+          1.97705078125
+        ],
+        "ticks": {
+          "cpu3": [
+            31118306,
+            25660006
+          ],
+          "cpu7": [
+            31120547,
+            25754372
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "4febefc52037bc9f3f78bcea11163856a47e6cafadedf29b562487c58df42ccc",
+        "counts.csv": "16b9b5c75177ba4e52010fe8b598dac645457202ab6bec9e1329a68ac9599c11"
+      }
+    },
+    "2-release-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:10:01Z",
+        "load": [
+          1.72265625,
+          1.52197265625,
+          1.97705078125
+        ],
+        "ticks": {
+          "cpu3": [
+            31118312,
+            25660006
+          ],
+          "cpu7": [
+            31120553,
+            25754378
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:10:06Z",
+        "load": [
+          1.66455078125,
+          1.51318359375,
+          1.9716796875
+        ],
+        "ticks": {
+          "cpu3": [
+            31118809,
+            25660482
+          ],
+          "cpu7": [
+            31121047,
+            25754846
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:10:24Z",
+        "load": [
+          1.6171875,
+          1.51220703125,
+          1.9619140625
+        ],
+        "ticks": {
+          "cpu3": [
+            31120663,
+            25660482
+          ],
+          "cpu7": [
+            31122900,
+            25756618
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "350a0a11af6398c38dbbe4437e77be2e49c106c4977383871a921e84d7819b03",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-release-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:10:50Z",
+        "load": [
+          1.36083984375,
+          1.455078125,
+          1.93017578125
+        ],
+        "ticks": {
+          "cpu3": [
+            31123155,
+            25662647
+          ],
+          "cpu7": [
+            31125411,
+            25758750
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:10:55Z",
+        "load": [
+          1.33154296875,
+          1.447265625,
+          1.9248046875
+        ],
+        "ticks": {
+          "cpu3": [
+            31123653,
+            25663099
+          ],
+          "cpu7": [
+            31125908,
+            25759199
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:11:13Z",
+        "load": [
+          1.33154296875,
+          1.44140625,
+          1.91455078125
+        ],
+        "ticks": {
+          "cpu3": [
+            31125520,
+            25663099
+          ],
+          "cpu7": [
+            31127772,
+            25761024
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "9a4cf2e1b4c0624c89c82fec4c5947564731951a5178c62c7ac188a2a881ed99",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-32-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:11:13Z",
+        "load": [
+          1.33154296875,
+          1.44140625,
+          1.91455078125
+        ],
+        "ticks": {
+          "cpu3": [
+            31125526,
+            25663099
+          ],
+          "cpu7": [
+            31127778,
+            25761030
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:11:18Z",
+        "load": [
+          1.3046875,
+          1.43359375,
+          1.9091796875
+        ],
+        "ticks": {
+          "cpu3": [
+            31126024,
+            25663548
+          ],
+          "cpu7": [
+            31128272,
+            25761495
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:11:37Z",
+        "load": [
+          1.7470703125,
+          1.5205078125,
+          1.92724609375
+        ],
+        "ticks": {
+          "cpu3": [
+            31127924,
+            25663548
+          ],
+          "cpu7": [
+            31130161,
+            25763150
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "0379900279b67ec5a92cd624a6468719487966cdaefcf2f87175ebd10c13c7d6",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-32-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:11:37Z",
+        "load": [
+          1.7470703125,
+          1.5205078125,
+          1.92724609375
+        ],
+        "ticks": {
+          "cpu3": [
+            31127931,
+            25663548
+          ],
+          "cpu7": [
+            31130167,
+            25763156
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:11:42Z",
+        "load": [
+          1.60693359375,
+          1.4951171875,
+          1.91650390625
+        ],
+        "ticks": {
+          "cpu3": [
+            31128423,
+            25663992
+          ],
+          "cpu7": [
+            31130663,
+            25763617
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:12:01Z",
+        "load": [
+          1.9384765625,
+          1.58984375,
+          1.93896484375
+        ],
+        "ticks": {
+          "cpu3": [
+            31130312,
+            25663992
+          ],
+          "cpu7": [
+            31132551,
+            25765389
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "2f4ab975bd4b8b4eca440f8d80c336cb1199b5fe90bd62897597b0db7ac01380",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-48-array-0": {
+      "before": {
+        "utc": "2026-12-28T10:12:52Z",
+        "load": [
+          1.28564453125,
+          1.466796875,
+          1.87841796875
+        ],
+        "ticks": {
+          "cpu3": [
+            31135298,
+            25668168
+          ],
+          "cpu7": [
+            31137538,
+            25769655
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:12:57Z",
+        "load": [
+          1.50341796875,
+          1.50927734375,
+          1.89013671875
+        ],
+        "ticks": {
+          "cpu3": [
+            31135792,
+            25668621
+          ],
+          "cpu7": [
+            31138030,
+            25770120
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:13:15Z",
+        "load": [
+          1.5078125,
+          1.50830078125,
+          1.8818359375
+        ],
+        "ticks": {
+          "cpu3": [
+            31137670,
+            25668621
+          ],
+          "cpu7": [
+            31139893,
+            25771866
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "7d596f76546dd9e2355a4abff33bc6fd3875912e810085b68b10a16f479d360b",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-48-null-0": {
+      "before": {
+        "utc": "2026-12-28T10:13:25Z",
+        "load": [
+          1.50341796875,
+          1.5078125,
+          1.8779296875
+        ],
+        "ticks": {
+          "cpu3": [
+            31138675,
+            25669460
+          ],
+          "cpu7": [
+            31140895,
+            25772793
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:13:30Z",
+        "load": [
+          1.462890625,
+          1.4990234375,
+          1.873046875
+        ],
+        "ticks": {
+          "cpu3": [
+            31139170,
+            25669927
+          ],
+          "cpu7": [
+            31141388,
+            25773255
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:13:49Z",
+        "load": [
+          1.5478515625,
+          1.51611328125,
+          1.87109375
+        ],
+        "ticks": {
+          "cpu3": [
+            31141061,
+            25669927
+          ],
+          "cpu7": [
+            31143265,
+            25775054
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "11b287ede9df69cca17cccb1c445d3c290a144b6effded234ec2a0f5fcd5cf78",
+        "counts.csv": "23fd65a65f73122960d9f01eb0699b261757b00491ee63d62f3df98a9a6d2637"
+      }
+    },
+    "2-release-array-16": {
+      "before": {
+        "utc": "2026-12-28T10:13:49Z",
+        "load": [
+          1.5478515625,
+          1.51611328125,
+          1.87109375
+        ],
+        "ticks": {
+          "cpu3": [
+            31141067,
+            25669927
+          ],
+          "cpu7": [
+            31143271,
+            25775060
+          ]
+        }
+      },
+      "start": {
+        "utc": "2026-12-28T10:13:54Z",
+        "load": [
+          1.423828125,
+          1.49072265625,
+          1.86083984375
+        ],
+        "ticks": {
+          "cpu3": [
+            31141561,
+            25670376
+          ],
+          "cpu7": [
+            31143768,
+            25775513
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-28T10:14:10Z",
+        "load": [
+          1.47705078125,
+          1.4990234375,
+          1.857421875
+        ],
+        "ticks": {
+          "cpu3": [
+            31143074,
+            25670376
+          ],
+          "cpu7": [
+            31145279,
+            25776993
+          ]
+        }
+      },
+      "raw": {
+        "samples.csv": "b928106b7f5894e1a31bf7dbf85fc02531b435f33f7f1998218da8aea40cf3d7",
+        "counts.csv": "16b9b5c75177ba4e52010fe8b598dac645457202ab6bec9e1329a68ac9599c11"
+      }
+    }
+  },
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "18039d0639ee9c2c47fe5c73c0ccd0ab749fa0f4dd483aebfea8477e7a120103",
+      "time": "d34592970891feeee3e6e9f59d111ae064ac9bc0b4767452c206387d954f3072",
+      "count": "815e21be63e76bee58a916fad77690fa2118acd6ee935b2b823250d58edc3e98",
+      "san": "158c48ae4417653c5c4761883bd248dd0b21d699770eaba165c82d1583c3dd89"
+    },
+    "checks": {
+      "storage": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 487 allocs, 487 frees, 32,521 bytes"
+      },
+      "callbacks": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 89 allocs, 89 frees, 7,066 bytes"
+      },
+      "null": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 487 allocs, 487 frees, 32,521 bytes"
+      },
+      "clear": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 829 allocs, 829 frees, 45,549 bytes"
+      }
+    },
+    "storage": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "libperftest_c.so": "18039d0639ee9c2c47fe5c73c0ccd0ab749fa0f4dd483aebfea8477e7a120103",
+      "time": "23121f952ea7f06f7f55d54c474218636a8fee7535251e33d40c018a007be89e",
+      "count": "00bc1e5420080af9e0d4ad62395a7d1888fc491ef3ed49dccae64210b0ef6591",
+      "san": "5b1f01920529b991b1057bd024a5bb99326714c04ee810c380b1329b317cf9e4"
+    },
+    "callback_addresses": {
+      "batch": "0x1d30",
+      "item": "0x1da0"
+    },
+    "null": {
+      "time": "5df4f227ba1ea9a8bd10c4a6d17b93a1b2c1edf69df8fa27066a4d141c7ecb7c",
+      "count": "78a03c18bfa180e42df04d936cb085d9f7fddd2b4388feaada0add9562d2a258",
+      "san": "a11eeb037e22d5fa937939bc11b2a0e1f1e5069dbdfc0b363274bf22106c67e0"
+    },
+    "clear": {
+      "time": "c2092a3af785921b5cc0fb5c1e4078405173b5d5e8e9f45f29465797a47147a3",
+      "count": "8a29537f29df82696363d35fab6eb72d1f32f06a618801390304228079aa449f",
+      "san": "ab119675f0dc167a7c9c811dee43edd087f720bb9a61293f29f52e21fadd079c"
+    }
+  },
+  "develop": {
+    "revision": "0e75640ca82dc30f20fcb882d5326319ac417ac7",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "3d137b328dc6019c332649151c57ea7031fffcc225bda0533fdd17e4270cf17b",
+      "time": "f77e1829f1b1103125bc8a124b688fcecd5b5d1fd56136d4e98157f7253f1bca",
+      "count": "f6f6ec0024aa9c48ecd501718ba1c75c584f33842eaa15235ca30da1a1370b55",
+      "san": "98569ef13df792bb4b9fcc18de9c6e54dd4598048119d094cd5752a821082856"
+    },
+    "checks": {
+      "storage": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 467 allocs, 467 frees, 24,521 bytes"
+      },
+      "callbacks": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 85 allocs, 85 frees, 6,970 bytes"
+      },
+      "null": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 467 allocs, 467 frees, 24,521 bytes"
+      },
+      "clear": {
+        "sanitizers": "passed",
+        "valgrind": "total heap usage: 805 allocs, 805 frees, 34,989 bytes"
+      }
+    },
+    "storage": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "libperftest_c.so": "3d137b328dc6019c332649151c57ea7031fffcc225bda0533fdd17e4270cf17b",
+      "time": "0fa88f5225c02f72656bea96922b76e136fe3d70b2e58a81030fdbd9099d448a",
+      "count": "b31ca977467f96f0bfcc1ec71154169d6fcf6aaa12e8bfbb2c4c94354e171219",
+      "san": "2a307d657885ff46134ace986bec150af4cf5ceb256b50601d8b5ad0bc8f9f5e"
+    },
+    "callback_addresses": {
+      "batch": "0x1d40",
+      "item": "0x1db0"
+    },
+    "null": {
+      "time": "49645ccbec4df078fd5c4f9eb1c792d100438a6a45dc1f43627b0c32ce8156b3",
+      "count": "783375cf3b00cfe71dbfcf00b8b3c858e6100bade13c84bd8e463a59c1b8d995",
+      "san": "7e16babc6f176a4b8153970408d9d04516a6118bcb44feb0c6c86a137c3e1a8d"
+    },
+    "clear": {
+      "time": "4b3dd2db86bac839c8c713b5573e2edca0760696504ae5fec6d123942de96217",
+      "count": "bf24b955017a8fbc91ae52a39514dbe43ca0fd3b750273a689b47720cda6b1cf",
+      "san": "fba6523143653237f9ca37a40e8ff9dcf122eb756287aec9c321f5c46a8a1a5b"
+    }
+  },
+  "sources": {
+    "null.c": "4bc1e999a23daa5306b0ea7cfbb6a3f4506d8c5bfc1f2f8cf4771dfae68059ca",
+    "clear.c": "f9f37414b1cc90a0b7a69abd48d3ec1c478ee95cd786d4fbda4c167e086c2b2a"
+  }
+}

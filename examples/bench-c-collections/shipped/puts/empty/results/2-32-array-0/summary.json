@@ -1,0 +1,43 @@
+{
+  "storage_put_slice 0 null": {
+    "wall_ns": {
+      "legacy": [
+        8.055,
+        8.138,
+        9.199
+      ],
+      "develop": [
+        8.25,
+        8.331,
+        9.042
+      ]
+    },
+    "change_pct": [
+      0.487,
+      2.461,
+      3.926
+    ],
+    "same_build_abs_pct": [
+      0.384,
+      1.99,
+      11.508
+    ],
+    "noise_p90_pct": 16.149,
+    "agreeing_rounds": 13,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

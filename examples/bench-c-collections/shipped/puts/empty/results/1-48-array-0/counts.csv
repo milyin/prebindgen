@@ -1,0 +1,5 @@
+op,n,label,side,repeat,alloc,realloc,bytes,free
+storage_put_slice,0,0,legacy,0,0,0,0,0
+storage_put_slice,0,0,legacy,1,0,0,0,0
+storage_put_slice,0,0,develop,0,0,0,0,0
+storage_put_slice,0,0,develop,1,0,0,0,0

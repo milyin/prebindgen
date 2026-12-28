@@ -28,6 +28,10 @@ loss and compared the same storage loop at both linked positions.
 Matching the positions removed the slower median at both offsets.
 The remaining wrapper cost is unresolved.
 
+[Empty writes at matched offsets](empty/README.md) compare the live
+array with the null view used to clear storage. Both retained a slower
+median at both positions. Neither cleared the rule in both series.
+
 ## Paired results
 
 A and B are median wall ns per call across 32 launches of 0.5.1 and
