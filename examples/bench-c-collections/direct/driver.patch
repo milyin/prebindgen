@@ -1,0 +1,27 @@
+--- a/driver.c
++++ b/driver.c
+@@ -46,5 +46,5 @@
+ typedef bench_storage Storage;
+ typedef bench_label Label;
+-typedef bench_storage_put_slice_p1_w2_row Input;
++typedef bench_payload Input;
+ typedef bench_storage_get_vec_ret_w2_row Output;
+ typedef bench_storage_get_vec_ret_w2_rows Rows;
+@@ -71,5 +71,5 @@
+ }
+ static void put(Storage *s, Input *rows, size_t n) {
+-    bench_storage_put_slice(s, (bench_storage_put_slice_p1_w2_rows){rows, n});
++    bench_storage_put_slice(s, (bench_payload_slice_view){rows, n});
+ }
+ static int get(Storage *s, Output *p) {
+@@ -127,8 +127,8 @@
+ static void finish(Case *c) {
+     for (size_t i = 0; i < c->n; i++) {
+-        assert(LABEL(c->input[i]) == c->owners[i]);
++        assert(c->input[i].label == c->owners[i]);
+         if (c->owners[i]) {
+             assert(matches(c->owners[i], text[i]));
+-            drop_label(c->owners[i]);
++            bench_drop_payload(&c->input[i]);
+         }
+     }

@@ -104,6 +104,57 @@ fn converted_storage_cannot_be_reinterpreted_as_a_loan() {
 }
 
 #[test]
+fn shared_record_slices_require_a_direct_element_without_conversion() {
+    let source = "#[repr(C)] pub struct Row { pub id:u32, pub label:Option<Box<String>> }
+        pub fn make(id:u32)->Row{}
+        pub fn put(rows:&[Row]){}";
+    let missing_owner = builder(source)
+        .repr_c_struct("row", pq!(Row))
+        .function(fun!(put))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(missing_owner.contains("row.label"), "{missing_owner}");
+
+    let converted = builder("pub struct Row { pub id:u32 } pub fn put(rows:&[Row]){}")
+        .data_struct("row", pq!(Row))
+        .function(fun!(put))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(converted.contains("reconstruct"), "{converted}");
+
+    let direct = || {
+        builder(source)
+            .opaque_ptr("string", pq!(String))
+            .repr_c_struct("row", pq!(Row))
+    };
+    let api = direct().function(fun!(put)).panic().build().unwrap();
+    assert!(api.header.contains("pb_put(pb_row_slice_view "));
+    assert!(api.rust.contains("from_raw_parts"));
+    assert!(!api.rust.contains("crate::make("));
+
+    let constructor = direct()
+        .expand(expand_param!(Row).variant(fun!(make)))
+        .function(fun!(put))
+        .panic()
+        .build()
+        .err()
+        .unwrap();
+    assert!(constructor.contains("reconstruct"), "{constructor}");
+    let rebuilt = direct()
+        .expand(expand_param!(Row).variant(fun!(make)))
+        .function(fun!(put).expand_param("rows", expand_param!(&[Row]).reconstruct()))
+        .panic()
+        .build()
+        .unwrap();
+    assert!(rebuilt.rust.contains("crate::make("));
+    assert!(!rebuilt.header.contains("pb_put(pb_row_slice_view "));
+}
+
+#[test]
 fn mirrors_are_addressable_in_callbacks_and_uninitialized_slots() {
     let source = "#[repr(C)] pub struct Item{pub id:u32, pub text:Box<String>}
         pub fn init(slot:&mut std::mem::MaybeUninit<Item>){}
