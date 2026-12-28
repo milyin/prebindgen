@@ -1,0 +1,83 @@
+--- a/driver.c
++++ b/driver.c
+@@ -48,11 +48,15 @@
+ typedef bench_storage_put_slice_p1_w2_row Input;
+-typedef bench_storage_get_vec_ret_w2_row Output;
+-typedef bench_storage_get_vec_ret_w2_rows Rows;
++typedef bench_payload Output;
++typedef struct { bench_batch owner; bench_payload_slice_view view; } Rows;
+ #define new_storage bench_storage_new
+ #define drop_storage bench_drop_storage
+ #define scalar bench_control
+-#define ID(p) ((p).v0)
+-#define LABEL(p) ((p).v4)
+-#define get_vec bench_storage_get_vec
+-#define free_rows bench_storage_get_vec_ret_w2_rows_free
++#define ID(p) ((p).id)
++#define LABEL(p) ((p).label)
++#define free_rows(rows) bench_drop_batch(&(rows).owner)
++static int get_vec(Storage *s, Rows *rows) {
++    if (!bench_storage_get_vec(s, &rows->owner)) return 0;
++    rows->view = bench_batch_view(&rows->owner);
++    return 1;
++}
+ #define drop_label bench_drop_label
+@@ -68,5 +72,6 @@
+ }
+ static void take(Storage *s, Label *label) {
+-    bench_storage_put_by_take(s, 7, -3, 0.25, true, label);
++    Output p = {7, -3, 0.25, true, label};
++    bench_storage_put_by_take(s, &p);
+ }
+ static void put(Storage *s, Input *rows, size_t n) {
+@@ -74,8 +79,8 @@
+ }
+ static int get(Storage *s, Output *p) {
+-    return bench_storage_get(s, &p->v0, &p->v1, &p->v2, &p->v3, &p->v4);
++    return bench_storage_get(s, p);
+ }
+ static void release(Output *p) {
+-    if (p->v4) drop_label(p->v4);
++    if (p->label) bench_drop_payload(p);
+ }
+ #endif
+@@ -83,9 +88,5 @@
+ static void check_row(Output p, int i, bool labelled) {
+     assert(ID(p) == 7 + i);
+-#ifdef LEGACY
+     assert(p.seq == -3 - i && p.value == i + 0.25 && p.flag == !(i % 2));
+-#else
+-    assert(p.v1 == -3 - i && p.v2 == i + 0.25 && p.v3 == !(i % 2));
+-#endif
+     assert((LABEL(p) != NULL) == labelled);
+     if (labelled) assert(matches(LABEL(p), text[i]));
+@@ -98,10 +99,9 @@
+     assert(get_vec(s, &rows) == (n != 0));
+     if (!n) return; // Absent outputs may be uninitialized.
+-    assert(rows.len == n && rows.data);
++    assert(rows.view.len == n && rows.view.data);
+     check_row(p, 0, labelled);
+     release(&p);
+     for (size_t i = 0; i < n; i++) {
+-        check_row(rows.data[i], i, labelled);
+-        release(&rows.data[i]);
++        check_row(rows.view.data[i], i, labelled);
+     }
+     free_rows(rows);
+@@ -127,5 +127,5 @@
+ static void finish(Case *c) {
+     for (size_t i = 0; i < c->n; i++) {
+-        assert(LABEL(c->input[i]) == c->owners[i]);
++        assert(c->input[i].v4 == c->owners[i]);
+         if (c->owners[i]) {
+             assert(matches(c->owners[i], text[i]));
+@@ -185,7 +185,6 @@
+             Rows rows;
+             if (get_vec(c->s, &rows)) {
+-                for (size_t j = 0; j < rows.len; j++) {
+-                    sum += ID(rows.data[j]);
+-                    release(&rows.data[j]);
++                for (size_t j = 0; j < rows.view.len; j++) {
++                    sum += ID(rows.view.data[j]);
+                 }
+                 free_rows(rows);
