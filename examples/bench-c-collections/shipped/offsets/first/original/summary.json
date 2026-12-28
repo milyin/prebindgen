@@ -1,0 +1,166 @@
+{
+  "storage_callback 1 null": {
+    "wall_ns": {
+      "legacy": [
+        4.606,
+        4.65,
+        4.699
+      ],
+      "develop": [
+        4.66,
+        4.735,
+        4.768
+      ]
+    },
+    "change_pct": [
+      -1.684,
+      1.313,
+      2.313
+    ],
+    "same_build_abs_pct": [
+      0.544,
+      1.821,
+      5.485
+    ],
+    "noise_p90_pct": 9.201,
+    "agreeing_rounds": 11,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_callback 1 str": {
+    "wall_ns": {
+      "legacy": [
+        5.724,
+        5.793,
+        5.998
+      ],
+      "develop": [
+        5.445,
+        5.615,
+        6.065
+      ]
+    },
+    "change_pct": [
+      -6.519,
+      -3.83,
+      -0.996
+    ],
+    "same_build_abs_pct": [
+      0.523,
+      6.386,
+      11.763
+    ],
+    "noise_p90_pct": 21.469,
+    "agreeing_rounds": 13,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_callback_vec 16 null": {
+    "wall_ns": {
+      "legacy": [
+        18.411,
+        18.787,
+        19.427
+      ],
+      "develop": [
+        21.488,
+        22.11,
+        22.732
+      ]
+    },
+    "change_pct": [
+      14.316,
+      17.446,
+      20.941
+    ],
+    "same_build_abs_pct": [
+      1.711,
+      3.771,
+      10.002
+    ],
+    "noise_p90_pct": 34.884,
+    "agreeing_rounds": 14,
+    "repeatable": false,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "storage_callback_vec 16 str": {
+    "wall_ns": {
+      "legacy": [
+        33.099,
+        33.718,
+        34.406
+      ],
+      "develop": [
+        26.022,
+        26.354,
+        26.543
+      ]
+    },
+    "change_pct": [
+      -22.935,
+      -21.934,
+      -17.944
+    ],
+    "same_build_abs_pct": [
+      0.39,
+      0.864,
+      3.08
+    ],
+    "noise_p90_pct": 19.262,
+    "agreeing_rounds": 16,
+    "repeatable": true,
+    "alloc_realloc_bytes_free": {
+      "legacy": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "develop": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}
