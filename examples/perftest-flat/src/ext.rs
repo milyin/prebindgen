@@ -3735,13 +3735,18 @@ pub fn numeric_loan_emit(owner: &NumericLoanOwner, callback: impl Fn(&[i64]), ti
         callback(&owner.values)
     }
 }
+
+// Separate calls must borrow the same storage even when the compiler duplicates literals.
+static NUMERIC_LOAN_BYTES: [u8; 14] = *b"original bytes";
+static NUMERIC_LOAN_TEXT: [u8; 13] = *b"original text";
+
 #[prebindgen]
 pub fn numeric_loan_static_bytes() -> &'static [u8] {
-    b"original bytes"
+    &NUMERIC_LOAN_BYTES
 }
 #[prebindgen]
 pub fn numeric_loan_static_text() -> &'static str {
-    "original text"
+    std::str::from_utf8(&NUMERIC_LOAN_TEXT).expect("ASCII fixture")
 }
 
 /// Mixed low-level/declaration inputs exercise the complete conversion contract.

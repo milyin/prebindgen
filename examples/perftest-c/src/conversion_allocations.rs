@@ -810,16 +810,17 @@ fn numeric_vec_view_survives_a_descriptor_move_and_static_views_retain_storage()
         assert_eq!(core::slice::from_raw_parts(view.data, view.len), &[7, 8, 9]);
         super::perftest_drop_owned_vec_i64_8f793c725f29723e(&mut moved);
         let count = allocations(|| {
+            let original_bytes = perftest_flat::numeric_loan_static_bytes();
             let bytes = super::perftest_numeric_loan_static_bytes();
+            assert_eq!(bytes.data, original_bytes.as_ptr());
+            assert_eq!(bytes.len, original_bytes.len());
+            assert_eq!(original_bytes, b"original bytes");
+
+            let original_text = perftest_flat::numeric_loan_static_text();
             let text = super::perftest_numeric_loan_static_text();
-            assert_eq!(
-                bytes.data,
-                perftest_flat::numeric_loan_static_bytes().as_ptr()
-            );
-            assert_eq!(
-                text.data,
-                perftest_flat::numeric_loan_static_text().as_ptr()
-            );
+            assert_eq!(text.data, original_text.as_ptr());
+            assert_eq!(text.len, original_text.len());
+            assert_eq!(original_text, "original text");
         });
         assert_eq!(count, 0);
     }
