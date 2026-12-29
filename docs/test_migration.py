@@ -32,6 +32,14 @@ class MigrationExamples(unittest.TestCase):
         extra = "\n```kotlin\nprintln(42)\n```\n"
         self.assertEqual(extract(extra + reordered + extra, self.owned_records), files)
 
+    def test_query_examples_match_callback_fixture(self):
+        fixture = Path("examples/covertest-kotlin")
+        self.assertIn(indent(snippet(self.guide, "query-build", "rust"), " " * 8),
+                      (fixture / "build.rs").read_text())
+        client = (fixture / "kotlin/io/prebindgen/covertest/DelayedQueries.kt").read_text()
+        self.assertIn(snippet(self.guide, "query-cleanup", "kotlin"), client)
+        self.assertIn(indent(snippet(self.guide, "query-read", "kotlin"), " " * 4), client)
+
     def test_encoding_examples_match_smoke_fixture(self):
         fixture = Path("examples/perftest-kotlin")
         self.assertIn(snippet(self.guide, "encoding-build", "rust"),

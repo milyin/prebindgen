@@ -37,6 +37,7 @@ internal object JNINative {
     @JvmStatic external fun drop_PayloadHandle_af81cbfac6e10b9d(id: Long)
     @JvmStatic external fun drop_PlainResource_b08b40798e6273bd(id: Long)
     @JvmStatic external fun drop_ProjectionHandle_46b41135284839d8(id: Long)
+    @JvmStatic external fun drop_Query_d3f0ccaaa550367d(id: Long)
     @JvmStatic external fun drop_Report_965f7809bbde41dd(id: Long)
     @JvmStatic external fun drop_ReportStruct_2659d7dec79ecce0(id: Long)
     @JvmStatic external fun drop_Span_87a5a7459b1c5dcb(id: Long)
@@ -793,6 +794,10 @@ internal object JNINative {
     @JvmStatic external fun call_api_record_views_18103c07542f54c4(returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_owned_resource_id_226d1cb8f69ef53f(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_owned_resource_drops_27038bacb19950fb(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_query_get_payload_93b87d4803e41eeb(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_query_get_attachment_ea918b49666b77c3(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_query_emit_fea01daf99eb6e5e(p0_w1: Boolean, p1_w1: Boolean, p2_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_query_drops_e0dc541f9a28696b(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_resource_bundle_views_98686c0f53809c0c(returns: Return_String_Long_Long8_ErrorEmpty_74faddb97f994c93): Unit
     @JvmStatic external fun call_data_primitives_echo_c1f83db309ac8aab(p0_w1: Int, p0_w3_f0: Byte, p0_w3_f1: Short, p0_w3_f2: Int, p0_w3_f3: Long, p0_w3_f4: ByteArray?, p0_w3_f5: Long, p0_w3_f6: Int, p0_w3_f7: Int, p0_w3_f8: Long, p0_w3_f9: Long, p0_w3_f10: ByteArray?, p0_w3_f11: Long, p0_w3_f12: Float, p0_w3_f13: Double, p0_w3_f14: Boolean, p0_w3_f15: Int, returns: Return_Byte_Short_Int16_ErrorEmpty_4320f95dddb29024): Unit
     @JvmStatic external fun call_data_primitives_zero_52866d71f82311ff(returns: Return_Byte_Short_Int16_ErrorEmpty_4320f95dddb29024): Unit
