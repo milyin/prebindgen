@@ -8,6 +8,10 @@ took 51.67 ns on develop. **The slowdown points in the same direction
 as the review, but only one series exceeded repeat noise.** The
 119-byte build favored develop.
 
+The [writer hint experiment](inline/README.md) tests whether the
+compiler can combine the Rust writer with the generated entry on
+these two builds. It also checks the effect on C reads and Kotlin.
+
 ## Results
 
 The table shows paired changes and same-build noise for the two
