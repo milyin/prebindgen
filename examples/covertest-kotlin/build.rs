@@ -2043,6 +2043,14 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .expand(expand_return!(Sample).fields_into(
             fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
         ))
+        .expand(expand_return!(DeliverySample).fields_into(
+            fields!(delivery_sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
+        ))
+        .expand(expand_return!(Reply).field(fun!(reply_get_sample).expand_return(
+            expand_return!(DeliverySample).field(
+                fun!(sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()),
+            ),
+        )))
         .package(package!("resources")
             .class(data_class!(ResourceBundle))
             .class(data_class!(ResourcePair))
@@ -2055,6 +2063,10 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                     .field("pair", expand_return!(ResourcePair).field_self_into())
                     .field("details", expand_return!(DataFloats).field_self_cloned()))))
             .fun(fun!(sample_emit))
+            .class(ptr_class!(ZBytes))
+            .fun(fun!(z_bytes_id))
+            .fun(fun!(subscriber_emit))
+            .fun(fun!(reply_emit))
             .fun(fun!(api_record_new).expand_return(
                 expand_return!(ApiRecord).fields_into(
                     fields!(api_record_into)

@@ -2145,6 +2145,56 @@ pub fn sample_emit(with_stack: bool, callback: impl Fn(Sample)) {
     }));
 }
 
+// Keep Sample's non-Clone payload above. This second sample can also lend
+// its payload to a reply, with clone/drop counts separate from stack drops.
+#[prebindgen]
+pub type ZBytes = ProjectionHandleImpl;
+#[prebindgen]
+pub fn z_bytes_id(payload: &ZBytes) -> i64 {
+    payload.0
+}
+
+#[prebindgen]
+pub struct DeliverySampleStruct {
+    pub payload: ZBytes,
+    pub timestamp_stack: Option<TimestampStack>,
+}
+pub struct DeliverySampleImpl(DeliverySampleStruct);
+#[prebindgen]
+pub type DeliverySample = DeliverySampleImpl;
+
+fn delivery_sample(with_stack: bool) -> DeliverySample {
+    DeliverySampleImpl(DeliverySampleStruct {
+        payload: ProjectionHandleImpl(42),
+        timestamp_stack: with_stack.then(|| collection_resource_new(99)),
+    })
+}
+
+#[prebindgen]
+pub fn delivery_sample_into_struct(sample: DeliverySample) -> DeliverySampleStruct {
+    sample.0
+}
+#[prebindgen]
+pub fn sample_get_payload(sample: &DeliverySample) -> &ZBytes {
+    &sample.0.payload
+}
+#[prebindgen]
+pub fn subscriber_emit(with_stack: bool, callback: impl Fn(DeliverySample)) {
+    callback(delivery_sample(with_stack));
+}
+
+pub struct ReplyImpl(Option<DeliverySample>);
+#[prebindgen]
+pub type Reply = ReplyImpl;
+#[prebindgen]
+pub fn reply_get_sample(reply: &Reply) -> Option<&DeliverySample> {
+    reply.0.as_ref()
+}
+#[prebindgen]
+pub fn reply_emit(present: bool, with_stack: bool, callback: impl Fn(Reply)) {
+    callback(ReplyImpl(present.then(|| delivery_sample(with_stack))));
+}
+
 /// Production declaration API probe: an omitted non-cloneable field stays Rust-owned.
 #[prebindgen]
 pub struct ApiRecord {
