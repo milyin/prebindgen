@@ -1225,6 +1225,67 @@ fn borrowed_reply_buffers_each_require_an_explicit_copy() {
 }
 
 #[test]
+fn held_reply_methods_each_require_an_explicit_copy() {
+    let source = "
+        pub type Reply = ReplyImpl;
+        pub type Sample = SampleImpl;
+        pub type ReplyError = ReplyErrorImpl;
+        pub type ZBytes = ZBytesImpl;
+        pub fn reply_get_sample(reply: &Reply) -> Option<&Sample> {}
+        pub fn reply_get_err(reply: &Reply) -> Option<&ReplyError> {}
+        pub fn sample_get_payload(sample: &Sample) -> &ZBytes {}
+        pub fn sample_get_attachment(sample: &Sample) -> Option<&ZBytes> {}
+        pub fn reply_error_get_payload(error: &ReplyError) -> &ZBytes {}
+    ";
+    for old in [
+        "reply_get_sample",
+        "reply_get_err",
+        "sample_get_payload",
+        "sample_get_attachment",
+        "reply_error_get_payload",
+    ] {
+        let arm = |getter: DeclJniFunction, output: DeclJniExpandReturn| {
+            let output = if getter.name == old {
+                output.field_self()
+            } else {
+                output.field_self_cloned()
+            };
+            getter.expand_return(output)
+        };
+        let bytes = |getter: DeclJniFunction| {
+            if getter.name == old {
+                getter
+            } else {
+                getter.expand_return(expand_return!(ZBytes).field_self_cloned())
+            }
+        };
+        let error = fail(
+            JniGen::builder()
+                .flat(flat(source))
+                .set_package_prefix("test")
+                .expand(expand_return!(ZBytes).field_self())
+                .package(
+                    package!()
+                        .class(ptr_class!(ZBytes))
+                        .class(
+                            ptr_class!(Reply)
+                                .method(arm(fun!(reply_get_sample), expand_return!(Sample)))
+                                .method(arm(fun!(reply_get_err), expand_return!(ReplyError))),
+                        )
+                        .class(
+                            ptr_class!(Sample)
+                                .method(bytes(fun!(sample_get_payload)))
+                                .method(bytes(fun!(sample_get_attachment))),
+                        )
+                        .class(ptr_class!(ReplyError).method(bytes(fun!(reply_error_get_payload)))),
+                ),
+        );
+        assert!(error.contains(old), "{error}");
+        assert!(error.contains("borrowed opaque JNI output"), "{error}");
+    }
+}
+
+#[test]
 fn handle_records_require_owned_returns_and_reject_duplicate_consumption() {
     let source = "pub struct Handle { pub id: i64 } pub struct Inner { pub handle: Handle } pub struct Bundle { pub inner: Inner, pub label: String } pub fn make() -> Bundle {} pub fn echo(value: Bundle) -> Bundle {} pub struct Outer { pub value: Bundle } pub fn outer() -> Outer {} pub fn outer_fields(value: &Outer) -> Outer {}";
     let base = || {

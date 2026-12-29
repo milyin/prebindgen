@@ -2082,6 +2082,16 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                                 .field(fun!(reply_error_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned())),
                         )),
                 )))
+            // A held reply returns owners one method at a time, independently of callback fields.
+            .fun(fun!(held_reply_new))
+            .class(ptr_class!(HeldReply)
+                .method(fun!(held_reply_get_sample).expand_return(expand_return!(HeldSample).field_self_cloned()))
+                .method(fun!(held_reply_get_err).expand_return(expand_return!(HeldReplyError).field_self_cloned())))
+            .class(ptr_class!(HeldSample)
+                .method(fun!(held_sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+                .method(fun!(held_sample_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())))
+            .class(ptr_class!(HeldReplyError)
+                .method(fun!(held_reply_error_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned())))
             .fun(fun!(api_record_new).expand_return(
                 expand_return!(ApiRecord).fields_into(
                     fields!(api_record_into)

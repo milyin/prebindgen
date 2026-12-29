@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+from textwrap import indent
 import unittest
 
 from extract_migration import GUIDE, OWNED_RECORDS, extract, snippet
@@ -40,6 +41,12 @@ class MigrationExamples(unittest.TestCase):
 
     def test_reply_cleanup_matches_callback_fixture(self):
         self.assertIn(snippet(self.guide, "reply-cleanup", "kotlin"), self.owned_records)
+
+    def test_held_reply_methods_match_fixture(self):
+        methods = snippet(self.guide, "held-reply-methods", "rust")
+        builder = Path("examples/covertest-kotlin/build.rs").read_text()
+        # The callback examples already use the unprefixed type and getter names.
+        self.assertIn(indent(methods, " " * 12), builder.replace("Held", "").replace("held_", ""))
 
     def test_missing_and_duplicate_inputs(self):
         for name in ("foo-build", "foo-client", "storage-build", "storage-client", "cleanup"):

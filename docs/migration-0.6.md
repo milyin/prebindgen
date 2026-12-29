@@ -585,6 +585,75 @@ The [fixture](../examples/covertest-kotlin/build.rs) scopes this expansion
 to `ReplyResultCallback` so the payload-only callback also runs. Check the
 generated parameter order again for the wider Java and Kotlin SDK callbacks.
 
+### Keep a sample or error from a held reply
+
+A caller holding a `Reply` can close it before reading the sample, then close
+the sample before reading payload 42 and optional attachment 7. On failure
+the caller can keep error bytes 99 the same way. The callback's `.field(...)`
+rules do not configure these separate `.method(...)` returns.
+
+The [old reply methods](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L654-L668)
+use `.method(fun!(reply_get_sample).expand_return(expand_return!(Sample).field_self()))`
+and the equivalent for `reply_get_err`. Both lend an optional reference.
+The [sample methods](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L486-L503)
+and [error method](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L646-L651)
+use bare declarations such as `.method(fun!(sample_get_payload))`.
+Each old declaration fails with `borrowed opaque JNI output`.
+
+Keep the subscriber move, the callback expansions and
+`.expand(expand_return!(ZBytes).field_self())`. Register a pointer class
+for `ZBytes` once. In the same package, request copies on all five methods.
+
+<!-- migration: held-reply-methods -->
+```rust
+.class(ptr_class!(Reply)
+    .method(fun!(reply_get_sample).expand_return(expand_return!(Sample).field_self_cloned()))
+    .method(fun!(reply_get_err).expand_return(expand_return!(ReplyError).field_self_cloned())))
+.class(ptr_class!(Sample)
+    .method(fun!(sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+    .method(fun!(sample_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())))
+.class(ptr_class!(ReplyError)
+    .method(fun!(reply_error_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned())))
+```
+
+Each present result is already an owner. Close it with Kotlin `use` or Java
+try-with-resources, including repeated calls to the same getter. No `take()`
+is needed. The missing arm and a missing attachment return `null` without
+a copy.
+
+The [fixture](../examples/covertest-kotlin/build.rs) prefixes these types
+and functions with `Held` and `held_` to keep the non-cloneable callback
+examples intact. With its generated Kotlin names, read both success shapes
+and the failure like this.
+
+<!-- migration: held-reply-client -->
+```kotlin
+for (attached in listOf(false, true)) {
+    val sample = heldReplyNew(true, attached).use { it.heldReplyGetSample() }
+    checkNotNull(sample).use { owner ->
+        owner.heldSampleGetPayload().use { payload ->
+            owner.heldSampleGetAttachment().use { attachment ->
+                owner.close()
+                check(zBytesId(payload) == 42L)
+                check(attachment?.let(::zBytesId) == if (attached) 7L else null)
+            }
+        }
+    }
+}
+val error = heldReplyNew(false, false).use { it.heldReplyGetErr() }
+val bytes = checkNotNull(error).use { it.heldReplyErrorGetPayload() }
+bytes.use { check(zBytesId(it) == 99L) }
+```
+
+The [test](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
+calls each getter twice and closes one copy while keeping the other.
+In this fixture, cloning a sample also clones each buffer inside it.
+With attachment 7, two sample getters copy four buffers. Reading payload
+and attachment twice each copies four more. Closing every owner drops
+ten buffers including the two originals. Without an attachment, or on
+failure, the counts are two nested copies, two byte copies and five drops.
+Check the real types' `Clone` implementations and SDK calls during the port.
+
 ## Kotlin — pass values to boxed Rust inputs
 
 Keep the [0.5.1 boxed calls](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1610-L1656)

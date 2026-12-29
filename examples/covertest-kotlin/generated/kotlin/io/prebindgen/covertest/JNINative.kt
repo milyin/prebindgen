@@ -26,6 +26,9 @@ internal object JNINative {
     @JvmStatic external fun drop_GcResource_0ee976436a63104d(id: Long)
     @JvmStatic external fun drop_GetterLeaf_b28f97ae79569aa8(id: Long)
     @JvmStatic external fun drop_GetterOwner_bc1803eb5b8c76ef(id: Long)
+    @JvmStatic external fun drop_HeldReply_001a8665e88aa2ec(id: Long)
+    @JvmStatic external fun drop_HeldReplyError_5eeefde753fb897e(id: Long)
+    @JvmStatic external fun drop_HeldSample_4fa9b9cc1d314f36(id: Long)
     @JvmStatic external fun drop_NicheChoiceHandle_820b60fc3ef75039(id: Long)
     @JvmStatic external fun drop_NullabilityHandle_aefadfc6a0601b82(id: Long)
     @JvmStatic external fun drop_OptionChoice_feab979b8bef4265(id: Long)
@@ -772,6 +775,11 @@ internal object JNINative {
     @JvmStatic external fun call_projection_pair_views_05197d1569e216c6(returns: Return_Long_Long_Long4_ErrorEmpty_4a91da1fbd5b4965): Unit
     @JvmStatic external fun call_projection_clones_4cb30df2ddad16fb(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_projection_drops_0b54af22f7d4ea40(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_held_reply_get_sample_0919855739ec62cc(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_held_reply_get_err_1f899e691705caa6(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_held_sample_get_payload_9bf3f7d226df8ec6(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_held_sample_get_attachment_d030f9a083651bc5(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_held_reply_error_get_payload_6b0d2f802bdda253(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_resource_bundle_new_4c184c76ecdb9bcd(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_default_69a6f8678d97e5a4(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_fields_552abfd813e477ad(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
@@ -780,6 +788,7 @@ internal object JNINative {
     @JvmStatic external fun call_subscriber_emit_3ed4854aa117f9c5(p0_w1: Boolean, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_reply_emit_570955ab24163d8e(p0_w1: Boolean, p1_w1: Boolean, p2_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_reply_result_emit_b893d52c593f58cf(p0_w1: Boolean, p1_w1: Boolean, p2_w1: Boolean, p3_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_held_reply_new_73db7a8b87310ffe(p0_w1: Boolean, p1_w1: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_api_record_new_1c66bd6fa63a1f6a(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_api_record_views_18103c07542f54c4(returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_owned_resource_id_226d1cb8f69ef53f(p0_w1: Long, returns: HandleValidationFailure.Companion): Long

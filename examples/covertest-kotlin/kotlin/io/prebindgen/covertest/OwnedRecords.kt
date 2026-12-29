@@ -85,6 +85,10 @@ fun checkOwnedRecords() {
         }
     }
 
+    checkHeldReply(ok = true, withAttachment = false)
+    checkHeldReply(ok = true, withAttachment = true)
+    checkHeldReply(ok = false, withAttachment = false)
+
     // A production-style empty field override omits and drops a Rust-owned member.
     val omittedBefore = ownedResourceDrops()
     check(apiRecordNew() == 7L)
@@ -247,6 +251,57 @@ private fun checkSelectiveRetention(withStack: Boolean, ok: Boolean) {
         if (ok) check(zBytesId(checkNotNull(payload)) == 42L) else check(payload == null)
     }
     check(projectionDrops() == drops + if (ok) 4uL else 2uL)
+}
+
+// Keep the second owner after closing its sibling. Count nested buffers for an
+// arm getter, one buffer for a byte getter and no copies for an absent result.
+private fun <T : NativeHandle> getTwice(buffers: ULong, get: () -> T?): T? {
+    val clones = projectionClones()
+    val drops = projectionDrops()
+    val kept = get().use { first ->
+        check((first != null) == (buffers != 0uL))
+        check(projectionClones() == clones + buffers)
+        get().also { second ->
+            check((second != null) == (buffers != 0uL))
+            if (first != null) check(first.address != checkNotNull(second).address)
+            check(projectionClones() == clones + 2uL * buffers)
+            check(projectionDrops() == drops)
+        }
+    }
+    check(projectionDrops() == drops + buffers)
+    return kept
+}
+
+private fun checkHeldReply(ok: Boolean, withAttachment: Boolean) {
+    val attachments = if (ok && withAttachment) 1uL else 0uL
+    val buffers = 1uL + attachments
+    val clones = projectionClones()
+    val drops = projectionDrops()
+    heldReplyNew(ok, withAttachment).use { reply ->
+        getTwice(if (ok) buffers else 0uL) { reply.heldReplyGetSample() }.use { sample ->
+            getTwice(if (ok) 0uL else 1uL) { reply.heldReplyGetErr() }.use { error ->
+                reply.close()
+                check(projectionClones() == clones + 2uL * buffers)
+                check(projectionDrops() == drops + 2uL * buffers)
+
+                val payload = getTwice(1uL) {
+                    sample?.heldSampleGetPayload() ?: checkNotNull(error).heldReplyErrorGetPayload()
+                }
+                checkNotNull(payload).use {
+                    getTwice(attachments) { sample?.heldSampleGetAttachment() }.use { attachment ->
+                        sample?.close()
+                        error?.close()
+                        check(projectionDrops() == drops + 4uL * buffers)
+                        check(zBytesId(payload) == if (ok) 42L else 99L)
+                        check(attachment?.let(::zBytesId) == if (ok && withAttachment) 7L else null)
+                    }
+                }
+            }
+        }
+    }
+    // One source, two copies nested in the arms and two returned by byte getters.
+    check(projectionClones() == clones + 4uL * buffers)
+    check(projectionDrops() == drops + 5uL * buffers)
 }
 
 private fun checkBundleCleanup(failure: IllegalStateException?) {
