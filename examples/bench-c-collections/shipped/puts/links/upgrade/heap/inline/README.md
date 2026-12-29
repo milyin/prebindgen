@@ -14,6 +14,10 @@ took 2.97 ns before and 3.31 ns with the hint in the first quiet
 series. All 32 quiet rounds were slower. This fails the
 [no new repeatable loss condition](https://github.com/milyin/prebindgen/issues/1228).
 
+The [fresh-vector experiment](fresh/README.md) keeps the call and
+tests an explicit clone loop without a hint. It replaces the duplicate
+end test with a capacity check and increases work for null labels.
+
 ## Results
 
 Paired changes for unlabelled writes, in percent, in the two quiet
