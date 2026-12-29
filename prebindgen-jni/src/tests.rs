@@ -1181,6 +1181,50 @@ fn borrowed_reply_sample_rejects_the_subscriber_move() {
 }
 
 #[test]
+fn borrowed_reply_buffers_each_require_an_explicit_copy() {
+    let source = "
+        pub type Reply = ReplyImpl;
+        pub type Sample = SampleImpl;
+        pub type ReplyError = ReplyErrorImpl;
+        pub type ZBytes = ZBytesImpl;
+        pub fn reply_get_sample(reply: &Reply) -> Option<&Sample> {}
+        pub fn sample_get_attachment(sample: &Sample) -> Option<&ZBytes> {}
+        pub fn reply_get_err(reply: &Reply) -> Option<&ReplyError> {}
+        pub fn reply_error_get_payload(error: &ReplyError) -> &ZBytes {}
+        pub fn reply_emit(callback: impl Fn(Reply)) {}
+    ";
+    for bare in ["sample_get_attachment", "reply_error_get_payload"] {
+        let mut attachment = fun!(sample_get_attachment);
+        let mut payload = fun!(reply_error_get_payload);
+        if bare == "sample_get_attachment" {
+            payload = payload.expand_return(expand_return!(ZBytes).field_self_cloned());
+        } else {
+            attachment = attachment.expand_return(expand_return!(ZBytes).field_self_cloned());
+        }
+        let error = fail(
+            JniGen::builder()
+                .flat(flat(source))
+                .set_package_prefix("test")
+                .expand(expand_return!(ZBytes).field_self())
+                .expand(
+                    expand_return!(Reply)
+                        .field(
+                            fun!(reply_get_sample)
+                                .expand_return(expand_return!(Sample).field(attachment)),
+                        )
+                        .field(
+                            fun!(reply_get_err)
+                                .expand_return(expand_return!(ReplyError).field(payload)),
+                        ),
+                )
+                .package(package!().class(ptr_class!(ZBytes)).fun(fun!(reply_emit))),
+        );
+        assert!(error.contains(bare), "{error}");
+        assert!(error.contains("borrowed opaque JNI output"), "{error}");
+    }
+}
+
+#[test]
 fn handle_records_require_owned_returns_and_reject_duplicate_consumption() {
     let source = "pub struct Handle { pub id: i64 } pub struct Inner { pub handle: Handle } pub struct Bundle { pub inner: Inner, pub label: String } pub fn make() -> Bundle {} pub fn echo(value: Bundle) -> Bundle {} pub struct Outer { pub value: Bundle } pub fn outer() -> Outer {} pub fn outer_fields(value: &Outer) -> Outer {}";
     let base = || {
