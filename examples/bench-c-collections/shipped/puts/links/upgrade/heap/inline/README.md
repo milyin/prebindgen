@@ -26,6 +26,11 @@ The [cold panic cleanup trial](cold/README.md) removes four instructions
 from the successful C entry on a later develop pin. The unlabelled
 106-byte control still loses to 0.5.1, and the heap result is inconclusive.
 
+The [label-first Clone trial](clone/README.md) keeps the ordinary
+slice writer. Unlabelled writes beat both baselines on both callers
+at 106 and 119 bytes. Text results remain inconclusive, and changing
+the shared Clone would also affect reads and JNI.
+
 ## Results
 
 Paired changes for unlabelled writes, in percent, in the two quiet

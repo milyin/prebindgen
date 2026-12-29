@@ -1,0 +1,53 @@
+_ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E at 0x8ded0, 187 bytes
+  8ded0 +000  4157                   push   %r15
+  8ded2 +002  4156                   push   %r14
+  8ded4 +004  4154                   push   %r12
+  8ded6 +006  53                     push   %rbx
+  8ded7 +007  4883ec18               sub    $0x18,%rsp
+  8dedb +00b  4989f6                 mov    %rsi,%r14
+  8dede +00e  4889fb                 mov    %rdi,%rbx
+  8dee1 +011  4c8b6620               mov    0x20(%rsi),%r12
+  8dee5 +015  4d85e4                 test   %r12,%r12
+  8dee8 +018  743d                   je     8df27 <_ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E+0x57>
+  8deea +01a  ff1500590400           call   *0x45900(%rip)        # d37f0 <_DYNAMIC+0x238>
+  8def0 +020  bf18000000             mov    $0x18,%edi
+  8def5 +025  be08000000             mov    $0x8,%esi
+  8defa +02a  ff15f8580400           call   *0x458f8(%rip)        # d37f8 <_DYNAMIC+0x240>
+  8df00 +030  4885c0                 test   %rax,%rax
+  8df03 +033  7458                   je     8df5d <_ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E+0x8d>
+  8df05 +035  4989c7                 mov    %rax,%r15
+  8df08 +038  4889e7                 mov    %rsp,%rdi
+  8df0b +03b  4c89e6                 mov    %r12,%rsi
+  8df0e +03e  ff15fc5c0400           call   *0x45cfc(%rip)        # d3c10 <_DYNAMIC+0x658>
+  8df14 +044  488b442410             mov    0x10(%rsp),%rax
+  8df19 +049  49894710               mov    %rax,0x10(%r15)
+  8df1d +04d  0f100424               movups (%rsp),%xmm0
+  8df21 +051  410f1107               movups %xmm0,(%r15)
+  8df25 +055  eb03                   jmp    8df2a <_ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E+0x5a>
+  8df27 +057  4531ff                 xor    %r15d,%r15d
+  8df2a +05a  498b06                 mov    (%r14),%rax
+  8df2d +05d  418b4e08               mov    0x8(%r14),%ecx
+  8df31 +061  f2410f104610           movsd  0x10(%r14),%xmm0
+  8df37 +067  410fb65618             movzbl 0x18(%r14),%edx
+  8df3c +06c  488903                 mov    %rax,(%rbx)
+  8df3f +06f  894b08                 mov    %ecx,0x8(%rbx)
+  8df42 +072  f20f114310             movsd  %xmm0,0x10(%rbx)
+  8df47 +077  885318                 mov    %dl,0x18(%rbx)
+  8df4a +07a  4c897b20               mov    %r15,0x20(%rbx)
+  8df4e +07e  4889d8                 mov    %rbx,%rax
+  8df51 +081  4883c418               add    $0x18,%rsp
+  8df55 +085  5b                     pop    %rbx
+  8df56 +086  415c                   pop    %r12
+  8df58 +088  415e                   pop    %r14
+  8df5a +08a  415f                   pop    %r15
+  8df5c +08c  c3                     ret
+  8df5d +08d  bf08000000             mov    $0x8,%edi
+  8df62 +092  be18000000             mov    $0x18,%esi
+  8df67 +097  ff15bb580400           call   *0x458bb(%rip)        # d3828 <_DYNAMIC+0x270>
+  8df6d +09d  4889c3                 mov    %rax,%rbx
+  8df70 +0a0  be18000000             mov    $0x18,%esi
+  8df75 +0a5  ba08000000             mov    $0x8,%edx
+  8df7a +0aa  4c89ff                 mov    %r15,%rdi
+  8df7d +0ad  ff158d580400           call   *0x4588d(%rip)        # d3810 <_DYNAMIC+0x258>
+  8df83 +0b3  4889df                 mov    %rbx,%rdi
+  8df86 +0b6  e815fa0300             call   cd9a0 <_Unwind_Resume@plt>
