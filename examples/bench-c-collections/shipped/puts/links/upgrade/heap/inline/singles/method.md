@@ -10,12 +10,14 @@ tests the label and skips the drop for null. No batch operation is timed.
 ## Replay
 
 Run here with Python 3.10 or later, Git and the two release commits available.
-The first command verifies the new archive. The others replay the
+The first two commands verify the archive and test the handling of
+relocated panic messages. The others replay the
 [writer experiment](../README.md) and [earlier reads](../../../../../../reads/README.md).
 
 ```sh
 set -eo pipefail
 python3 -B replay_singles.py | diff -u tables.md -
+python3 -B -m unittest test_replay_singles.py
 python3 -B ../audit_inline.py | diff -u ../tables.md -
 python3 -B ../reads.py | diff -u ../reads.md -
 python3 -B ../../../../../../reads/compare_reads.py
@@ -45,9 +47,19 @@ export ROOT CARGO_HOME="$ROOT/cache" CARGO_BUILD_JOBS=4
 python3 -B ../builds.py "$ROOT/run"
 python3 -B ../builds.py "$ROOT/run" legacy
 python3 -B campaign.py prepare "$ROOT/run"
+python3 -B replay_singles.py --prepared "$ROOT/run"
 python3 -B campaign.py sample "$ROOT/run" --cpu 3
 python3 -B replay_singles.py "$ROOT/run/singles"
 ```
+
+The `--prepared` check verifies the frozen binaries and linked paths
+for both lengths before timing. A fresh link can move the panic
+message even on 0.5.1. Replay allows the RIP-relative displacement
+of the `lea` into `%rdi` before `panic_fmt` to change at entry +0x8f
+on legacy, +0xd2 on develop and +0x337 with the hint. It verifies
+the encoded instruction, target and reconstructed listing hash.
+The [regression tests](test_replay_singles.py) cover both legacy
+relocations and reject changes to the hot clone loop.
 
 The [writer builder](../builds.py) extracts clean archives to the same
 source name within each length. Legacy uses

@@ -61,17 +61,40 @@ def check_code(record, side, prior, n):
     print(f"| {side} | " + " | ".join(columns) + f" | {'yes' if same else 'no'} |")
 
 
+def check_writer(record, side, prior):
+    lines = (prior / f"{side}.txt").read_text().splitlines()
+    panic_offset = {"legacy": "+08f", "develop": "+0d2", "hint": "+337"}[side]
+    for number, replacement in record["writer_changes"].items():
+        index = int(number) - 1
+        assert 0 <= index < len(lines)
+        old = lines[index]
+        pc, offset, raw, asm = replacement.split(maxsplit=3)
+        assert [pc, offset] == old.split()[:2]
+        assert "(%rip)" in old and "(%rip)" in replacement
+        if raw == old.split()[2]:
+            # LLVM symbol annotations can vary without changing the instruction.
+            assert old.partition(" <")[0] == replacement.partition(" <")[0]
+        else:
+            # Only the disp32 of lea message(%rip),%rdi before panic_fmt may move.
+            assert offset == panic_offset and "panic_fmt" in lines[index + 3]
+            assert raw.startswith("488d3d") and len(raw) == 14
+            disp = int.from_bytes(bytes.fromhex(raw[6:]), "little", signed=True)
+            target = int(pc, 16) + 7 + disp
+            assert asm.split()[:4] == ["lea", f"{disp:#x}(%rip),%rdi", "#", f"{target:x}"]
+        lines[index] = replacement
+    assert record["writer_sha256"] == sha256(("\n".join(lines) + "\n").encode()).hexdigest()
+
+
 def builds(info, n, shared):
     prior = HERE.parent / "results" / str(n)
     previous = load(prior / "links.json")
     assert info["fixture"] == run.hashes(series.INPUTS)
-    assert info["sampler"] == run.hashes(recover.INPUTS)
     assert info["rounds"] == 16 and info["ms"] == 100
     assert info["flags"] == run.FLAGS and info["sanitizers"] == measure.SAN
     assert info["hinted_sha256"] == sha256(hinted_source()).hexdigest() == previous["hinted_sha256"]
     assert info["lock"] == {"develop.lock": sha256(measure.lockfile().encode()).hexdigest()}
     assert info["cache"]["bytes"] == previous["cache"]["bytes"]
-    for key in ("cpu", "model", "cache", "jobs", "cc", "rustc", "cargo", "ld", "glibc", "kernel"):
+    for key in ("model", "cache", "jobs", "cc", "rustc", "cargo", "ld", "glibc", "kernel"):
         assert shared.setdefault(key, info[key]) == info[key]
     for key in ("rustc", "cargo", "jobs"):
         assert info[key] == previous[key]
@@ -86,20 +109,7 @@ def builds(info, n, shared):
         assert record["source_root"]["bytes"] == n
         for key in ("cargo", "profiles"):
             assert record[key] == previous[side][key]
-        lines = (prior / f"{side}.txt").read_text().splitlines()
-        for number, replacement in record["writer_changes"].items():
-            index = int(number) - 1
-            old = lines[index]
-            # Require the same addresses, offsets and instruction types.
-            assert old.split()[:2] == replacement.split()[:2]
-            assert old.split()[3] == replacement.split()[3]
-            assert "(%rip)" in old and "(%rip)" in replacement
-            if old.split()[2] != replacement.split()[2]:
-                # Only a cold panic message reference moved in these builds.
-                assert old.split()[1] == {"develop": "+0d2", "hint": "+337"}[side]
-                assert old.split()[3] == "lea"
-            lines[index] = replacement
-        assert record["writer_sha256"] == sha256(("\n".join(lines) + "\n").encode()).hexdigest()
+        check_writer(record, side, prior)
         assert set(record["sha256"]) == set(series.ARTIFACTS)
         for file, data in zip(("bindings.h", "bindings.rs"), measure.snapshots(abi, PINS[abi])):
             assert record["sha256"][file] == sha256(data).hexdigest()
@@ -116,6 +126,8 @@ def audit(archive):
         folder = archive / str(n)
         info = load(folder / "provenance.json")
         print(f"\n## {n} source bytes")
+        assert info["sampler"] == run.hashes(recover.INPUTS)
+        assert shared.setdefault("cpu", info["cpu"]) == info["cpu"]
         builds(info, n, shared)
         attempts = info["windows"]
         assert {p.name for p in folder.iterdir()} == {
@@ -153,6 +165,18 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path, nargs="?", default=HERE / "results")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("archive", type=Path, nargs="?", default=HERE / "results")
+    source.add_argument("--prepared", type=Path, metavar="RUN", help="check prepared builds before sampling")
+    args = parser.parse_args()
     configure()
-    audit(parser.parse_args().archive)
+    if args.prepared:
+        shared = {}
+        for n in LENGTHS:
+            base = args.prepared / str(n) / "singles"
+            info = load(base / "build.json")
+            series.frozen(base, info)
+            print(f"## {n} source bytes")
+            builds(info, n, shared)
+    else:
+        audit(args.archive)
