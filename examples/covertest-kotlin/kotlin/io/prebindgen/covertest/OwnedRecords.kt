@@ -76,6 +76,11 @@ fun checkOwnedRecords() {
         }
         check(ownedResourceDrops() == expectedDrops + 1uL)
         checkSampleDeliveries(withStack)
+        repeat(2) {
+            checkReplyResult(withStack, ok = true, withAttachment = false)
+            checkReplyResult(withStack, ok = true, withAttachment = true)
+            checkReplyResult(withStack, ok = false, withAttachment = false)
+        }
     }
 
     // A production-style empty field override omits and drops a Rust-owned member.
@@ -174,6 +179,38 @@ private fun checkSampleDeliveries(withStack: Boolean) {
             check(projectionClones() == clones && projectionDrops() == drops)
         }
     }
+}
+
+private fun checkReplyResult(withStack: Boolean, ok: Boolean, withAttachment: Boolean) {
+    val expected = when {
+        !ok -> listOf(null, null, 99L)
+        withAttachment -> listOf(42L, 7L, null)
+        else -> listOf(42L, null, null)
+    }
+    val count = expected.count { it != null }.toULong()
+    val stacks = ownedResourceDrops()
+    val clones = projectionClones()
+    val drops = projectionDrops()
+    var calls = 0
+    var success: Boolean? = null
+    var hasSample: Boolean? = null
+    var retained = emptyList<ZBytes?>()
+    replyResultEmit(ok, withAttachment, withStack, { isOk, present, payload, attachment, error ->
+        calls++
+        success = isOk
+        hasSample = present
+        retained = listOf(payload, attachment, error).map { it?.take() }
+    })
+    // The source has dropped. Read each independent owner before closing any of them.
+    try {
+        check(calls == 1 && success == ok && hasSample == (expected.first() != null))
+        check(ownedResourceDrops() == stacks + if (ok && withStack) 1uL else 0uL)
+        check(projectionClones() == clones + count && projectionDrops() == drops + count)
+        check(retained.map { it?.let(::zBytesId) } == expected)
+    } finally {
+        retained.forEach { it?.close() }
+    }
+    check(projectionDrops() == drops + 2uL * count)
 }
 
 private fun checkBundleCleanup(failure: IllegalStateException?) {

@@ -2206,40 +2206,93 @@ pub struct DeliverySampleStruct {
     pub payload: ZBytes,
     pub timestamp_stack: Option<TimestampStack>,
 }
-pub struct DeliverySampleImpl(DeliverySampleStruct);
+pub struct DeliverySampleImpl {
+    parts: DeliverySampleStruct,
+    attachment: Option<ZBytes>,
+}
 #[prebindgen]
 pub type DeliverySample = DeliverySampleImpl;
 
-fn delivery_sample(with_stack: bool) -> DeliverySample {
-    DeliverySampleImpl(DeliverySampleStruct {
-        payload: ProjectionHandleImpl(42),
-        timestamp_stack: with_stack.then(|| collection_resource_new(99)),
-    })
+fn delivery_sample(with_stack: bool, with_attachment: bool) -> DeliverySample {
+    DeliverySampleImpl {
+        parts: DeliverySampleStruct {
+            payload: ProjectionHandleImpl(42),
+            timestamp_stack: with_stack.then(|| collection_resource_new(99)),
+        },
+        attachment: with_attachment.then(|| ProjectionHandleImpl(7)),
+    }
 }
 
 #[prebindgen]
 pub fn delivery_sample_into_struct(sample: DeliverySample) -> DeliverySampleStruct {
-    sample.0
+    sample.parts
 }
 #[prebindgen]
 pub fn sample_get_payload(sample: &DeliverySample) -> &ZBytes {
-    &sample.0.payload
+    &sample.parts.payload
+}
+#[prebindgen]
+pub fn sample_get_attachment(sample: &DeliverySample) -> Option<&ZBytes> {
+    sample.attachment.as_ref()
 }
 #[prebindgen]
 pub fn subscriber_emit(with_stack: bool, callback: impl Fn(DeliverySample)) {
-    callback(delivery_sample(with_stack));
+    callback(delivery_sample(with_stack, false));
 }
 
-pub struct ReplyImpl(Option<DeliverySample>);
+pub struct ReplyErrorImpl(ZBytes);
+#[prebindgen]
+pub type ReplyError = ReplyErrorImpl;
+#[prebindgen]
+pub fn reply_error_get_payload(error: &ReplyError) -> &ZBytes {
+    &error.0
+}
+
+pub enum ReplyImpl {
+    Empty,
+    Sample(DeliverySample),
+    Error(ReplyError),
+}
 #[prebindgen]
 pub type Reply = ReplyImpl;
 #[prebindgen]
+pub fn reply_is_ok(reply: &Reply) -> bool {
+    matches!(reply, ReplyImpl::Sample(_))
+}
+#[prebindgen]
 pub fn reply_get_sample(reply: &Reply) -> Option<&DeliverySample> {
-    reply.0.as_ref()
+    match reply {
+        ReplyImpl::Sample(sample) => Some(sample),
+        _ => None,
+    }
+}
+#[prebindgen]
+pub fn reply_get_err(reply: &Reply) -> Option<&ReplyError> {
+    match reply {
+        ReplyImpl::Error(error) => Some(error),
+        _ => None,
+    }
 }
 #[prebindgen]
 pub fn reply_emit(present: bool, with_stack: bool, callback: impl Fn(Reply)) {
-    callback(ReplyImpl(present.then(|| delivery_sample(with_stack))));
+    callback(if present {
+        ReplyImpl::Sample(delivery_sample(with_stack, false))
+    } else {
+        ReplyImpl::Empty
+    });
+}
+#[prebindgen]
+pub fn reply_result_emit(
+    ok: bool,
+    with_attachment: bool,
+    with_stack: bool,
+    callback: impl Fn(Reply),
+) {
+    callback(if ok {
+        ReplyImpl::Sample(delivery_sample(with_stack, with_attachment))
+    } else {
+        ReplyImpl::Error(ReplyErrorImpl(ProjectionHandleImpl(99)))
+    });
 }
 
 /// Production declaration API probe: an omitted non-cloneable field stays Rust-owned.

@@ -511,6 +511,55 @@ sample `DeliverySample` to keep the separate non-cloneable `Sample` test.
 [OwnedRecords.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
 checks both paths with and without a stack.
 
+### Keep a reply attachment or error payload
+
+A successful reply can have payload 42 without an attachment. A failed
+reply can carry error bytes 99 without a sample. To tell these cases apart,
+replace the payload-only `Reply` expansion above with the following one.
+Keep the subscriber's `fields_into` and the default
+`.expand(expand_return!(ZBytes).field_self())` so owned bytes still move.
+
+Both `.field(fun!(sample_get_attachment))` and
+`.field(fun!(reply_error_get_payload))` fail with `borrowed opaque JNI output`
+when left bare. The [attachment](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/sample/mod.rs#L152-L158)
+is an `Option<&ZBytes>` and the error payload is a `&ZBytes`. Request a
+copy on each getter, just as for the sample payload.
+
+```rust
+.expand(expand_return!(Reply)
+    .field(fun!(reply_is_ok))
+    .field(fun!(reply_get_sample).expand_return(
+        expand_return!(Sample)
+            .field(fun!(sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+            .field(fun!(sample_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())),
+    ))
+    .field(fun!(reply_get_err).expand_return(
+        expand_return!(ReplyError)
+            .field(fun!(reply_error_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned())),
+    )))
+```
+
+The first boolean comes from `reply_is_ok`. The second marks the presence
+of the optional sample, even when its attachment is absent. The three
+`ZBytes?` arguments follow in this order. Each non-null entry costs one
+clone. An absent field costs none.
+
+| Success | Sample present | Payload | Attachment | Error payload |
+| --- | --- | --- | --- | --- |
+| true | true | 42 | 7 | null |
+| true | true | 42 | null | null |
+| false | false | null | null | 99 |
+
+Inside the callback, save `payload?.take()`, `attachment?.take()` and
+`errorPayload?.take()` for the bytes you need later. The proxy closes
+untaken owners on return. After the reply drops, read the taken owners
+and close each once, using Kotlin `use` or Java try-with-resources.
+[OwnedRecords.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
+checks the values after source cleanup and repeats delivery after closing.
+The [fixture](../examples/covertest-kotlin/build.rs) scopes this expansion
+to `ReplyResultCallback` so the payload-only callback also runs. Check the
+generated parameter order again for the wider Java and Kotlin SDK callbacks.
+
 ## Kotlin — pass values to boxed Rust inputs
 
 Keep the [0.5.1 boxed calls](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1610-L1656)

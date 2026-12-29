@@ -2043,6 +2043,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
         .expand(expand_return!(Sample).fields_into(
             fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
         ))
+        .expand(expand_return!(ZBytes).field_self())
         .expand(expand_return!(DeliverySample).fields_into(
             fields!(delivery_sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
         ))
@@ -2067,6 +2068,20 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
             .fun(fun!(z_bytes_id))
             .fun(fun!(subscriber_emit))
             .fun(fun!(reply_emit))
+            .fun(fun!(reply_result_emit).expand_param("callback",
+                callback!(impl Fn(Reply)).name("ReplyResultCallback").expand_param(0,
+                    expand_return!(Reply)
+                        .field(fun!(reply_is_ok))
+                        .field(fun!(reply_get_sample).expand_return(
+                            expand_return!(DeliverySample)
+                                .field(fun!(sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+                                .field(fun!(sample_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())),
+                        ))
+                        .field(fun!(reply_get_err).expand_return(
+                            expand_return!(ReplyError)
+                                .field(fun!(reply_error_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned())),
+                        )),
+                )))
             .fun(fun!(api_record_new).expand_return(
                 expand_return!(ApiRecord).fields_into(
                     fields!(api_record_into)
