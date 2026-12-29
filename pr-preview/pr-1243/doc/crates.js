@@ -1,0 +1,2 @@
+window.ALL_CRATES = [{"c":"prebindgen"},{"c":"prebindgen_c"},{"c":"prebindgen_conversions"},{"c":"prebindgen_declarations"},{"c":"prebindgen_flat"},{"c":"prebindgen_jni"},{"c":"prebindgen_jni_runtime"},{"c":"prebindgen_proc_macro"},{"c":"prebindgen_reprc"},{"c":"prebindgen_runtime"}];
+//{"start":21,"fragment_lengths":[18,21,31,32,24,23,31,30,25,27]}
