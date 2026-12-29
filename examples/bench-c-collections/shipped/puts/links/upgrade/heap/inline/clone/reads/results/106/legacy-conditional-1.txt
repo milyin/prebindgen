@@ -1,0 +1,102 @@
+c 1706 ff156c380000           call   *0x386c(%rip)        # 4f78 <storage_get>
+l 13b40 53                     push   %rbx
+l 13b41 4883ec50               sub    $0x50,%rsp
+l 13b45 4885ff                 test   %rdi,%rdi
+l 13b48 743f                   je     13b89 <storage_get+0x49>
+l 13b4a 4889f3                 mov    %rsi,%rbx
+l 13b4d 4889fe                 mov    %rdi,%rsi
+l 13b50 488d7c2428             lea    0x28(%rsp),%rdi
+l 13b55 ff155ddc0300           call   *0x3dc5d(%rip)        # 517b8 -> 149b0 _ZN13perftest_flat11storage_get17h734dccf7d2401463E
+l 149b0 55                     push   %rbp
+l 149b1 4157                   push   %r15
+l 149b3 4156                   push   %r14
+l 149b5 4155                   push   %r13
+l 149b7 4154                   push   %r12
+l 149b9 53                     push   %rbx
+l 149ba 4883ec28               sub    $0x28,%rsp
+l 149be 4889fb                 mov    %rdi,%rbx
+l 149c1 48837e1000             cmpq   $0x0,0x10(%rsi)
+l 149c6 7469                   je     14a31 <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x81>
+l 149c8 488b4608               mov    0x8(%rsi),%rax
+l 149cc 4c8b20                 mov    (%rax),%r12
+l 149cf 8b6808                 mov    0x8(%rax),%ebp
+l 149d2 f20f104010             movsd  0x10(%rax),%xmm0
+l 149d7 440fb66818             movzbl 0x18(%rax),%r13d
+l 149dc 4c8b7820               mov    0x20(%rax),%r15
+l 149e0 4d85ff                 test   %r15,%r15
+l 149e3 7452                   je     14a37 <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x87>
+l 149e5 f20f11442408           movsd  %xmm0,0x8(%rsp)
+l 149eb ff157fcd0300           call   *0x3cd7f(%rip)        # 51770 -> 14930 _RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+l 149f1 bf18000000             mov    $0x18,%edi
+l 149f6 be08000000             mov    $0x8,%esi
+l 149fb ff1577cd0300           call   *0x3cd77(%rip)        # 51778 -> 148e0 _RNvCsdBezzDwma51_7___rustc12___rust_alloc
+l 14a01 4885c0                 test   %rax,%rax
+l 14a04 7459                   je     14a5f <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0xaf>
+l 14a06 4989c6                 mov    %rax,%r14
+l 14a09 488d7c2410             lea    0x10(%rsp),%rdi
+l 14a0e 4c89fe                 mov    %r15,%rsi
+l 14a11 ff1521ce0300           call   *0x3ce21(%rip)        # 51838 -> 4a540 _ZN60_$LT$alloc..string..String$u20$as$u20$core..clone..Clone$GT$5clone17h3201baa471bff1abE
+l 14a17 488b442420             mov    0x20(%rsp),%rax
+l 14a1c 49894610               mov    %rax,0x10(%r14)
+l 14a20 0f10442410             movups 0x10(%rsp),%xmm0
+l 14a25 410f1106               movups %xmm0,(%r14)
+l 14a29 f20f10442408           movsd  0x8(%rsp),%xmm0
+l 14a2f eb09                   jmp    14a3a <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x8a>
+l 14a3a 4c8923                 mov    %r12,(%rbx)
+l 14a3d 896b08                 mov    %ebp,0x8(%rbx)
+l 14a40 f20f114310             movsd  %xmm0,0x10(%rbx)
+l 14a45 44886b18               mov    %r13b,0x18(%rbx)
+l 14a49 4c897320               mov    %r14,0x20(%rbx)
+l 14a4d 4889d8                 mov    %rbx,%rax
+l 14a50 4883c428               add    $0x28,%rsp
+l 14a54 5b                     pop    %rbx
+l 14a55 415c                   pop    %r12
+l 14a57 415d                   pop    %r13
+l 14a59 415e                   pop    %r14
+l 14a5b 415f                   pop    %r15
+l 14a5d 5d                     pop    %rbp
+l 14a5e c3                     ret
+l 13b5b 0fb6442440             movzbl 0x40(%rsp),%eax
+l 13b60 3c02                   cmp    $0x2,%al
+l 13b62 741a                   je     13b7e <storage_get+0x3e>
+l 13b64 488b4c2448             mov    0x48(%rsp),%rcx
+l 13b69 48894b20               mov    %rcx,0x20(%rbx)
+l 13b6d 0f10442428             movups 0x28(%rsp),%xmm0
+l 13b72 0f104c2438             movups 0x38(%rsp),%xmm1
+l 13b77 0f114b10               movups %xmm1,0x10(%rbx)
+l 13b7b 0f1103                 movups %xmm0,(%rbx)
+l 13b7e 3c02                   cmp    $0x2,%al
+l 13b80 0f95c0                 setne  %al
+l 13b83 4883c450               add    $0x50,%rsp
+l 13b87 5b                     pop    %rbx
+l 13b88 c3                     ret
+c 170c 84c0                   test   %al,%al
+c 170e 7418                   je     1728 <conditional+0x68>
+c 1710 488b0424               mov    (%rsp),%rax
+c 1714 490106                 add    %rax,(%r14)
+c 1717 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 171d 7409                   je     1728 <conditional+0x68>
+c 171f 4889ef                 mov    %rbp,%rdi
+c 1722 ff15a8380000           call   *0x38a8(%rip)        # 4fd0 <payload_drop>
+l 13490 53                     push   %rbx
+l 13491 4885ff                 test   %rdi,%rdi
+l 13494 7434                   je     134ca <payload_drop+0x3a>
+l 13496 488b5f20               mov    0x20(%rdi),%rbx
+l 1349a 4885db                 test   %rbx,%rbx
+l 1349d 742b                   je     134ca <payload_drop+0x3a>
+l 1349f 488b33                 mov    (%rbx),%rsi
+l 134a2 4885f6                 test   %rsi,%rsi
+l 134a5 740f                   je     134b6 <payload_drop+0x26>
+l 134a7 488b7b08               mov    0x8(%rbx),%rdi
+l 134ab ba01000000             mov    $0x1,%edx
+l 134b0 ff15a2e20300           call   *0x3e2a2(%rip)        # 51758 -> 148f0 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+l 134b6 be18000000             mov    $0x18,%esi
+l 134bb ba08000000             mov    $0x8,%edx
+l 134c0 4889df                 mov    %rbx,%rdi
+l 134c3 5b                     pop    %rbx
+l 134c4 ff258ee20300           jmp    *0x3e28e(%rip)        # 51758 -> 148f0 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+c 1728 4883c301               add    $0x1,%rbx
+c 172c 4939dc                 cmp    %rbx,%r12
+c 172f 75cf                   jne    1700 <conditional+0x40>
+c 1700 4889ee                 mov    %rbp,%rsi
+c 1703 4c89ef                 mov    %r13,%rdi

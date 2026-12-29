@@ -1,0 +1,45 @@
+c 1706 ff15ec380000           call   *0x38ec(%rip)        # 4ff8 <labelled_storage_get>
+l 73c90 55                     push   %rbp
+l 73c91 4157                   push   %r15
+l 73c93 4156                   push   %r14
+l 73c95 4155                   push   %r13
+l 73c97 4154                   push   %r12
+l 73c99 53                     push   %rbx
+l 73c9a 4883ec48               sub    $0x48,%rsp
+l 73c9e 4889f3                 mov    %rsi,%rbx
+l 73ca1 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73ca6 7471                   je     73d19 <labelled_storage_get+0x89>
+l 73ca8 488b4708               mov    0x8(%rdi),%rax
+l 73cac 4c8b28                 mov    (%rax),%r13
+l 73caf 8b6808                 mov    0x8(%rax),%ebp
+l 73cb2 f20f104010             movsd  0x10(%rax),%xmm0
+l 73cb7 440fb67018             movzbl 0x18(%rax),%r14d
+l 73cbc 4c8b6020               mov    0x20(%rax),%r12
+l 73cc0 b801000000             mov    $0x1,%eax
+l 73cc5 4d85e4                 test   %r12,%r12
+l 73cc8 745c                   je     73d26 <labelled_storage_get+0x96>
+l 73d26 4531ff                 xor    %r15d,%r15d
+l 73d29 4c892b                 mov    %r13,(%rbx)
+l 73d2c 896b08                 mov    %ebp,0x8(%rbx)
+l 73d2f f20f114310             movsd  %xmm0,0x10(%rbx)
+l 73d34 44887318               mov    %r14b,0x18(%rbx)
+l 73d38 4c897b20               mov    %r15,0x20(%rbx)
+l 73d3c 4883c448               add    $0x48,%rsp
+l 73d40 5b                     pop    %rbx
+l 73d41 415c                   pop    %r12
+l 73d43 415d                   pop    %r13
+l 73d45 415e                   pop    %r14
+l 73d47 415f                   pop    %r15
+l 73d49 5d                     pop    %rbp
+l 73d4a c3                     ret
+c 170c 85c0                   test   %eax,%eax
+c 170e 7418                   je     1728 <conditional+0x68>
+c 1710 488b0424               mov    (%rsp),%rax
+c 1714 490106                 add    %rax,(%r14)
+c 1717 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 171d 7409                   je     1728 <conditional+0x68>
+c 1728 4883c301               add    $0x1,%rbx
+c 172c 4939dc                 cmp    %rbx,%r12
+c 172f 75cf                   jne    1700 <conditional+0x40>
+c 1700 4889ee                 mov    %rbp,%rsi
+c 1703 4c89ef                 mov    %r13,%rdi
