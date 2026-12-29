@@ -196,6 +196,10 @@ the stack at +0x2c and reloads at +0xa5. The frame grows from 72
 to 88 bytes. Register use and instruction positions change together.
 We cannot attribute timing to one stack access.
 
+The [ID 55 comparison](singles/README.md) measures both cleanup
+policies against 0.5.1, unchanged develop and the diagnostic hint
+on fresh builds at both lengths. It keeps the ID 7 result separate.
+
 ## Timing protocol
 
 The [existing sampler](../../../study.py) uses the three sides in
