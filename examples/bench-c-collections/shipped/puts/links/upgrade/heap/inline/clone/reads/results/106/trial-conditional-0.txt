@@ -1,0 +1,74 @@
+c 1706 ff15ec380000           call   *0x38ec(%rip)        # 4ff8 <labelled_storage_get>
+l 73c70 4157                   push   %r15
+l 73c72 4156                   push   %r14
+l 73c74 53                     push   %rbx
+l 73c75 4883ec60               sub    $0x60,%rsp
+l 73c79 4889f3                 mov    %rsi,%rbx
+l 73c7c 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73c81 7441                   je     73cc4 <labelled_storage_get+0x54>
+l 73c83 488b7708               mov    0x8(%rdi),%rsi
+l 73c87 488d7c2428             lea    0x28(%rsp),%rdi
+l 73c8c ff15e6030600           call   *0x603e6(%rip)        # d4078 -> 8ded0 _ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E
+l 8ded0 4157                   push   %r15
+l 8ded2 4156                   push   %r14
+l 8ded4 4154                   push   %r12
+l 8ded6 53                     push   %rbx
+l 8ded7 4883ec18               sub    $0x18,%rsp
+l 8dedb 4989f6                 mov    %rsi,%r14
+l 8dede 4889fb                 mov    %rdi,%rbx
+l 8dee1 4c8b6620               mov    0x20(%rsi),%r12
+l 8dee5 4d85e4                 test   %r12,%r12
+l 8dee8 743d                   je     8df27 <_ZN87_$LT$perftest_flat..labelled_storage..LabelledPayload$u20$as$u20$core..clone..Clone$GT$5clone17he531a3368d11ce73E+0x57>
+l 8df27 4531ff                 xor    %r15d,%r15d
+l 8df2a 498b06                 mov    (%r14),%rax
+l 8df2d 418b4e08               mov    0x8(%r14),%ecx
+l 8df31 f2410f104610           movsd  0x10(%r14),%xmm0
+l 8df37 410fb65618             movzbl 0x18(%r14),%edx
+l 8df3c 488903                 mov    %rax,(%rbx)
+l 8df3f 894b08                 mov    %ecx,0x8(%rbx)
+l 8df42 f20f114310             movsd  %xmm0,0x10(%rbx)
+l 8df47 885318                 mov    %dl,0x18(%rbx)
+l 8df4a 4c897b20               mov    %r15,0x20(%rbx)
+l 8df4e 4889d8                 mov    %rbx,%rax
+l 8df51 4883c418               add    $0x18,%rsp
+l 8df55 5b                     pop    %rbx
+l 8df56 415c                   pop    %r12
+l 8df58 415e                   pop    %r14
+l 8df5a 415f                   pop    %r15
+l 8df5c c3                     ret
+l 73c92 488b4c2428             mov    0x28(%rsp),%rcx
+l 73c97 f20f10442430           movsd  0x30(%rsp),%xmm0
+l 73c9d f20f104c2438           movsd  0x38(%rsp),%xmm1
+l 73ca3 0fb6542440             movzbl 0x40(%rsp),%edx
+l 73ca8 8b442441               mov    0x41(%rsp),%eax
+l 73cac 89442408               mov    %eax,0x8(%rsp)
+l 73cb0 8b442444               mov    0x44(%rsp),%eax
+l 73cb4 8944240b               mov    %eax,0xb(%rsp)
+l 73cb8 488b742448             mov    0x48(%rsp),%rsi
+l 73cbd b801000000             mov    $0x1,%eax
+l 73cc2 eb0e                   jmp    73cd2 <labelled_storage_get+0x62>
+l 73cd2 48890b                 mov    %rcx,(%rbx)
+l 73cd5 0f134308               movlps %xmm0,0x8(%rbx)
+l 73cd9 f20f114b10             movsd  %xmm1,0x10(%rbx)
+l 73cde 885318                 mov    %dl,0x18(%rbx)
+l 73ce1 8b4c2408               mov    0x8(%rsp),%ecx
+l 73ce5 8b54240b               mov    0xb(%rsp),%edx
+l 73ce9 894b19                 mov    %ecx,0x19(%rbx)
+l 73cec 89531c                 mov    %edx,0x1c(%rbx)
+l 73cef 48897320               mov    %rsi,0x20(%rbx)
+l 73cf3 4883c460               add    $0x60,%rsp
+l 73cf7 5b                     pop    %rbx
+l 73cf8 415e                   pop    %r14
+l 73cfa 415f                   pop    %r15
+l 73cfc c3                     ret
+c 170c 85c0                   test   %eax,%eax
+c 170e 7418                   je     1728 <conditional+0x68>
+c 1710 488b0424               mov    (%rsp),%rax
+c 1714 490106                 add    %rax,(%r14)
+c 1717 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 171d 7409                   je     1728 <conditional+0x68>
+c 1728 4883c301               add    $0x1,%rbx
+c 172c 4939dc                 cmp    %rbx,%r12
+c 172f 75cf                   jne    1700 <conditional+0x40>
+c 1700 4889ee                 mov    %rbp,%rsi
+c 1703 4c89ef                 mov    %r13,%rdi
