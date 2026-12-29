@@ -774,6 +774,7 @@ internal object JNINative {
     @JvmStatic external fun call_resource_bundle_new_4c184c76ecdb9bcd(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_default_69a6f8678d97e5a4(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
     @JvmStatic external fun call_resource_bundle_fields_552abfd813e477ad(returns: Return_String_Long_Long7_ErrorEmpty_dca1ad735f69d5d9): Unit
+    @JvmStatic external fun call_sample_emit_9330688a7aa8bf29(p0_w1: Boolean, p1_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
     @JvmStatic external fun call_api_record_new_1c66bd6fa63a1f6a(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_api_record_views_18103c07542f54c4(returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_owned_resource_id_226d1cb8f69ef53f(p0_w1: Long, returns: HandleValidationFailure.Companion): Long

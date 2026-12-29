@@ -2040,6 +2040,9 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 prebindgen_jni::Projection::owned().field("first", prebindgen_jni::Projection::borrowed()))))
             .fun(fun!(projection_pair_views).expand_return(expand_return!(ProjectionPair).field_self_into().field_self_cloned()))
             .fun(fun!(projection_clones)).fun(fun!(projection_drops)))
+        .expand(expand_return!(Sample).fields_into(
+            fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
+        ))
         .package(package!("resources")
             .class(data_class!(ResourceBundle))
             .class(data_class!(ResourcePair))
@@ -2051,6 +2054,7 @@ use prebindgen_conversions::{OutputConversion, Outcomes, WireNode};
                 fields!(resource_bundle_into)
                     .field("pair", expand_return!(ResourcePair).field_self_into())
                     .field("details", expand_return!(DataFloats).field_self_cloned()))))
+            .fun(fun!(sample_emit))
             .fun(fun!(api_record_new).expand_return(
                 expand_return!(ApiRecord).fields_into(
                     fields!(api_record_into)
