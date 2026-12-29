@@ -23,12 +23,14 @@ internal object JNINative {
     @JvmStatic external fun drop_CallbackTransferred_eab9ef9641575576(id: Long)
     @JvmStatic external fun drop_CallbackUniqueResource_d31d0c3f2ae0419c(id: Long)
     @JvmStatic external fun drop_CanonToken_67aeebcce8af1ce7(id: Long)
+    @JvmStatic external fun drop_Encoding_765a3610d25ba38e(id: Long)
     @JvmStatic external fun drop_GcResource_0ee976436a63104d(id: Long)
     @JvmStatic external fun drop_GetterLeaf_b28f97ae79569aa8(id: Long)
     @JvmStatic external fun drop_GetterOwner_bc1803eb5b8c76ef(id: Long)
     @JvmStatic external fun drop_HeldReply_001a8665e88aa2ec(id: Long)
     @JvmStatic external fun drop_HeldReplyError_5eeefde753fb897e(id: Long)
     @JvmStatic external fun drop_HeldSample_4fa9b9cc1d314f36(id: Long)
+    @JvmStatic external fun drop_KeyExpr_4dc47b46c8475305(id: Long)
     @JvmStatic external fun drop_NicheChoiceHandle_820b60fc3ef75039(id: Long)
     @JvmStatic external fun drop_NullabilityHandle_aefadfc6a0601b82(id: Long)
     @JvmStatic external fun drop_OptionChoice_feab979b8bef4265(id: Long)
@@ -794,9 +796,20 @@ internal object JNINative {
     @JvmStatic external fun call_api_record_views_18103c07542f54c4(returns: Return_Long_String2_ErrorEmpty_1b009765d5d6eed0): Unit
     @JvmStatic external fun call_owned_resource_id_226d1cb8f69ef53f(p0_w1: Long, returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_owned_resource_drops_27038bacb19950fb(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_keyexpr_as_str_202223d17d1ddb86(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call_encoding_get_id_a8468d75fb1a3335(p0_w1: Long, returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call_encoding_get_schema_1377274fa75549f5(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): ByteArray?
+    @JvmStatic external fun call_query_get_key_expr_b5d9492bdbc74496(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_query_get_parameters_fb651b37fb28dd97(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
     @JvmStatic external fun call_query_get_payload_93b87d4803e41eeb(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
+    @JvmStatic external fun call_query_get_encoding_b0434ae6bd1f592a(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_query_get_attachment_ea918b49666b77c3(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
-    @JvmStatic external fun call_query_emit_fea01daf99eb6e5e(p0_w1: Boolean, p1_w1: Boolean, p2_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_query_get_accepts_replies_40f53f1d1cfca560(p0_w1: Long, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Int
+    @JvmStatic external fun call_query_emit_fea01daf99eb6e5e(p0_w1: Boolean, p1_w1: Boolean, p2_w3: Int, p3_w3: ByteArray?, p4_w1: Int, p5_callback: Any?, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Unit
+    @JvmStatic external fun call_query_key_clones_d20b6c45a4a62634(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_query_key_drops_4c0da87323aecf57(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_query_encoding_clones_6b8613225d5824de(returns: HandleValidationFailure.Companion): Long
+    @JvmStatic external fun call_query_encoding_drops_ee6aad1743aedb3b(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_query_drops_e0dc541f9a28696b(returns: HandleValidationFailure.Companion): Long
     @JvmStatic external fun call_resource_bundle_views_98686c0f53809c0c(returns: Return_String_Long_Long8_ErrorEmpty_74faddb97f994c93): Unit
     @JvmStatic external fun call_data_primitives_echo_c1f83db309ac8aab(p0_w1: Int, p0_w3_f0: Byte, p0_w3_f1: Short, p0_w3_f2: Int, p0_w3_f3: Long, p0_w3_f4: ByteArray?, p0_w3_f5: Long, p0_w3_f6: Int, p0_w3_f7: Int, p0_w3_f8: Long, p0_w3_f9: Long, p0_w3_f10: ByteArray?, p0_w3_f11: Long, p0_w3_f12: Float, p0_w3_f13: Double, p0_w3_f14: Boolean, p0_w3_f15: Int, returns: Return_Byte_Short_Int16_ErrorEmpty_4320f95dddb29024): Unit

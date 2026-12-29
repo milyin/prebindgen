@@ -38,7 +38,8 @@ class MigrationExamples(unittest.TestCase):
                       (fixture / "build.rs").read_text())
         client = (fixture / "kotlin/io/prebindgen/covertest/DelayedQueries.kt").read_text()
         self.assertIn(snippet(self.guide, "query-cleanup", "kotlin"), client)
-        self.assertIn(indent(snippet(self.guide, "query-read", "kotlin"), " " * 4), client)
+        for name in ("query-read", "query-encoding"):
+            self.assertIn(indent(snippet(self.guide, name, "kotlin"), " " * 4), client)
 
     def test_encoding_examples_match_smoke_fixture(self):
         fixture = Path("examples/perftest-kotlin")

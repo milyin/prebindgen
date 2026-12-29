@@ -38,6 +38,7 @@ mod handles {
     pub struct Encoding {
         pub(super) id: u16,
         pub(super) name: &'static str,
+        pub(super) schema: Option<Vec<u8>>,
     }
 
     pub struct Summary {
@@ -1463,6 +1464,7 @@ pub fn encoding_const_demo_bytes() -> &'static Encoding {
     static PRESET: Encoding = Encoding {
         id: 7,
         name: "demo/bytes",
+        schema: None,
     };
     ENCODING_FACTORY_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     &PRESET
@@ -1473,6 +1475,7 @@ pub fn encoding_const_demo_text() -> &'static Encoding {
     static PRESET: Encoding = Encoding {
         id: 40001,
         name: "demo/text",
+        schema: None,
     };
     ENCODING_FACTORY_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     &PRESET
@@ -2201,42 +2204,140 @@ pub fn z_bytes_id(payload: &ZBytes) -> i64 {
     payload.0
 }
 
-static QUERY_DROPS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 
-// Only the two buffers can be cloned. The callback moves the original query.
+static KEY_CLONES: AtomicUsize = AtomicUsize::new(0);
+static KEY_DROPS: AtomicUsize = AtomicUsize::new(0);
+static ENCODING_CLONES: AtomicUsize = AtomicUsize::new(0);
+static ENCODING_DROPS: AtomicUsize = AtomicUsize::new(0);
+static QUERY_DROPS: AtomicUsize = AtomicUsize::new(0);
+
+// Count owning handles separately from string and schema values copied into the callback.
+pub struct KeyExprImpl(String);
+impl Clone for KeyExprImpl {
+    fn clone(&self) -> Self {
+        KEY_CLONES.fetch_add(1, SeqCst);
+        Self(self.0.clone())
+    }
+}
+impl Drop for KeyExprImpl {
+    fn drop(&mut self) {
+        KEY_DROPS.fetch_add(1, SeqCst);
+    }
+}
+#[prebindgen]
+pub type KeyExpr = KeyExprImpl;
+#[prebindgen]
+pub fn keyexpr_as_str(key: &KeyExpr) -> &str {
+    &key.0
+}
+
+impl Clone for Encoding {
+    fn clone(&self) -> Self {
+        ENCODING_CLONES.fetch_add(1, SeqCst);
+        Self {
+            id: self.id,
+            name: self.name,
+            schema: self.schema.clone(),
+        }
+    }
+}
+impl Drop for Encoding {
+    fn drop(&mut self) {
+        ENCODING_DROPS.fetch_add(1, SeqCst);
+    }
+}
+#[prebindgen]
+pub fn encoding_get_schema(encoding: &Encoding) -> Option<Vec<u8>> {
+    encoding.schema.clone()
+}
+
+#[prebindgen]
+#[derive(Clone, Copy)]
+pub enum ReplyKeyExpr {
+    Any = 0,
+    MatchingQuery = 1,
+}
+
+// The callback moves the original, non-cloneable query after borrowing its fields.
 pub struct QueryImpl {
+    key: KeyExpr,
     payload: Option<ZBytes>,
+    encoding: Option<Encoding>,
     attachment: Option<ZBytes>,
+    replies: ReplyKeyExpr,
 }
 impl Drop for QueryImpl {
     fn drop(&mut self) {
-        QUERY_DROPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        QUERY_DROPS.fetch_add(1, SeqCst);
     }
 }
 #[prebindgen]
 pub type Query = QueryImpl;
 #[prebindgen]
+pub fn query_get_key_expr(query: &Query) -> &KeyExpr {
+    &query.key
+}
+#[prebindgen]
+pub fn query_get_parameters(_query: &Query) -> String {
+    "x=1".into()
+}
+#[prebindgen]
 pub fn query_get_payload(query: &Query) -> Option<&ZBytes> {
     query.payload.as_ref()
+}
+#[prebindgen]
+pub fn query_get_encoding(query: &Query) -> Option<&Encoding> {
+    query.encoding.as_ref()
 }
 #[prebindgen]
 pub fn query_get_attachment(query: &Query) -> Option<&ZBytes> {
     query.attachment.as_ref()
 }
 #[prebindgen]
+pub fn query_get_accepts_replies(query: &Query) -> ReplyKeyExpr {
+    query.replies
+}
+#[prebindgen]
 pub fn query_emit(
     with_payload: bool,
     with_attachment: bool,
+    encoding_id: Option<u16>,
+    schema: Option<Vec<u8>>,
+    replies: ReplyKeyExpr,
     callback: impl Fn(Query) + Send + Sync + 'static,
 ) {
     callback(QueryImpl {
+        key: KeyExprImpl("a/b".into()),
         payload: with_payload.then(|| ProjectionHandleImpl(42)),
+        encoding: encoding_id.map(|id| Encoding {
+            id,
+            name: "demo/query",
+            schema,
+        }),
         attachment: with_attachment.then(|| ProjectionHandleImpl(7)),
+        replies,
     });
 }
 #[prebindgen]
+pub fn query_key_clones() -> usize {
+    KEY_CLONES.load(SeqCst)
+}
+#[prebindgen]
+pub fn query_key_drops() -> usize {
+    KEY_DROPS.load(SeqCst)
+}
+#[prebindgen]
+pub fn query_encoding_clones() -> usize {
+    ENCODING_CLONES.load(SeqCst)
+}
+#[prebindgen]
+pub fn query_encoding_drops() -> usize {
+    ENCODING_DROPS.load(SeqCst)
+}
+#[prebindgen]
 pub fn query_drops() -> usize {
-    QUERY_DROPS.load(std::sync::atomic::Ordering::SeqCst)
+    QUERY_DROPS.load(SeqCst)
 }
 
 #[prebindgen]
