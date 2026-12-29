@@ -1,0 +1,1512 @@
+{
+  "fixture": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "reads.c": "b94029ccf4e6f5859e689dc3e5e7ddebac55d84277db76802959e3019a77a5a8",
+    "builds.py": "74bc3dde4c8cd9abfff0edfcad9a6cf7b0afd5355205268ce7a56ac77b5cedfc",
+    "build.py": "ba3de33037d54e6a5d20b25d46ec0bd6dabac821980654bba644424cf928ca6a",
+    "linked.py": "91e1941335aab256ddc4bbfadff05a6b92fb83dd60fdbf10ff04fb58c91c0996",
+    "diagnostics.py": "c62ff9a31dd86a7a4cda84c6414e81e5eb143267164b92a0de2af5babe376c22"
+  },
+  "lock": {
+    "develop.lock": "c659a8f6549fa093d6a5db5ff4508ca0d25c3d2f7693c473c2e5d5e0c116d068"
+  },
+  "cache": {
+    "bytes": 92,
+    "sha256": "171d7a066ef48843215eac2d3ff2a5c7b9ce24a77f672fe74edca5fc4f55f6ad"
+  },
+  "hinted_sha256": "383ea5962ad84487f52f2f46f10a94674b9fecd1d1214717537c2e1c03a3be44",
+  "rounds": 16,
+  "ms": 100,
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "sanitizers": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+  "jobs": "4",
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "kernel": "7.0.0-56-generic",
+  "glibc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+      "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+      "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+      "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "5f8cb2ef973f723b67da594043f2fb90499cf70c1d04c06e9788042227575646"
+    },
+    "linker": "LLD 21.1.8",
+    "writer_changes": {},
+    "writer_sha256": "de4ca00cf781961eb29e834911a1b42e3d7d551e124fc18e41e312f078059304",
+    "checks": [
+      "optimized",
+      "count",
+      "ASan+UBSan+leaks"
+    ],
+    "linked": {
+      "single": [
+        "1780  f30f1efa               endbr64",
+        "1784  4156                   push   %r14",
+        "1786  4155                   push   %r13",
+        "1788  4154                   push   %r12",
+        "178a  55                     push   %rbp",
+        "178b  53                     push   %rbx",
+        "178c  4883ec30               sub    $0x30,%rsp",
+        "1790  64488b042528000000     mov    %fs:0x28,%rax",
+        "1799  4889442428             mov    %rax,0x28(%rsp)",
+        "179e  31c0                   xor    %eax,%eax",
+        "17a0  4885f6                 test   %rsi,%rsi",
+        "17a3  7434                   je     17d9 <single+0x59>",
+        "17a5  4989fd                 mov    %rdi,%r13",
+        "17a8  4989f4                 mov    %rsi,%r12",
+        "17ab  4989d6                 mov    %rdx,%r14",
+        "17ae  31db                   xor    %ebx,%ebx",
+        "17b0  4889e5                 mov    %rsp,%rbp",
+        "17b3  6690                   xchg   %ax,%ax",
+        "17b5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "17c0  4889ee                 mov    %rbp,%rsi",
+        "17c3  4c89ef                 mov    %r13,%rdi",
+        "17c6  ff15ac370000           call   *0x37ac(%rip)        # 4f78 <storage_get>",
+        "17cc  84c0                   test   %al,%al",
+        "17ce  7530                   jne    1800 <single+0x80>",
+        "17d0  4883c301               add    $0x1,%rbx",
+        "17d4  4939dc                 cmp    %rbx,%r12",
+        "17d7  75e7                   jne    17c0 <single+0x40>",
+        "17d9  488b442428             mov    0x28(%rsp),%rax",
+        "17de  64482b042528000000     sub    %fs:0x28,%rax",
+        "17e7  7532                   jne    181b <single+0x9b>",
+        "17e9  4883c430               add    $0x30,%rsp",
+        "17ed  5b                     pop    %rbx",
+        "17ee  5d                     pop    %rbp",
+        "17ef  415c                   pop    %r12",
+        "17f1  415d                   pop    %r13",
+        "17f3  415e                   pop    %r14",
+        "17f5  c3                     ret",
+        "17f6  662e0f1f840000000000   cs nopw 0x0(%rax,%rax,1)",
+        "1800  4883c301               add    $0x1,%rbx",
+        "1804  488b0424               mov    (%rsp),%rax",
+        "1808  4889ef                 mov    %rbp,%rdi",
+        "180b  490106                 add    %rax,(%r14)",
+        "180e  ff15bc370000           call   *0x37bc(%rip)        # 4fd0 <payload_drop>",
+        "1814  4939dc                 cmp    %rbx,%r12",
+        "1817  75a7                   jne    17c0 <single+0x40>",
+        "1819  ebbe                   jmp    17d9 <single+0x59>",
+        "181b  ff1577370000           call   *0x3777(%rip)        # 4f98 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "conditional": [
+        "16c0  f30f1efa               endbr64",
+        "16c4  4156                   push   %r14",
+        "16c6  4155                   push   %r13",
+        "16c8  4154                   push   %r12",
+        "16ca  55                     push   %rbp",
+        "16cb  53                     push   %rbx",
+        "16cc  4883ec30               sub    $0x30,%rsp",
+        "16d0  64488b042528000000     mov    %fs:0x28,%rax",
+        "16d9  4889442428             mov    %rax,0x28(%rsp)",
+        "16de  31c0                   xor    %eax,%eax",
+        "16e0  4885f6                 test   %rsi,%rsi",
+        "16e3  744c                   je     1731 <conditional+0x71>",
+        "16e5  4989fd                 mov    %rdi,%r13",
+        "16e8  4989f4                 mov    %rsi,%r12",
+        "16eb  4989d6                 mov    %rdx,%r14",
+        "16ee  31db                   xor    %ebx,%ebx",
+        "16f0  4889e5                 mov    %rsp,%rbp",
+        "16f3  6690                   xchg   %ax,%ax",
+        "16f5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "1700  4889ee                 mov    %rbp,%rsi",
+        "1703  4c89ef                 mov    %r13,%rdi",
+        "1706  ff156c380000           call   *0x386c(%rip)        # 4f78 <storage_get>",
+        "170c  84c0                   test   %al,%al",
+        "170e  7418                   je     1728 <conditional+0x68>",
+        "1710  488b0424               mov    (%rsp),%rax",
+        "1714  490106                 add    %rax,(%r14)",
+        "1717  48837c242000           cmpq   $0x0,0x20(%rsp)",
+        "171d  7409                   je     1728 <conditional+0x68>",
+        "171f  4889ef                 mov    %rbp,%rdi",
+        "1722  ff15a8380000           call   *0x38a8(%rip)        # 4fd0 <payload_drop>",
+        "1728  4883c301               add    $0x1,%rbx",
+        "172c  4939dc                 cmp    %rbx,%r12",
+        "172f  75cf                   jne    1700 <conditional+0x40>",
+        "1731  488b442428             mov    0x28(%rsp),%rax",
+        "1736  64482b042528000000     sub    %fs:0x28,%rax",
+        "173f  750d                   jne    174e <conditional+0x8e>",
+        "1741  4883c430               add    $0x30,%rsp",
+        "1745  5b                     pop    %rbx",
+        "1746  5d                     pop    %rbp",
+        "1747  415c                   pop    %r12",
+        "1749  415d                   pop    %r13",
+        "174b  415e                   pop    %r14",
+        "174d  c3                     ret",
+        "174e  ff1544380000           call   *0x3844(%rip)        # 4f98 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "storage_get": [
+        "13b40  53                     push   %rbx",
+        "13b41  4883ec50               sub    $0x50,%rsp",
+        "13b45  4885ff                 test   %rdi,%rdi",
+        "13b48  743f                   je     13b89 <storage_get+0x49>",
+        "13b4a  4889f3                 mov    %rsi,%rbx",
+        "13b4d  4889fe                 mov    %rdi,%rsi",
+        "13b50  488d7c2428             lea    0x28(%rsp),%rdi",
+        "13b55  ff155ddc0300           call   *0x3dc5d(%rip)        # 517b8 <_DYNAMIC+0x278>",
+        "13b5b  0fb6442440             movzbl 0x40(%rsp),%eax",
+        "13b60  3c02                   cmp    $0x2,%al",
+        "13b62  741a                   je     13b7e <storage_get+0x3e>",
+        "13b64  488b4c2448             mov    0x48(%rsp),%rcx",
+        "13b69  48894b20               mov    %rcx,0x20(%rbx)",
+        "13b6d  0f10442428             movups 0x28(%rsp),%xmm0",
+        "13b72  0f104c2438             movups 0x38(%rsp),%xmm1",
+        "13b77  0f114b10               movups %xmm1,0x10(%rbx)",
+        "13b7b  0f1103                 movups %xmm0,(%rbx)",
+        "13b7e  3c02                   cmp    $0x2,%al",
+        "13b80  0f95c0                 setne  %al",
+        "13b83  4883c450               add    $0x50,%rsp",
+        "13b87  5b                     pop    %rbx",
+        "13b88  c3                     ret",
+        "13b89  ff15e1db0300           call   *0x3dbe1(%rip)        # 51770 <_DYNAMIC+0x230>",
+        "13b8f  bf14000000             mov    $0x14,%edi",
+        "13b94  be01000000             mov    $0x1,%esi",
+        "13b99  ff15d9db0300           call   *0x3dbd9(%rip)        # 51778 <_DYNAMIC+0x238>",
+        "13b9f  4885c0                 test   %rax,%rax",
+        "13ba2  7512                   jne    13bb6 <storage_get+0x76>",
+        "13ba4  bf01000000             mov    $0x1,%edi",
+        "13ba9  be14000000             mov    $0x14,%esi",
+        "13bae  ff15f4db0300           call   *0x3dbf4(%rip)        # 517a8 <_DYNAMIC+0x268>",
+        "13bb4  eb54                   jmp    13c0a <storage_get+0xca>",
+        "13bb6  0f1005fd39ffff         movups -0xc603(%rip),%xmm0        # 75ba <GCC_except_table386+0xa2>",
+        "13bbd  0f1100                 movups %xmm0,(%rax)",
+        "13bc0  c740106e746572         movl   $0x7265746e,0x10(%rax)",
+        "13bc7  48c7042414000000       movq   $0x14,(%rsp)",
+        "13bcf  4889442408             mov    %rax,0x8(%rsp)",
+        "13bd4  48c744241014000000     movq   $0x14,0x10(%rsp)",
+        "13bdd  4889e0                 mov    %rsp,%rax",
+        "13be0  4889442418             mov    %rax,0x18(%rsp)",
+        "13be5  488d0584f8ffff         lea    -0x77c(%rip),%rax        # 13470 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h9d11f1d81b352ac8E>",
+        "13bec  4889442420             mov    %rax,0x20(%rsp)",
+        "13bf1  488d3d383fffff         lea    -0xc0c8(%rip),%rdi        # 7b30 <GCC_except_table386+0x618>",
+        "13bf8  488d15d9c10300         lea    0x3c1d9(%rip),%rdx        # 4fdd8 <__frame_dummy_init_array_entry+0xc8>",
+        "13bff  488d742418             lea    0x18(%rsp),%rsi",
+        "13c04  ff1596db0300           call   *0x3db96(%rip)        # 517a0 <_DYNAMIC+0x260>",
+        "13c0a  0f0b                   ud2",
+        "13c0c  488b3c24               mov    (%rsp),%rdi",
+        "13c10  488b742408             mov    0x8(%rsp),%rsi",
+        "13c15  e8c6f6ffff             call   132e0 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h2525ce09477aaeefE>",
+        "13c1a  ff1548db0300           call   *0x3db48(%rip)        # 51768 <_DYNAMIC+0x228>",
+        "13c20  ff1542db0300           call   *0x3db42(%rip)        # 51768 <_DYNAMIC+0x228>"
+      ],
+      "payload_drop": [
+        "13490  53                     push   %rbx",
+        "13491  4885ff                 test   %rdi,%rdi",
+        "13494  7434                   je     134ca <payload_drop+0x3a>",
+        "13496  488b5f20               mov    0x20(%rdi),%rbx",
+        "1349a  4885db                 test   %rbx,%rbx",
+        "1349d  742b                   je     134ca <payload_drop+0x3a>",
+        "1349f  488b33                 mov    (%rbx),%rsi",
+        "134a2  4885f6                 test   %rsi,%rsi",
+        "134a5  740f                   je     134b6 <payload_drop+0x26>",
+        "134a7  488b7b08               mov    0x8(%rbx),%rdi",
+        "134ab  ba01000000             mov    $0x1,%edx",
+        "134b0  ff15a2e20300           call   *0x3e2a2(%rip)        # 51758 <_DYNAMIC+0x218>",
+        "134b6  be18000000             mov    $0x18,%esi",
+        "134bb  ba08000000             mov    $0x8,%edx",
+        "134c0  4889df                 mov    %rbx,%rdi",
+        "134c3  5b                     pop    %rbx",
+        "134c4  ff258ee20300           jmp    *0x3e28e(%rip)        # 51758 <_DYNAMIC+0x218>",
+        "134ca  5b                     pop    %rbx",
+        "134cb  c3                     ret"
+      ],
+      "_ZN13perftest_flat11storage_get17h734dccf7d2401463E": [
+        "149b0  55                     push   %rbp",
+        "149b1  4157                   push   %r15",
+        "149b3  4156                   push   %r14",
+        "149b5  4155                   push   %r13",
+        "149b7  4154                   push   %r12",
+        "149b9  53                     push   %rbx",
+        "149ba  4883ec28               sub    $0x28,%rsp",
+        "149be  4889fb                 mov    %rdi,%rbx",
+        "149c1  48837e1000             cmpq   $0x0,0x10(%rsi)",
+        "149c6  7469                   je     14a31 <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x81>",
+        "149c8  488b4608               mov    0x8(%rsi),%rax",
+        "149cc  4c8b20                 mov    (%rax),%r12",
+        "149cf  8b6808                 mov    0x8(%rax),%ebp",
+        "149d2  f20f104010             movsd  0x10(%rax),%xmm0",
+        "149d7  440fb66818             movzbl 0x18(%rax),%r13d",
+        "149dc  4c8b7820               mov    0x20(%rax),%r15",
+        "149e0  4d85ff                 test   %r15,%r15",
+        "149e3  7452                   je     14a37 <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x87>",
+        "149e5  f20f11442408           movsd  %xmm0,0x8(%rsp)",
+        "149eb  ff157fcd0300           call   *0x3cd7f(%rip)        # 51770 <_DYNAMIC+0x230>",
+        "149f1  bf18000000             mov    $0x18,%edi",
+        "149f6  be08000000             mov    $0x8,%esi",
+        "149fb  ff1577cd0300           call   *0x3cd77(%rip)        # 51778 <_DYNAMIC+0x238>",
+        "14a01  4885c0                 test   %rax,%rax",
+        "14a04  7459                   je     14a5f <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0xaf>",
+        "14a06  4989c6                 mov    %rax,%r14",
+        "14a09  488d7c2410             lea    0x10(%rsp),%rdi",
+        "14a0e  4c89fe                 mov    %r15,%rsi",
+        "14a11  ff1521ce0300           call   *0x3ce21(%rip)        # 51838 <_DYNAMIC+0x2f8>",
+        "14a17  488b442420             mov    0x20(%rsp),%rax",
+        "14a1c  49894610               mov    %rax,0x10(%r14)",
+        "14a20  0f10442410             movups 0x10(%rsp),%xmm0",
+        "14a25  410f1106               movups %xmm0,(%r14)",
+        "14a29  f20f10442408           movsd  0x8(%rsp),%xmm0",
+        "14a2f  eb09                   jmp    14a3a <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x8a>",
+        "14a31  c6431802               movb   $0x2,0x18(%rbx)",
+        "14a35  eb16                   jmp    14a4d <_ZN13perftest_flat11storage_get17h734dccf7d2401463E+0x9d>",
+        "14a37  4531f6                 xor    %r14d,%r14d",
+        "14a3a  4c8923                 mov    %r12,(%rbx)",
+        "14a3d  896b08                 mov    %ebp,0x8(%rbx)",
+        "14a40  f20f114310             movsd  %xmm0,0x10(%rbx)",
+        "14a45  44886b18               mov    %r13b,0x18(%rbx)",
+        "14a49  4c897320               mov    %r14,0x20(%rbx)",
+        "14a4d  4889d8                 mov    %rbx,%rax",
+        "14a50  4883c428               add    $0x28,%rsp",
+        "14a54  5b                     pop    %rbx",
+        "14a55  415c                   pop    %r12",
+        "14a57  415d                   pop    %r13",
+        "14a59  415e                   pop    %r14",
+        "14a5b  415f                   pop    %r15",
+        "14a5d  5d                     pop    %rbp",
+        "14a5e  c3                     ret",
+        "14a5f  bf08000000             mov    $0x8,%edi",
+        "14a64  be18000000             mov    $0x18,%esi",
+        "14a69  ff1511cd0300           call   *0x3cd11(%rip)        # 51780 <_DYNAMIC+0x240>",
+        "14a6f  4889c3                 mov    %rax,%rbx",
+        "14a72  be18000000             mov    $0x18,%esi",
+        "14a77  ba08000000             mov    $0x8,%edx",
+        "14a7c  4c89f7                 mov    %r14,%rdi",
+        "14a7f  ff15d3cc0300           call   *0x3ccd3(%rip)        # 51758 <_DYNAMIC+0x218>",
+        "14a85  4889df                 mov    %rbx,%rdi",
+        "14a88  e833a20300             call   4ecc0 <_Unwind_Resume@plt>"
+      ]
+    },
+    "linked_sha256": "aaa3c2a1934710667ed25c4f5855210049a58191e7dea3d3b2ff8d1441496050"
+  },
+  "develop": {
+    "revision": "9e5896d2f19e621cab58a7b133bde1f42ae3762f",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+      "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+      "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+      "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "5f8cb2ef973f723b67da594043f2fb90499cf70c1d04c06e9788042227575646"
+    },
+    "linker": "LLD 21.1.8",
+    "writer_changes": {
+      "179": "  747da +06a  0f10052c0ffaff         movups -0x5f0d4(%rip),%xmm0        # 1570d <anon.9ef156571bc159877ee1072c2827a17c.47.llvm.7886739695159701484+0x35>",
+      "201": "  74842 +0d2  488d3d1afdf9ff         lea    -0x602e6(%rip),%rdi        # 14563 <anon.f44eb20b1b051c6b560d9bca5136f405.3.llvm.18346346436850683567+0xa4>",
+      "202": "  74849 +0d9  488d1570be0500         lea    0x5be70(%rip),%rdx        # d06c0 <anon.9ef156571bc159877ee1072c2827a17c.51.llvm.7886739695159701484+0x1d0>"
+    },
+    "writer_sha256": "2cd43888e8ef56d780a1eaa7ee201bd269f4c0f62db641ade00752d0eab7eb6a",
+    "checks": [
+      "optimized",
+      "count",
+      "ASan+UBSan+leaks"
+    ],
+    "linked": {
+      "single": [
+        "1780  f30f1efa               endbr64",
+        "1784  4156                   push   %r14",
+        "1786  4155                   push   %r13",
+        "1788  4154                   push   %r12",
+        "178a  55                     push   %rbp",
+        "178b  53                     push   %rbx",
+        "178c  4883ec30               sub    $0x30,%rsp",
+        "1790  64488b042528000000     mov    %fs:0x28,%rax",
+        "1799  4889442428             mov    %rax,0x28(%rsp)",
+        "179e  31c0                   xor    %eax,%eax",
+        "17a0  4885f6                 test   %rsi,%rsi",
+        "17a3  7434                   je     17d9 <single+0x59>",
+        "17a5  4989fd                 mov    %rdi,%r13",
+        "17a8  4989f4                 mov    %rsi,%r12",
+        "17ab  4989d6                 mov    %rdx,%r14",
+        "17ae  31db                   xor    %ebx,%ebx",
+        "17b0  4889e5                 mov    %rsp,%rbp",
+        "17b3  6690                   xchg   %ax,%ax",
+        "17b5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "17c0  4889ee                 mov    %rbp,%rsi",
+        "17c3  4c89ef                 mov    %r13,%rdi",
+        "17c6  ff152c380000           call   *0x382c(%rip)        # 4ff8 <labelled_storage_get>",
+        "17cc  85c0                   test   %eax,%eax",
+        "17ce  7530                   jne    1800 <single+0x80>",
+        "17d0  4883c301               add    $0x1,%rbx",
+        "17d4  4939dc                 cmp    %rbx,%r12",
+        "17d7  75e7                   jne    17c0 <single+0x40>",
+        "17d9  488b442428             mov    0x28(%rsp),%rax",
+        "17de  64482b042528000000     sub    %fs:0x28,%rax",
+        "17e7  7532                   jne    181b <single+0x9b>",
+        "17e9  4883c430               add    $0x30,%rsp",
+        "17ed  5b                     pop    %rbx",
+        "17ee  5d                     pop    %rbp",
+        "17ef  415c                   pop    %r12",
+        "17f1  415d                   pop    %r13",
+        "17f3  415e                   pop    %r14",
+        "17f5  c3                     ret",
+        "17f6  662e0f1f840000000000   cs nopw 0x0(%rax,%rax,1)",
+        "1800  4883c301               add    $0x1,%rbx",
+        "1804  488b0424               mov    (%rsp),%rax",
+        "1808  4889ef                 mov    %rbp,%rdi",
+        "180b  490106                 add    %rax,(%r14)",
+        "180e  ff1554370000           call   *0x3754(%rip)        # 4f68 <labelled_drop_payload>",
+        "1814  4939dc                 cmp    %rbx,%r12",
+        "1817  75a7                   jne    17c0 <single+0x40>",
+        "1819  ebbe                   jmp    17d9 <single+0x59>",
+        "181b  ff154f370000           call   *0x374f(%rip)        # 4f70 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "conditional": [
+        "16c0  f30f1efa               endbr64",
+        "16c4  4156                   push   %r14",
+        "16c6  4155                   push   %r13",
+        "16c8  4154                   push   %r12",
+        "16ca  55                     push   %rbp",
+        "16cb  53                     push   %rbx",
+        "16cc  4883ec30               sub    $0x30,%rsp",
+        "16d0  64488b042528000000     mov    %fs:0x28,%rax",
+        "16d9  4889442428             mov    %rax,0x28(%rsp)",
+        "16de  31c0                   xor    %eax,%eax",
+        "16e0  4885f6                 test   %rsi,%rsi",
+        "16e3  744c                   je     1731 <conditional+0x71>",
+        "16e5  4989fd                 mov    %rdi,%r13",
+        "16e8  4989f4                 mov    %rsi,%r12",
+        "16eb  4989d6                 mov    %rdx,%r14",
+        "16ee  31db                   xor    %ebx,%ebx",
+        "16f0  4889e5                 mov    %rsp,%rbp",
+        "16f3  6690                   xchg   %ax,%ax",
+        "16f5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "1700  4889ee                 mov    %rbp,%rsi",
+        "1703  4c89ef                 mov    %r13,%rdi",
+        "1706  ff15ec380000           call   *0x38ec(%rip)        # 4ff8 <labelled_storage_get>",
+        "170c  85c0                   test   %eax,%eax",
+        "170e  7418                   je     1728 <conditional+0x68>",
+        "1710  488b0424               mov    (%rsp),%rax",
+        "1714  490106                 add    %rax,(%r14)",
+        "1717  48837c242000           cmpq   $0x0,0x20(%rsp)",
+        "171d  7409                   je     1728 <conditional+0x68>",
+        "171f  4889ef                 mov    %rbp,%rdi",
+        "1722  ff1540380000           call   *0x3840(%rip)        # 4f68 <labelled_drop_payload>",
+        "1728  4883c301               add    $0x1,%rbx",
+        "172c  4939dc                 cmp    %rbx,%r12",
+        "172f  75cf                   jne    1700 <conditional+0x40>",
+        "1731  488b442428             mov    0x28(%rsp),%rax",
+        "1736  64482b042528000000     sub    %fs:0x28,%rax",
+        "173f  750d                   jne    174e <conditional+0x8e>",
+        "1741  4883c430               add    $0x30,%rsp",
+        "1745  5b                     pop    %rbx",
+        "1746  5d                     pop    %rbp",
+        "1747  415c                   pop    %r12",
+        "1749  415d                   pop    %r13",
+        "174b  415e                   pop    %r14",
+        "174d  c3                     ret",
+        "174e  ff151c380000           call   *0x381c(%rip)        # 4f70 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "labelled_storage_get": [
+        "73c40  55                     push   %rbp",
+        "73c41  4157                   push   %r15",
+        "73c43  4156                   push   %r14",
+        "73c45  4155                   push   %r13",
+        "73c47  4154                   push   %r12",
+        "73c49  53                     push   %rbx",
+        "73c4a  4883ec48               sub    $0x48,%rsp",
+        "73c4e  4889f3                 mov    %rsi,%rbx",
+        "73c51  48837f1000             cmpq   $0x0,0x10(%rdi)",
+        "73c56  7471                   je     73cc9 <labelled_storage_get+0x89>",
+        "73c58  488b4708               mov    0x8(%rdi),%rax",
+        "73c5c  4c8b28                 mov    (%rax),%r13",
+        "73c5f  8b6808                 mov    0x8(%rax),%ebp",
+        "73c62  f20f104010             movsd  0x10(%rax),%xmm0",
+        "73c67  440fb67018             movzbl 0x18(%rax),%r14d",
+        "73c6c  4c8b6020               mov    0x20(%rax),%r12",
+        "73c70  b801000000             mov    $0x1,%eax",
+        "73c75  4d85e4                 test   %r12,%r12",
+        "73c78  745c                   je     73cd6 <labelled_storage_get+0x96>",
+        "73c7a  f20f110424             movsd  %xmm0,(%rsp)",
+        "73c7f  ff152bfc0500           call   *0x5fc2b(%rip)        # d38b0 <_DYNAMIC+0x238>",
+        "73c85  bf18000000             mov    $0x18,%edi",
+        "73c8a  be08000000             mov    $0x8,%esi",
+        "73c8f  ff1523fc0500           call   *0x5fc23(%rip)        # d38b8 <_DYNAMIC+0x240>",
+        "73c95  4885c0                 test   %rax,%rax",
+        "73c98  7461                   je     73cfb <labelled_storage_get+0xbb>",
+        "73c9a  4989c7                 mov    %rax,%r15",
+        "73c9d  488d7c2430             lea    0x30(%rsp),%rdi",
+        "73ca2  4c89e6                 mov    %r12,%rsi",
+        "73ca5  ff1525000600           call   *0x60025(%rip)        # d3cd0 <_DYNAMIC+0x658>",
+        "73cab  488b442440             mov    0x40(%rsp),%rax",
+        "73cb0  49894710               mov    %rax,0x10(%r15)",
+        "73cb4  0f10442430             movups 0x30(%rsp),%xmm0",
+        "73cb9  410f1107               movups %xmm0,(%r15)",
+        "73cbd  f20f100424             movsd  (%rsp),%xmm0",
+        "73cc2  b801000000             mov    $0x1,%eax",
+        "73cc7  eb10                   jmp    73cd9 <labelled_storage_get+0x99>",
+        "73cc9  0f57c0                 xorps  %xmm0,%xmm0",
+        "73ccc  31c0                   xor    %eax,%eax",
+        "73cce  4531ed                 xor    %r13d,%r13d",
+        "73cd1  31ed                   xor    %ebp,%ebp",
+        "73cd3  4531f6                 xor    %r14d,%r14d",
+        "73cd6  4531ff                 xor    %r15d,%r15d",
+        "73cd9  4c892b                 mov    %r13,(%rbx)",
+        "73cdc  896b08                 mov    %ebp,0x8(%rbx)",
+        "73cdf  f20f114310             movsd  %xmm0,0x10(%rbx)",
+        "73ce4  44887318               mov    %r14b,0x18(%rbx)",
+        "73ce8  4c897b20               mov    %r15,0x20(%rbx)",
+        "73cec  4883c448               add    $0x48,%rsp",
+        "73cf0  5b                     pop    %rbx",
+        "73cf1  415c                   pop    %r12",
+        "73cf3  415d                   pop    %r13",
+        "73cf5  415e                   pop    %r14",
+        "73cf7  415f                   pop    %r15",
+        "73cf9  5d                     pop    %rbp",
+        "73cfa  c3                     ret",
+        "73cfb  bf08000000             mov    $0x8,%edi",
+        "73d00  be18000000             mov    $0x18,%esi",
+        "73d05  ff15ddfb0500           call   *0x5fbdd(%rip)        # d38e8 <_DYNAMIC+0x270>",
+        "73d0b  e9de000000             jmp    73dee <labelled_storage_get+0x1ae>",
+        "73d10  4889c3                 mov    %rax,%rbx",
+        "73d13  be18000000             mov    $0x18,%esi",
+        "73d18  ba08000000             mov    $0x8,%edx",
+        "73d1d  4c89ff                 mov    %r15,%rdi",
+        "73d20  ff15aafb0500           call   *0x5fbaa(%rip)        # d38d0 <_DYNAMIC+0x258>",
+        "73d26  4889df                 mov    %rbx,%rdi",
+        "73d29  eb03                   jmp    73d2e <labelled_storage_get+0xee>",
+        "73d2b  4889c7                 mov    %rax,%rdi",
+        "73d2e  ff15d4fb0500           call   *0x5fbd4(%rip)        # d3908 <_DYNAMIC+0x290>",
+        "73d34  4889c3                 mov    %rax,%rbx",
+        "73d37  4989d6                 mov    %rdx,%r14",
+        "73d3a  ff1570fb0500           call   *0x5fb70(%rip)        # d38b0 <_DYNAMIC+0x238>",
+        "73d40  bf17000000             mov    $0x17,%edi",
+        "73d45  be01000000             mov    $0x1,%esi",
+        "73d4a  ff1568fb0500           call   *0x5fb68(%rip)        # d38b8 <_DYNAMIC+0x240>",
+        "73d50  4885c0                 test   %rax,%rax",
+        "73d53  7515                   jne    73d6a <labelled_storage_get+0x12a>",
+        "73d55  bf01000000             mov    $0x1,%edi",
+        "73d5a  be17000000             mov    $0x17,%esi",
+        "73d5f  ff1543fb0500           call   *0x5fb43(%rip)        # d38a8 <_DYNAMIC+0x230>",
+        "73d65  e984000000             jmp    73dee <labelled_storage_get+0x1ae>",
+        "73d6a  4989c7                 mov    %rax,%r15",
+        "73d6d  0f10059919faff         movups -0x5e667(%rip),%xmm0        # 1570d <anon.9ef156571bc159877ee1072c2827a17c.47.llvm.7886739695159701484+0x35>",
+        "73d74  0f1100                 movups %xmm0,(%rax)",
+        "73d77  48b870616e69636b6564   movabs $0x64656b63696e6170,%rax",
+        "73d81  4989470f               mov    %rax,0xf(%r15)",
+        "73d85  498b06                 mov    (%r14),%rax",
+        "73d88  4885c0                 test   %rax,%rax",
+        "73d8b  7405                   je     73d92 <labelled_storage_get+0x152>",
+        "73d8d  4889df                 mov    %rbx,%rdi",
+        "73d90  ffd0                   call   *%rax",
+        "73d92  498b7608               mov    0x8(%r14),%rsi",
+        "73d96  4885f6                 test   %rsi,%rsi",
+        "73d99  740d                   je     73da8 <labelled_storage_get+0x168>",
+        "73d9b  498b5610               mov    0x10(%r14),%rdx",
+        "73d9f  4889df                 mov    %rbx,%rdi",
+        "73da2  ff1528fb0500           call   *0x5fb28(%rip)        # d38d0 <_DYNAMIC+0x258>",
+        "73da8  48c744240817000000     movq   $0x17,0x8(%rsp)",
+        "73db1  4c897c2410             mov    %r15,0x10(%rsp)",
+        "73db6  48c744241817000000     movq   $0x17,0x18(%rsp)",
+        "73dbf  488d442408             lea    0x8(%rsp),%rax",
+        "73dc4  4889442420             mov    %rax,0x20(%rsp)",
+        "73dc9  488d0500f2ffff         lea    -0xe00(%rip),%rax        # 72fd0 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h9d11f1d81b352ac8E>",
+        "73dd0  4889442428             mov    %rax,0x28(%rsp)",
+        "73dd5  488d3d8707faff         lea    -0x5f879(%rip),%rdi        # 14563 <anon.f44eb20b1b051c6b560d9bca5136f405.3.llvm.18346346436850683567+0xa4>",
+        "73ddc  488d151dc80500         lea    0x5c81d(%rip),%rdx        # d0600 <anon.9ef156571bc159877ee1072c2827a17c.51.llvm.7886739695159701484+0x110>",
+        "73de3  488d742420             lea    0x20(%rsp),%rsi",
+        "73de8  ff1532fb0500           call   *0x5fb32(%rip)        # d3920 <_DYNAMIC+0x2a8>",
+        "73dee  0f0b                   ud2",
+        "73df0  498b7608               mov    0x8(%r14),%rsi",
+        "73df4  4885f6                 test   %rsi,%rsi",
+        "73df7  7433                   je     73e2c <labelled_storage_get+0x1ec>",
+        "73df9  498b5610               mov    0x10(%r14),%rdx",
+        "73dfd  4889df                 mov    %rbx,%rdi",
+        "73e00  ff15cafa0500           call   *0x5faca(%rip)        # d38d0 <_DYNAMIC+0x258>",
+        "73e06  ff1504fb0500           call   *0x5fb04(%rip)        # d3910 <_DYNAMIC+0x298>",
+        "73e0c  488b7c2408             mov    0x8(%rsp),%rdi",
+        "73e11  488b742410             mov    0x10(%rsp),%rsi",
+        "73e16  e885f0ffff             call   72ea0 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h7cebd122aa56e395E>",
+        "73e1b  ff15effa0500           call   *0x5faef(%rip)        # d3910 <_DYNAMIC+0x298>",
+        "73e21  4889df                 mov    %rbx,%rdi",
+        "73e24  4c89f6                 mov    %r14,%rsi",
+        "73e27  e894f0ffff             call   72ec0 <_ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17he22a587bbcc6a123E>",
+        "73e2c  ff15defa0500           call   *0x5fade(%rip)        # d3910 <_DYNAMIC+0x298>",
+        "73e32  ff15c0fa0500           call   *0x5fac0(%rip)        # d38f8 <_DYNAMIC+0x280>",
+        "73e38  ff15d2fa0500           call   *0x5fad2(%rip)        # d3910 <_DYNAMIC+0x298>"
+      ],
+      "labelled_drop_payload": [
+        "73640  53                     push   %rbx",
+        "73641  4885ff                 test   %rdi,%rdi",
+        "73644  7456                   je     7369c <labelled_drop_payload+0x5c>",
+        "73646  488b5f20               mov    0x20(%rdi),%rbx",
+        "7364a  48c70700000000         movq   $0x0,(%rdi)",
+        "73651  c7470800000000         movl   $0x0,0x8(%rdi)",
+        "73658  48c7471000000000       movq   $0x0,0x10(%rdi)",
+        "73660  c6471800               movb   $0x0,0x18(%rdi)",
+        "73664  48c7472000000000       movq   $0x0,0x20(%rdi)",
+        "7366c  4885db                 test   %rbx,%rbx",
+        "7366f  742b                   je     7369c <labelled_drop_payload+0x5c>",
+        "73671  488b33                 mov    (%rbx),%rsi",
+        "73674  4885f6                 test   %rsi,%rsi",
+        "73677  740f                   je     73688 <labelled_drop_payload+0x48>",
+        "73679  488b7b08               mov    0x8(%rbx),%rdi",
+        "7367d  ba01000000             mov    $0x1,%edx",
+        "73682  ff1548020600           call   *0x60248(%rip)        # d38d0 <_DYNAMIC+0x258>",
+        "73688  be18000000             mov    $0x18,%esi",
+        "7368d  ba08000000             mov    $0x8,%edx",
+        "73692  4889df                 mov    %rbx,%rdi",
+        "73695  5b                     pop    %rbx",
+        "73696  ff2534020600           jmp    *0x60234(%rip)        # d38d0 <_DYNAMIC+0x258>",
+        "7369c  5b                     pop    %rbx",
+        "7369d  c3                     ret"
+      ]
+    },
+    "linked_sha256": "9de323b057648749f5d80a6645adea790f2cd3e88d4bc7a3a44852bcbc656f82"
+  },
+  "hint": {
+    "revision": "f9683a6b3cdfff94a23002a310a7a683ed057fae",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+      "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+      "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+      "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "5f8cb2ef973f723b67da594043f2fb90499cf70c1d04c06e9788042227575646"
+    },
+    "linker": "LLD 21.1.8",
+    "writer_changes": {
+      "167": "  74976 +2c6  0f1005700dfaff         movups -0x5f290(%rip),%xmm0        # 156ed <anon.9ef156571bc159877ee1072c2827a17c.47.llvm.7886739695159701484+0x35>",
+      "189": "  749e7 +337  488d3d55fbf9ff         lea    -0x604ab(%rip),%rdi        # 14543 <anon.f44eb20b1b051c6b560d9bca5136f405.3.llvm.18346346436850683567+0xa4>",
+      "190": "  749ee +33e  488d156bbb0500         lea    0x5bb6b(%rip),%rdx        # d0560 <anon.9ef156571bc159877ee1072c2827a17c.51.llvm.7886739695159701484+0x1d0>"
+    },
+    "writer_sha256": "9a0ec488809852899ca72c28bef6dc97304927ab144d4cfed543e814772b98d6",
+    "checks": [
+      "optimized",
+      "count",
+      "ASan+UBSan+leaks"
+    ],
+    "linked": {
+      "single": [
+        "1780  f30f1efa               endbr64",
+        "1784  4156                   push   %r14",
+        "1786  4155                   push   %r13",
+        "1788  4154                   push   %r12",
+        "178a  55                     push   %rbp",
+        "178b  53                     push   %rbx",
+        "178c  4883ec30               sub    $0x30,%rsp",
+        "1790  64488b042528000000     mov    %fs:0x28,%rax",
+        "1799  4889442428             mov    %rax,0x28(%rsp)",
+        "179e  31c0                   xor    %eax,%eax",
+        "17a0  4885f6                 test   %rsi,%rsi",
+        "17a3  7434                   je     17d9 <single+0x59>",
+        "17a5  4989fd                 mov    %rdi,%r13",
+        "17a8  4989f4                 mov    %rsi,%r12",
+        "17ab  4989d6                 mov    %rdx,%r14",
+        "17ae  31db                   xor    %ebx,%ebx",
+        "17b0  4889e5                 mov    %rsp,%rbp",
+        "17b3  6690                   xchg   %ax,%ax",
+        "17b5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "17c0  4889ee                 mov    %rbp,%rsi",
+        "17c3  4c89ef                 mov    %r13,%rdi",
+        "17c6  ff152c380000           call   *0x382c(%rip)        # 4ff8 <labelled_storage_get>",
+        "17cc  85c0                   test   %eax,%eax",
+        "17ce  7530                   jne    1800 <single+0x80>",
+        "17d0  4883c301               add    $0x1,%rbx",
+        "17d4  4939dc                 cmp    %rbx,%r12",
+        "17d7  75e7                   jne    17c0 <single+0x40>",
+        "17d9  488b442428             mov    0x28(%rsp),%rax",
+        "17de  64482b042528000000     sub    %fs:0x28,%rax",
+        "17e7  7532                   jne    181b <single+0x9b>",
+        "17e9  4883c430               add    $0x30,%rsp",
+        "17ed  5b                     pop    %rbx",
+        "17ee  5d                     pop    %rbp",
+        "17ef  415c                   pop    %r12",
+        "17f1  415d                   pop    %r13",
+        "17f3  415e                   pop    %r14",
+        "17f5  c3                     ret",
+        "17f6  662e0f1f840000000000   cs nopw 0x0(%rax,%rax,1)",
+        "1800  4883c301               add    $0x1,%rbx",
+        "1804  488b0424               mov    (%rsp),%rax",
+        "1808  4889ef                 mov    %rbp,%rdi",
+        "180b  490106                 add    %rax,(%r14)",
+        "180e  ff1554370000           call   *0x3754(%rip)        # 4f68 <labelled_drop_payload>",
+        "1814  4939dc                 cmp    %rbx,%r12",
+        "1817  75a7                   jne    17c0 <single+0x40>",
+        "1819  ebbe                   jmp    17d9 <single+0x59>",
+        "181b  ff154f370000           call   *0x374f(%rip)        # 4f70 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "conditional": [
+        "16c0  f30f1efa               endbr64",
+        "16c4  4156                   push   %r14",
+        "16c6  4155                   push   %r13",
+        "16c8  4154                   push   %r12",
+        "16ca  55                     push   %rbp",
+        "16cb  53                     push   %rbx",
+        "16cc  4883ec30               sub    $0x30,%rsp",
+        "16d0  64488b042528000000     mov    %fs:0x28,%rax",
+        "16d9  4889442428             mov    %rax,0x28(%rsp)",
+        "16de  31c0                   xor    %eax,%eax",
+        "16e0  4885f6                 test   %rsi,%rsi",
+        "16e3  744c                   je     1731 <conditional+0x71>",
+        "16e5  4989fd                 mov    %rdi,%r13",
+        "16e8  4989f4                 mov    %rsi,%r12",
+        "16eb  4989d6                 mov    %rdx,%r14",
+        "16ee  31db                   xor    %ebx,%ebx",
+        "16f0  4889e5                 mov    %rsp,%rbp",
+        "16f3  6690                   xchg   %ax,%ax",
+        "16f5  66662e0f1f840000000000 data16 cs nopw 0x0(%rax,%rax,1)",
+        "1700  4889ee                 mov    %rbp,%rsi",
+        "1703  4c89ef                 mov    %r13,%rdi",
+        "1706  ff15ec380000           call   *0x38ec(%rip)        # 4ff8 <labelled_storage_get>",
+        "170c  85c0                   test   %eax,%eax",
+        "170e  7418                   je     1728 <conditional+0x68>",
+        "1710  488b0424               mov    (%rsp),%rax",
+        "1714  490106                 add    %rax,(%r14)",
+        "1717  48837c242000           cmpq   $0x0,0x20(%rsp)",
+        "171d  7409                   je     1728 <conditional+0x68>",
+        "171f  4889ef                 mov    %rbp,%rdi",
+        "1722  ff1540380000           call   *0x3840(%rip)        # 4f68 <labelled_drop_payload>",
+        "1728  4883c301               add    $0x1,%rbx",
+        "172c  4939dc                 cmp    %rbx,%r12",
+        "172f  75cf                   jne    1700 <conditional+0x40>",
+        "1731  488b442428             mov    0x28(%rsp),%rax",
+        "1736  64482b042528000000     sub    %fs:0x28,%rax",
+        "173f  750d                   jne    174e <conditional+0x8e>",
+        "1741  4883c430               add    $0x30,%rsp",
+        "1745  5b                     pop    %rbx",
+        "1746  5d                     pop    %rbp",
+        "1747  415c                   pop    %r12",
+        "1749  415d                   pop    %r13",
+        "174b  415e                   pop    %r14",
+        "174d  c3                     ret",
+        "174e  ff151c380000           call   *0x381c(%rip)        # 4f70 <__stack_chk_fail@GLIBC_2.4>"
+      ],
+      "labelled_storage_get": [
+        "73b60  55                     push   %rbp",
+        "73b61  4157                   push   %r15",
+        "73b63  4156                   push   %r14",
+        "73b65  4155                   push   %r13",
+        "73b67  4154                   push   %r12",
+        "73b69  53                     push   %rbx",
+        "73b6a  4883ec58               sub    $0x58,%rsp",
+        "73b6e  4889f3                 mov    %rsi,%rbx",
+        "73b71  48837f1000             cmpq   $0x0,0x10(%rdi)",
+        "73b76  7478                   je     73bf0 <labelled_storage_get+0x90>",
+        "73b78  488b4708               mov    0x8(%rdi),%rax",
+        "73b7c  4c8b20                 mov    (%rax),%r12",
+        "73b7f  448b6808               mov    0x8(%rax),%r13d",
+        "73b83  f20f104010             movsd  0x10(%rax),%xmm0",
+        "73b88  0fb64818               movzbl 0x18(%rax),%ecx",
+        "73b8c  48894c2408             mov    %rcx,0x8(%rsp)",
+        "73b91  4c8b7820               mov    0x20(%rax),%r15",
+        "73b95  bd01000000             mov    $0x1,%ebp",
+        "73b9a  4d85ff                 test   %r15,%r15",
+        "73b9d  7463                   je     73c02 <labelled_storage_get+0xa2>",
+        "73b9f  f20f11442410           movsd  %xmm0,0x10(%rsp)",
+        "73ba5  ff15a5fb0500           call   *0x5fba5(%rip)        # d3750 <_DYNAMIC+0x238>",
+        "73bab  bf18000000             mov    $0x18,%edi",
+        "73bb0  be08000000             mov    $0x8,%esi",
+        "73bb5  ff159dfb0500           call   *0x5fb9d(%rip)        # d3758 <_DYNAMIC+0x240>",
+        "73bbb  4885c0                 test   %rax,%rax",
+        "73bbe  746e                   je     73c2e <labelled_storage_get+0xce>",
+        "73bc0  4989c6                 mov    %rax,%r14",
+        "73bc3  488d7c2440             lea    0x40(%rsp),%rdi",
+        "73bc8  4c89fe                 mov    %r15,%rsi",
+        "73bcb  ff159fff0500           call   *0x5ff9f(%rip)        # d3b70 <_DYNAMIC+0x658>",
+        "73bd1  488b442450             mov    0x50(%rsp),%rax",
+        "73bd6  49894610               mov    %rax,0x10(%r14)",
+        "73bda  0f10442440             movups 0x40(%rsp),%xmm0",
+        "73bdf  410f1106               movups %xmm0,(%r14)",
+        "73be3  488b442408             mov    0x8(%rsp),%rax",
+        "73be8  f20f10442410           movsd  0x10(%rsp),%xmm0",
+        "73bee  eb1a                   jmp    73c0a <labelled_storage_get+0xaa>",
+        "73bf0  31c0                   xor    %eax,%eax",
+        "73bf2  0f57c0                 xorps  %xmm0,%xmm0",
+        "73bf5  4531ed                 xor    %r13d,%r13d",
+        "73bf8  4531e4                 xor    %r12d,%r12d",
+        "73bfb  4531f6                 xor    %r14d,%r14d",
+        "73bfe  31ed                   xor    %ebp,%ebp",
+        "73c00  eb08                   jmp    73c0a <labelled_storage_get+0xaa>",
+        "73c02  4531f6                 xor    %r14d,%r14d",
+        "73c05  488b442408             mov    0x8(%rsp),%rax",
+        "73c0a  4c8923                 mov    %r12,(%rbx)",
+        "73c0d  44896b08               mov    %r13d,0x8(%rbx)",
+        "73c11  f20f114310             movsd  %xmm0,0x10(%rbx)",
+        "73c16  884318                 mov    %al,0x18(%rbx)",
+        "73c19  4c897320               mov    %r14,0x20(%rbx)",
+        "73c1d  89e8                   mov    %ebp,%eax",
+        "73c1f  4883c458               add    $0x58,%rsp",
+        "73c23  5b                     pop    %rbx",
+        "73c24  415c                   pop    %r12",
+        "73c26  415d                   pop    %r13",
+        "73c28  415e                   pop    %r14",
+        "73c2a  415f                   pop    %r15",
+        "73c2c  5d                     pop    %rbp",
+        "73c2d  c3                     ret",
+        "73c2e  bf08000000             mov    $0x8,%edi",
+        "73c33  be18000000             mov    $0x18,%esi",
+        "73c38  ff154afb0500           call   *0x5fb4a(%rip)        # d3788 <_DYNAMIC+0x270>",
+        "73c3e  e9de000000             jmp    73d21 <labelled_storage_get+0x1c1>",
+        "73c43  4889c3                 mov    %rax,%rbx",
+        "73c46  be18000000             mov    $0x18,%esi",
+        "73c4b  ba08000000             mov    $0x8,%edx",
+        "73c50  4c89f7                 mov    %r14,%rdi",
+        "73c53  ff1517fb0500           call   *0x5fb17(%rip)        # d3770 <_DYNAMIC+0x258>",
+        "73c59  4889df                 mov    %rbx,%rdi",
+        "73c5c  eb03                   jmp    73c61 <labelled_storage_get+0x101>",
+        "73c5e  4889c7                 mov    %rax,%rdi",
+        "73c61  ff1541fb0500           call   *0x5fb41(%rip)        # d37a8 <_DYNAMIC+0x290>",
+        "73c67  4889c3                 mov    %rax,%rbx",
+        "73c6a  4989d6                 mov    %rdx,%r14",
+        "73c6d  ff15ddfa0500           call   *0x5fadd(%rip)        # d3750 <_DYNAMIC+0x238>",
+        "73c73  bf17000000             mov    $0x17,%edi",
+        "73c78  be01000000             mov    $0x1,%esi",
+        "73c7d  ff15d5fa0500           call   *0x5fad5(%rip)        # d3758 <_DYNAMIC+0x240>",
+        "73c83  4885c0                 test   %rax,%rax",
+        "73c86  7515                   jne    73c9d <labelled_storage_get+0x13d>",
+        "73c88  bf01000000             mov    $0x1,%edi",
+        "73c8d  be17000000             mov    $0x17,%esi",
+        "73c92  ff15b0fa0500           call   *0x5fab0(%rip)        # d3748 <_DYNAMIC+0x230>",
+        "73c98  e984000000             jmp    73d21 <labelled_storage_get+0x1c1>",
+        "73c9d  4989c7                 mov    %rax,%r15",
+        "73ca0  0f1005461afaff         movups -0x5e5ba(%rip),%xmm0        # 156ed <anon.9ef156571bc159877ee1072c2827a17c.47.llvm.7886739695159701484+0x35>",
+        "73ca7  0f1100                 movups %xmm0,(%rax)",
+        "73caa  48b870616e69636b6564   movabs $0x64656b63696e6170,%rax",
+        "73cb4  4989470f               mov    %rax,0xf(%r15)",
+        "73cb8  498b06                 mov    (%r14),%rax",
+        "73cbb  4885c0                 test   %rax,%rax",
+        "73cbe  7405                   je     73cc5 <labelled_storage_get+0x165>",
+        "73cc0  4889df                 mov    %rbx,%rdi",
+        "73cc3  ffd0                   call   *%rax",
+        "73cc5  498b7608               mov    0x8(%r14),%rsi",
+        "73cc9  4885f6                 test   %rsi,%rsi",
+        "73ccc  740d                   je     73cdb <labelled_storage_get+0x17b>",
+        "73cce  498b5610               mov    0x10(%r14),%rdx",
+        "73cd2  4889df                 mov    %rbx,%rdi",
+        "73cd5  ff1595fa0500           call   *0x5fa95(%rip)        # d3770 <_DYNAMIC+0x258>",
+        "73cdb  48c744241817000000     movq   $0x17,0x18(%rsp)",
+        "73ce4  4c897c2420             mov    %r15,0x20(%rsp)",
+        "73ce9  48c744242817000000     movq   $0x17,0x28(%rsp)",
+        "73cf2  488d442418             lea    0x18(%rsp),%rax",
+        "73cf7  4889442430             mov    %rax,0x30(%rsp)",
+        "73cfc  488d05edf1ffff         lea    -0xe13(%rip),%rax        # 72ef0 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h9d11f1d81b352ac8E>",
+        "73d03  4889442438             mov    %rax,0x38(%rsp)",
+        "73d08  488d3d3408faff         lea    -0x5f7cc(%rip),%rdi        # 14543 <anon.f44eb20b1b051c6b560d9bca5136f405.3.llvm.18346346436850683567+0xa4>",
+        "73d0f  488d158ac70500         lea    0x5c78a(%rip),%rdx        # d04a0 <anon.9ef156571bc159877ee1072c2827a17c.51.llvm.7886739695159701484+0x110>",
+        "73d16  488d742430             lea    0x30(%rsp),%rsi",
+        "73d1b  ff159ffa0500           call   *0x5fa9f(%rip)        # d37c0 <_DYNAMIC+0x2a8>",
+        "73d21  0f0b                   ud2",
+        "73d23  498b7608               mov    0x8(%r14),%rsi",
+        "73d27  4885f6                 test   %rsi,%rsi",
+        "73d2a  7433                   je     73d5f <labelled_storage_get+0x1ff>",
+        "73d2c  498b5610               mov    0x10(%r14),%rdx",
+        "73d30  4889df                 mov    %rbx,%rdi",
+        "73d33  ff1537fa0500           call   *0x5fa37(%rip)        # d3770 <_DYNAMIC+0x258>",
+        "73d39  ff1571fa0500           call   *0x5fa71(%rip)        # d37b0 <_DYNAMIC+0x298>",
+        "73d3f  488b7c2418             mov    0x18(%rsp),%rdi",
+        "73d44  488b742420             mov    0x20(%rsp),%rsi",
+        "73d49  e872f0ffff             call   72dc0 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h7cebd122aa56e395E>",
+        "73d4e  ff155cfa0500           call   *0x5fa5c(%rip)        # d37b0 <_DYNAMIC+0x298>",
+        "73d54  4889df                 mov    %rbx,%rdi",
+        "73d57  4c89f6                 mov    %r14,%rsi",
+        "73d5a  e881f0ffff             call   72de0 <_ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17he22a587bbcc6a123E>",
+        "73d5f  ff154bfa0500           call   *0x5fa4b(%rip)        # d37b0 <_DYNAMIC+0x298>",
+        "73d65  ff152dfa0500           call   *0x5fa2d(%rip)        # d3798 <_DYNAMIC+0x280>",
+        "73d6b  ff153ffa0500           call   *0x5fa3f(%rip)        # d37b0 <_DYNAMIC+0x298>"
+      ],
+      "labelled_drop_payload": [
+        "73560  53                     push   %rbx",
+        "73561  4885ff                 test   %rdi,%rdi",
+        "73564  7456                   je     735bc <labelled_drop_payload+0x5c>",
+        "73566  488b5f20               mov    0x20(%rdi),%rbx",
+        "7356a  48c70700000000         movq   $0x0,(%rdi)",
+        "73571  c7470800000000         movl   $0x0,0x8(%rdi)",
+        "73578  48c7471000000000       movq   $0x0,0x10(%rdi)",
+        "73580  c6471800               movb   $0x0,0x18(%rdi)",
+        "73584  48c7472000000000       movq   $0x0,0x20(%rdi)",
+        "7358c  4885db                 test   %rbx,%rbx",
+        "7358f  742b                   je     735bc <labelled_drop_payload+0x5c>",
+        "73591  488b33                 mov    (%rbx),%rsi",
+        "73594  4885f6                 test   %rsi,%rsi",
+        "73597  740f                   je     735a8 <labelled_drop_payload+0x48>",
+        "73599  488b7b08               mov    0x8(%rbx),%rdi",
+        "7359d  ba01000000             mov    $0x1,%edx",
+        "735a2  ff15c8010600           call   *0x601c8(%rip)        # d3770 <_DYNAMIC+0x258>",
+        "735a8  be18000000             mov    $0x18,%esi",
+        "735ad  ba08000000             mov    $0x8,%edx",
+        "735b2  4889df                 mov    %rbx,%rdi",
+        "735b5  5b                     pop    %rbx",
+        "735b6  ff25b4010600           jmp    *0x601b4(%rip)        # d3770 <_DYNAMIC+0x258>",
+        "735bc  5b                     pop    %rbx",
+        "735bd  c3                     ret"
+      ]
+    },
+    "linked_sha256": "b29f4d17d760562c6f0de536d09bb7c89b356483e7eb59db9b28b02439b43f87"
+  },
+  "cpu": 3,
+  "sampler": {
+    "campaign.py": "35fe0165a03149b17e0e54fc079ebcd30485153b12defb815f6bbb0820fc06d3",
+    "series.py": "6d61ce1b57edcd7d543679f172c6eaa3995473fa91594793749a0524ba1c3168",
+    "recover.py": "5a66984524e246599009571eb41815b9c1c5f557c7f475c0646562535b80fcb9",
+    "controls.py": "31cb8e0f118ab6a3be134df5b89b9c2486158ade0c4d05e746b9d12fe48045d3",
+    "experiment.py": "28b06b3171351e7b31c0133a2ef58b2b7e9efd62868979d79d640856d0494622"
+  },
+  "windows": [
+    {
+      "start": {
+        "utc": "2026-12-29T01:31:53Z",
+        "load": [
+          3.22509765625,
+          10.79638671875,
+          13.21728515625
+        ],
+        "ticks": {
+          "cpu3": [
+            36612953,
+            28529626
+          ],
+          "cpu7": [
+            36611883,
+            29452508
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T01:33:47Z",
+        "load": [
+          5.7822265625,
+          9.2412109375,
+          12.3564453125
+        ],
+        "ticks": {
+          "cpu3": [
+            36624388,
+            28529626
+          ],
+          "cpu7": [
+            36623217,
+            29459910
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "6510b2f566341ed3dc9f91bc0b36c5b5c9873c2cb514a7c2d8eab05dfef1d01b",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T01:38:07Z",
+        "load": [
+          3.7568359375,
+          6.46923828125,
+          10.45458984375
+        ],
+        "ticks": {
+          "cpu3": [
+            36650159,
+            28549406
+          ],
+          "cpu7": [
+            36648986,
+            29479756
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T01:39:59Z",
+        "load": [
+          6.494140625,
+          6.57861328125,
+          10.0400390625
+        ],
+        "ticks": {
+          "cpu3": [
+            36661336,
+            28549406
+          ],
+          "cpu7": [
+            36660016,
+            29486306
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "dfc15010ddf1020874ce68d1f2499006dcf762fa83219e3851f7091d40c374dd",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T01:55:03Z",
+        "load": [
+          7.22119140625,
+          10.08056640625,
+          10.220703125
+        ],
+        "ticks": {
+          "cpu3": [
+            36750611,
+            28598342
+          ],
+          "cpu7": [
+            36749348,
+            29535346
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T01:56:55Z",
+        "load": [
+          3.978515625,
+          8.005859375,
+          9.44921875
+        ],
+        "ticks": {
+          "cpu3": [
+            36761844,
+            28598342
+          ],
+          "cpu7": [
+            36760508,
+            29545767
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "7755f8fb309ac56071b177e5aa44e920f8e38425002771e67c10a697a54aa60c",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T02:05:17Z",
+        "load": [
+          2.046875,
+          4.9794921875,
+          7.51806640625
+        ],
+        "ticks": {
+          "cpu3": [
+            36811785,
+            28615465
+          ],
+          "cpu7": [
+            36810312,
+            29580505
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T02:07:11Z",
+        "load": [
+          3.19287109375,
+          4.26416015625,
+          6.947265625
+        ],
+        "ticks": {
+          "cpu3": [
+            36823111,
+            28615465
+          ],
+          "cpu7": [
+            36821590,
+            29590626
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "60348ef0123f443aca0a9878bd078954670b5bef85b95b2d03d5b91e0416caa7",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T02:14:16Z",
+        "load": [
+          2.955078125,
+          6.3173828125,
+          7.31689453125
+        ],
+        "ticks": {
+          "cpu3": [
+            36865186,
+            28642037
+          ],
+          "cpu7": [
+            36863654,
+            29616896
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T02:16:10Z",
+        "load": [
+          5.830078125,
+          6.35595703125,
+          7.216796875
+        ],
+        "ticks": {
+          "cpu3": [
+            36876632,
+            28642037
+          ],
+          "cpu7": [
+            36874991,
+            29624628
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "395c2ae6be40cd092586b786cc71e4d81340b0c1c873fb2aa84ca887175514c5",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T02:20:25Z",
+        "load": [
+          3.82373046875,
+          5.03466796875,
+          6.46240234375
+        ],
+        "ticks": {
+          "cpu3": [
+            36901877,
+            28662636
+          ],
+          "cpu7": [
+            36900275,
+            29645897
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T02:22:18Z",
+        "load": [
+          3.07080078125,
+          4.39111328125,
+          6.05810546875
+        ],
+        "ticks": {
+          "cpu3": [
+            36913168,
+            28662636
+          ],
+          "cpu7": [
+            36911491,
+            29655957
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "d92fb60c0bd8d16a849e156a08fd71d88be17cf497de6f2aadc132f49aac55f7",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T02:23:13Z",
+        "load": [
+          2.484375,
+          4.01416015625,
+          5.83203125
+        ],
+        "ticks": {
+          "cpu3": [
+            36918629,
+            28666852
+          ],
+          "cpu7": [
+            36916946,
+            29660802
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T02:25:09Z",
+        "load": [
+          6.474609375,
+          4.69287109375,
+          5.8447265625
+        ],
+        "ticks": {
+          "cpu3": [
+            36930225,
+            28666852
+          ],
+          "cpu7": [
+            36928467,
+            29669125
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "18bf7a2e988df585ea9faeb783bd5eca30b20adb07780e8a684e60157a41d260",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T02:25:49Z",
+        "load": [
+          6.6201171875,
+          4.9658203125,
+          5.88818359375
+        ],
+        "ticks": {
+          "cpu3": [
+            36934199,
+            28670165
+          ],
+          "cpu7": [
+            36932439,
+            29672402
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T02:27:42Z",
+        "load": [
+          3.78662109375,
+          4.416015625,
+          5.5771484375
+        ],
+        "ticks": {
+          "cpu3": [
+            36945504,
+            28670165
+          ],
+          "cpu7": [
+            36943660,
+            29682869
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "4bb44e9c8feac2df07d10f3f6804f39ce362e63993e004905051685907457b02",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "98f1281ed442217d3ad5bddb34742fac47c6d61cecf5242d388dddd626fb92bd",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "48b2a5c8e862d2cc5bb12f5da86e08de330ee510aee4c160e3b42f192d47895b",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "99141bef1a86e2f6898b5b07bf4a33c5cf6279665b8b29bcf103f33f0f13baca",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
+    }
+  ]
+}
