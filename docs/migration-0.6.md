@@ -443,6 +443,37 @@ close the taken owner separately after its last read, even if the handler
 has already closed. [RetainedStorage.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/RetainedStorage.kt)
 checks both lifetimes and uses `finally` for cleanup.
 
+## Kotlin — move an owned sample into a callback
+
+For an `impl Fn(Sample)` subscriber, rename the method that selects the
+consuming accessor. The [Zenoh JNI declaration](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L512-L524)
+on 0.5.1 used the plural `fields_self_into` method.
+
+```rust
+.expand(expand_return!(Sample).fields_self_into(
+    fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
+))
+```
+
+On 0.6.0 the old method is gone. Use the same accessor and field override
+with `fields_into` in JNI or C.
+
+```rust
+.expand(expand_return!(Sample).fields_into(
+    fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
+))
+```
+
+`sample_into_struct(Sample)` consumes the sample and moves its payload out
+through the returned record. The empty override omits
+[`timestamp_stack: Option<TimestampStack>`](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/sample/mod.rs#L187-L217)
+from the Kotlin callback. Rust drops a present stack once. An absent stack
+adds no argument or cleanup. The [callback test](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
+keeps the payload with `take()` and closes it separately in both cases.
+
+Keep `.fields(fields!(getter))` for an accessor that borrows `&Sample`.
+Keep the singular `.field_self_into()` for an owned projection without an accessor.
+
 ## Kotlin — pass values to boxed Rust inputs
 
 Keep the [0.5.1 boxed calls](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1610-L1656)

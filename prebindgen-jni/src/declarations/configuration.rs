@@ -412,8 +412,6 @@ pub trait JniOutputConfigExt: Sized {
     fn project_self(self, policy: Projection) -> Self;
     /// Append a consuming accessor followed by owned field decomposition.
     fn fields_into(self, view: Self) -> Self;
-    /// Deprecated spelling of fields_into.
-    fn fields_self_into(self, view: Self) -> Self;
     /// Override one named source field's conversion.
     fn field_override(self, name: impl Into<String>, output: Self) -> Self;
 }
@@ -502,10 +500,6 @@ impl JniOutputConfigExt for JniOutputConfig {
     /// Append a consuming accessor followed by owned field decomposition.
     fn fields_into(self, view: Self) -> Self {
         self.view(owned_field_view(view))
-    }
-    /// Deprecated spelling of [`JniOutputConfig::fields_into`].
-    fn fields_self_into(self, view: Self) -> Self {
-        self.fields_into(view)
     }
     /// Override one named source field, preserving defaults for its siblings.
     fn field_override(self, name: impl Into<String>, output: Self) -> Self {
