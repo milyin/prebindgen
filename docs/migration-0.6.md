@@ -445,42 +445,86 @@ checks both lifetimes and uses `finally` for cleanup.
 
 ## Kotlin — keep a query after its callback returns
 
-A Java or Kotlin service can queue an incoming query and read payload 42
-and optional attachment 7 later. Unlike a projected reply, the
-[query callback](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/session/mod.rs#L218-L225)
-receives the original query by value. Both [byte getters](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/query/mod.rs#L33-L49)
-return `Option<&ZBytes>`.
+A Java or Kotlin service can queue a query for `a/b` and inspect its
+key, encoding, payload and attachment later. In 0.6.0 the old declarations
+stop generation on [borrowed getters](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/query/mod.rs#L19-L58).
+Keep the callback key as text and the encoding as values. For example,
+ID 0 with no schema must survive delivery as a present encoding. Request
+an independent handle only when you need one after delivery.
 
-On 0.6.0 each of `.field(fun!(query_get_payload))`,
-`.field(fun!(query_get_attachment))`, `.method(fun!(query_get_payload))` and
-`.method(fun!(query_get_attachment))` fails with `borrowed opaque JNI output`.
-Add a copy to each occurrence. Keep the existing `.class(ptr_class!(ZBytes))`
-and `.expand(expand_return!(ZBytes).field_self())` so subscribers can still
+In the [query binding](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L624-L634),
+each bare `.method(fun!(query_get_key_expr))` or
+`.method(fun!(query_get_encoding))` fails with `borrowed opaque JNI output`.
+Add `.expand_return(expand_return!(KeyExpr).field_self_cloned())` or
+`.expand_return(expand_return!(Encoding).field_self_cloned())` to the
+respective method's `fun!` declaration. Leave their callback fields alone.
+
+The two byte getters return `Option<&ZBytes>`. Each of
+`.field(fun!(query_get_payload))`, `.field(fun!(query_get_attachment))`,
+`.method(fun!(query_get_payload))` and `.method(fun!(query_get_attachment))`
+needs its own explicit copy. Keep `.class(ptr_class!(ZBytes))` and
+`.expand(expand_return!(ZBytes).field_self())` so subscribers can still
 move a payload. The [example builder](../examples/covertest-kotlin/build.rs)
-reduces the [query fields](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L671-L687)
-and [instance methods](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L624-L634)
-to these two getters. The fixture uses `query_emit` to deliver a query
-and `query_drops` to count releases.
+uses `query_emit` and counters for local testing.
 
 <!-- migration: query-build -->
 ```rust
+.expand(expand_return!(KeyExpr).field(fun!(keyexpr_as_str)))
+.expand(expand_return!(Encoding)
+    .field(fun!(encoding_get_id))
+    .field(fun!(encoding_get_schema)))
 .expand(expand_return!(Query)
+    .field(fun!(query_get_key_expr))
+    .field(fun!(query_get_parameters))
     .field(fun!(query_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+    .field(fun!(query_get_encoding))
     .field(fun!(query_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned()))
+    .field(fun!(query_get_accepts_replies))
     .field_self())
 .package(package!("resources")
+    .class(enum_class!(ReplyKeyExpr))
+    .class(ptr_class!(KeyExpr).method(fun!(keyexpr_as_str)))
+    .class(ptr_class!(Encoding)
+        .method(fun!(encoding_get_id))
+        .method(fun!(encoding_get_schema)))
     .class(ptr_class!(Query).gc_managed()
+        .method(fun!(query_get_key_expr).expand_return(expand_return!(KeyExpr).field_self_cloned()))
+        .method(fun!(query_get_parameters))
         .method(fun!(query_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
-        .method(fun!(query_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())))
+        .method(fun!(query_get_encoding).expand_return(expand_return!(Encoding).field_self_cloned()))
+        .method(fun!(query_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned()))
+        .method(fun!(query_get_accepts_replies)))
     .fun(fun!(query_emit))
+    .fun(fun!(query_key_clones))
+    .fun(fun!(query_key_drops))
+    .fun(fun!(query_encoding_clones))
+    .fun(fun!(query_encoding_drops))
     .fun(fun!(query_drops)))
 ```
 
-Put `.field_self()` last to move the query after borrowing both fields.
-The reduced callback receives `(payload: ZBytes?, attachment: ZBytes?, query: Query)`.
-It owns the query and each non-null buffer. The proxy handles failures
-during argument reconstruction. Once your callback starts, it must close
-or transfer every owner, even if conversion throws.
+The [callback](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/session/mod.rs#L218-L225)
+receives the original query by value. Put `.field_self()` last to move it
+after all borrows. The key string and [schema bytes](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/bytes/encoding.rs#L19-L26)
+are JVM values. Producing them creates no owning key or encoding handles.
+
+Update the lambda in both the [Java adapter](https://github.com/eclipse-zenoh/zenoh-java/blob/6a63c3d2f3ae5b4ea634884e3c25629b5551b904/zenoh-java/src/commonMain/kotlin/io/zenoh/FlatCallbacks.kt#L59-L85)
+and the [Kotlin adapter](https://github.com/eclipse-zenoh/zenoh-kotlin/blob/283422389c176fa7f0d46fbeef2fec1cf5a960ed/zenoh-kotlin/src/commonMain/kotlin/io/zenoh/FlatCallbacks.kt#L55-L81).
+The eight-argument form `{ key, params, payload, id, schema, attachment, replies, query -> … }`
+no longer compiles. Change it to
+`{ key, params, payload, hasEncoding, id, schema, attachment, replies, query -> … }`.
+Inside the existing conversion and cleanup block, pass the nullable ID and integer policy to
+the SDK as in the [earlier port](https://github.com/milyin/zenoh-java/blob/4ebf2e9df72485de29498c8c84a6aff8ab08ac8e/zenoh-java/src/commonMain/kotlin/io/zenoh/FlatCallbacks.kt#L47-L60).
+
+```kotlin
+Query.fromParts(key, params, payload, if (hasEncoding) id else null,
+    schema, attachment, replies.wireValue, query)
+```
+
+`ReplyKeyExpr.Any` maps to 0 and `MatchingQuery` to 1. Preserve a null
+schema, an empty array and arbitrary binary bytes separately. The proxy
+handles failures during argument reconstruction. Once the callback starts,
+it must close or transfer the query and each non-null buffer, even if
+conversion throws.
 
 To queue just the query, call `queued = keepQuery(payload, attachment, query) {}`
 inside the callback. The empty block skips both buffers. If conversion can
@@ -514,14 +558,29 @@ checkNotNull(queued).use { query ->
 ```
 
 This delivery has both buffers. For an optional attachment, use
-`query.queryGetAttachment()?.use { ... }`. A missing value yields null
-and costs no clone. Each present result owns a fresh copy. Close it
-separately, even if you kept the callback copy. Either copy can outlive
-the query.
+`query.queryGetAttachment()?.use { ... }`. Each present result owns a
+fresh copy. Close it separately, even if you kept the callback copy.
+Either copy can outlive the query.
+
+If you only need one metadata handle, call just that getter. Here
+`receive()` returns a queued query with ID 0 and no schema. The first
+`use` closes the query before the second reads the copy.
+
+<!-- migration: query-encoding -->
+```kotlin
+receive().use { it.queryGetEncoding() }.use { encoding ->
+    checkNotNull(encoding)
+    check(encoding.encodingGetId() == 0 && encoding.encodingGetSchema() == null)
+}
+```
+
+For an optional encoding, use `?.use` on the result instead. A missing
+encoding returns null and costs no clone. For just the key, use
+`receive().use { it.queryGetKeyExpr() }.use { key -> check(key.keyexprAsStr() == "a/b") }`.
 [DelayedQueries.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/DelayedQueries.kt)
-checks both release orders and recovery after failed conversion. The
-fixture exercises local ownership only. Real replies and stream completion
-still need verification in both SDKs.
+checks selective reads, both release orders and recovery after failed
+conversion. The fixture exercises local ownership only. The production
+port still needs both SDK builds, actual replies and stream completion.
 
 ## Kotlin — move an owned sample into a callback
 

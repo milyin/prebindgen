@@ -1184,6 +1184,16 @@ fn borrowed_reply_sample_rejects_the_subscriber_move() {
 fn query_fields_and_methods_each_require_an_explicit_copy() {
     let source = "
         pub type Query = QueryImpl;
+        pub type KeyExpr = KeyExprImpl;
+        pub type Encoding = EncodingImpl;
+        pub enum ReplyKeyExpr { Any = 0, MatchingQuery = 1 }
+        pub fn keyexpr_as_str(key: &KeyExpr) -> &str {}
+        pub fn encoding_get_id(encoding: &Encoding) -> u16 {}
+        pub fn encoding_get_schema(encoding: &Encoding) -> Option<Vec<u8>> {}
+        pub fn query_get_key_expr(query: &Query) -> &KeyExpr {}
+        pub fn query_get_parameters(query: &Query) -> String {}
+        pub fn query_get_encoding(query: &Query) -> Option<&Encoding> {}
+        pub fn query_get_accepts_replies(query: &Query) -> ReplyKeyExpr {}
         pub type ZBytes = ZBytesImpl;
         pub fn query_get_payload(query: &Query) -> Option<&ZBytes> {}
         pub fn query_get_attachment(query: &Query) -> Option<&ZBytes> {}
@@ -1192,33 +1202,59 @@ fn query_fields_and_methods_each_require_an_explicit_copy() {
     for bare in [
         ("field", "query_get_payload"),
         ("field", "query_get_attachment"),
+        ("method", "query_get_key_expr"),
+        ("method", "query_get_encoding"),
         ("method", "query_get_payload"),
         ("method", "query_get_attachment"),
     ] {
-        let bytes = |site, getter: DeclJniFunction| {
+        let copy = |site, getter: DeclJniFunction, output: DeclJniExpandReturn| {
             if (site, getter.name.as_str()) == bare {
                 getter
             } else {
-                getter.expand_return(expand_return!(ZBytes).field_self_cloned())
+                getter.expand_return(output.field_self_cloned())
             }
         };
+        let bytes = |site, getter| copy(site, getter, expand_return!(ZBytes));
         let error = fail(
             JniGen::builder()
                 .flat(flat(source))
                 .set_package_prefix("test")
                 .expand(expand_return!(ZBytes).field_self())
+                .expand(expand_return!(KeyExpr).field(fun!(keyexpr_as_str)))
+                .expand(
+                    expand_return!(Encoding)
+                        .field(fun!(encoding_get_id))
+                        .field(fun!(encoding_get_schema)),
+                )
                 .expand(
                     expand_return!(Query)
+                        .field(fun!(query_get_key_expr))
+                        .field(fun!(query_get_parameters))
                         .field(bytes("field", fun!(query_get_payload)))
+                        .field(fun!(query_get_encoding))
                         .field(bytes("field", fun!(query_get_attachment)))
+                        .field(fun!(query_get_accepts_replies))
                         .field_self(),
                 )
                 .package(
                     package!()
                         .class(ptr_class!(ZBytes))
+                        .class(ptr_class!(KeyExpr))
+                        .class(ptr_class!(Encoding))
+                        .class(enum_class!(ReplyKeyExpr))
                         .class(
                             ptr_class!(Query)
                                 .gc_managed()
+                                .method(copy(
+                                    "method",
+                                    fun!(query_get_key_expr),
+                                    expand_return!(KeyExpr),
+                                ))
+                                .method(copy(
+                                    "method",
+                                    fun!(query_get_encoding),
+                                    expand_return!(Encoding),
+                                ))
                                 .method(bytes("method", fun!(query_get_payload)))
                                 .method(bytes("method", fun!(query_get_attachment))),
                         )
