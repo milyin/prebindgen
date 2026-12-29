@@ -1,0 +1,64 @@
+106 develop 0
+Writer instructions including ret: 575
++0xa6 visits: 16
++0xaf visits: 16
++0xad visits: 0
++0x122 visits: 0
++0x132 visits: 0
++0x142 visits: 0
+106 develop 1
+Writer instructions including ret: 1023
++0xa6 visits: 16
++0xaf visits: 16
++0xad visits: 0
++0x122 visits: 0
++0x132 visits: 16
++0x142 visits: 0
+106 fresh 0
+Writer instructions including ret: 589
++0xa6 visits: 0
++0xaf visits: 0
++0xad visits: 16
++0x122 visits: 0
++0x132 visits: 16
++0x142 visits: 0
+106 fresh 1
+Writer instructions including ret: 989
++0xa6 visits: 0
++0xaf visits: 0
++0xad visits: 16
++0x122 visits: 16
++0x132 visits: 0
++0x142 visits: 0
+119 develop 0
+Writer instructions including ret: 575
++0xa6 visits: 16
++0xaf visits: 16
++0xad visits: 0
++0x122 visits: 0
++0x132 visits: 0
++0x142 visits: 0
+119 develop 1
+Writer instructions including ret: 1023
++0xa6 visits: 16
++0xaf visits: 16
++0xad visits: 0
++0x122 visits: 0
++0x132 visits: 16
++0x142 visits: 0
+119 fresh 0
+Writer instructions including ret: 589
++0xa6 visits: 0
++0xaf visits: 0
++0xad visits: 16
++0x122 visits: 0
++0x132 visits: 16
++0x142 visits: 0
+119 fresh 1
+Writer instructions including ret: 989
++0xa6 visits: 0
++0xaf visits: 0
++0xad visits: 16
++0x122 visits: 16
++0x132 visits: 0
++0x142 visits: 0
