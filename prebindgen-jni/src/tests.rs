@@ -1155,6 +1155,32 @@ fn data_class_properties_and_operators_use_qualified_standard_types() {
 }
 
 #[test]
+fn borrowed_reply_sample_rejects_the_subscriber_move() {
+    let source = "
+        pub type Sample = SampleImpl;
+        pub type Reply = ReplyImpl;
+        pub struct Parts { pub payload: i64 }
+        pub fn sample_into_struct(sample: Sample) -> Parts {}
+        pub fn reply_get_sample(reply: &Reply) -> Option<&Sample> {}
+        pub fn subscriber_emit(callback: impl Fn(Sample)) {}
+        pub fn reply_emit(callback: impl Fn(Reply)) {}
+    ";
+    let error = fail(
+        JniGen::builder()
+            .flat(flat(source))
+            .set_package_prefix("test")
+            .expand(expand_return!(Sample).fields_into(fields!(sample_into_struct)))
+            .expand(expand_return!(Reply).field(fun!(reply_get_sample)))
+            .package(package!().fun(fun!(subscriber_emit)).fun(fun!(reply_emit))),
+    );
+    assert!(error.contains("optional payload"), "{error}");
+    assert!(
+        error.contains("consuming accessor cannot consume a shared-reference occurrence"),
+        "{error}"
+    );
+}
+
+#[test]
 fn handle_records_require_owned_returns_and_reject_duplicate_consumption() {
     let source = "pub struct Handle { pub id: i64 } pub struct Inner { pub handle: Handle } pub struct Bundle { pub inner: Inner, pub label: String } pub fn make() -> Bundle {} pub fn echo(value: Bundle) -> Bundle {} pub struct Outer { pub value: Bundle } pub fn outer() -> Outer {} pub fn outer_fields(value: &Outer) -> Outer {}";
     let base = || {

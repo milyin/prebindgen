@@ -474,6 +474,43 @@ keeps the payload with `take()` and closes it separately in both cases.
 Keep `.fields(fields!(getter))` for an accessor that borrows `&Sample`.
 Keep the singular `.field_self_into()` for an owned projection without an accessor.
 
+### Use the same builder for subscriber samples and query replies
+
+A subscriber owns its sample, but a [query reply lends its sample](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/query/reply.rs#L22-L26)
+as `Option<&Sample>`. Adding the [original reply field](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L695-L709)
+as `.field(fun!(reply_get_sample))` applies the consuming default above to
+that borrow. Generation fails with `consuming accessor cannot consume a
+shared-reference occurrence`.
+
+For a reply callback that needs just the payload, override the expansion
+on that getter. Keep the subscriber default on the same JNI builder.
+
+```rust
+.expand(expand_return!(Sample).fields_into(
+    fields!(sample_into_struct).field("timestamp_stack", expand_return!(TimestampStack)),
+))
+.expand(expand_return!(Reply).field(fun!(reply_get_sample).expand_return(
+    expand_return!(Sample).field(
+        fun!(sample_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()),
+    ),
+)))
+```
+
+In this two-field example the subscriber receives one `ZBytes` by move.
+The reply callback receives one `ZBytes?`. For a present sample,
+[`sample_get_payload`](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/sample/mod.rs#L112-L116)
+borrows the payload and `field_self_cloned()` clones it once. Constructing
+[the full borrowed record](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/sample/mod.rs#L246-L258)
+would clone the sample. With no sample the callback still runs once with
+`null` and nothing is cloned. Neither callback receives the timestamp stack.
+
+To keep payload 42 after the reply drops, save `payload?.take()` inside the
+callback and call `use` on the retained owner to read and close it later.
+The [binding example](../examples/covertest-kotlin/build.rs) calls this
+sample `DeliverySample` to keep the separate non-cloneable `Sample` test.
+[OwnedRecords.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
+checks both paths with and without a stack.
+
 ## Kotlin — pass values to boxed Rust inputs
 
 Keep the [0.5.1 boxed calls](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/covertest-kotlin/kotlin/io/prebindgen/covertest/Test.kt#L1610-L1656)

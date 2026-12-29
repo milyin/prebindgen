@@ -75,6 +75,7 @@ fun checkOwnedRecords() {
             check(ownedResourceDrops() == expectedDrops)
         }
         check(ownedResourceDrops() == expectedDrops + 1uL)
+        checkSampleDeliveries(withStack)
     }
 
     // A production-style empty field override omits and drops a Rust-owned member.
@@ -125,6 +126,54 @@ fun checkOwnedRecords() {
         pair.first.close(); pair.second.close(); tail.close()
     }
     check(ownedResourceDrops() == before + 12uL)
+}
+
+private fun checkSampleDeliveries(withStack: Boolean) {
+    val stacks = if (withStack) 1uL else 0uL
+    val beforeStacks = ownedResourceDrops()
+    val beforeClones = projectionClones()
+    val beforeDrops = projectionDrops()
+    var subscriberCalls = 0
+    var moved: ZBytes? = null
+    subscriberEmit(withStack, { payload: ZBytes ->
+        subscriberCalls++
+        moved = payload.take()
+    })
+    checkNotNull(moved).use { payload ->
+        check(subscriberCalls == 1 && projectionClones() == beforeClones)
+        check(ownedResourceDrops() == beforeStacks + stacks)
+        check(projectionDrops() == beforeDrops && zBytesId(payload) == 42L)
+    }
+    check(projectionDrops() == beforeDrops + 1uL)
+
+    for (present in listOf(false, true)) {
+        val stackDrops = ownedResourceDrops()
+        val clones = projectionClones()
+        val drops = projectionDrops()
+        var calls = 0
+        var original: ZBytes? = null
+        var retained: ZBytes? = null
+        replyEmit(present, withStack, { payload ->
+            calls++
+            original = payload
+            retained = payload?.take()
+        })
+        // Check outside the upcall because JNI reports and clears callback exceptions.
+        check(calls == 1)
+        if (present) {
+            checkNotNull(retained).use { payload ->
+                check(checkNotNull(original).isClosed)
+                check(ownedResourceDrops() == stackDrops + stacks)
+                check(projectionClones() == clones + 1uL && projectionDrops() == drops + 1uL)
+                check(zBytesId(payload) == 42L)
+            }
+            check(projectionDrops() == drops + 2uL)
+        } else {
+            check(original == null && retained == null)
+            check(ownedResourceDrops() == stackDrops)
+            check(projectionClones() == clones && projectionDrops() == drops)
+        }
+    }
 }
 
 private fun checkBundleCleanup(failure: IllegalStateException?) {
