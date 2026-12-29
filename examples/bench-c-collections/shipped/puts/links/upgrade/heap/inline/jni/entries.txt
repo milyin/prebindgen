@@ -1,0 +1,64 @@
+A
+start   bytes  shape         function and selected calls (offset in hex)
+33cd0     679  0e5f120b84fb  jni.callback +1f5 -> rust.callback
+33f80     679  0e5f120b84fb  jni.callback_vec +1f5 -> rust.callback_vec
+34230    1708  03afcf4e0802  jni.get +128 -> rust.get
+348e0    2487  50c2be20fab1  jni.get_vec +137 -> rust.get_vec
+352a0     110  03dca278f825  jni.new
+35310     847  478d8dcbb640  jni.put_by_read +189 -> rust.put_by_read
+35660     808  53331b7f3e04  jni.put_by_take +195 -> rust.put_by_take
+35990     418  39b715f34e26  jni.put_slice +119 -> rust.put_slice
+3f420     499  40f64433cf66  Vec.clone
+3f620     221  a04237b5a166  rust.get
+3f700      38  de07124f0122  rust.get_vec +b -> Vec.clone
+3f730      79  5cc46c4f5f6a  rust.callback
+3f780     604  cc74f4fc8604  rust.put_slice
+3f9e0     452  9f4537b2c07a  rust.put_by_read
+3fbb0     273  989b324f5c57  rust.put_by_take
+3fcd0      24  147fb354573c  rust.callback_vec
+B
+start   bytes  shape         function and selected calls (offset in hex)
+26c60     406  493bd66e295a  jni.callback +3e -> rust.callback
+26e00     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+26fa0     960  dc0a0b801836  jni.get
+27360    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+28070    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+28920     369  9bb8637fe013  jni.new
+28aa0     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+28da0     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+29030     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+29330    3017  a996e4c72ecf  jni.put_slice +68b -> rust.put_slice
+34b10     499  40f64433cf66  Vec.clone
+35dd0      33  cfd89470dd55  rust.labels
+35e00     119  71645b4296e6  rust.put_opt
+35e80      79  5cc46c4f5f6a  rust.callback
+35ed0     604  cc74f4fc8604  rust.put_slice
+36130     452  9f4537b2c07a  rust.put_by_read
+36300     273  989b324f5c57  rust.put_by_take
+36420      24  147fb354573c  rust.callback_vec
+D
+start   bytes  shape         function and selected calls (offset in hex)
+26be0     406  493bd66e295a  jni.callback +3e -> rust.callback
+26d80     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+26f20     960  dc0a0b801836  jni.get
+272e0    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+27ff0    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+288a0     369  9bb8637fe013  jni.new
+28a20     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+28d20     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+28fb0     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+292b0    3016  5d70b3b013e8  jni.put_slice +68b -> rust.put_slice
+2c4d0     604  cc74f4fc8604  rust.put_slice
+34cf0     499  40f64433cf66  Vec.clone
+364b0      33  cfd89470dd55  rust.labels
+364e0     119  71645b4296e6  rust.put_opt
+36560      79  5cc46c4f5f6a  rust.callback
+365b0     452  9f4537b2c07a  rust.put_by_read
+36780     273  989b324f5c57  rust.put_by_take
+368a0      24  147fb354573c  rust.callback_vec
+JNI exports compared with D (total, moved, resized)
+B 33 33 1
+B calls at +0x68b
+   299bb:	ff 15 77 6a 06 00    	call   *0x66a77(%rip)        # 90438 <_DYNAMIC+0x330>
+D calls at +0x68b
+   2993b:	e8 90 2b 00 00       	call   2c4d0 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h3f871726d791bc94E>
