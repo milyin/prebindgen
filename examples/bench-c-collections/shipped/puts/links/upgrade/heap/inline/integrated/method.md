@@ -76,6 +76,18 @@ the displacement and target annotation of a relocated message load.
 Inspect a failed comparison before measuring. Other builds can produce
 different addresses even at the same source length.
 
+The absolute filename of [heap.c](../../heap.c) can vary. With GCC
+15.2, shortening it from 168 to 167 bytes moved assertion strings and
+changed the executable's `.text` hash on both releases. The audit
+compares the calibration and timed loops with the earlier links,
+including instruction bytes, call sites and indirect slots. It checks
+the control loop too. Within one run each release must still have the
+same heap `.text` hash and identical client executables at 106 and 119
+source bytes. The sampler freezes whole files before and after each
+series. The [regression tests](test_integrated.py) use the observed
+hashes for both filename lengths and reject changes to either heap
+loop or the control.
+
 ## Check ownership and time the frozen builds
 
 The C flags are `-std=gnu11 -O3 -fno-plt -Wall -Wextra -Werror`,

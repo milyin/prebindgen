@@ -33,6 +33,17 @@ def compare_code(trace, prior, side):
     return entry[1], writer[1], ", ".join(changed) or "none"
 
 
+def check_callers(record, before, side, shared):
+    assert record["control_loop"] == before["control_loop"]
+    # GCC embeds the checkout name in assertions outside the measured loops.
+    # Compare both loop records across checkouts and freeze .text within a run.
+    heap = record["heap_loop"]
+    for phase in ("calibration", "timed"):
+        assert heap[phase] == before["heap_loop"][phase], (side, phase)
+    text = heap["caller_text"]
+    assert shared.setdefault((side, "caller_text"), text) == text
+
+
 def verify(folder, n, shared):
     prior = HERE.parent / "extend/results" / str(n)
     previous = load(prior / "links.json")
@@ -53,8 +64,9 @@ def verify(folder, n, shared):
         assert record["revision"] == pin and record["linker"] == "LLD 21.1.8"
         assert record["source_root"] == info["legacy"]["source_root"]
         assert record["source_root"]["bytes"] == n
-        for key in ("cargo", "profiles", "heap_loop", "control_loop"):
+        for key in ("cargo", "profiles"):
             assert record[key] == before[key]
+        check_callers(record, before, side, shared)
         for file, data in zip(("bindings.h", "bindings.rs"), measure.snapshots(side, pin)):
             assert record["sha256"][file] == sha256(data).hexdigest()
         for client in (*CLIENTS, "ownership"):
