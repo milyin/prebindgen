@@ -1,0 +1,21 @@
+A/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 0
+A/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 1
+A/recovery.log:RECOVERY OK
+A/snapshots.log:SNAPSHOTS OK
+A/reuse.log:REUSE OK
+B/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 0
+B/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 1
+B/recovery.log:RECOVERY OK
+B/snapshots.log:SNAPSHOTS OK
+B/reuse.log:REUSE OK
+D/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 0
+D/recovery.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 1
+D/recovery.log:RECOVERY OK
+D/snapshots.log:SNAPSHOTS OK
+D/reuse.log:REUSE OK
+B/smoke.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 0
+B/smoke.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 1
+B/smoke.log:STORAGE OK
+D/smoke.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 0
+D/smoke.log:Exception in thread "main" java.lang.IllegalStateException: expected labelled failure 1
+D/smoke.log:STORAGE OK
