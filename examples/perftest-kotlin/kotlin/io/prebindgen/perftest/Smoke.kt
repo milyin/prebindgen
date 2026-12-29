@@ -1,5 +1,10 @@
 package io.prebindgen.perftest
 
+import io.prebindgen.perftest.bytes.ENCODING_DEMO_BYTES
+import io.prebindgen.perftest.bytes.ENCODING_DEMO_BYTES_ID
+import io.prebindgen.perftest.bytes.ENCODING_DEMO_TEXT
+import io.prebindgen.perftest.bytes.ENCODING_DEMO_TEXT_ID
+import io.prebindgen.perftest.bytes.encodingFactoryCalls
 import io.prebindgen.perftest.labelled.checkLabelLengths
 import io.prebindgen.perftest.labelled.checkLabelledStorage
 import io.prebindgen.perftest.labelled.checkRetainedLabelledBatch
@@ -15,6 +20,22 @@ import io.prebindgen.perftest.storage.storageNew
 import io.prebindgen.perftest.storage.storagePutByRead
 import io.prebindgen.perftest.storage.storagePutByTake
 import io.prebindgen.perftest.storage.storagePutSlice
+
+private fun encodingNames(): Map<Int, String> = mapOf(
+    ENCODING_DEMO_BYTES_ID to ENCODING_DEMO_BYTES,
+    ENCODING_DEMO_TEXT_ID to ENCODING_DEMO_TEXT,
+)
+
+private fun checkEncodingConstants() {
+    check(encodingFactoryCalls() == 0)
+    check(ENCODING_DEMO_BYTES_ID == 7)
+    check(encodingFactoryCalls() == 1)
+    // Rebuild the map to read every property again, including a u16 above Short.MAX_VALUE.
+    repeat(2) {
+        check(encodingNames() == mapOf(7 to "demo/bytes", 40001 to "demo/text"))
+        check(encodingFactoryCalls() == 4)
+    }
+}
 
 private fun checkStorageReplacement() {
     storageNew().use { storage ->
@@ -109,6 +130,7 @@ private fun checkRetainedBatch() {
 
 // The benchmark operations remain disabled until their declarations are supported.
 fun main() {
+    checkEncodingConstants()
     repeat(100) {
         val storage = storageNew()
         check(!storage.isClosed)

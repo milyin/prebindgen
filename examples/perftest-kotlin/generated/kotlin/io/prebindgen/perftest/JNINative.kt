@@ -35,4 +35,9 @@ internal object JNINative {
     @JvmStatic external fun call_payload_new_4db541865be00283(p0_w1: Long, p1_w1: Int, p2_w1: Double, p3_w1: Boolean, returns: Return_Long_Int_Double4_ErrorEmpty_f89d68e81a93e976): Unit
     @JvmStatic external fun call_storage_with_payload_b44f150bf309e573(p0_w2: Long, p0_w4: Int, p0_w6: Double, p0_w8: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Long
     @JvmStatic external fun call_storage_put_opt_179bf292b0cec6bb(p0_w1: Long, p1_w1: Int, p1_w4: Long, p1_w6: Int, p1_w8: Double, p1_w10: Boolean, returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): Boolean
+    @JvmStatic external fun call_encoding_factory_calls_6c220d6089e26a75(returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call___pb_constant_encoding_demo_bytes_80d67db036acbda9_d00d4b640d9f5ca1(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call___pb_constant_encoding_demo_bytes_id_d6c26eca5a38cd5e_6b781cef6bb72298(returns: HandleValidationFailure.Companion): Int
+    @JvmStatic external fun call___pb_constant_encoding_demo_text_9d3247ca37aea480_d3f498e9c76d838d(returns: Return_Empty_ErrorEmpty_a7ee757e32992e01): String?
+    @JvmStatic external fun call___pb_constant_encoding_demo_text_id_34f7dae9b7e0a10d_35f3849f8a6378fb(returns: HandleValidationFailure.Companion): Int
 }

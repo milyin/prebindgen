@@ -584,6 +584,86 @@ Pass either record to `annotatedPayloadValue`, `annotatedAlternateValue`,
 uses `null` independently. An all-zero alternate returns `0.0`, and both
 `0L` and `Priority.Low` remain present.
 
+## Kotlin — generate encoding names and IDs in a loop
+
+A build script that imports `ConstDecl` fails with an unresolved import on
+0.6. For names computed in a loop, replace `ConstDecl::named` with
+`DeclJniConstant::new`. Keep both expressions and their Rust result types.
+For example, the [0.5.1 factory loop](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L90-L99)
+builds two declarations per preset.
+
+```rust
+use prebindgen_jni::ConstDecl;
+use syn::parse_quote as pq;
+
+fn encoding_consts(lower: &str) -> [ConstDecl; 2] {
+    let upper = lower.to_uppercase();
+    let factory: syn::Ident = syn::parse_str(&format!("encoding_const_{lower}")).unwrap();
+    [
+        ConstDecl::named(format!("ENCODING_{upper}"))
+            .expr(pq!(String), pq!(encoding_to_string(#factory()))),
+        ConstDecl::named(format!("ENCODING_{upper}_ID"))
+            .expr(pq!(u16), pq!(encoding_get_id(#factory()))),
+    ]
+}
+```
+
+In 0.6, keep `syn` with the `full` feature in `[build-dependencies]`.
+The [smoke build](../examples/perftest-kotlin/build.rs) adds both properties
+to the same package for each of two [local presets](../examples/perftest-flat/src/ext.rs).
+
+<!-- migration: encoding-build -->
+```rust
+use prebindgen_jni::{package, DeclJniConstant, DeclJniPackage};
+use syn::parse_quote as pq;
+
+fn encoding_constants() -> DeclJniPackage {
+    let mut bytes = package!("bytes");
+    for lower in ["demo_bytes", "demo_text"] {
+        let upper = lower.to_uppercase();
+        let factory: syn::Ident = syn::parse_str(&format!("encoding_const_{lower}")).unwrap();
+        bytes = bytes
+            .constant(
+                DeclJniConstant::new(format!("ENCODING_{upper}"))
+                    .expr(pq!(String), pq!(encoding_to_string(#factory()))),
+            )
+            .constant(
+                DeclJniConstant::new(format!("ENCODING_{upper}_ID"))
+                    .expr(pq!(u16), pq!(encoding_get_id(#factory()))),
+            );
+    }
+    bytes
+}
+```
+
+Pass `.package(encoding_constants())` to the builder. With a single
+`.source(perftest_flat::PREBINDGEN_OUT_DIR)`, the generated Rust expression
+can use the source crate's public names directly. With multiple capture
+directories, qualify both the accessor and the factory with their Rust
+dependency names, for example
+`pq!(perftest_flat::encoding_get_id(perftest_flat::#factory()))`.
+Use `crate::` for helpers in the binding crate.
+
+Each factory lends an `&'static Encoding` to the accessor inside the Rust
+getter. Only the resulting `u16` (Kotlin `Int`) or `String` crosses JNI.
+Leave the factories out of the Kotlin API. The caller has no encoding
+handle to close and can use the properties directly after importing
+`io.prebindgen.perftest.bytes.*`.
+
+<!-- migration: encoding-client -->
+```kotlin
+private fun encodingNames(): Map<Int, String> = mapOf(
+    ENCODING_DEMO_BYTES_ID to ENCODING_DEMO_BYTES,
+    ENCODING_DEMO_TEXT_ID to ENCODING_DEMO_TEXT,
+)
+```
+
+The [smoke test](../examples/perftest-kotlin/kotlin/io/prebindgen/perftest/Smoke.kt)
+checks that 7 maps to `demo/bytes` and 40001 to `demo/text`. Each property
+calls its factory on first access. Building the map again reuses all four
+values. Run the [boundary suite](#run-both-checks) to exercise these calls
+under `-Xcheck:jni`.
+
 ## Kotlin — set naming defaults for a project
 
 Set hooks on `JniGen::builder()` before or after registering packages. Each
