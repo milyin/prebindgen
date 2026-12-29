@@ -2295,6 +2295,58 @@ pub fn reply_result_emit(
     });
 }
 
+// Held getters clone a complete arm, including its buffers. Keep these
+// separate from DeliverySample's non-cloneable timestamp stack.
+#[derive(Clone)]
+pub struct HeldSampleImpl {
+    payload: ZBytes,
+    attachment: Option<ZBytes>,
+}
+#[prebindgen]
+pub type HeldSample = HeldSampleImpl;
+
+#[derive(Clone)]
+pub struct HeldReplyErrorImpl(ZBytes);
+#[prebindgen]
+pub type HeldReplyError = HeldReplyErrorImpl;
+
+pub struct HeldReplyImpl(Result<HeldSample, HeldReplyError>);
+#[prebindgen]
+pub type HeldReply = HeldReplyImpl;
+
+#[prebindgen]
+pub fn held_reply_new(ok: bool, with_attachment: bool) -> HeldReply {
+    HeldReplyImpl(if ok {
+        Ok(HeldSampleImpl {
+            payload: ProjectionHandleImpl(42),
+            attachment: with_attachment.then(|| ProjectionHandleImpl(7)),
+        })
+    } else {
+        Err(HeldReplyErrorImpl(ProjectionHandleImpl(99)))
+    })
+}
+
+#[prebindgen]
+pub fn held_reply_get_sample(reply: &HeldReply) -> Option<&HeldSample> {
+    reply.0.as_ref().ok()
+}
+#[prebindgen]
+pub fn held_reply_get_err(reply: &HeldReply) -> Option<&HeldReplyError> {
+    reply.0.as_ref().err()
+}
+#[prebindgen]
+pub fn held_sample_get_payload(sample: &HeldSample) -> &ZBytes {
+    &sample.payload
+}
+#[prebindgen]
+pub fn held_sample_get_attachment(sample: &HeldSample) -> Option<&ZBytes> {
+    sample.attachment.as_ref()
+}
+#[prebindgen]
+pub fn held_reply_error_get_payload(error: &HeldReplyError) -> &ZBytes {
+    &error.0
+}
+
 /// Production declaration API probe: an omitted non-cloneable field stays Rust-owned.
 #[prebindgen]
 pub struct ApiRecord {
