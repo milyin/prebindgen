@@ -18,6 +18,10 @@ The [fresh-vector experiment](fresh/README.md) keeps the call and
 tests an explicit clone loop without a hint. It replaces the duplicate
 end test with a capacity check and increases work for null labels.
 
+The [label-first experiment](first/README.md) reduces the work in
+the clone loop even after counting both iterator helpers. Recovery
+against 0.5.1 remains unresolved on the 106-byte control.
+
 ## Results
 
 Paired changes for unlabelled writes, in percent, in the two quiet
