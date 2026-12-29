@@ -1,0 +1,86 @@
+A
+start   bytes  shape         function and selected calls (offset in hex)
+339b0     679  0e5f120b84fb  jni.callback +1f5 -> rust.callback
+33c60     679  0e5f120b84fb  jni.callback_vec +1f5 -> rust.callback_vec
+33f10    1708  03afcf4e0802  jni.get +128 -> rust.get +1b2 -> String.clone
+345c0    2487  50c2be20fab1  jni.get_vec +137 -> rust.get_vec +278 -> String.clone
+34f80     110  03dca278f825  jni.new
+34ff0     847  478d8dcbb640  jni.put_by_read +189 -> rust.put_by_read
+35340     808  53331b7f3e04  jni.put_by_take +195 -> rust.put_by_take
+35670     418  39b715f34e26  jni.put_slice +119 -> rust.put_slice
+3f100     499  40f64433cf66  Vec.clone +143 -> String.clone
+3f300     221  a04237b5a166  rust.get +61 -> String.clone
+3f3e0      38  de07124f0122  rust.get_vec +b -> Vec.clone
+3f410      79  5cc46c4f5f6a  rust.callback
+3f460     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+3f6c0     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+3f890     273  989b324f5c57  rust.put_by_take
+3f9b0      24  147fb354573c  rust.callback_vec
+940e0     115  b279d4043e66  String.clone
+B
+start   bytes  shape         function and selected calls (offset in hex)
+273f0     406  493bd66e295a  jni.callback +3e -> rust.callback
+27590     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+27730     960  dc0a0b801836  jni.get +9c -> String.clone
+27af0    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+28800    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+290b0     369  9bb8637fe013  jni.new
+29230     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+29530     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+297c0     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+29ac0    3017  a996e4c72ecf  jni.put_slice +68b -> rust.put_slice
+352a0     499  40f64433cf66  Vec.clone +143 -> String.clone
+50eb0      33  cfd89470dd55  rust.labels
+50ee0     119  71645b4296e6  rust.put_opt
+50f60      79  5cc46c4f5f6a  rust.callback
+50fb0     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+51210     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+513e0     273  989b324f5c57  rust.put_by_take
+51500      24  147fb354573c  rust.callback_vec
+87ca0     115  b279d4043e66  String.clone
+D
+start   bytes  shape         function and selected calls (offset in hex)
+27580     406  493bd66e295a  jni.callback +3e -> rust.callback
+27720     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+278c0     896  376b8174d3f9  jni.get +4d -> row.clone
+27c40    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+28950    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+29200     369  9bb8637fe013  jni.new
+29380     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+29680     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+29910     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+29c10    3017  a996e4c72ecf  jni.put_slice +68b -> rust.put_slice
+35f90     279  20af9a2848c2  Vec.clone +8e -> row.clone
+514c0      33  cfd89470dd55  rust.labels
+514f0     119  71645b4296e6  rust.put_opt
+51570      79  5cc46c4f5f6a  rust.callback
+515c0     556  bebb93ecd767  rust.put_slice +f1 -> String.clone
+517f0     420  75952424d07e  rust.put_by_read +69 -> String.clone
+519a0     273  989b324f5c57  rust.put_by_take
+51ac0      24  147fb354573c  rust.callback_vec
+51bd0     187  ab1f3b88888f  row.clone +3e -> String.clone
+87e20     115  b279d4043e66  String.clone
+JNI exports compared with D (total, moved, resized)
+B 38 38 1
+
+D row.clone slot 90e60 -> 51bd0
+   278f9:	cmpq   $0x0,0x10(%rdx)
+   278fe:	je     27a23 <Java_io_prebindgen_perftest_JNINative_call_1labelled_1storage_1get_184d96ed809ad33ab+0x163>
+   27904:	mov    0x8(%rdx),%rsi
+   27908:	lea    0x28(%rsp),%rdi
+   2790d:	call   *0x6954d(%rip)        # 90e60 <_DYNAMIC+0x2e8>
+   36010:	cmp    %r12,%r14
+   36013:	je     36062 <<alloc::vec::Vec<T,A> as core::clone::Clone>::clone+0xd2>
+   36015:	lea    (%r12,%rbp,1),%rsi
+   36019:	lea    0x20(%rsp),%rdi
+   3601e:	call   *0x5ae3c(%rip)        # 90e60 <_DYNAMIC+0x2e8>
+   36024:	inc    %rbx
+   36027:	mov    0x40(%rsp),%rax
+   3602c:	mov    %rax,0x20(%r15,%r12,1)
+   36031:	movups 0x20(%rsp),%xmm0
+   36036:	movups 0x30(%rsp),%xmm1
+   3603b:	movups %xmm1,0x10(%r15,%r12,1)
+   36041:	movups %xmm0,(%r15,%r12,1)
+   36046:	add    $0x28,%r12
+   3604a:	cmp    %rbx,%r13
+   3604d:	jne    36010 <<alloc::vec::Vec<T,A> as core::clone::Clone>::clone+0x80>
