@@ -1,13 +1,13 @@
 """Run untimed C checks against the same modern libraries as the writes."""
+import argparse
 import os
 from pathlib import Path
-import sys
 
 from campaign import LENGTHS, load, measure, run
 from controls import CASES, SOURCES
 
 
-def check(root):
+def check(root, trial):
     measure.clean_environment()
     os.environ.update(ASAN_OPTIONS="detect_leaks=1", UBSAN_OPTIONS="halt_on_error=1")
     sources = dict(SOURCES, reads=measure.HERE / "reads/reads.c")
@@ -15,7 +15,7 @@ def check(root):
     for n in LENGTHS:
         info = load(root / "results" / str(n) / "links.json")
         counts = {}
-        for side in ("develop", "first"):
+        for side in ("develop", trial):
             src = root / str(n) / side
             lib = src / run.LIB
             assert run.hashes([lib])[run.LIB] == info[side]["sha256"][run.LIB]
@@ -45,4 +45,8 @@ def check(root):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
-    check(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--trial", choices=("first", "extend"), default="first")
+    args = parser.parse_args()
+    check(args.root.resolve(), args.trial)
