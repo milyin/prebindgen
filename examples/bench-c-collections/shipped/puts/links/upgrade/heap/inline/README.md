@@ -22,6 +22,10 @@ The [label-first experiment](first/README.md) reduces the work in
 the clone loop even after counting both iterator helpers. Recovery
 against 0.5.1 remains unresolved on the 106-byte control.
 
+The [cold panic cleanup trial](cold/README.md) removes four instructions
+from the successful C entry on a later develop pin. The unlabelled
+106-byte control still loses to 0.5.1, and the heap result is inconclusive.
+
 ## Results
 
 Paired changes for unlabelled writes, in percent, in the two quiet
