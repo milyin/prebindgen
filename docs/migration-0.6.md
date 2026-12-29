@@ -550,12 +550,37 @@ clone. An absent field costs none.
 | true | true | 42 | null | null |
 | false | false | null | null | 99 |
 
-Inside the callback, save `payload?.take()`, `attachment?.take()` and
-`errorPayload?.take()` for the bytes you need later. The proxy closes
-untaken owners on return. After the reply drops, read the taken owners
-and close each once, using Kotlin `use` or Java try-with-resources.
+With this explicit `Reply` expansion, the caller owns **every non-null
+buffer** as soon as the callback starts, even if it throws. The proxy
+cleans up only if it fails to reconstruct the arguments before calling
+you. Taking just payload 42 and ignoring attachment 7 leaks the attachment.
+Ignoring error 99 on failure also leaks an owner.
+
+Scope all three originals inside the callback with Kotlin `use` or Java
+try-with-resources. Call `take()` only for bytes you need after return.
+For example, to keep just the sample payload, save the result of
+`takeReplyPayload(payload, attachment, errorPayload)` inside the callback.
+
+<!-- migration: reply-cleanup -->
+```kotlin
+private fun takeReplyPayload(payload: ZBytes?, attachment: ZBytes?, errorPayload: ZBytes?): ZBytes? {
+    payload.use {
+        attachment.use {
+            errorPayload.use { return payload?.take() }
+        }
+    }
+}
+```
+
+`take()` transfers the payload and marks its original closed. The scopes
+close any attachment or error payload, including on failure. After the
+reply drops, read and close the returned owner separately with `use` or
+try-with-resources. To retain an attachment or error instead, take that
+owner inside the same scopes and close it separately after its last read.
+
 [OwnedRecords.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/OwnedRecords.kt)
-checks the values after source cleanup and repeats delivery after closing.
+checks both selective retention and keeping all delivered bytes, then
+repeats delivery after cleanup.
 The [fixture](../examples/covertest-kotlin/build.rs) scopes this expansion
 to `ReplyResultCallback` so the payload-only callback also runs. Check the
 generated parameter order again for the wider Java and Kotlin SDK callbacks.

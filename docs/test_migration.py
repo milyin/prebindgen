@@ -38,6 +38,9 @@ class MigrationExamples(unittest.TestCase):
         self.assertIn(snippet(self.guide, "encoding-client", "kotlin"),
                       (fixture / "kotlin/io/prebindgen/perftest/Smoke.kt").read_text())
 
+    def test_reply_cleanup_matches_callback_fixture(self):
+        self.assertIn(snippet(self.guide, "reply-cleanup", "kotlin"), self.owned_records)
+
     def test_missing_and_duplicate_inputs(self):
         for name in ("foo-build", "foo-client", "storage-build", "storage-client", "cleanup"):
             marker = f"<!-- migration: {name} -->"

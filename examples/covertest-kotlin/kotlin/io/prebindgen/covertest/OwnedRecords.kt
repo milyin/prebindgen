@@ -80,6 +80,8 @@ fun checkOwnedRecords() {
             checkReplyResult(withStack, ok = true, withAttachment = false)
             checkReplyResult(withStack, ok = true, withAttachment = true)
             checkReplyResult(withStack, ok = false, withAttachment = false)
+            checkSelectiveRetention(withStack, ok = true)
+            checkSelectiveRetention(withStack, ok = false)
         }
     }
 
@@ -211,6 +213,40 @@ private fun checkReplyResult(withStack: Boolean, ok: Boolean, withAttachment: Bo
         retained.forEach { it?.close() }
     }
     check(projectionDrops() == drops + 2uL * count)
+}
+
+private fun takeReplyPayload(payload: ZBytes?, attachment: ZBytes?, errorPayload: ZBytes?): ZBytes? {
+    payload.use {
+        attachment.use {
+            errorPayload.use { return payload?.take() }
+        }
+    }
+}
+
+private fun checkSelectiveRetention(withStack: Boolean, ok: Boolean) {
+    val clones = projectionClones()
+    val drops = projectionDrops()
+    val stacks = ownedResourceDrops()
+    var calls = 0
+    var retained: ZBytes? = null
+    var skipped: ZBytes? = null
+    var dropsInCallback = 0uL
+    replyResultEmit(ok, ok, withStack, { _, _, payload, attachment, error ->
+        calls++
+        skipped = if (ok) attachment else error
+        retained = takeReplyPayload(payload, attachment, error)
+        dropsInCallback = projectionDrops() - drops
+    })
+    retained.use { payload ->
+        check(calls == 1 && checkNotNull(skipped).isClosed)
+        // Only the skipped owner has dropped before control returns to Rust.
+        check(dropsInCallback == 1uL)
+        check(ownedResourceDrops() == stacks + if (ok && withStack) 1uL else 0uL)
+        check(projectionClones() == clones + if (ok) 2uL else 1uL)
+        check(projectionDrops() == drops + if (ok) 3uL else 2uL)
+        if (ok) check(zBytesId(checkNotNull(payload)) == 42L) else check(payload == null)
+    }
+    check(projectionDrops() == drops + if (ok) 4uL else 2uL)
 }
 
 private fun checkBundleCleanup(failure: IllegalStateException?) {
