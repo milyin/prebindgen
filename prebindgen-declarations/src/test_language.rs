@@ -667,11 +667,6 @@ impl TestOutputConfig {
     pub fn fields_into(self, view: Self) -> Self {
         self.view(owned_field_view(view))
     }
-    /// Deprecated spelling of [`TestOutputConfig::fields_into`].
-    #[deprecated(note = "use fields_into instead")]
-    pub fn fields_self_into(self, view: Self) -> Self {
-        self.fields_into(view)
-    }
     /// Override one named source field, preserving defaults for its siblings.
     pub fn field_override(self, name: impl Into<String>, output: Self) -> Self {
         crate::override_output_field(

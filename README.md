@@ -435,7 +435,8 @@ overrides through `fields!(getter).field("name", expand_return!(FieldType)...)`.
 An empty field override, such as `.field("internal", expand_return!(Internal))`,
 explicitly omits that field while keeping its Rust cleanup.
 These fields use their type-wide defaults when not overridden.
-`fields_self_into(...)` remains available as a deprecated alias for `fields_into(...)`.
+See the [owned sample callback migration](docs/migration-0.6.md#kotlin--move-an-owned-sample-into-a-callback)
+for a consuming accessor that omits an optional owner.
 
 Getters used by output expansions may return shared values such as `&Child`,
 `&str`, `&[Row]`, `Option<&Child>` or `&Option<Child>`. A borrowed getter result

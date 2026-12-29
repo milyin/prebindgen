@@ -2117,6 +2117,34 @@ impl Drop for OwnedResourceImpl {
 }
 #[prebindgen]
 pub type OwnedResource = OwnedResourceImpl;
+
+// Both owners use the same drop counter. Kotlin keeps the payload past
+// the callback so that the omitted stack's drop can be observed separately.
+#[prebindgen]
+pub type TimestampStack = OwnedResourceImpl;
+#[prebindgen]
+pub struct SampleStruct {
+    pub payload: OwnedResource,
+    pub timestamp_stack: Option<TimestampStack>,
+}
+
+pub struct SampleImpl(SampleStruct);
+#[prebindgen]
+pub type Sample = SampleImpl;
+
+#[prebindgen]
+pub fn sample_into_struct(sample: Sample) -> SampleStruct {
+    sample.0
+}
+
+#[prebindgen]
+pub fn sample_emit(with_stack: bool, callback: impl Fn(Sample)) {
+    callback(SampleImpl(SampleStruct {
+        payload: collection_resource_new(42),
+        timestamp_stack: with_stack.then(|| collection_resource_new(99)),
+    }));
+}
+
 /// Production declaration API probe: an omitted non-cloneable field stays Rust-owned.
 #[prebindgen]
 pub struct ApiRecord {

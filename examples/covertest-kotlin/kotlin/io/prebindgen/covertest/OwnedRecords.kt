@@ -61,6 +61,22 @@ fun checkOwnedRecords() {
     callbackOwner!!.close()
     check(projectionDrops() == callbackDrops + 2uL)
 
+    // Only the payload crosses JNI. Keep it alive while counting Rust stack drops.
+    for (withStack in listOf(false, true)) {
+        val expectedDrops = ownedResourceDrops() + if (withStack) 1uL else 0uL
+        var calls = 0
+        var retained: OwnedResource? = null
+        sampleEmit(withStack, { payload ->
+            calls++
+            retained = payload.take()
+        })
+        checkNotNull(retained).use { payload ->
+            check(calls == 1 && ownedResourceId(payload) == 42L)
+            check(ownedResourceDrops() == expectedDrops)
+        }
+        check(ownedResourceDrops() == expectedDrops + 1uL)
+    }
+
     // A production-style empty field override omits and drops a Rust-owned member.
     val omittedBefore = ownedResourceDrops()
     check(apiRecordNew() == 7L)

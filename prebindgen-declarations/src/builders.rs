@@ -223,11 +223,6 @@ impl<Out, F, E> DeclExpandReturn<Out, F, E> {
         self.views.push((self.owned_fields)(fields.into_output()));
         self
     }
-    /// Deprecated spelling of [`Self::fields_into`].
-    #[deprecated(note = "use fields_into instead")]
-    pub fn fields_self_into<FE>(self, fields: DeclFields<Out, FE>) -> Self {
-        self.fields_into(fields)
-    }
     /// Append the direct value representation, bypassing this type's boundary default.
     pub fn field_self(mut self) -> Self {
         self.views.push((self.direct)());
