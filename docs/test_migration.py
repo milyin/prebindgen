@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+from textwrap import indent
 import unittest
 
 from extract_migration import GUIDE, OWNED_RECORDS, extract, snippet
@@ -30,6 +31,14 @@ class MigrationExamples(unittest.TestCase):
         reordered = pattern.sub(lambda _: blocks.pop(), self.guide)
         extra = "\n```kotlin\nprintln(42)\n```\n"
         self.assertEqual(extract(extra + reordered + extra, self.owned_records), files)
+
+    def test_query_examples_match_callback_fixture(self):
+        fixture = Path("examples/covertest-kotlin")
+        self.assertIn(indent(snippet(self.guide, "query-build", "rust"), " " * 8),
+                      (fixture / "build.rs").read_text())
+        client = (fixture / "kotlin/io/prebindgen/covertest/DelayedQueries.kt").read_text()
+        self.assertIn(snippet(self.guide, "query-cleanup", "kotlin"), client)
+        self.assertIn(indent(snippet(self.guide, "query-read", "kotlin"), " " * 4), client)
 
     def test_encoding_examples_match_smoke_fixture(self):
         fixture = Path("examples/perftest-kotlin")

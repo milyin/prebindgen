@@ -1181,6 +1181,59 @@ fn borrowed_reply_sample_rejects_the_subscriber_move() {
 }
 
 #[test]
+fn query_fields_and_methods_each_require_an_explicit_copy() {
+    let source = "
+        pub type Query = QueryImpl;
+        pub type ZBytes = ZBytesImpl;
+        pub fn query_get_payload(query: &Query) -> Option<&ZBytes> {}
+        pub fn query_get_attachment(query: &Query) -> Option<&ZBytes> {}
+        pub fn query_emit(callback: impl Fn(Query) + Send + Sync + 'static) {}
+    ";
+    for bare in [
+        ("field", "query_get_payload"),
+        ("field", "query_get_attachment"),
+        ("method", "query_get_payload"),
+        ("method", "query_get_attachment"),
+    ] {
+        let bytes = |site, getter: DeclJniFunction| {
+            if (site, getter.name.as_str()) == bare {
+                getter
+            } else {
+                getter.expand_return(expand_return!(ZBytes).field_self_cloned())
+            }
+        };
+        let error = fail(
+            JniGen::builder()
+                .flat(flat(source))
+                .set_package_prefix("test")
+                .expand(expand_return!(ZBytes).field_self())
+                .expand(
+                    expand_return!(Query)
+                        .field(bytes("field", fun!(query_get_payload)))
+                        .field(bytes("field", fun!(query_get_attachment)))
+                        .field_self(),
+                )
+                .package(
+                    package!()
+                        .class(ptr_class!(ZBytes))
+                        .class(
+                            ptr_class!(Query)
+                                .gc_managed()
+                                .method(bytes("method", fun!(query_get_payload)))
+                                .method(bytes("method", fun!(query_get_attachment))),
+                        )
+                        .fun(fun!(query_emit)),
+                ),
+        );
+        assert!(error.contains(bare.1), "{bare:?}: {error}");
+        assert!(
+            error.contains("borrowed opaque JNI output"),
+            "{bare:?}: {error}"
+        );
+    }
+}
+
+#[test]
 fn borrowed_reply_buffers_each_require_an_explicit_copy() {
     let source = "
         pub type Reply = ReplyImpl;

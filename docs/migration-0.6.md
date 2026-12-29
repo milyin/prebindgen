@@ -443,6 +443,86 @@ close the taken owner separately after its last read, even if the handler
 has already closed. [RetainedStorage.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/RetainedStorage.kt)
 checks both lifetimes and uses `finally` for cleanup.
 
+## Kotlin — keep a query after its callback returns
+
+A Java or Kotlin service can queue an incoming query and read payload 42
+and optional attachment 7 later. Unlike a projected reply, the
+[query callback](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/session/mod.rs#L218-L225)
+receives the original query by value. Both [byte getters](https://github.com/eclipse-zenoh/zenoh-flat/blob/1a38efef52613dbedcb7c171bf266d8e921874d1/src/base/query/mod.rs#L33-L49)
+return `Option<&ZBytes>`.
+
+On 0.6.0 each of `.field(fun!(query_get_payload))`,
+`.field(fun!(query_get_attachment))`, `.method(fun!(query_get_payload))` and
+`.method(fun!(query_get_attachment))` fails with `borrowed opaque JNI output`.
+Add a copy to each occurrence. Keep the existing `.class(ptr_class!(ZBytes))`
+and `.expand(expand_return!(ZBytes).field_self())` so subscribers can still
+move a payload. The [example builder](../examples/covertest-kotlin/build.rs)
+reduces the [query fields](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L671-L687)
+and [instance methods](https://github.com/eclipse-zenoh/zenoh-flat-jni/blob/2e655577c52a9bc7569ff206f129518a54756582/build.rs#L624-L634)
+to these two getters. The fixture uses `query_emit` to deliver a query
+and `query_drops` to count releases.
+
+<!-- migration: query-build -->
+```rust
+.expand(expand_return!(Query)
+    .field(fun!(query_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+    .field(fun!(query_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned()))
+    .field_self())
+.package(package!("resources")
+    .class(ptr_class!(Query).gc_managed()
+        .method(fun!(query_get_payload).expand_return(expand_return!(ZBytes).field_self_cloned()))
+        .method(fun!(query_get_attachment).expand_return(expand_return!(ZBytes).field_self_cloned())))
+    .fun(fun!(query_emit))
+    .fun(fun!(query_drops)))
+```
+
+Put `.field_self()` last to move the query after borrowing both fields.
+The reduced callback receives `(payload: ZBytes?, attachment: ZBytes?, query: Query)`.
+It owns the query and each non-null buffer. The proxy handles failures
+during argument reconstruction. Once your callback starts, it must close
+or transfer every owner, even if conversion throws.
+
+To queue just the query, call `queued = keepQuery(payload, attachment, query) {}`
+inside the callback. The empty block skips both buffers. If conversion can
+fail, do it inside the block before handing off the query.
+
+<!-- migration: query-cleanup -->
+```kotlin
+private fun keepQuery(payload: ZBytes?, attachment: ZBytes?, query: Query, convert: () -> Unit): Query {
+    query.use {
+        payload.use { attachment.use { convert() } }
+        return query.take()
+    }
+}
+```
+
+The inner scopes close both callback copies. On failure the outer scope
+also closes the query and its original buffers. On success `take()` moves
+the query into a new wrapper and disarms the old one. Close the queued
+owner explicitly after use. The cleaner is a fallback. In Java use
+try-with-resources for the same scopes.
+
+After return, read the queued query while it is open. The example uses
+`zBytesId` to read the test values.
+
+<!-- migration: query-read -->
+```kotlin
+checkNotNull(queued).use { query ->
+    checkNotNull(query.queryGetPayload()).use { check(zBytesId(it) == 42L) }
+    checkNotNull(query.queryGetAttachment()).use { check(zBytesId(it) == 7L) }
+}
+```
+
+This delivery has both buffers. For an optional attachment, use
+`query.queryGetAttachment()?.use { ... }`. A missing value yields null
+and costs no clone. Each present result owns a fresh copy. Close it
+separately, even if you kept the callback copy. Either copy can outlive
+the query.
+[DelayedQueries.kt](../examples/covertest-kotlin/kotlin/io/prebindgen/covertest/DelayedQueries.kt)
+checks both release orders and recovery after failed conversion. The
+fixture exercises local ownership only. Real replies and stream completion
+still need verification in both SDKs.
+
 ## Kotlin — move an owned sample into a callback
 
 For an `impl Fn(Sample)` subscriber, rename the method that selects the

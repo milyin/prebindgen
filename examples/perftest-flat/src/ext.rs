@@ -2201,6 +2201,44 @@ pub fn z_bytes_id(payload: &ZBytes) -> i64 {
     payload.0
 }
 
+static QUERY_DROPS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+// Only the two buffers can be cloned. The callback moves the original query.
+pub struct QueryImpl {
+    payload: Option<ZBytes>,
+    attachment: Option<ZBytes>,
+}
+impl Drop for QueryImpl {
+    fn drop(&mut self) {
+        QUERY_DROPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+#[prebindgen]
+pub type Query = QueryImpl;
+#[prebindgen]
+pub fn query_get_payload(query: &Query) -> Option<&ZBytes> {
+    query.payload.as_ref()
+}
+#[prebindgen]
+pub fn query_get_attachment(query: &Query) -> Option<&ZBytes> {
+    query.attachment.as_ref()
+}
+#[prebindgen]
+pub fn query_emit(
+    with_payload: bool,
+    with_attachment: bool,
+    callback: impl Fn(Query) + Send + Sync + 'static,
+) {
+    callback(QueryImpl {
+        payload: with_payload.then(|| ProjectionHandleImpl(42)),
+        attachment: with_attachment.then(|| ProjectionHandleImpl(7)),
+    });
+}
+#[prebindgen]
+pub fn query_drops() -> usize {
+    QUERY_DROPS.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 #[prebindgen]
 pub struct DeliverySampleStruct {
     pub payload: ZBytes,
