@@ -1,0 +1,41 @@
+c 1706 ff15ec380000           call   *0x38ec(%rip)        # 4ff8 <labelled_storage_get>
+l 73c70 4157                   push   %r15
+l 73c72 4156                   push   %r14
+l 73c74 4154                   push   %r12
+l 73c76 53                     push   %rbx
+l 73c77 4883ec48               sub    $0x48,%rsp
+l 73c7b 4889f3                 mov    %rsi,%rbx
+l 73c7e 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73c83 744e                   je     73cd3 <labelled_storage_get+0x63>
+l 73c85 4c8b6708               mov    0x8(%rdi),%r12
+l 73c89 4d8b7c2420             mov    0x20(%r12),%r15
+l 73c8e 4d85ff                 test   %r15,%r15
+l 73c91 7450                   je     73ce3 <labelled_storage_get+0x73>
+l 73ce3 4531f6                 xor    %r14d,%r14d
+l 73ce6 498b0c24               mov    (%r12),%rcx
+l 73cea 418b542408             mov    0x8(%r12),%edx
+l 73cef f2410f10442410         movsd  0x10(%r12),%xmm0
+l 73cf6 410fb6742418           movzbl 0x18(%r12),%esi
+l 73cfc b801000000             mov    $0x1,%eax
+l 73d01 48890b                 mov    %rcx,(%rbx)
+l 73d04 895308                 mov    %edx,0x8(%rbx)
+l 73d07 f20f114310             movsd  %xmm0,0x10(%rbx)
+l 73d0c 40887318               mov    %sil,0x18(%rbx)
+l 73d10 4c897320               mov    %r14,0x20(%rbx)
+l 73d14 4883c448               add    $0x48,%rsp
+l 73d18 5b                     pop    %rbx
+l 73d19 415c                   pop    %r12
+l 73d1b 415e                   pop    %r14
+l 73d1d 415f                   pop    %r15
+l 73d1f c3                     ret
+c 170c 85c0                   test   %eax,%eax
+c 170e 7418                   je     1728 <conditional+0x68>
+c 1710 488b0424               mov    (%rsp),%rax
+c 1714 490106                 add    %rax,(%r14)
+c 1717 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 171d 7409                   je     1728 <conditional+0x68>
+c 1728 4883c301               add    $0x1,%rbx
+c 172c 4939dc                 cmp    %rbx,%r12
+c 172f 75cf                   jne    1700 <conditional+0x40>
+c 1700 4889ee                 mov    %rbp,%rsi
+c 1703 4c89ef                 mov    %r13,%rdi

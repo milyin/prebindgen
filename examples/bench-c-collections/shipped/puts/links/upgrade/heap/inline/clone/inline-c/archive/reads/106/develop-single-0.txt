@@ -1,0 +1,58 @@
+c 17c6 ff152c380000           call   *0x382c(%rip)        # 4ff8 <labelled_storage_get>
+l 73c40 55                     push   %rbp
+l 73c41 4157                   push   %r15
+l 73c43 4156                   push   %r14
+l 73c45 4155                   push   %r13
+l 73c47 4154                   push   %r12
+l 73c49 53                     push   %rbx
+l 73c4a 4883ec48               sub    $0x48,%rsp
+l 73c4e 4889f3                 mov    %rsi,%rbx
+l 73c51 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73c56 7471                   je     73cc9 <labelled_storage_get+0x89>
+l 73c58 488b4708               mov    0x8(%rdi),%rax
+l 73c5c 4c8b28                 mov    (%rax),%r13
+l 73c5f 8b6808                 mov    0x8(%rax),%ebp
+l 73c62 f20f104010             movsd  0x10(%rax),%xmm0
+l 73c67 440fb67018             movzbl 0x18(%rax),%r14d
+l 73c6c 4c8b6020               mov    0x20(%rax),%r12
+l 73c70 b801000000             mov    $0x1,%eax
+l 73c75 4d85e4                 test   %r12,%r12
+l 73c78 745c                   je     73cd6 <labelled_storage_get+0x96>
+l 73cd6 4531ff                 xor    %r15d,%r15d
+l 73cd9 4c892b                 mov    %r13,(%rbx)
+l 73cdc 896b08                 mov    %ebp,0x8(%rbx)
+l 73cdf f20f114310             movsd  %xmm0,0x10(%rbx)
+l 73ce4 44887318               mov    %r14b,0x18(%rbx)
+l 73ce8 4c897b20               mov    %r15,0x20(%rbx)
+l 73cec 4883c448               add    $0x48,%rsp
+l 73cf0 5b                     pop    %rbx
+l 73cf1 415c                   pop    %r12
+l 73cf3 415d                   pop    %r13
+l 73cf5 415e                   pop    %r14
+l 73cf7 415f                   pop    %r15
+l 73cf9 5d                     pop    %rbp
+l 73cfa c3                     ret
+c 17cc 85c0                   test   %eax,%eax
+c 17ce 7530                   jne    1800 <single+0x80>
+c 1800 4883c301               add    $0x1,%rbx
+c 1804 488b0424               mov    (%rsp),%rax
+c 1808 4889ef                 mov    %rbp,%rdi
+c 180b 490106                 add    %rax,(%r14)
+c 180e ff1554370000           call   *0x3754(%rip)        # 4f68 <labelled_drop_payload>
+l 73640 53                     push   %rbx
+l 73641 4885ff                 test   %rdi,%rdi
+l 73644 7456                   je     7369c <labelled_drop_payload+0x5c>
+l 73646 488b5f20               mov    0x20(%rdi),%rbx
+l 7364a 48c70700000000         movq   $0x0,(%rdi)
+l 73651 c7470800000000         movl   $0x0,0x8(%rdi)
+l 73658 48c7471000000000       movq   $0x0,0x10(%rdi)
+l 73660 c6471800               movb   $0x0,0x18(%rdi)
+l 73664 48c7472000000000       movq   $0x0,0x20(%rdi)
+l 7366c 4885db                 test   %rbx,%rbx
+l 7366f 742b                   je     7369c <labelled_drop_payload+0x5c>
+l 7369c 5b                     pop    %rbx
+l 7369d c3                     ret
+c 1814 4939dc                 cmp    %rbx,%r12
+c 1817 75a7                   jne    17c0 <single+0x40>
+c 17c0 4889ee                 mov    %rbp,%rsi
+c 17c3 4c89ef                 mov    %r13,%rdi
