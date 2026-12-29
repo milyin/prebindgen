@@ -108,9 +108,7 @@ def builds(info, n, shared):
         check_code(record, side, previous[side], n)
 
 
-def audit(archive, progress=False):
-    if progress:
-        print("Incomplete campaign. No two-series conclusions from unfinished sets.\n")
+def audit(archive):
     print("# Paired reads of ID 55\n\nPositive means slower on B. Clears applies to one series.")
     shared, intervals = {}, []
     assert {p.name for p in archive.iterdir()} == set(map(str, LENGTHS))
@@ -146,10 +144,7 @@ def audit(archive, progress=False):
                 for a, b in combinations(PINS, 2):
                     print(f"| {a} → {b} ", end="")
                     recover.report(samples, case, a, b)
-        if progress:
-            print(f"\n{n} source bytes, {accepted} of 2 quiet series.")
-        else:
-            assert accepted == 2
+        assert accepted == 2
     intervals.sort()
     assert all(a[1] <= b[0] for a, b in zip(intervals, intervals[1:]))
 
@@ -159,7 +154,5 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, nargs="?", default=HERE / "results")
-    parser.add_argument("--progress", action="store_true", help="inspect completed attempts while waiting for quiet series")
-    args = parser.parse_args()
     configure()
-    audit(args.archive, args.progress)
+    audit(parser.parse_args().archive)

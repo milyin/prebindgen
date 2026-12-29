@@ -1,5 +1,3 @@
-Incomplete campaign. No two-series conclusions from unfinished sets.
-
 # Paired reads of ID 55
 
 Positive means slower on B. Clears applies to one series.
@@ -164,8 +162,6 @@ Positive means slower on B. Clears applies to one series.
 | legacy → hint | get_conditional | text | 25.82 | 22.36 | -14.06 [-17.65, -10.06] | -14.24 | -12.65 | 13 | 29.41 | -14.06 | 0.01 | no |
 | develop → hint | get_conditional | text | 22.79 | 22.36 | -0.69 [-2.78, +2.91] | -2.11 | +1.07 | 10 | 34.36 | -0.69 | 0.01 | no |
 
-106 source bytes, 2 of 2 quiet series.
-
 ## 119 source bytes
 
 | Build | Single (bytes) | Conditional (bytes) | Get (bytes) | Drop (bytes) | Same library hash as writes |
@@ -231,4 +227,21 @@ Positive means slower on B. Clears applies to one series.
 | legacy → hint | get_conditional | text | 26.95 | 24.73 | -8.21 [-13.50, +8.42] | -12.94 | +0.90 | 11 | 29.15 | -8.21 | 0.01 | no |
 | develop → hint | get_conditional | text | 25.49 | 24.73 | +1.91 [-5.34, +18.14] | -1.55 | +8.75 | 8 | 36.28 | +1.90 | 0.01 | no |
 
-119 source bytes, 1 of 2 quiet series.
+### 119 series 4 (quiet)
+
+2026-12-29T05:47:05Z to 2026-12-29T05:49:02Z, cpu3 100.00% busy, cpu7 0.70% busy
+
+| A → B | Operation | Label | A ns | B ns | Wall % [Q1, Q3] | ABBA % | BAAB % | Agree | Repeat p90 % | CPU % | Off CPU p90 % | Clears |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| legacy → develop | get | null | 8.15 | 4.56 | -43.89 [-44.44, -43.13] | -43.37 | -44.23 | 16 | 4.64 | -43.89 | 0.01 | yes |
+| legacy → hint | get | null | 8.15 | 4.81 | -40.71 [-41.09, -39.29] | -40.79 | -40.66 | 16 | 12.00 | -40.70 | 0.01 | yes |
+| develop → hint | get | null | 4.56 | 4.81 | +5.35 [+5.11, +7.84] | +5.51 | +5.24 | 16 | 11.83 | +5.34 | 0.02 | no |
+| legacy → develop | get | text | 24.69 | 22.20 | -9.88 [-10.46, -9.36] | -10.01 | -9.74 | 16 | 3.44 | -9.88 | 0.02 | yes |
+| legacy → hint | get | text | 24.69 | 22.25 | -9.82 [-10.26, -9.65] | -9.83 | -9.82 | 16 | 1.69 | -9.84 | 0.02 | yes |
+| develop → hint | get | text | 22.20 | 22.25 | +0.55 [-0.50, +0.81] | +0.55 | +0.49 | 10 | 2.42 | +0.55 | 0.01 | no |
+| legacy → develop | get_conditional | null | 7.52 | 2.97 | -60.54 [-60.98, -60.35] | -60.48 | -60.72 | 16 | 3.11 | -60.54 | 0.01 | yes |
+| legacy → hint | get_conditional | null | 7.52 | 3.38 | -55.25 [-55.58, -54.87] | -55.04 | -55.46 | 16 | 3.70 | -55.26 | 0.01 | yes |
+| develop → hint | get_conditional | null | 2.97 | 3.38 | +13.96 [+13.62, +14.75] | +14.07 | +13.85 | 16 | 2.90 | +13.96 | 0.02 | yes |
+| legacy → develop | get_conditional | text | 24.74 | 22.22 | -10.35 [-11.02, -9.48] | -9.85 | -10.74 | 15 | 6.70 | -10.17 | 0.01 | yes |
+| legacy → hint | get_conditional | text | 24.74 | 22.20 | -10.37 [-11.11, -9.48] | -10.37 | -10.41 | 16 | 4.44 | -10.26 | 0.01 | yes |
+| develop → hint | get_conditional | text | 22.22 | 22.20 | -0.17 [-1.24, +0.92] | -0.09 | -0.48 | 8 | 6.91 | -0.18 | 0.01 | no |

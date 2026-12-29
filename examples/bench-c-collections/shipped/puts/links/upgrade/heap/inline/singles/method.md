@@ -9,13 +9,13 @@ tests the label and skips the drop for null. No batch operation is timed.
 
 ## Replay
 
-Run here with Python 3, Git and the two release commits available.
+Run here with Python 3.10 or later, Git and the two release commits available.
 The first command verifies the new archive. The others replay the
 [writer experiment](../README.md) and [earlier reads](../../../../../../reads/README.md).
 
 ```sh
 set -eo pipefail
-python3 -B replay_singles.py --progress | diff -u tables.md -
+python3 -B replay_singles.py | diff -u tables.md -
 python3 -B ../audit_inline.py | diff -u ../tables.md -
 python3 -B ../reads.py | diff -u ../reads.md -
 python3 -B ../../../../../../reads/compare_reads.py
@@ -109,9 +109,10 @@ doubles calls to at least 50 ms, then times twice that count. The
 
 Before each attempt, both logical CPUs must be below 10% busy over five
 seconds. Exclude the entire series if the sibling is at least 10% busy
-over the timing window. The [cutoff](../controls.py) uses the change in
-idle plus I/O wait ticks divided by elapsed ticks. Short bursts remain
-possible. Keep every attempt and stop at two quiet series per length.
+over the timing window. The [cutoff](../controls.py) treats idle and
+I/O wait ticks as idle and all remaining ticks as busy. Short bursts
+remain possible. Keep every attempt and stop at two quiet series per
+length.
 
 The [tables](tables.md) give median wall ns per call across 32 launches
 per build. Within each round divide B's mean wall time per call by A's,

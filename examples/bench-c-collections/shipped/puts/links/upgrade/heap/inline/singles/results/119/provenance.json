@@ -1167,6 +1167,74 @@
         "samples.csv": "8b4db4692fa9067f21f98721fb30a7905d43e5023c669484d3783c918ad9c94a",
         "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
       }
+    },
+    {
+      "start": {
+        "utc": "2026-12-29T05:47:05Z",
+        "load": [
+          0.61669921875,
+          0.58251953125,
+          0.611328125
+        ],
+        "ticks": {
+          "cpu3": [
+            38131739,
+            29586613
+          ],
+          "cpu7": [
+            38130419,
+            30609797
+          ]
+        }
+      },
+      "end": {
+        "utc": "2026-12-29T05:49:02Z",
+        "load": [
+          1.45263671875,
+          0.8671875,
+          0.712890625
+        ],
+        "ticks": {
+          "cpu3": [
+            38143377,
+            29586613
+          ],
+          "cpu7": [
+            38142051,
+            30621347
+          ]
+        }
+      },
+      "artifacts": {
+        "legacy": {
+          "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+          "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+          "libperftest_c.so": "ce19d8b8de3c9e5cba9505bb2ef51c2dffacbdf23f1da801517d8c95b961d42e",
+          "time": "68d9c0b5beb73d3210696ce0b8aa8425096a84b4827dd557a859243360ed3803",
+          "count": "06cf9b85bc2d2deabe85dc16fdad3bc651e9062ba7e43d66405660b22275b697",
+          "san": "c837a9291113da0c6aa8d3e1d3abcf3d8fca92e606049441f795a605cad10a3a"
+        },
+        "develop": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "5c3250c1db811ba78d41f3b7c2d3ce85daf8ddd4f19663deaa43bd743689d304",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        },
+        "hint": {
+          "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+          "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+          "libperftest_c.so": "150d447ce30d43039dd5e732631d9ed1addf8a639a2c277ce28cba4a5cd6ee5e",
+          "time": "e1029b15a61c4acc34731faebe06a6e86d0d066330b5c16e76726d36e8bef16e",
+          "count": "e78bc8244c165e937f704740d7e25ac4efd91cd82dd63b963e51ab5b0e6d8c78",
+          "san": "6f7f887e2a6fa62e92226b43ed25799a4c8794675966cf0b380ea87a3222cf4f"
+        }
+      },
+      "sha256": {
+        "samples.csv": "0de01d99353075cf13353a14e9a23892220542a6fd8c6a3164bcc2472ccd4610",
+        "counts.csv": "a58ab6c4bcb6ad2424d06b7554e908e4b6adf60fbd9543ce1049a46428608789"
+      }
     }
   ]
 }
