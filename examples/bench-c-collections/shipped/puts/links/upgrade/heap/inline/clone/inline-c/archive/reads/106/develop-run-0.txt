@@ -1,0 +1,44 @@
+c 21d6 ff151c2e0000           call   *0x2e1c(%rip)        # 4ff8 <labelled_storage_get>
+l 73c40 55                     push   %rbp
+l 73c41 4157                   push   %r15
+l 73c43 4156                   push   %r14
+l 73c45 4155                   push   %r13
+l 73c47 4154                   push   %r12
+l 73c49 53                     push   %rbx
+l 73c4a 4883ec48               sub    $0x48,%rsp
+l 73c4e 4889f3                 mov    %rsi,%rbx
+l 73c51 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73c56 7471                   je     73cc9 <labelled_storage_get+0x89>
+l 73c58 488b4708               mov    0x8(%rdi),%rax
+l 73c5c 4c8b28                 mov    (%rax),%r13
+l 73c5f 8b6808                 mov    0x8(%rax),%ebp
+l 73c62 f20f104010             movsd  0x10(%rax),%xmm0
+l 73c67 440fb67018             movzbl 0x18(%rax),%r14d
+l 73c6c 4c8b6020               mov    0x20(%rax),%r12
+l 73c70 b801000000             mov    $0x1,%eax
+l 73c75 4d85e4                 test   %r12,%r12
+l 73c78 745c                   je     73cd6 <labelled_storage_get+0x96>
+l 73cd6 4531ff                 xor    %r15d,%r15d
+l 73cd9 4c892b                 mov    %r13,(%rbx)
+l 73cdc 896b08                 mov    %ebp,0x8(%rbx)
+l 73cdf f20f114310             movsd  %xmm0,0x10(%rbx)
+l 73ce4 44887318               mov    %r14b,0x18(%rbx)
+l 73ce8 4c897b20               mov    %r15,0x20(%rbx)
+l 73cec 4883c448               add    $0x48,%rsp
+l 73cf0 5b                     pop    %rbx
+l 73cf1 415c                   pop    %r12
+l 73cf3 415d                   pop    %r13
+l 73cf5 415e                   pop    %r14
+l 73cf7 415f                   pop    %r15
+l 73cf9 5d                     pop    %rbp
+l 73cfa c3                     ret
+c 21dc 85c0                   test   %eax,%eax
+c 21de 7415                   je     21f5 <run+0x1b5>
+c 21e0 4c033424               add    (%rsp),%r14
+c 21e4 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 21ea 7409                   je     21f5 <run+0x1b5>
+c 21f5 4983c401               add    $0x1,%r12
+c 21f9 4c39e5                 cmp    %r12,%rbp
+c 21fc 75d2                   jne    21d0 <run+0x190>
+c 21d0 488b3b                 mov    (%rbx),%rdi
+c 21d3 4889e6                 mov    %rsp,%rsi

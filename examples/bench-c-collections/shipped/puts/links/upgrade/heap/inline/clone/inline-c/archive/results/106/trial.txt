@@ -1,0 +1,214 @@
+_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E at 0x8a6d0, 556 bytes
+  8a6d0 +000  55                     push   %rbp
+  8a6d1 +001  4157                   push   %r15
+  8a6d3 +003  4156                   push   %r14
+  8a6d5 +005  4155                   push   %r13
+  8a6d7 +007  4154                   push   %r12
+  8a6d9 +009  53                     push   %rbx
+  8a6da +00a  4883ec58               sub    $0x58,%rsp
+  8a6de +00e  4885d2                 test   %rdx,%rdx
+  8a6e1 +011  48897c2450             mov    %rdi,0x50(%rsp)
+  8a6e6 +016  4889542448             mov    %rdx,0x48(%rsp)
+  8a6eb +01b  0f84ec000000           je     8a7dd <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x10d>
+  8a6f1 +021  4889d3                 mov    %rdx,%rbx
+  8a6f4 +024  4989f4                 mov    %rsi,%r12
+  8a6f7 +027  488d04d500000000       lea    0x0(,%rdx,8),%rax
+  8a6ff +02f  4c8d3480               lea    (%rax,%rax,4),%r14
+  8a703 +033  ff15d7900400           call   *0x490d7(%rip) -> 0x7fc40 _RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+  8a709 +039  be08000000             mov    $0x8,%esi
+  8a70e +03e  4c89742408             mov    %r14,0x8(%rsp)
+  8a713 +043  4c89f7                 mov    %r14,%rdi
+  8a716 +046  ff15cc900400           call   *0x490cc(%rip) -> 0x7fbf0 _RNvCsdBezzDwma51_7___rustc12___rust_alloc
+  8a71c +04c  4885c0                 test   %rax,%rax
+  8a71f +04f  0f8495010000           je     8a8ba <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x1ea>
+  8a725 +055  4989c5                 mov    %rax,%r13
+  8a728 +058  48895c2430             mov    %rbx,0x30(%rsp)
+  8a72d +05d  4889442438             mov    %rax,0x38(%rsp)
+  8a732 +062  4531ff                 xor    %r15d,%r15d
+  8a735 +065  31ed                   xor    %ebp,%ebp
+  8a737 +067  488b442408             mov    0x8(%rsp),%rax
+  8a73c +06c  eb4a                   jmp    8a788 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0xb8>
+  8a73e +06e  6690                   xchg   %ax,%ax
+  8a740 +070  31db                   xor    %ebx,%ebx
+  8a742 +072  498b0424               mov    (%r12),%rax
+  8a746 +076  418b4c2408             mov    0x8(%r12),%ecx
+  8a74b +07b  f2410f10442410         movsd  0x10(%r12),%xmm0
+  8a752 +082  410fb6542418           movzbl 0x18(%r12),%edx
+  8a758 +088  4983c428               add    $0x28,%r12
+  8a75c +08c  4b89443d00             mov    %rax,0x0(%r13,%r15,1)
+  8a761 +091  43894c3d08             mov    %ecx,0x8(%r13,%r15,1)
+  8a766 +096  f2430f11443d10         movsd  %xmm0,0x10(%r13,%r15,1)
+  8a76d +09d  4388543d18             mov    %dl,0x18(%r13,%r15,1)
+  8a772 +0a2  4b895c3d20             mov    %rbx,0x20(%r13,%r15,1)
+  8a777 +0a7  4983c728               add    $0x28,%r15
+  8a77b +0ab  48ffc5                 inc    %rbp
+  8a77e +0ae  488b442408             mov    0x8(%rsp),%rax
+  8a783 +0b3  4c39f8                 cmp    %r15,%rax
+  8a786 +0b6  7467                   je     8a7ef <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x11f>
+  8a788 +0b8  4c39f8                 cmp    %r15,%rax
+  8a78b +0bb  7462                   je     8a7ef <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x11f>
+  8a78d +0bd  4d8b742420             mov    0x20(%r12),%r14
+  8a792 +0c2  4d85f6                 test   %r14,%r14
+  8a795 +0c5  74a9                   je     8a740 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x70>
+  8a797 +0c7  ff1543900400           call   *0x49043(%rip) -> 0x7fc40 _RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+  8a79d +0cd  bf18000000             mov    $0x18,%edi
+  8a7a2 +0d2  be08000000             mov    $0x8,%esi
+  8a7a7 +0d7  ff153b900400           call   *0x4903b(%rip) -> 0x7fbf0 _RNvCsdBezzDwma51_7___rustc12___rust_alloc
+  8a7ad +0dd  4885c0                 test   %rax,%rax
+  8a7b0 +0e0  0f84f2000000           je     8a8a8 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x1d8>
+  8a7b6 +0e6  4889c3                 mov    %rax,%rbx
+  8a7b9 +0e9  488d7c2410             lea    0x10(%rsp),%rdi
+  8a7be +0ee  4c89f6                 mov    %r14,%rsi
+  8a7c1 +0f1  ff1539940400           call   *0x49439(%rip) -> 0xc8740 _ZN60_$LT$alloc..string..String$u20$as$u20$core..clone..Clone$GT$5clone17h3201baa471bff1abE
+  8a7c7 +0f7  488b442420             mov    0x20(%rsp),%rax
+  8a7cc +0fc  48894310               mov    %rax,0x10(%rbx)
+  8a7d0 +100  0f10442410             movups 0x10(%rsp),%xmm0
+  8a7d5 +105  0f1103                 movups %xmm0,(%rbx)
+  8a7d8 +108  e965ffffff             jmp    8a742 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x72>
+  8a7dd +10d  48c744243000000000     movq   $0x0,0x30(%rsp)
+  8a7e6 +116  48c744243808000000     movq   $0x8,0x38(%rsp)
+  8a7ef +11f  488b442430             mov    0x30(%rsp),%rax
+  8a7f4 +124  4889442410             mov    %rax,0x10(%rsp)
+  8a7f9 +129  488b442438             mov    0x38(%rsp),%rax
+  8a7fe +12e  4889442418             mov    %rax,0x18(%rsp)
+  8a803 +133  488b442448             mov    0x48(%rsp),%rax
+  8a808 +138  4889442420             mov    %rax,0x20(%rsp)
+  8a80d +13d  488b6c2450             mov    0x50(%rsp),%rbp
+  8a812 +142  4c8b7508               mov    0x8(%rbp),%r14
+  8a816 +146  4c8b7d10               mov    0x10(%rbp),%r15
+  8a81a +14a  4d85ff                 test   %r15,%r15
+  8a81d +14d  7449                   je     8a868 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x198>
+  8a81f +14f  4d8d6620               lea    0x20(%r14),%r12
+  8a823 +153  4c8b2dd68f0400         mov    0x48fd6(%rip),%r13 -> 0x7fc00 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+  8a82a +15a  eb1d                   jmp    8a849 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x179>
+  8a82c +15c  0f1f4000               nopl   0x0(%rax)
+  8a830 +160  be18000000             mov    $0x18,%esi
+  8a835 +165  ba08000000             mov    $0x8,%edx
+  8a83a +16a  4889df                 mov    %rbx,%rdi
+  8a83d +16d  41ffd5                 call   *%r13
+  8a840 +170  4983c428               add    $0x28,%r12
+  8a844 +174  49ffcf                 dec    %r15
+  8a847 +177  741f                   je     8a868 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x198>
+  8a849 +179  498b1c24               mov    (%r12),%rbx
+  8a84d +17d  4885db                 test   %rbx,%rbx
+  8a850 +180  74ee                   je     8a840 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x170>
+  8a852 +182  488b33                 mov    (%rbx),%rsi
+  8a855 +185  4885f6                 test   %rsi,%rsi
+  8a858 +188  74d6                   je     8a830 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x160>
+  8a85a +18a  488b7b08               mov    0x8(%rbx),%rdi
+  8a85e +18e  ba01000000             mov    $0x1,%edx
+  8a863 +193  41ffd5                 call   *%r13
+  8a866 +196  ebc8                   jmp    8a830 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x160>
+  8a868 +198  488b4500               mov    0x0(%rbp),%rax
+  8a86c +19c  4885c0                 test   %rax,%rax
+  8a86f +19f  7416                   je     8a887 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x1b7>
+  8a871 +1a1  48c1e003               shl    $0x3,%rax
+  8a875 +1a5  488d3480               lea    (%rax,%rax,4),%rsi
+  8a879 +1a9  ba08000000             mov    $0x8,%edx
+  8a87e +1ae  4c89f7                 mov    %r14,%rdi
+  8a881 +1b1  ff15798f0400           call   *0x48f79(%rip) -> 0x7fc00 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+  8a887 +1b7  488b442420             mov    0x20(%rsp),%rax
+  8a88c +1bc  48894510               mov    %rax,0x10(%rbp)
+  8a890 +1c0  0f28442410             movaps 0x10(%rsp),%xmm0
+  8a895 +1c5  0f114500               movups %xmm0,0x0(%rbp)
+  8a899 +1c9  4883c458               add    $0x58,%rsp
+  8a89d +1cd  5b                     pop    %rbx
+  8a89e +1ce  415c                   pop    %r12
+  8a8a0 +1d0  415d                   pop    %r13
+  8a8a2 +1d2  415e                   pop    %r14
+  8a8a4 +1d4  415f                   pop    %r15
+  8a8a6 +1d6  5d                     pop    %rbp
+  8a8a7 +1d7  c3                     ret
+  8a8a8 +1d8  bf08000000             mov    $0x8,%edi
+  8a8ad +1dd  be18000000             mov    $0x18,%esi
+  8a8b2 +1e2  ff15608f0400           call   *0x48f60(%rip) -> 0xc8309 _ZN5alloc5alloc18handle_alloc_error17h96ccf7ea5a15db6bE
+  8a8b8 +1e8  0f0b                   ud2
+  8a8ba +1ea  bf08000000             mov    $0x8,%edi
+  8a8bf +1ef  488b742408             mov    0x8(%rsp),%rsi
+  8a8c4 +1f4  ff150e8f0400           call   *0x48f0e(%rip) -> 0xc85eb _ZN5alloc7raw_vec12handle_error17h3a8c375904e593b2E
+  8a8ca +1fa  4989c6                 mov    %rax,%r14
+  8a8cd +1fd  be18000000             mov    $0x18,%esi
+  8a8d2 +202  ba08000000             mov    $0x8,%edx
+  8a8d7 +207  4889df                 mov    %rbx,%rdi
+  8a8da +20a  ff15208f0400           call   *0x48f20(%rip) -> 0x7fc00 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+  8a8e0 +210  eb03                   jmp    8a8e5 <_ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E+0x215>
+  8a8e2 +212  4989c6                 mov    %rax,%r14
+  8a8e5 +215  48896c2440             mov    %rbp,0x40(%rsp)
+  8a8ea +21a  488d7c2430             lea    0x30(%rsp),%rdi
+  8a8ef +21f  e80c080000             call   8b100 <_ZN4core3ptr92drop_in_place$LT$alloc..vec..Vec$LT$perftest_flat..labelled_storage..LabelledPayload$GT$$GT$17h8512570dc7abb8e7E>
+  8a8f4 +224  4c89f7                 mov    %r14,%rdi
+  8a8f7 +227  e894300400             call   cd990 <_Unwind_Resume@plt>
+labelled_storage_put_slice at 0x74750, 315 bytes
+  74750 +000  4157                   push   %r15
+  74752 +002  4156                   push   %r14
+  74754 +004  53                     push   %rbx
+  74755 +005  4883ec30               sub    $0x30,%rsp
+  74759 +009  4889d0                 mov    %rdx,%rax
+  7475c +00c  4809f0                 or     %rsi,%rax
+  7475f +00f  b808000000             mov    $0x8,%eax
+  74764 +014  480f44f0               cmove  %rax,%rsi
+  74768 +018  ff1522f90500           call   *0x5f922(%rip) -> 0x8a6d0 _ZN13perftest_flat16labelled_storage26labelled_storage_put_slice17h886cf4da0afccde7E
+  7476e +01e  4883c430               add    $0x30,%rsp
+  74772 +022  5b                     pop    %rbx
+  74773 +023  415e                   pop    %r14
+  74775 +025  415f                   pop    %r15
+  74777 +027  c3                     ret
+  74778 +028  4889c7                 mov    %rax,%rdi
+  7477b +02b  ff15b7f00500           call   *0x5f0b7(%rip) -> 0x9fbde _ZN3std9panicking12catch_unwind7cleanup17hd1f9d9ec33cd656bE
+  74781 +031  4889c3                 mov    %rax,%rbx
+  74784 +034  4989d6                 mov    %rdx,%r14
+  74787 +037  ff1553f00500           call   *0x5f053(%rip) -> 0x7fc40 _RNvCsdBezzDwma51_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+  7478d +03d  bf17000000             mov    $0x17,%edi
+  74792 +042  be01000000             mov    $0x1,%esi
+  74797 +047  ff154bf00500           call   *0x5f04b(%rip) -> 0x7fbf0 _RNvCsdBezzDwma51_7___rustc12___rust_alloc
+  7479d +04d  4885c0                 test   %rax,%rax
+  747a0 +050  7515                   jne    747b7 <labelled_storage_put_slice+0x67>
+  747a2 +052  bf01000000             mov    $0x1,%edi
+  747a7 +057  be17000000             mov    $0x17,%esi
+  747ac +05c  ff1526f00500           call   *0x5f026(%rip) -> 0xc85eb _ZN5alloc7raw_vec12handle_error17h3a8c375904e593b2E
+  747b2 +062  e984000000             jmp    7483b <labelled_storage_put_slice+0xeb>
+  747b7 +067  4989c7                 mov    %rax,%r15
+  747ba +06a  0f10054c0ffaff         movups -0x5f0b4(%rip),%xmm0        # 1570d <anon.9ef156571bc159877ee1072c2827a17c.47.llvm.508075205271536834+0x35>
+  747c1 +071  0f1100                 movups %xmm0,(%rax)
+  747c4 +074  48b870616e69636b6564   movabs $0x64656b63696e6170,%rax
+  747ce +07e  4989470f               mov    %rax,0xf(%r15)
+  747d2 +082  498b06                 mov    (%r14),%rax
+  747d5 +085  4885c0                 test   %rax,%rax
+  747d8 +088  7405                   je     747df <labelled_storage_put_slice+0x8f>
+  747da +08a  4889df                 mov    %rbx,%rdi
+  747dd +08d  ffd0                   call   *%rax
+  747df +08f  498b7608               mov    0x8(%r14),%rsi
+  747e3 +093  4885f6                 test   %rsi,%rsi
+  747e6 +096  740d                   je     747f5 <labelled_storage_put_slice+0xa5>
+  747e8 +098  498b5610               mov    0x10(%r14),%rdx
+  747ec +09c  4889df                 mov    %rbx,%rdi
+  747ef +09f  ff150bf00500           call   *0x5f00b(%rip) -> 0x7fc00 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+  747f5 +0a5  48c744240817000000     movq   $0x17,0x8(%rsp)
+  747fe +0ae  4c897c2410             mov    %r15,0x10(%rsp)
+  74803 +0b3  48c744241817000000     movq   $0x17,0x18(%rsp)
+  7480c +0bc  488d442408             lea    0x8(%rsp),%rax
+  74811 +0c1  4889442420             mov    %rax,0x20(%rsp)
+  74816 +0c6  488d0593e7ffff         lea    -0x186d(%rip),%rax        # 72fb0 <_ZN60_$LT$alloc..string..String$u20$as$u20$core..fmt..Display$GT$3fmt17h9d11f1d81b352ac8E>
+  7481d +0cd  4889442428             mov    %rax,0x28(%rsp)
+  74822 +0d2  488d3d0ffef9ff         lea    -0x601f1(%rip),%rdi        # 14638 <anon.f44eb20b1b051c6b560d9bca5136f405.3.llvm.18346346436850683567+0xa4>
+  74829 +0d9  488d15c0bd0500         lea    0x5bdc0(%rip),%rdx        # d05f0 <anon.9ef156571bc159877ee1072c2827a17c.51.llvm.508075205271536834+0x1d0>
+  74830 +0e0  488d742420             lea    0x20(%rsp),%rsi
+  74835 +0e5  ff1515f00500           call   *0x5f015(%rip) -> 0xcd020 _ZN4core9panicking9panic_fmt17ha4414e4328fe24a0E
+  7483b +0eb  0f0b                   ud2
+  7483d +0ed  498b7608               mov    0x8(%r14),%rsi
+  74841 +0f1  4885f6                 test   %rsi,%rsi
+  74844 +0f4  7433                   je     74879 <labelled_storage_put_slice+0x129>
+  74846 +0f6  498b5610               mov    0x10(%r14),%rdx
+  7484a +0fa  4889df                 mov    %rbx,%rdi
+  7484d +0fd  ff15adef0500           call   *0x5efad(%rip) -> 0x7fc00 _RNvCsdBezzDwma51_7___rustc14___rust_dealloc
+  74853 +103  ff15e7ef0500           call   *0x5efe7(%rip) -> 0xccfc3 _ZN4core9panicking19panic_cannot_unwind17h9d41c6c1d0e0d4e5E
+  74859 +109  488b7c2408             mov    0x8(%rsp),%rdi
+  7485e +10e  488b742410             mov    0x10(%rsp),%rsi
+  74863 +113  e818e6ffff             call   72e80 <_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h7cebd122aa56e395E>
+  74868 +118  ff15d2ef0500           call   *0x5efd2(%rip) -> 0xccfc3 _ZN4core9panicking19panic_cannot_unwind17h9d41c6c1d0e0d4e5E
+  7486e +11e  4889df                 mov    %rbx,%rdi
+  74871 +121  4c89f6                 mov    %r14,%rsi
+  74874 +124  e827e6ffff             call   72ea0 <_ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$17he22a587bbcc6a123E>
+  74879 +129  ff15c1ef0500           call   *0x5efc1(%rip) -> 0xccfc3 _ZN4core9panicking19panic_cannot_unwind17h9d41c6c1d0e0d4e5E
+  7487f +12f  ff15a3ef0500           call   *0x5efa3(%rip) -> 0xcce4b _ZN4core9panicking16panic_in_cleanup17h5f6bde45d17ae243E
+  74885 +135  ff15b5ef0500           call   *0x5efb5(%rip) -> 0xccfc3 _ZN4core9panicking19panic_cannot_unwind17h9d41c6c1d0e0d4e5E

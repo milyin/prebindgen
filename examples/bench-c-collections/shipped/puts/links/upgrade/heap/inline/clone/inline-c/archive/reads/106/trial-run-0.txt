@@ -1,0 +1,40 @@
+c 21d6 ff151c2e0000           call   *0x2e1c(%rip)        # 4ff8 <labelled_storage_get>
+l 73c20 4157                   push   %r15
+l 73c22 4156                   push   %r14
+l 73c24 4154                   push   %r12
+l 73c26 53                     push   %rbx
+l 73c27 4883ec48               sub    $0x48,%rsp
+l 73c2b 4889f3                 mov    %rsi,%rbx
+l 73c2e 48837f1000             cmpq   $0x0,0x10(%rdi)
+l 73c33 744e                   je     73c83 <labelled_storage_get+0x63>
+l 73c35 4c8b6708               mov    0x8(%rdi),%r12
+l 73c39 4d8b7c2420             mov    0x20(%r12),%r15
+l 73c3e 4d85ff                 test   %r15,%r15
+l 73c41 7450                   je     73c93 <labelled_storage_get+0x73>
+l 73c93 4531f6                 xor    %r14d,%r14d
+l 73c96 498b0c24               mov    (%r12),%rcx
+l 73c9a 418b542408             mov    0x8(%r12),%edx
+l 73c9f f2410f10442410         movsd  0x10(%r12),%xmm0
+l 73ca6 410fb6742418           movzbl 0x18(%r12),%esi
+l 73cac b801000000             mov    $0x1,%eax
+l 73cb1 48890b                 mov    %rcx,(%rbx)
+l 73cb4 895308                 mov    %edx,0x8(%rbx)
+l 73cb7 f20f114310             movsd  %xmm0,0x10(%rbx)
+l 73cbc 40887318               mov    %sil,0x18(%rbx)
+l 73cc0 4c897320               mov    %r14,0x20(%rbx)
+l 73cc4 4883c448               add    $0x48,%rsp
+l 73cc8 5b                     pop    %rbx
+l 73cc9 415c                   pop    %r12
+l 73ccb 415e                   pop    %r14
+l 73ccd 415f                   pop    %r15
+l 73ccf c3                     ret
+c 21dc 85c0                   test   %eax,%eax
+c 21de 7415                   je     21f5 <run+0x1b5>
+c 21e0 4c033424               add    (%rsp),%r14
+c 21e4 48837c242000           cmpq   $0x0,0x20(%rsp)
+c 21ea 7409                   je     21f5 <run+0x1b5>
+c 21f5 4983c401               add    $0x1,%r12
+c 21f9 4c39e5                 cmp    %r12,%rbp
+c 21fc 75d2                   jne    21d0 <run+0x190>
+c 21d0 488b3b                 mov    (%rbx),%rdi
+c 21d3 4889e6                 mov    %rsp,%rsi

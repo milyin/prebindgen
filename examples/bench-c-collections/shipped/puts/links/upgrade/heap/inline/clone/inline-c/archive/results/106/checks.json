@@ -1,0 +1,314 @@
+{
+  "inputs": {
+    "campaign_c.py": "7bb1c1fb6ca5d8a3fafa55ebb9d77301a1b75375b9dafb9a4b57fc02dbbae662",
+    "layout.c": "98af505a0c8a8de231b4a74cbb2558c2a4530bed516a0c60b2e0f46e5989c3dc",
+    "write_count.c": "00690b8cedf84543f3aa9bbb3de8eb97861bda6d48927e54e39a3f1e4e71f159",
+    "build_c.py": "a6a9d340d9a8c193cc2bc385275e443163aff134a90356644e89cb2f2814d292"
+  },
+  "legacy": {
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "heap": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ]
+    },
+    "control": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ]
+    },
+    "sha256": {
+      "layout": "834c4e63317d6dfefb70f00d07a93cc2530017e5cdabb900070761150fdedd88",
+      "control": "5be1f8864ceeb902ca666dcf3f25d93df47f5782884b95ff07fed8a49f5f3bfa",
+      "libperftest_c.so": "52eea0f1547bb357663a24fabcf03c1a65b41a345e2f6b741b2d4fcdde2b6e62",
+      "heap": "9ccfbb152f998c98baac433ee72f2010aec85d2feca96cc4537d0bef8ecbe937",
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9"
+    }
+  },
+  "develop": {
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "heap": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ]
+    },
+    "control": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ]
+    },
+    "sha256": {
+      "layout": "834c4e63317d6dfefb70f00d07a93cc2530017e5cdabb900070761150fdedd88",
+      "control": "7bdbabe241aa01b80778fc3bbc4126567cc85bafc0f677fe224d7fe2bb4d322c",
+      "libperftest_c.so": "d7eae3c6107626126561e1ee6250c5727524328d5a2540fc9e1e5daae05fef7f",
+      "heap": "fe545493914b15be8a8ac99069e538062bb1574a682039c3b73d76d59cc2abc8",
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4"
+    }
+  },
+  "trial": {
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "heap": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1248,
+          33
+        ]
+      ]
+    },
+    "control": {
+      "optimized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ],
+      "sanitized": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          640,
+          1
+        ],
+        [
+          33,
+          0,
+          1232,
+          33
+        ]
+      ]
+    },
+    "sha256": {
+      "layout": "834c4e63317d6dfefb70f00d07a93cc2530017e5cdabb900070761150fdedd88",
+      "control": "7bdbabe241aa01b80778fc3bbc4126567cc85bafc0f677fe224d7fe2bb4d322c",
+      "libperftest_c.so": "36407d477bc90b1ba624e32ca91027e27a1c75da75a5412d39e354acd4dd0074",
+      "heap": "fe545493914b15be8a8ac99069e538062bb1574a682039c3b73d76d59cc2abc8",
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4"
+    }
+  }
+}

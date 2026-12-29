@@ -1,0 +1,13 @@
+op,n,label,side,repeat,alloc,realloc,bytes,free
+storage_get,1,0,legacy,0,0,0,0,0
+storage_get,1,0,legacy,1,0,0,0,0
+storage_get,1,1,legacy,0,2,0,37,2
+storage_get,1,1,legacy,1,2,0,37,2
+storage_get,1,0,develop,0,0,0,0,0
+storage_get,1,0,develop,1,0,0,0,0
+storage_get,1,1,develop,0,2,0,37,2
+storage_get,1,1,develop,1,2,0,37,2
+storage_get,1,0,trial,0,0,0,0,0
+storage_get,1,0,trial,1,0,0,0,0
+storage_get,1,1,trial,0,2,0,37,2
+storage_get,1,1,trial,1,2,0,37,2
