@@ -19,6 +19,10 @@ cleanup below with matching inputs.
 The [16-row write comparison](puts/links/README.md) reproduces a
 slowdown and a gain on ordinary links of the same two releases.
 Both directions occurred with the same upstream Rust distribution.
+The [integrated recheck](puts/links/upgrade/heap/inline/integrated/README.md)
+uses a [checked lock](puts/links/upgrade/heap/inline/integrated/method.md#resolve-and-build)
+after the Kotlin build added a dependency on syn. It compares both the
+reused heap array and the embedded array against 0.5.1.
 
 The separate [single-row comparison](slots/README.md) measures shared
 writes, updates and both output slots. Three write cases took longer on
