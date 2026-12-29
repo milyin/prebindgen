@@ -1,0 +1,133 @@
+A kotlin
+start   bytes  shape         symbol and selected calls (+hex offset)
+33cf0     679  0e5f120b84fb  jni.callback +1f5 -> rust.callback
+33fa0     679  0e5f120b84fb  jni.callback_vec +1f5 -> rust.callback_vec
+34250    1708  03afcf4e0802  jni.get +128 -> rust.get +1b2 -> String.clone
+34900    2487  50c2be20fab1  jni.get_vec +137 -> rust.get_vec +278 -> String.clone
+352c0     110  03dca278f825  jni.new
+35330     847  478d8dcbb640  jni.put_by_read +189 -> rust.put_by_read
+35680     808  53331b7f3e04  jni.put_by_take +195 -> rust.put_by_take
+359b0     418  39b715f34e26  jni.put_slice +119 -> rust.put_slice
+3f440     499  40f64433cf66  Vec.clone +143 -> String.clone
+3f640     221  a04237b5a166  rust.get +61 -> String.clone
+3f720      38  de07124f0122  rust.get_vec +b -> Vec.clone
+3f750      79  5cc46c4f5f6a  rust.callback
+3f7a0     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+3fa00     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+3fbd0     273  989b324f5c57  rust.put_by_take
+3fcf0      24  147fb354573c  rust.callback_vec
+94420     115  b279d4043e66  String.clone
+A c
+start   bytes  shape         symbol and selected calls (+hex offset)
+137d0     338  5c623d807416  c.callback +13 -> rust.callback
+13930     338  38f9afc315b4  c.callback_vec +13 -> rust.callback_vec
+13a90     173  c21652d99d0d  c.drop
+13b40     230  e4887ff735b6  c.get +15 -> rust.get
+13c30     326  53b83810cb55  c.get_into_init +13 -> rust.get_into_init
+13d80     326  53b83810cb55  c.get_into_uninit +13 -> rust.get_into_uninit
+13ed0     422  e00094d4c413  c.get_vec +23 -> rust.get_vec
+14080     110  03dca278f825  c.new
+140f0     326  53b83810cb55  c.put_by_read +13 -> rust.put_by_read
+14240     326  53b83810cb55  c.put_by_read_and_update +13 -> rust.put_by_read_and_update
+14390     443  499f602015f8  c.put_by_take +74 -> rust.put_by_take
+14550     196  c27cce5f35b5  c.put_slice +1c -> rust.put_slice
+149b0     221  a04237b5a166  rust.get +61 -> String.clone
+14a90      38  de07124f0122  rust.get_vec +b -> Vec.clone
+14ac0      79  5cc46c4f5f6a  rust.callback
+14b10     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+14d70     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+14f40     273  989b324f5c57  rust.put_by_take
+15060      24  147fb354573c  rust.callback_vec
+15080     295  1247b4b27955  rust.get_into_init +6e -> String.clone
+151b0     231  0a77784ea245  rust.get_into_uninit +6a -> String.clone
+152a0     481  a02386495ef1  rust.put_by_read_and_update +8e -> String.clone
+15630     499  40f64433cf66  Vec.clone +143 -> String.clone
+4a540     115  b279d4043e66  String.clone
+B kotlin
+start   bytes  shape         symbol and selected calls (+hex offset)
+276d0     406  493bd66e295a  jni.callback +3e -> rust.callback
+27870     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+27a10     960  dc0a0b801836  jni.get +9c -> String.clone
+27dd0    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+28ae0    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+29390     369  9bb8637fe013  jni.new
+29510     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+29810     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+29aa0     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+29da0    3017  a996e4c72ecf  jni.put_slice +68b -> rust.put_slice
+35580     499  40f64433cf66  Vec.clone +143 -> String.clone
+51190      33  cfd89470dd55  rust.labels
+511c0     119  71645b4296e6  rust.put_opt
+51240      79  5cc46c4f5f6a  rust.callback
+51290     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+514f0     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+516c0     273  989b324f5c57  rust.put_by_take
+517e0      24  147fb354573c  rust.callback_vec
+87f80     115  b279d4043e66  String.clone
+B c
+start   bytes  shape         symbol and selected calls (+hex offset)
+739e0     300  aa3962bdef98  c.callback +9 -> rust.callback
+73b10     300  aa3962bdef98  c.callback_vec +9 -> rust.callback_vec
+73c40     510  789dfd744ab7  c.get +65 -> String.clone
+73e40     300  aa3962bdef98  c.get_into_init +9 -> rust.get_into_init
+73f70     300  aa3962bdef98  c.get_into_uninit +9 -> rust.get_into_uninit
+740a0     357  0e7bd263db5a  c.get_vec +1b -> Vec.clone
+74210     395  4c4b7be3d37c  c.new
+743a0     300  aa3962bdef98  c.put_by_read +9 -> rust.put_by_read
+744d0     300  aa3962bdef98  c.put_by_read_and_update +9 -> rust.put_by_read_and_update
+74600     365  7712a496a3db  c.put_by_take +4a -> rust.put_by_take
+74770     315  cd69f9e1eeb1  c.put_slice +18 -> rust.put_slice
+78f80     499  40f64433cf66  Vec.clone +143 -> String.clone
+8a6e0      79  5cc46c4f5f6a  rust.callback
+8a730     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+8a990     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+8ab60     273  989b324f5c57  rust.put_by_take
+8ac80      24  147fb354573c  rust.callback_vec
+8aca0     295  1247b4b27955  rust.get_into_init +6e -> String.clone
+8add0     231  0a77784ea245  rust.get_into_uninit +6a -> String.clone
+8aec0      15  d595c51c5890  rust.put_by_read_and_update +4 -> rust.put_by_read
+c8810     115  b279d4043e66  String.clone
+D kotlin
+start   bytes  shape         symbol and selected calls (+hex offset)
+276d0     406  493bd66e295a  jni.callback +3e -> rust.callback
+27870     406  493bd66e295a  jni.callback_vec +3e -> rust.callback_vec
+27a10     958  3113f7fcb812  jni.get +7f -> String.clone
+27dd0    3334  9ee3807ebb83  jni.get_vec +4b -> Vec.clone
+28ae0    2214  8657d389cfaf  jni.labels +3d -> rust.labels
+29390     369  9bb8637fe013  jni.new
+29510     760  cabe8a28bb73  jni.put_by_read +187 -> rust.put_by_read
+29810     652  a7c067c0b77f  jni.put_by_take +15f -> rust.put_by_take
+29aa0     761  4a5437620102  jni.put_opt +1cc -> rust.put_opt
+29da0    3017  a996e4c72ecf  jni.put_slice +68b -> rust.put_slice
+35580     440  df9c47f45932  Vec.clone +11a -> String.clone
+51150      33  cfd89470dd55  rust.labels
+51180     119  71645b4296e6  rust.put_opt
+51200      79  5cc46c4f5f6a  rust.callback
+51250     556  bebb93ecd767  rust.put_slice +f1 -> String.clone
+51480     420  75952424d07e  rust.put_by_read +69 -> String.clone
+51630     273  989b324f5c57  rust.put_by_take
+51750      24  147fb354573c  rust.callback_vec
+87ef0     115  b279d4043e66  String.clone
+D c
+start   bytes  shape         symbol and selected calls (+hex offset)
+739c0     300  aa3962bdef98  c.callback +9 -> rust.callback
+73af0     300  aa3962bdef98  c.callback_vec +9 -> rust.callback_vec
+73c20     499  cabc04557b40  c.get +49 -> String.clone
+73e20     300  aa3962bdef98  c.get_into_init +9 -> rust.get_into_init
+73f50     300  aa3962bdef98  c.get_into_uninit +9 -> rust.get_into_uninit
+74080     357  0e7bd263db5a  c.get_vec +1b -> Vec.clone
+741f0     395  4c4b7be3d37c  c.new
+74380     300  aa3962bdef98  c.put_by_read +9 -> rust.put_by_read
+744b0     300  aa3962bdef98  c.put_by_read_and_update +9 -> rust.put_by_read_and_update
+745e0     365  7712a496a3db  c.put_by_take +4a -> rust.put_by_take
+74750     315  cd69f9e1eeb1  c.put_slice +18 -> rust.put_slice
+78f60     440  df9c47f45932  Vec.clone +11a -> String.clone
+8a680      79  5cc46c4f5f6a  rust.callback
+8a6d0     556  bebb93ecd767  rust.put_slice +f1 -> String.clone
+8a900     420  75952424d07e  rust.put_by_read +69 -> String.clone
+8aab0     273  989b324f5c57  rust.put_by_take
+8abd0      24  147fb354573c  rust.callback_vec
+8abf0     290  222c5c462ddc  rust.get_into_init +55 -> String.clone
+8ad20     208  05ac0fe928c7  rust.get_into_uninit +4c -> String.clone
+8adf0      15  d595c51c5890  rust.put_by_read_and_update +4 -> rust.put_by_read
+c8740     115  b279d4043e66  String.clone
