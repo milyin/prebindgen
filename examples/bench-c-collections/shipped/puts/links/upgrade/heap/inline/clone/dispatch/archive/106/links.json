@@ -1,0 +1,1140 @@
+{
+  "cache": {
+    "bytes": 92,
+    "sha256": "188d02804a723d21d488e3930b1cfddc4fb1ca12807c893f805b2ddef458f936"
+  },
+  "jobs": "3",
+  "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8",
+  "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+  "inputs": {
+    "legacy.lock.snapshot": "05778511f09704a15aff3e77af3bee3dd371fffdc96bbcf0885e3da54e783b2e",
+    "B.lock.snapshot": "7f50421544e6f5631b5c86597642e6655b39af6d6db13c5d5a34076c471f93af",
+    "compare.py": "65d196de0c4da2fe1f0ec3cd8b97a6d8305364d2e1d731eeb3fc2e5b31970c7e",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "verify.py": "3c51fb46632da67cb0baf97a5102399458ceca6c8d27986771d16dfaf9f40eb9",
+    "recheck.py": "c40fc448993fa05ca60ead6cdb7be75e51abd84a60297ce7a6d59e58b186123d",
+    "driver.c": "c69955390cdc687eb5e79f4f9f99bfa34d54f15dd6da72b48dfc158a26762d39",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c",
+    "recover.py": "5a66984524e246599009571eb41815b9c1c5f557c7f475c0646562535b80fcb9",
+    "study.py": "3597bc4a01f74683041dd0bbbda3434a780541486a647c6cf7011f65ec9dbad2",
+    "mixed.c": "2f9a5c31d261258437ff1dacdf84c26ecf1dbeedf35169a95cb9b177e49c256d",
+    "owned_storage.h": "def289c9f659d815c28e797548766a3a381fb48075640cb865a7c7c11ceb3f4f",
+    "experiment.py": "28b06b3171351e7b31c0133a2ef58b2b7e9efd62868979d79d640856d0494622",
+    "heap.c": "79b6e65696ce9ee02a38f20c785762cc804146a8c6fe63ba595cc36bad11aafc",
+    "clear.c": "a61cac823b76a6f17a72fd7ac9dc47af3795928078a1479330010382a2a0384a",
+    "ownership.c": "530ad2eeb5aff6ee716261c5bb381ae52e152f3bf57879c6028591e9887334a1",
+    "collect.py": "28251e0c13d62d5e599e2a0ce9b03969ad60b462ebf4577ceea81d9b4385e727",
+    "build.py": "ba3de33037d54e6a5d20b25d46ec0bd6dabac821980654bba644424cf928ca6a",
+    "diagnostics.py": "c62ff9a31dd86a7a4cda84c6414e81e5eb143267164b92a0de2af5babe376c22",
+    "quiet.py": "251b99b99d53ae45c4319a1761f6c8a34db9c8a0d76416eefef0bea3f423cbf0",
+    "builds.py": "74bc3dde4c8cd9abfff0edfcad9a6cf7b0afd5355205268ce7a56ac77b5cedfc",
+    "sample.py": "eeefb186269069610f03889854609bcb0d83e87db87031057c8ed088c111df49",
+    "linked.py": "91e1941335aab256ddc4bbfadff05a6b92fb83dd60fdbf10ff04fb58c91c0996",
+    "integrated.py": "682312c0ad24bd55d31e67654bdf36a5d5b75f9f3372abab3a0fa3bdad6abff3",
+    "build_clone.py": "253cfc0596628d3ab0efbf95c33c4d775b915ca04bd61ed801c3dd3891d4dbd3",
+    "build_c.py": "a6a9d340d9a8c193cc2bc385275e443163aff134a90356644e89cb2f2814d292"
+  },
+  "lock": {
+    "develop.lock": "a9cd301bf8b75efdd961c97e8f5bb449f9e34ea5ea64d36dfbdb7f7bec6258f6"
+  },
+  "flags": [
+    "-std=gnu11",
+    "-O3",
+    "-fno-plt",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "san": [
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "kernel": "7.0.0-56-generic",
+  "libc": [
+    "glibc",
+    "2.43"
+  ],
+  "python": "3.14.9",
+  "model": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "fixture": {
+    "collect_dispatch.py": "1ee414daaa92103e6f2106b19c86a00fec65bbb636299d458ac5cb94d552682f",
+    "series.py": "6d61ce1b57edcd7d543679f172c6eaa3995473fa91594793749a0524ba1c3168",
+    "recover.py": "5a66984524e246599009571eb41815b9c1c5f557c7f475c0646562535b80fcb9",
+    "controls.py": "31cb8e0f118ab6a3be134df5b89b9c2486158ade0c4d05e746b9d12fe48045d3",
+    "check_weighted.c": "47c3b0ae6a39cd7c488a09c2ff7f440ec1b3716859cfb6f65d4b1106e8f4beb5",
+    "layout.c": "98af505a0c8a8de231b4a74cbb2558c2a4530bed516a0c60b2e0f46e5989c3dc",
+    "write_count.c": "00690b8cedf84543f3aa9bbb3de8eb97861bda6d48927e54e39a3f1e4e71f159",
+    "entries.py": "50b8fcc5e097a2311a14cd8ea84ccf05f2c883ec318947a7b44c9aae7464a21f",
+    "take.c": "fc6e215eb6c6cc238a4179ef52076b5de320cf3b8de020edc40adf0702bb190b",
+    "ids.c": "1655877bab1a0a2fb1b8bebd10bdd0eef0675a95dd3b55169acd0cd46a01e126",
+    "dispatch.c": "ec104b97be1eeac5adf705b9342c9ba83e78c53e2f6d2ab3784a7d4ba61b7892",
+    "counter.c": "27e1addb7708e1d6dab9ae2edb7e4c6d29f3ee3740195f5d7d34fccc9574baa1",
+    "run.py": "c2968d57a2349df643636d17d68dfe8459186661a207e5645d31e43337460264",
+    "measure.py": "2626aabcd01867038ad00c8c69828cf2a0b64f4768e2ec7d2f28a5a0240df10c"
+  },
+  "inspection": {
+    "linked.py": "cf1fb72a07e0f608e535fb804a2d8516308bdbdd89aebbe22b653da233a97c22"
+  },
+  "legacy": {
+    "revision": "5e149f869710dfb71162c5af854c20e3ccb44cef",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+      "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+      "libperftest_c.so": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3",
+      "time": "437f7ec9f93a1a8ae6a0c223e287d3d857740710d3fe031cfddf1f118171e514",
+      "count": "c1b6ea54ee7a1aca76c3d8c798669d2f16c21b81e173ed52837aa1f9f75d4805"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "fdcad3c9235ad0bb235497e339e30c5c4f72746c7449a1a7953f487d0055a130"
+    },
+    "linker": "LLD 21.1.8",
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "entries": [
+      "13930     338  38f9afc315b4  c.callback_vec +13 -> rust.callback_vec",
+      "14390     443  499f602015f8  c.put_by_take +74 -> rust.put_by_take",
+      "14f40     273  989b324f5c57  rust.put_by_take",
+      "15060      24  147fb354573c  rust.callback_vec"
+    ],
+    "take": {
+      "sha256": {
+        "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+        "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+        "libperftest_c.so": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3",
+        "time": "fcb00922f3d2ecee1d134fe1f90402ce382a73058706f7a9527a57d83aad8260",
+        "count": "239a086e528d859c570a6f6bd9b7fa7974513889449eb20d2bb7723388b2fa05",
+        "san": "9fb3934c21ba053e2c245dcdaea53609a5f1c1327a95a5074ab3247eb0c0bd84"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "97533a81a9355d0c6d8e62d22fa3dfd540d312d89adc65acbca2e86e3ceb3692"
+      },
+      "loaded": {
+        "symbol": "storage_put_by_take",
+        "sha256": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3"
+      },
+      "linked": {
+        "calls": [
+          "1418:\tff 15 a2 3b 00 00    \tcall   *0x3ba2(%rip)        # 4fc0 <storage_put_by_take>",
+          "1785:\tff 15 35 38 00 00    \tcall   *0x3835(%rip)        # 4fc0 <storage_put_by_take>",
+          "1a2a:\tff 15 90 35 00 00    \tcall   *0x3590(%rip)        # 4fc0 <storage_put_by_take>",
+          "1a5b:\tff 15 5f 35 00 00    \tcall   *0x355f(%rip)        # 4fc0 <storage_put_by_take>",
+          "1aee:\tff 15 cc 34 00 00    \tcall   *0x34cc(%rip)        # 4fc0 <storage_put_by_take>",
+          "1b67:\tff 15 53 34 00 00    \tcall   *0x3453(%rip)        # 4fc0 <storage_put_by_take>",
+          "1c22:\tff 15 98 33 00 00    \tcall   *0x3398(%rip)        # 4fc0 <storage_put_by_take>"
+        ],
+        "body": [
+          "00000000000019f0 <repeated>:",
+          "    19f0:\tf3 0f 1e fa          \tendbr64",
+          "    19f4:\t48 85 c9             \ttest   %rcx,%rcx",
+          "    19f7:\t74 77                \tje     1a70 <repeated+0x80>",
+          "    19f9:\t41 55                \tpush   %r13",
+          "    19fb:\t49 89 fd             \tmov    %rdi,%r13",
+          "    19fe:\t41 54                \tpush   %r12",
+          "    1a00:\t49 89 cc             \tmov    %rcx,%r12",
+          "    1a03:\t55                   \tpush   %rbp",
+          "    1a04:\t48 89 f5             \tmov    %rsi,%rbp",
+          "    1a07:\t53                   \tpush   %rbx",
+          "    1a08:\t31 db                \txor    %ebx,%ebx",
+          "    1a0a:\t48 83 ec 08          \tsub    $0x8,%rsp",
+          "    1a0e:\t84 d2                \ttest   %dl,%dl",
+          "    1a10:\t75 2e                \tjne    1a40 <repeated+0x50>",
+          "    1a12:\t0f 1f 00             \tnopl   (%rax)",
+          "    1a15:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+          "    1a20:\t48 83 c3 01          \tadd    $0x1,%rbx",
+          "    1a24:\t48 89 ee             \tmov    %rbp,%rsi",
+          "    1a27:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a2a:\tff 15 90 35 00 00    \tcall   *0x3590(%rip)        # 4fc0 <storage_put_by_take>",
+          "    1a30:\t49 39 dc             \tcmp    %rbx,%r12",
+          "    1a33:\t75 eb                \tjne    1a20 <repeated+0x30>",
+          "    1a35:\t48 83 c4 08          \tadd    $0x8,%rsp",
+          "    1a39:\t5b                   \tpop    %rbx",
+          "    1a3a:\t5d                   \tpop    %rbp",
+          "    1a3b:\t41 5c                \tpop    %r12",
+          "    1a3d:\t41 5d                \tpop    %r13",
+          "    1a3f:\tc3                   \tret",
+          "    1a40:\t48 8d 3d 21 18 00 00 \tlea    0x1821(%rip),%rdi        # 3268 <text>",
+          "    1a47:\t48 83 c3 01          \tadd    $0x1,%rbx",
+          "    1a4b:\tff 15 3f 35 00 00    \tcall   *0x353f(%rip)        # 4f90 <string_new>",
+          "    1a51:\t48 89 ee             \tmov    %rbp,%rsi",
+          "    1a54:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a57:\t48 89 45 20          \tmov    %rax,0x20(%rbp)",
+          "    1a5b:\tff 15 5f 35 00 00    \tcall   *0x355f(%rip)        # 4fc0 <storage_put_by_take>",
+          "    1a61:\t49 39 dc             \tcmp    %rbx,%r12",
+          "    1a64:\t75 da                \tjne    1a40 <repeated+0x50>",
+          "    1a66:\teb cd                \tjmp    1a35 <repeated+0x45>",
+          "    1a68:\t0f 1f 84 00 00 00 00 00 \tnopl   0x0(%rax,%rax,1)",
+          "    1a70:\tc3                   \tret",
+          "    1a71:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1a75:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ],
+        "san_count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ]
+      }
+    },
+    "ids": {
+      "sha256": {
+        "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+        "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+        "libperftest_c.so": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3",
+        "time": "fd207271107445b9155110ed35fcb18d257ab14b7bb4b394a482fa59270b0a35",
+        "count": "38d08850d93f28f2903dae1fd885cf81946e547aadd2aecaf6313d7cda3256f5",
+        "san": "81aaeefa0f9a2c498820635c7444272e8eea9c70b18c555f7ab933a8bce6ed42"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "cf1e876e3d1dd0e1e1d8ae0b5fc53a476b6c556a7833d37c5c89f3b245f4fe80"
+      },
+      "loaded": {
+        "symbol": "storage_callback_vec",
+        "sha256": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3"
+      },
+      "linked": {
+        "calls": [
+          "1561:\tff 15 61 3a 00 00    \tcall   *0x3a61(%rip)        # 4fc8 <storage_callback_vec>",
+          "1da6:\tff 15 1c 32 00 00    \tcall   *0x321c(%rip)        # 4fc8 <storage_callback_vec>",
+          "206a:\tff 15 58 2f 00 00    \tcall   *0x2f58(%rip)        # 4fc8 <storage_callback_vec>",
+          "212a:\tff 15 98 2e 00 00    \tcall   *0x2e98(%rip)        # 4fc8 <storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001690 <on_payload_vec>:",
+          "    1690:\tf3 0f 1e fa          \tendbr64",
+          "    1694:\t48 85 f6             \ttest   %rsi,%rsi",
+          "    1697:\t74 26                \tje     16bf <on_payload_vec+0x2f>",
+          "    1699:\t48 8d 0c b6          \tlea    (%rsi,%rsi,4),%rcx",
+          "    169d:\t48 8b 02             \tmov    (%rdx),%rax",
+          "    16a0:\t48 8d 0c cf          \tlea    (%rdi,%rcx,8),%rcx",
+          "    16a4:\t90                   \tnop",
+          "    16a5:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+          "    16b0:\t48 03 07             \tadd    (%rdi),%rax",
+          "    16b3:\t48 83 c7 28          \tadd    $0x28,%rdi",
+          "    16b7:\t48 89 02             \tmov    %rax,(%rdx)",
+          "    16ba:\t48 39 f9             \tcmp    %rdi,%rcx",
+          "    16bd:\t75 f1                \tjne    16b0 <on_payload_vec+0x20>",
+          "    16bf:\tc3                   \tret"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "weighted": {
+      "sha256": {
+        "bindings.h": "fa62c74e86a17c85176795cfde591be1efce6bb426e2547f96dee50c9bc5ece9",
+        "bindings.rs": "3b0c6be81cfe65e02219f006a6773cbb4b13cebe6ceaf21b57bac0c723695723",
+        "libperftest_c.so": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3",
+        "time": "437f7ec9f93a1a8ae6a0c223e287d3d857740710d3fe031cfddf1f118171e514",
+        "count": "c1b6ea54ee7a1aca76c3d8c798669d2f16c21b81e173ed52837aa1f9f75d4805",
+        "san": "c6aea7241dec013a822644885132f1c5eece54624b2df51077124c3200f99a2f"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san",
+        "single",
+        "single_san"
+      ],
+      "probes": {
+        "single": "38c98e8755ada0516151dc0dd11730d0604f64c9c14e8ef2a096ece58922fc88",
+        "single_san": "9d8230f9e603541e2f0579ff61d4bde8b21cb6e5f683cfc80839deb3bf0231c0",
+        "san_count": "79d5729069a858b3fa657efe6839ddd3583592b35dfb733cd190e125f466bb08"
+      },
+      "loaded": {
+        "symbol": "storage_callback_vec",
+        "sha256": "0616f5474a384441f17e3218e9c4721b6e6c02399b27f3c430f397a2cdd98cd3"
+      },
+      "linked": {
+        "calls": [
+          "146e:\tff 15 54 2b 00 00    \tcall   *0x2b54(%rip)        # 3fc8 <storage_callback_vec>",
+          "1f3b:\tff 15 87 20 00 00    \tcall   *0x2087(%rip)        # 3fc8 <storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001d30 <batch>:",
+          "    1d30:\tf3 0f 1e fa          \tendbr64",
+          "    1d34:\t41 56                \tpush   %r14",
+          "    1d36:\t49 89 f6             \tmov    %rsi,%r14",
+          "    1d39:\t41 55                \tpush   %r13",
+          "    1d3b:\t49 89 d5             \tmov    %rdx,%r13",
+          "    1d3e:\t41 54                \tpush   %r12",
+          "    1d40:\t45 31 e4             \txor    %r12d,%r12d",
+          "    1d43:\t55                   \tpush   %rbp",
+          "    1d44:\t48 89 fd             \tmov    %rdi,%rbp",
+          "    1d47:\t53                   \tpush   %rbx",
+          "    1d48:\t48 83 42 20 01       \taddq   $0x1,0x20(%rdx)",
+          "    1d4d:\t48 85 f6             \ttest   %rsi,%rsi",
+          "    1d50:\t75 20                \tjne    1d72 <batch+0x42>",
+          "    1d52:\teb 3c                \tjmp    1d90 <batch+0x60>",
+          "    1d54:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1d58:\tff 15 8a 22 00 00    \tcall   *0x228a(%rip)        # 3fe8 <string_len>",
+          "    1d5e:\t48 01 c3             \tadd    %rax,%rbx",
+          "    1d61:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d65:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d69:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d6c:\t74 22                \tje     1d90 <batch+0x60>",
+          "    1d6e:\t48 83 c5 28          \tadd    $0x28,%rbp",
+          "    1d72:\t48 8b 7d 20          \tmov    0x20(%rbp),%rdi",
+          "    1d76:\t48 8b 5d 00          \tmov    0x0(%rbp),%rbx",
+          "    1d7a:\t49 83 c4 01          \tadd    $0x1,%r12",
+          "    1d7e:\t48 85 ff             \ttest   %rdi,%rdi",
+          "    1d81:\t75 d5                \tjne    1d58 <batch+0x28>",
+          "    1d83:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d87:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d8b:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d8e:\t75 de                \tjne    1d6e <batch+0x3e>",
+          "    1d90:\t5b                   \tpop    %rbx",
+          "    1d91:\t5d                   \tpop    %rbp",
+          "    1d92:\t41 5c                \tpop    %r12",
+          "    1d94:\t41 5d                \tpop    %r13",
+          "    1d96:\t41 5e                \tpop    %r14",
+          "    1d98:\tc3                   \tret",
+          "    1d99:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "develop": {
+    "revision": "e8eb363dbeeb89c628245961915b66d32c1f45b2",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e",
+      "time": "edc0a61f8af587decae204cb445d03b817c7e2d894870ca46a7b40683ecce0d4",
+      "count": "57dfbe551ee39a808360e0c9bd8461a7adfea9c4e2b1220a33fe09cba1036409"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "fdcad3c9235ad0bb235497e339e30c5c4f72746c7449a1a7953f487d0055a130"
+    },
+    "linker": "LLD 21.1.8",
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "entries": [
+      "73b10     300  aa3962bdef98  c.callback_vec +9 -> rust.callback_vec",
+      "74600     365  7712a496a3db  c.put_by_take +4a -> rust.put_by_take",
+      "8ab60     273  989b324f5c57  rust.put_by_take",
+      "8ac80      24  147fb354573c  rust.callback_vec"
+    ],
+    "take": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e",
+        "time": "84d3ca15f1d06bc3bc4cf40ef1f690f2d539ecf158318c0ec2884f3a30bd69ac",
+        "count": "8941531bdf5cf5a2b2abfc342c96fc9be41c1b03a82f2ccfc6b83ece95d16e8f",
+        "san": "1aa7fa8fa0b89eff3ed6711547eacf7273b715e24f584ad95983a835483376d7"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "e80e8f43cf2b524016509aaf4e2c3cc2b3aa889f3115af1e7d99fb296cbbf5ba"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_put_by_take",
+        "sha256": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e"
+      },
+      "linked": {
+        "calls": [
+          "145d:\tff 15 55 3b 00 00    \tcall   *0x3b55(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "173f:\tff 15 73 38 00 00    \tcall   *0x3873(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1a28:\tff 15 8a 35 00 00    \tcall   *0x358a(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1a76:\tff 15 3c 35 00 00    \tcall   *0x353c(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1afe:\tff 15 b4 34 00 00    \tcall   *0x34b4(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1b7c:\tff 15 36 34 00 00    \tcall   *0x3436(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1c32:\tff 15 80 33 00 00    \tcall   *0x3380(%rip)        # 4fb8 <labelled_storage_put_by_take>"
+        ],
+        "body": [
+          "00000000000019d0 <repeated>:",
+          "    19d0:\tf3 0f 1e fa          \tendbr64",
+          "    19d4:\t48 85 c9             \ttest   %rcx,%rcx",
+          "    19d7:\t0f 84 ab 00 00 00    \tje     1a88 <repeated+0xb8>",
+          "    19dd:\t41 56                \tpush   %r14",
+          "    19df:\t4c 8b 35 da 18 00 00 \tmov    0x18da(%rip),%r14        # 32c0 <text+0x10>",
+          "    19e6:\t41 55                \tpush   %r13",
+          "    19e8:\t49 89 fd             \tmov    %rdi,%r13",
+          "    19eb:\t41 54                \tpush   %r12",
+          "    19ed:\t49 89 cc             \tmov    %rcx,%r12",
+          "    19f0:\t55                   \tpush   %rbp",
+          "    19f1:\t31 ed                \txor    %ebp,%ebp",
+          "    19f3:\t53                   \tpush   %rbx",
+          "    19f4:\t48 89 f3             \tmov    %rsi,%rbx",
+          "    19f7:\t84 d2                \ttest   %dl,%dl",
+          "    19f9:\t75 45                \tjne    1a40 <repeated+0x70>",
+          "    19fb:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+          "    1a00:\t48 83 c5 01          \tadd    $0x1,%rbp",
+          "    1a04:\t4c 89 73 10          \tmov    %r14,0x10(%rbx)",
+          "    1a08:\t48 89 de             \tmov    %rbx,%rsi",
+          "    1a0b:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a0e:\t48 c7 03 2a 00 00 00 \tmovq   $0x2a,(%rbx)",
+          "    1a15:\tc7 43 08 07 00 00 00 \tmovl   $0x7,0x8(%rbx)",
+          "    1a1c:\tc6 43 18 01          \tmovb   $0x1,0x18(%rbx)",
+          "    1a20:\t48 c7 43 20 00 00 00 00 \tmovq   $0x0,0x20(%rbx)",
+          "    1a28:\tff 15 8a 35 00 00    \tcall   *0x358a(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "    1a2e:\t49 39 ec             \tcmp    %rbp,%r12",
+          "    1a31:\t75 cd                \tjne    1a00 <repeated+0x30>",
+          "    1a33:\t5b                   \tpop    %rbx",
+          "    1a34:\t5d                   \tpop    %rbp",
+          "    1a35:\t41 5c                \tpop    %r12",
+          "    1a37:\t41 5d                \tpop    %r13",
+          "    1a39:\t41 5e                \tpop    %r14",
+          "    1a3b:\tc3                   \tret",
+          "    1a3c:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1a40:\t48 8d 3d 69 18 00 00 \tlea    0x1869(%rip),%rdi        # 32b0 <text>",
+          "    1a47:\tbe 0e 00 00 00       \tmov    $0xe,%esi",
+          "    1a4c:\t4c 89 73 10          \tmov    %r14,0x10(%rbx)",
+          "    1a50:\t48 83 c5 01          \tadd    $0x1,%rbp",
+          "    1a54:\t48 c7 03 2a 00 00 00 \tmovq   $0x2a,(%rbx)",
+          "    1a5b:\tc7 43 08 07 00 00 00 \tmovl   $0x7,0x8(%rbx)",
+          "    1a62:\tc6 43 18 01          \tmovb   $0x1,0x18(%rbx)",
+          "    1a66:\tff 15 6c 35 00 00    \tcall   *0x356c(%rip)        # 4fd8 <labelled_string_new>",
+          "    1a6c:\t48 89 de             \tmov    %rbx,%rsi",
+          "    1a6f:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a72:\t48 89 43 20          \tmov    %rax,0x20(%rbx)",
+          "    1a76:\tff 15 3c 35 00 00    \tcall   *0x353c(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "    1a7c:\t49 39 ec             \tcmp    %rbp,%r12",
+          "    1a7f:\t75 bf                \tjne    1a40 <repeated+0x70>",
+          "    1a81:\teb b0                \tjmp    1a33 <repeated+0x63>",
+          "    1a83:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+          "    1a88:\tc3                   \tret",
+          "    1a89:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ],
+        "san_count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ]
+      }
+    },
+    "ids": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e",
+        "time": "f3d02f37e4063de23eb76f3491040ca1e6787822e9ffb026ef42e638fc4b0352",
+        "count": "6662c39ca15f4c3c8ddbfa118c9f674d3ea0baf569d7f017e717c84257fc2947",
+        "san": "0731d76683d9673cfd124676a99b26abeba10b6bc48b3fc58aca4e62f7862364"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "639446667223839eecb522c65267aac5367752be14856af8d67ed5c1f056102a"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_callback_vec",
+        "sha256": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e"
+      },
+      "linked": {
+        "calls": [
+          "1549:\tff 15 e1 39 00 00    \tcall   *0x39e1(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "1da6:\tff 15 84 31 00 00    \tcall   *0x3184(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "206a:\tff 15 c0 2e 00 00    \tcall   *0x2ec0(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "212a:\tff 15 00 2e 00 00    \tcall   *0x2e00(%rip)        # 4f30 <labelled_storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001680 <on_payload_vec>:",
+          "    1680:\tf3 0f 1e fa          \tendbr64",
+          "    1684:\t48 85 d2             \ttest   %rdx,%rdx",
+          "    1687:\t74 26                \tje     16af <on_payload_vec+0x2f>",
+          "    1689:\t48 8d 14 92          \tlea    (%rdx,%rdx,4),%rdx",
+          "    168d:\t48 8b 07             \tmov    (%rdi),%rax",
+          "    1690:\t48 8d 14 d6          \tlea    (%rsi,%rdx,8),%rdx",
+          "    1694:\t90                   \tnop",
+          "    1695:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+          "    16a0:\t48 03 06             \tadd    (%rsi),%rax",
+          "    16a3:\t48 83 c6 28          \tadd    $0x28,%rsi",
+          "    16a7:\t48 89 07             \tmov    %rax,(%rdi)",
+          "    16aa:\t48 39 f2             \tcmp    %rsi,%rdx",
+          "    16ad:\t75 f1                \tjne    16a0 <on_payload_vec+0x20>",
+          "    16af:\tc3                   \tret"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "weighted": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e",
+        "time": "edc0a61f8af587decae204cb445d03b817c7e2d894870ca46a7b40683ecce0d4",
+        "count": "57dfbe551ee39a808360e0c9bd8461a7adfea9c4e2b1220a33fe09cba1036409",
+        "san": "1250ad4d9e9f11ce38ade4c70ad2e0e567f18a5fbbb6643834f65a0284a87908"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san",
+        "single",
+        "single_san"
+      ],
+      "probes": {
+        "single": "1be566961d23c59bc4e852da871c5ff891405d72d2801342beee775b521f9d67",
+        "single_san": "ca571dea9b12e4319c1ff73569faa43a8dd26898f9ac6384522d35306dd5241a",
+        "san_count": "72e4d55979230088fda7f2a14989423055ea0660c7210739e2d0e048ef5a5aed"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_callback_vec",
+        "sha256": "51ff1aab81f89ec9ae2ed3def40c9f9bac157c60eedbedb9ced28a83424e897e"
+      },
+      "linked": {
+        "calls": [
+          "146e:\tff 15 c4 2a 00 00    \tcall   *0x2ac4(%rip)        # 3f38 <labelled_storage_callback_vec>",
+          "1f4b:\tff 15 e7 1f 00 00    \tcall   *0x1fe7(%rip)        # 3f38 <labelled_storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001d40 <batch>:",
+          "    1d40:\tf3 0f 1e fa          \tendbr64",
+          "    1d44:\t41 56                \tpush   %r14",
+          "    1d46:\t49 89 d6             \tmov    %rdx,%r14",
+          "    1d49:\t41 55                \tpush   %r13",
+          "    1d4b:\t49 89 fd             \tmov    %rdi,%r13",
+          "    1d4e:\t41 54                \tpush   %r12",
+          "    1d50:\t45 31 e4             \txor    %r12d,%r12d",
+          "    1d53:\t55                   \tpush   %rbp",
+          "    1d54:\t48 89 f5             \tmov    %rsi,%rbp",
+          "    1d57:\t53                   \tpush   %rbx",
+          "    1d58:\t48 83 47 20 01       \taddq   $0x1,0x20(%rdi)",
+          "    1d5d:\t48 85 d2             \ttest   %rdx,%rdx",
+          "    1d60:\t75 20                \tjne    1d82 <batch+0x42>",
+          "    1d62:\teb 3c                \tjmp    1da0 <batch+0x60>",
+          "    1d64:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1d68:\tff 15 4a 22 00 00    \tcall   *0x224a(%rip)        # 3fb8 <labelled_string_len>",
+          "    1d6e:\t48 01 c3             \tadd    %rax,%rbx",
+          "    1d71:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d75:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d79:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d7c:\t74 22                \tje     1da0 <batch+0x60>",
+          "    1d7e:\t48 83 c5 28          \tadd    $0x28,%rbp",
+          "    1d82:\t48 8b 7d 20          \tmov    0x20(%rbp),%rdi",
+          "    1d86:\t48 8b 5d 00          \tmov    0x0(%rbp),%rbx",
+          "    1d8a:\t49 83 c4 01          \tadd    $0x1,%r12",
+          "    1d8e:\t48 85 ff             \ttest   %rdi,%rdi",
+          "    1d91:\t75 d5                \tjne    1d68 <batch+0x28>",
+          "    1d93:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d97:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d9b:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d9e:\t75 de                \tjne    1d7e <batch+0x3e>",
+          "    1da0:\t5b                   \tpop    %rbx",
+          "    1da1:\t5d                   \tpop    %rbp",
+          "    1da2:\t41 5c                \tpop    %r12",
+          "    1da4:\t41 5d                \tpop    %r13",
+          "    1da6:\t41 5e                \tpop    %r14",
+          "    1da8:\tc3                   \tret",
+          "    1da9:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "trial": {
+    "revision": "47276e60cb811d0556a6f8c14446cb30e0584823",
+    "cargo": [
+      "cargo",
+      "build",
+      "--release",
+      "--locked",
+      "-p",
+      "perftest-c",
+      "--config",
+      "profile.release.build-override.opt-level=3",
+      "--message-format=json-render-diagnostics",
+      "--offline"
+    ],
+    "profiles": {
+      "library": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "generator": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "sha256": {
+      "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+      "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+      "libperftest_c.so": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5",
+      "time": "edc0a61f8af587decae204cb445d03b817c7e2d894870ca46a7b40683ecce0d4",
+      "count": "57dfbe551ee39a808360e0c9bd8461a7adfea9c4e2b1220a33fe09cba1036409"
+    },
+    "source_root": {
+      "bytes": 106,
+      "sha256": "fdcad3c9235ad0bb235497e339e30c5c4f72746c7449a1a7953f487d0055a130"
+    },
+    "linker": "LLD 21.1.8",
+    "layout": [
+      40,
+      8,
+      0,
+      8,
+      16,
+      24,
+      32
+    ],
+    "entries": [
+      "73af0     300  aa3962bdef98  c.callback_vec +9 -> rust.callback_vec",
+      "745e0     365  7712a496a3db  c.put_by_take +4a -> rust.put_by_take",
+      "8aab0     273  989b324f5c57  rust.put_by_take",
+      "8abd0      24  147fb354573c  rust.callback_vec"
+    ],
+    "take": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5",
+        "time": "84d3ca15f1d06bc3bc4cf40ef1f690f2d539ecf158318c0ec2884f3a30bd69ac",
+        "count": "8941531bdf5cf5a2b2abfc342c96fc9be41c1b03a82f2ccfc6b83ece95d16e8f",
+        "san": "1aa7fa8fa0b89eff3ed6711547eacf7273b715e24f584ad95983a835483376d7"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "e80e8f43cf2b524016509aaf4e2c3cc2b3aa889f3115af1e7d99fb296cbbf5ba"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_put_by_take",
+        "sha256": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5"
+      },
+      "linked": {
+        "calls": [
+          "145d:\tff 15 55 3b 00 00    \tcall   *0x3b55(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "173f:\tff 15 73 38 00 00    \tcall   *0x3873(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1a28:\tff 15 8a 35 00 00    \tcall   *0x358a(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1a76:\tff 15 3c 35 00 00    \tcall   *0x353c(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1afe:\tff 15 b4 34 00 00    \tcall   *0x34b4(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1b7c:\tff 15 36 34 00 00    \tcall   *0x3436(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "1c32:\tff 15 80 33 00 00    \tcall   *0x3380(%rip)        # 4fb8 <labelled_storage_put_by_take>"
+        ],
+        "body": [
+          "00000000000019d0 <repeated>:",
+          "    19d0:\tf3 0f 1e fa          \tendbr64",
+          "    19d4:\t48 85 c9             \ttest   %rcx,%rcx",
+          "    19d7:\t0f 84 ab 00 00 00    \tje     1a88 <repeated+0xb8>",
+          "    19dd:\t41 56                \tpush   %r14",
+          "    19df:\t4c 8b 35 da 18 00 00 \tmov    0x18da(%rip),%r14        # 32c0 <text+0x10>",
+          "    19e6:\t41 55                \tpush   %r13",
+          "    19e8:\t49 89 fd             \tmov    %rdi,%r13",
+          "    19eb:\t41 54                \tpush   %r12",
+          "    19ed:\t49 89 cc             \tmov    %rcx,%r12",
+          "    19f0:\t55                   \tpush   %rbp",
+          "    19f1:\t31 ed                \txor    %ebp,%ebp",
+          "    19f3:\t53                   \tpush   %rbx",
+          "    19f4:\t48 89 f3             \tmov    %rsi,%rbx",
+          "    19f7:\t84 d2                \ttest   %dl,%dl",
+          "    19f9:\t75 45                \tjne    1a40 <repeated+0x70>",
+          "    19fb:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+          "    1a00:\t48 83 c5 01          \tadd    $0x1,%rbp",
+          "    1a04:\t4c 89 73 10          \tmov    %r14,0x10(%rbx)",
+          "    1a08:\t48 89 de             \tmov    %rbx,%rsi",
+          "    1a0b:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a0e:\t48 c7 03 2a 00 00 00 \tmovq   $0x2a,(%rbx)",
+          "    1a15:\tc7 43 08 07 00 00 00 \tmovl   $0x7,0x8(%rbx)",
+          "    1a1c:\tc6 43 18 01          \tmovb   $0x1,0x18(%rbx)",
+          "    1a20:\t48 c7 43 20 00 00 00 00 \tmovq   $0x0,0x20(%rbx)",
+          "    1a28:\tff 15 8a 35 00 00    \tcall   *0x358a(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "    1a2e:\t49 39 ec             \tcmp    %rbp,%r12",
+          "    1a31:\t75 cd                \tjne    1a00 <repeated+0x30>",
+          "    1a33:\t5b                   \tpop    %rbx",
+          "    1a34:\t5d                   \tpop    %rbp",
+          "    1a35:\t41 5c                \tpop    %r12",
+          "    1a37:\t41 5d                \tpop    %r13",
+          "    1a39:\t41 5e                \tpop    %r14",
+          "    1a3b:\tc3                   \tret",
+          "    1a3c:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1a40:\t48 8d 3d 69 18 00 00 \tlea    0x1869(%rip),%rdi        # 32b0 <text>",
+          "    1a47:\tbe 0e 00 00 00       \tmov    $0xe,%esi",
+          "    1a4c:\t4c 89 73 10          \tmov    %r14,0x10(%rbx)",
+          "    1a50:\t48 83 c5 01          \tadd    $0x1,%rbp",
+          "    1a54:\t48 c7 03 2a 00 00 00 \tmovq   $0x2a,(%rbx)",
+          "    1a5b:\tc7 43 08 07 00 00 00 \tmovl   $0x7,0x8(%rbx)",
+          "    1a62:\tc6 43 18 01          \tmovb   $0x1,0x18(%rbx)",
+          "    1a66:\tff 15 6c 35 00 00    \tcall   *0x356c(%rip)        # 4fd8 <labelled_string_new>",
+          "    1a6c:\t48 89 de             \tmov    %rbx,%rsi",
+          "    1a6f:\t4c 89 ef             \tmov    %r13,%rdi",
+          "    1a72:\t48 89 43 20          \tmov    %rax,0x20(%rbx)",
+          "    1a76:\tff 15 3c 35 00 00    \tcall   *0x353c(%rip)        # 4fb8 <labelled_storage_put_by_take>",
+          "    1a7c:\t49 39 ec             \tcmp    %rbp,%r12",
+          "    1a7f:\t75 bf                \tjne    1a40 <repeated+0x70>",
+          "    1a81:\teb b0                \tjmp    1a33 <repeated+0x63>",
+          "    1a83:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+          "    1a88:\tc3                   \tret",
+          "    1a89:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ],
+        "san_count": [
+          [
+            1,
+            0,
+            40,
+            1
+          ],
+          [
+            3,
+            0,
+            78,
+            3
+          ]
+        ]
+      }
+    },
+    "ids": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5",
+        "time": "f3d02f37e4063de23eb76f3491040ca1e6787822e9ffb026ef42e638fc4b0352",
+        "count": "6662c39ca15f4c3c8ddbfa118c9f674d3ea0baf569d7f017e717c84257fc2947",
+        "san": "0731d76683d9673cfd124676a99b26abeba10b6bc48b3fc58aca4e62f7862364"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san"
+      ],
+      "probes": {
+        "san_count": "639446667223839eecb522c65267aac5367752be14856af8d67ed5c1f056102a"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_callback_vec",
+        "sha256": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5"
+      },
+      "linked": {
+        "calls": [
+          "1549:\tff 15 e1 39 00 00    \tcall   *0x39e1(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "1da6:\tff 15 84 31 00 00    \tcall   *0x3184(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "206a:\tff 15 c0 2e 00 00    \tcall   *0x2ec0(%rip)        # 4f30 <labelled_storage_callback_vec>",
+          "212a:\tff 15 00 2e 00 00    \tcall   *0x2e00(%rip)        # 4f30 <labelled_storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001680 <on_payload_vec>:",
+          "    1680:\tf3 0f 1e fa          \tendbr64",
+          "    1684:\t48 85 d2             \ttest   %rdx,%rdx",
+          "    1687:\t74 26                \tje     16af <on_payload_vec+0x2f>",
+          "    1689:\t48 8d 14 92          \tlea    (%rdx,%rdx,4),%rdx",
+          "    168d:\t48 8b 07             \tmov    (%rdi),%rax",
+          "    1690:\t48 8d 14 d6          \tlea    (%rsi,%rdx,8),%rdx",
+          "    1694:\t90                   \tnop",
+          "    1695:\t66 66 2e 0f 1f 84 00 00 00 00 00 \tdata16 cs nopw 0x0(%rax,%rax,1)",
+          "    16a0:\t48 03 06             \tadd    (%rsi),%rax",
+          "    16a3:\t48 83 c6 28          \tadd    $0x28,%rsi",
+          "    16a7:\t48 89 07             \tmov    %rax,(%rdi)",
+          "    16aa:\t48 39 f2             \tcmp    %rsi,%rdx",
+          "    16ad:\t75 f1                \tjne    16a0 <on_payload_vec+0x20>",
+          "    16af:\tc3                   \tret"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "weighted": {
+      "sha256": {
+        "bindings.h": "2abf3d0af1359fd8ac81a28b617df0febc6368cee992f681494e822e5d221fc4",
+        "bindings.rs": "1545b7a4ab5bb40c3a6c8248f9c95734d840886f512d3e30936e1e8a851b4fce",
+        "libperftest_c.so": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5",
+        "time": "edc0a61f8af587decae204cb445d03b817c7e2d894870ca46a7b40683ecce0d4",
+        "count": "57dfbe551ee39a808360e0c9bd8461a7adfea9c4e2b1220a33fe09cba1036409",
+        "san": "1250ad4d9e9f11ce38ade4c70ad2e0e567f18a5fbbb6643834f65a0284a87908"
+      },
+      "checks": [
+        "time",
+        "count",
+        "san",
+        "single",
+        "single_san"
+      ],
+      "probes": {
+        "single": "1be566961d23c59bc4e852da871c5ff891405d72d2801342beee775b521f9d67",
+        "single_san": "ca571dea9b12e4319c1ff73569faa43a8dd26898f9ac6384522d35306dd5241a",
+        "san_count": "72e4d55979230088fda7f2a14989423055ea0660c7210739e2d0e048ef5a5aed"
+      },
+      "loaded": {
+        "symbol": "labelled_storage_callback_vec",
+        "sha256": "c7e4e375f9af3baa93b87a314f78790cb66c4eb547db1d2166a257ec0f3057d5"
+      },
+      "linked": {
+        "calls": [
+          "146e:\tff 15 c4 2a 00 00    \tcall   *0x2ac4(%rip)        # 3f38 <labelled_storage_callback_vec>",
+          "1f4b:\tff 15 e7 1f 00 00    \tcall   *0x1fe7(%rip)        # 3f38 <labelled_storage_callback_vec>"
+        ],
+        "body": [
+          "0000000000001d40 <batch>:",
+          "    1d40:\tf3 0f 1e fa          \tendbr64",
+          "    1d44:\t41 56                \tpush   %r14",
+          "    1d46:\t49 89 d6             \tmov    %rdx,%r14",
+          "    1d49:\t41 55                \tpush   %r13",
+          "    1d4b:\t49 89 fd             \tmov    %rdi,%r13",
+          "    1d4e:\t41 54                \tpush   %r12",
+          "    1d50:\t45 31 e4             \txor    %r12d,%r12d",
+          "    1d53:\t55                   \tpush   %rbp",
+          "    1d54:\t48 89 f5             \tmov    %rsi,%rbp",
+          "    1d57:\t53                   \tpush   %rbx",
+          "    1d58:\t48 83 47 20 01       \taddq   $0x1,0x20(%rdi)",
+          "    1d5d:\t48 85 d2             \ttest   %rdx,%rdx",
+          "    1d60:\t75 20                \tjne    1d82 <batch+0x42>",
+          "    1d62:\teb 3c                \tjmp    1da0 <batch+0x60>",
+          "    1d64:\t0f 1f 40 00          \tnopl   0x0(%rax)",
+          "    1d68:\tff 15 4a 22 00 00    \tcall   *0x224a(%rip)        # 3fb8 <labelled_string_len>",
+          "    1d6e:\t48 01 c3             \tadd    %rax,%rbx",
+          "    1d71:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d75:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d79:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d7c:\t74 22                \tje     1da0 <batch+0x60>",
+          "    1d7e:\t48 83 c5 28          \tadd    $0x28,%rbp",
+          "    1d82:\t48 8b 7d 20          \tmov    0x20(%rbp),%rdi",
+          "    1d86:\t48 8b 5d 00          \tmov    0x0(%rbp),%rbx",
+          "    1d8a:\t49 83 c4 01          \tadd    $0x1,%r12",
+          "    1d8e:\t48 85 ff             \ttest   %rdi,%rdi",
+          "    1d91:\t75 d5                \tjne    1d68 <batch+0x28>",
+          "    1d93:\t49 0f af dc          \timul   %r12,%rbx",
+          "    1d97:\t49 01 5d 18          \tadd    %rbx,0x18(%r13)",
+          "    1d9b:\t4d 39 f4             \tcmp    %r14,%r12",
+          "    1d9e:\t75 de                \tjne    1d7e <batch+0x3e>",
+          "    1da0:\t5b                   \tpop    %rbx",
+          "    1da1:\t5d                   \tpop    %rbp",
+          "    1da2:\t41 5c                \tpop    %r12",
+          "    1da4:\t41 5d                \tpop    %r13",
+          "    1da6:\t41 5e                \tpop    %r14",
+          "    1da8:\tc3                   \tret",
+          "    1da9:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)"
+        ]
+      },
+      "counts": {
+        "count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "san_count": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}
