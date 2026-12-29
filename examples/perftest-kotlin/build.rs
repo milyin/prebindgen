@@ -6,8 +6,27 @@
 //! Storage supports retained callbacks for individual payloads and whole batches.
 
 use prebindgen_jni::{callback, data_class};
-use prebindgen_jni::{expand_param, expand_return, fields, fun};
-use prebindgen_jni::{package, ptr_class, JniGen};
+use prebindgen_jni::{expand_param, expand_return, fields, fun, ptr_class, JniGen};
+use prebindgen_jni::{package, DeclJniConstant, DeclJniPackage};
+use syn::parse_quote as pq;
+
+fn encoding_constants() -> DeclJniPackage {
+    let mut bytes = package!("bytes");
+    for lower in ["demo_bytes", "demo_text"] {
+        let upper = lower.to_uppercase();
+        let factory: syn::Ident = syn::parse_str(&format!("encoding_const_{lower}")).unwrap();
+        bytes = bytes
+            .constant(
+                DeclJniConstant::new(format!("ENCODING_{upper}"))
+                    .expr(pq!(String), pq!(encoding_to_string(#factory()))),
+            )
+            .constant(
+                DeclJniConstant::new(format!("ENCODING_{upper}_ID"))
+                    .expr(pq!(u16), pq!(encoding_get_id(#factory()))),
+            );
+    }
+    bytes
+}
 
 fn main() {
     let payload_fields = || expand_return!(Payload).fields(fields!(payload_to_struct));
@@ -169,6 +188,7 @@ fn main() {
             .fun(fun!(storage_with_payload).expand_param("payload", payload_input()))
             .fun(fun!(storage_put_opt).expand_param("p", payload_input())),
     );
+    let binding = binding.package(encoding_constants().fun(fun!(encoding_factory_calls)));
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let jni = binding.build().expect("build supported declarations");
     jni.write_rust("bindings.rs").unwrap();

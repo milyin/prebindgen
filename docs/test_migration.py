@@ -4,7 +4,7 @@ import re
 from tempfile import TemporaryDirectory
 import unittest
 
-from extract_migration import GUIDE, OWNED_RECORDS, extract
+from extract_migration import GUIDE, OWNED_RECORDS, extract, snippet
 from migration_output import output_dir
 
 
@@ -30,6 +30,13 @@ class MigrationExamples(unittest.TestCase):
         reordered = pattern.sub(lambda _: blocks.pop(), self.guide)
         extra = "\n```kotlin\nprintln(42)\n```\n"
         self.assertEqual(extract(extra + reordered + extra, self.owned_records), files)
+
+    def test_encoding_examples_match_smoke_fixture(self):
+        fixture = Path("examples/perftest-kotlin")
+        self.assertIn(snippet(self.guide, "encoding-build", "rust"),
+                      (fixture / "build.rs").read_text())
+        self.assertIn(snippet(self.guide, "encoding-client", "kotlin"),
+                      (fixture / "kotlin/io/prebindgen/perftest/Smoke.kt").read_text())
 
     def test_missing_and_duplicate_inputs(self):
         for name in ("foo-build", "foo-client", "storage-build", "storage-client", "cleanup"):

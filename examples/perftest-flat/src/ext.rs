@@ -35,6 +35,11 @@ pub type Duration = std::time::Duration;
 mod handles {
     use super::{Lookup, Reading};
 
+    pub struct Encoding {
+        pub(super) id: u16,
+        pub(super) name: &'static str,
+    }
+
     pub struct Summary {
         pub(super) drop_probe: Option<crate::GcResource>,
         pub(super) count: i64,
@@ -1439,6 +1444,48 @@ pub const COVER_BYTES: std::borrow::Cow<'_, [u8]> = std::borrow::Cow::Borrowed(&
 #[prebindgen]
 pub fn cover_tag_runtime() -> String {
     format!("{COVER_TAG}-runtime")
+}
+
+// Each lazy property borrows a preset once. The opaque preset itself never
+// crosses JNI, even when both properties refer to the same static.
+#[prebindgen]
+pub type Encoding = handles::Encoding;
+
+static ENCODING_FACTORY_CALLS: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+#[prebindgen]
+pub fn encoding_factory_calls() -> i32 {
+    ENCODING_FACTORY_CALLS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+#[prebindgen]
+pub fn encoding_const_demo_bytes() -> &'static Encoding {
+    static PRESET: Encoding = Encoding {
+        id: 7,
+        name: "demo/bytes",
+    };
+    ENCODING_FACTORY_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    &PRESET
+}
+
+#[prebindgen]
+pub fn encoding_const_demo_text() -> &'static Encoding {
+    static PRESET: Encoding = Encoding {
+        id: 40001,
+        name: "demo/text",
+    };
+    ENCODING_FACTORY_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    &PRESET
+}
+
+#[prebindgen]
+pub fn encoding_get_id(encoding: &Encoding) -> u16 {
+    encoding.id
+}
+
+#[prebindgen]
+pub fn encoding_to_string(encoding: &Encoding) -> String {
+    encoding.name.to_owned()
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
