@@ -1,0 +1,22 @@
+start   bytes  shape         symbol and selected calls (+hex offset)
+739e0     300  aa3962bdef98  c.callback +9 -> rust.callback
+73b10     300  aa3962bdef98  c.callback_vec +9 -> rust.callback_vec
+73c40     510  789dfd744ab7  c.get +65 -> String.clone
+73e40     300  aa3962bdef98  c.get_into_init +9 -> rust.get_into_init
+73f70     300  aa3962bdef98  c.get_into_uninit +9 -> rust.get_into_uninit
+740a0     357  0e7bd263db5a  c.get_vec +1b -> Vec.clone
+74210     395  4c4b7be3d37c  c.new
+743a0     300  aa3962bdef98  c.put_by_read +9 -> rust.put_by_read
+744d0     300  aa3962bdef98  c.put_by_read_and_update +9 -> rust.put_by_read_and_update
+74600     365  7712a496a3db  c.put_by_take +4a -> rust.put_by_take
+74770     315  cd69f9e1eeb1  c.put_slice +18 -> rust.put_slice
+78f80     499  40f64433cf66  Vec.clone +143 -> String.clone
+8a6e0      79  5cc46c4f5f6a  rust.callback
+8a730     604  cc74f4fc8604  rust.put_slice +110 -> String.clone
+8a990     452  9f4537b2c07a  rust.put_by_read +85 -> String.clone
+8ab60     273  989b324f5c57  rust.put_by_take
+8ac80      24  147fb354573c  rust.callback_vec
+8aca0     295  1247b4b27955  rust.get_into_init +6e -> String.clone
+8add0     231  0a77784ea245  rust.get_into_uninit +6a -> String.clone
+8aec0      15  d595c51c5890  rust.put_by_read_and_update +4 -> rust.put_by_read
+c8810     115  b279d4043e66  String.clone
