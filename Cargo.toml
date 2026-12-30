@@ -3,7 +3,7 @@ members = [
     "prebindgen", "prebindgen-reprc", "prebindgen-proc-macro", "prebindgen-flat", "prebindgen-declarations", "prebindgen-conversions",
     "prebindgen-runtime", "prebindgen-c", "prebindgen-jni", "prebindgen-jni-runtime",
     "examples/example-flat", "examples/example-cbindgen", "examples/covertest-kotlin",
-    "examples/perftest-flat", "examples/perftest-c", "examples/perftest-kotlin",
+    "examples/perftest-flat", "examples/perftest-c", "examples/query-c", "examples/perftest-kotlin",
     "examples/covertest-helpers", "examples/emitcheck",
 ]
 resolver = "2"

@@ -280,6 +280,65 @@ a borrowed row, or free individual labels or the view's data pointer.
 The typed batch drop releases all labels and the block together. Explicit
 field projections still use their own generated row types and cleanup.
 
+## C — use a query now or hand it to a queue
+
+The [old handler](https://github.com/milyin/zenoh-flat-c/blob/3f75262ebae66a23101427e9afb8a2e4bd6e1160/examples/z_queryable.c#L31-L59)
+takes `(z_query_t *query, void *context)`, reads `z_query_keyexpr(query)`
+and returns for caller cleanup. To defer the reply, it can move the value
+with `z_query_take(&saved, query)` and later call `z_query_drop(&saved)`.
+With the [generated test binding](../examples/query-c/generated/bindings.h),
+returning without a drop or a transfer would leak the query. These names
+illustrate the ownership change. The fork's public API is still open.
+
+Use [`.opaque_ptr("query", pq!(Query))`](../examples/query-c/build.rs)
+for the by-value callback argument. An inline owner needs a resource-free
+replacement because the caller may discard it after a drop or move.
+The [old replacement](https://github.com/milyin/zenoh-flat-c/blob/3f75262ebae66a23101427e9afb8a2e4bd6e1160/src/gravestone.rs#L39-L43)
+uses [`Query::empty()`](https://github.com/eclipse-zenoh/zenoh/blob/076437647e88ffd12ea58606a162fa46b096a5b2/zenoh/src/api/queryable.rs#L486-L493),
+which owns an allocated `Arc`.
+
+Pass `(z_query_emit_callback){handle_query, &ctx, release_context}` to
+`z_query_emit`. The [C client](../examples/query-c/c/smoke.c) puts the
+context first and reads `z_query_get_key_expr(query)` inside `read_query`.
+A null slot requests immediate use. An occupied slot rejects the handoff.
+In either case the handler drops the incoming query after its last read.
+
+<!-- migration: c-query-handler -->
+```c
+static void handle_query(void *context, z_query *query) {
+    struct context *ctx = context;
+    CHECK(!ctx->called && !ctx->released);
+    read_query(query, ctx->expected);
+    struct slot *slot = ctx->slot;
+    if (slot && !slot->query) {
+        slot->query = query;
+    } else {
+        z_drop_query(query);
+    }
+    ctx->called = true;
+}
+```
+
+Rust calls `release_context(context)` once when it releases the closure,
+even on rejection. This fixture runs synchronously, so the stack context
+lives long enough. For a retained callback, keep the context alive until
+release and synchronize concurrent access. Keep the queue independent of
+the context so its owner can use the query after release.
+
+Save only the query pointer. Reacquire the key, its string view, payload,
+attachment and encoding from the live query. A null result from an optional
+getter means absence. A present encoding can have ID zero. Never free
+these loans or use them after dropping the query.
+
+<!-- migration: c-query-consume -->
+```c
+static void consume(struct slot *slot, struct fields expected) {
+    read_query(slot->query, expected);
+    z_drop_query(slot->query);
+    slot->query = NULL;
+}
+```
+
 ## Kotlin — read the first payload and close Storage
 
 Keep the [0.5.1 package and loader](https://github.com/milyin/prebindgen/blob/5e149f869710dfb71162c5af854c20e3ccb44cef/examples/perftest-kotlin/build.rs#L24-L57)

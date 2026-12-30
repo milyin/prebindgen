@@ -32,6 +32,11 @@ class MigrationExamples(unittest.TestCase):
         extra = "\n```kotlin\nprintln(42)\n```\n"
         self.assertEqual(extract(extra + reordered + extra, self.owned_records), files)
 
+    def test_c_query_examples_match_callback_fixture(self):
+        client = Path("examples/query-c/c/smoke.c").read_text()
+        for name in ("c-query-handler", "c-query-consume"):
+            self.assertIn(snippet(self.guide, name, "c"), client)
+
     def test_query_examples_match_callback_fixture(self):
         fixture = Path("examples/covertest-kotlin")
         self.assertIn(indent(snippet(self.guide, "query-build", "rust"), " " * 8),

@@ -102,6 +102,8 @@ subprocess.run(["cargo", "tree", "--offline"], cwd=adapter, check=True)
 subprocess.run(["cargo", "run", "--offline", "--", build / "adapter-minimal"],
                cwd=adapter, check=True)
 
+run_c("query-c", outputs["query-c"], ["-O2", "-DNDEBUG"])
+
 run_c("perftest-c", outputs["perftest-c"])
 run_c("perftest-c", outputs["perftest-c"], ["-O2", "-DNDEBUG"])
 # The combined smoke client hides unused helpers in the standalone examples.

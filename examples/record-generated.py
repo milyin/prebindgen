@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FILES = {
     "example-cbindgen": ("bindings.rs", "bindings.h"),
     "perftest-c": ("bindings.rs", "bindings.h", "owners.rs", "owners.h", "labelled.rs", "labelled.h"),
+    "query-c": ("bindings.rs", "bindings.h"),
     "covertest-kotlin": ("bindings.rs", "input-contracts.rs", "output-contracts.rs", "isolated-errors.rs", "kotlin", "output-rows.pro"),
     "perftest-kotlin": ("bindings.rs", "kotlin"),
     "emitcheck": ("bindings.rs",),
@@ -63,7 +64,7 @@ def existing_files(root):
 
 
 def record(root, files):
-    # These five generated/ trees are owned by this command; handwritten files
+    # These generated/ trees are owned by this command; handwritten files
     # live outside them. Remove obsolete output when a declaration is removed.
     for stale in existing_files(root) - files.keys():
         (root / stale).unlink()
