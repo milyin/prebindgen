@@ -2,11 +2,11 @@
 
 The binding examples commit their generated output under `generated/`:
 
-- `example-cbindgen` and `perftest-c`: Rust wrappers and C headers.
+- `example-cbindgen`, `perftest-c` and `query-c`: Rust wrappers and C headers.
 - `covertest-kotlin` and `perftest-kotlin`: Rust JNI wrappers and Kotlin files.
 - `emitcheck`: its generated Rust compile fixture.
 
-The root `.gitattributes` marks these five trees as `linguist-generated` and
+The root `.gitattributes` marks these trees as `linguist-generated` and
 groups them under `galere-generator=example-bindings`. If snapshots conflict,
 resolve the source changes first, then regenerate the `example-bindings` group
 from the repository root:
@@ -17,7 +17,7 @@ python3 examples/record-generated.py
 
 Commit the generated changes alongside changes to the generator or binding
 declarations. Do not edit the generated files by hand. The command owns these
-five `generated/` trees and removes obsolete files. When adding a binding example
+`generated/` trees and removes obsolete files. When adding a binding example
 that publishes snapshots, update both the script's `FILES` list and `.gitattributes`.
 
 The script builds the workspace and obtains the exact `OUT_DIR` paths from
