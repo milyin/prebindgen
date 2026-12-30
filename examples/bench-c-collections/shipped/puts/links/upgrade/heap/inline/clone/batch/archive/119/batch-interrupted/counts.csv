@@ -1,0 +1,13 @@
+op,n,label,side,repeat,alloc,realloc,bytes,free
+storage_get_vec,16,0,legacy,0,2,0,1280,2
+storage_get_vec,16,0,legacy,1,2,0,1280,2
+storage_get_vec,16,1,legacy,0,34,0,1888,34
+storage_get_vec,16,1,legacy,1,34,0,1888,34
+storage_get_vec,16,0,develop,0,1,0,640,1
+storage_get_vec,16,0,develop,1,1,0,640,1
+storage_get_vec,16,1,develop,0,33,0,1248,33
+storage_get_vec,16,1,develop,1,33,0,1248,33
+storage_get_vec,16,0,trial,0,1,0,640,1
+storage_get_vec,16,0,trial,1,1,0,640,1
+storage_get_vec,16,1,trial,0,33,0,1248,33
+storage_get_vec,16,1,trial,1,33,0,1248,33
