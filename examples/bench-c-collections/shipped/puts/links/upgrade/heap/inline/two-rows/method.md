@@ -99,7 +99,7 @@ recorded in the archive and withholds paired decisions.
 
 ```sh
 python3 -B audit_two_rows.py --links-only | diff -u links.md -
-python3 -B audit_two_rows.py --attempts-only
+python3 -B audit_two_rows.py --attempts-only | diff -u attempts.md -
 (cd ../query && python3 -B -m unittest -q test_query)
 python3 -B ../query/audit_query.py | diff -u ../query/tables.md -
 ```

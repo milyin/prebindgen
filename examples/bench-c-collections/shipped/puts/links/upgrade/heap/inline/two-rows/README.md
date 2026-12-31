@@ -30,10 +30,23 @@ rebuilt libraries have different whole-file hashes from the query archive.
 The control subscriber and normalized dispatch instructions matched the
 archive. [Linked positions and library hashes](links.md)
 
+## Timing checkpoint
+
+Two of the sixteen required quiet series qualified. Both were at 106
+source bytes. The unlabelled 0.5.1 subscriber went from 18.91 ns to
+15.92 ns per batch (−15.95% paired). The unlabelled query subscriber
+went from 21.97 ns to 12.84 ns (−41.02% paired). Each was faster in
+16 of 16 rounds and cleared its own repeat p90. The text measurements
+stayed within repeat variation. Both comparisons still need a second
+quiet series. Neither upgrade pair nor either 119-byte build has a
+qualifying series yet.
+
+The [raw archive](results) and [attempt replay](attempts.md) retain
+all four attempts and 512 timed launches. Two attempts were excluded
+because the SMT sibling exceeded the activity limit. Reuse the prepared
+binaries and resume at the next quiet series. [Reproduction and timing
+commands](method.md)
+
 The [unchanged upgrade result](../query/README.md) remains separate. It
 found a repeatable unlabelled loss at both lengths and an improvement
-with text. The new comparison currently contains build and correctness
-evidence. The effects of the two-row loop and the existing unlabelled
-upgrade loss remain open.
-
-[Reproduction and timing commands](method.md)
+with text. Recovery for callers using the original loop remains open.
