@@ -30,22 +30,32 @@ rebuilt libraries have different whole-file hashes from the query archive.
 The control subscriber and normalized dispatch instructions matched the
 archive. [Linked positions and library hashes](links.md)
 
-## Timing checkpoint
+## Paired timings
 
-Two of the sixteen required quiet series qualified. Both were at 106
-source bytes. The unlabelled 0.5.1 subscriber went from 18.91 ns to
-15.92 ns per batch (−15.95% paired). The unlabelled query subscriber
-went from 21.97 ns to 12.84 ns (−41.02% paired). Each was faster in
-16 of 16 rounds and cleared its own repeat p90. The text measurements
-stayed within repeat variation. Both comparisons still need a second
-quiet series. Neither upgrade pair nor either 119-byte build has a
-qualifying series yet.
+With null labels, both original subscribers improved when they used the
+two-row loop. In the first 106-source-byte series, the query subscriber
+went from 21.97 ns to 12.84 ns per batch. The query trial also beat the
+original 0.5.1 caller at both source lengths with null labels and text.
+The table gives paired wall-time changes in the two qualifying series.
 
-The [raw archive](results) and [attempt replay](attempts.md) retain
-all four attempts and 512 timed launches. Two attempts were excluded
-because the SMT sibling exceeded the activity limit. Reuse the prepared
-binaries and resume at the next quiet series. [Reproduction and timing
-commands](method.md)
+| Source path bytes | Comparison | Null labels | Text labels |
+|---:|---|---:|---:|
+| 106 | 0.5.1 original → 0.5.1 trial | −15.95% / −15.80% | Open |
+| 106 | Query original → query trial | −41.02% / −40.85% | Open |
+| 106 | 0.5.1 trial → query trial | −19.35% / −19.34% | Open |
+| 106 | 0.5.1 original → query trial | −32.55% / −32.50% | −16.60% / −16.41% |
+| 119 | 0.5.1 original → 0.5.1 trial | −18.85% / −19.14% | Open |
+| 119 | Query original → query trial | −40.65% / −41.11% | Open |
+| 119 | 0.5.1 trial → query trial | Open | −22.64% / −22.80% |
+| 119 | 0.5.1 original → query trial | −29.54% / −30.82% | −25.29% / −25.89% |
+
+A result stays open unless both series agree in direction with at least
+14 of 16 agreeing signs and a median magnitude above within-series
+repeat p90. The [attempt replay](attempts.md) includes the individual
+series, both launch orders, wall and thread times and host activity. The
+[raw archive](results) retains 22 attempts and 2,816 timed launches,
+including 6 attempts excluded for SMT sibling activity.
+[Reproduction and timing commands](method.md)
 
 The [unchanged upgrade result](../query/README.md) remains separate. It
 found a repeatable unlabelled loss at both lengths and an improvement

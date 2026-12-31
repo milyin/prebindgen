@@ -58,6 +58,11 @@ addresses and offsets modulo 64.
 
 ## Measure
 
+All timed launches used the prepared binaries and sampler from
+[the checkpoint revision](https://github.com/milyin/prebindgen/commit/e47ccc2cafa5bb2e89ffdd52c7a09784646fdbae).
+The resumed run verified the recorded inputs and binary hashes before
+collecting the remaining series.
+
 Give Java and Kotlin first use of the host. Once the host is available,
 use the same free SMT core for every C attempt. The example uses logical
 CPU 3 and its sibling CPU 7. The sampler resumes recorded attempts on
@@ -99,7 +104,7 @@ recorded in the archive and withholds paired decisions.
 
 ```sh
 python3 -B audit_two_rows.py --links-only | diff -u links.md -
-python3 -B audit_two_rows.py --attempts-only | diff -u attempts.md -
+python3 -B audit_two_rows.py | diff -u attempts.md -
 (cd ../query && python3 -B -m unittest -q test_query)
 python3 -B ../query/audit_query.py | diff -u ../query/tables.md -
 ```
