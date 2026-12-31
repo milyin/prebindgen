@@ -26,26 +26,33 @@ remain inconclusive in the [query report](README.md).
 
 ## Fresh collection progress
 
-The four complete attempts so far produced one eligible series. The
-106-byte heap series averaged 2.63% busy on the sibling and peaked at
-7.55%. The null change was +0.27% with repeat p90 of 2.77%. The text
-change was −0.61% with repeat p90 of 11.17%. The two-series comparison
-remains pending.
+The fresh archive contains 11 complete attempts and 2 qualifying series.
+In the resumed 106-byte embedded-array collection, attempt 2 averaged 7.60% busy on the sibling,
+and text round 4 reached 48 of 115 ticks (41.74%). Attempt 3 averaged 9.71%, and null round 11
+reached 64 of 110 ticks (58.18%). The prior rule admitted both attempts. The four-launch rule
+excluded both complete series for both labels.
 
 | Source bytes | Caller | Complete attempts | Whole series eligible | Every interval eligible |
 |---:|---|---:|---:|---:|
 | 106 | Heap | 3 | 1 | 1 |
-| 106 | Embedded array | 1 | 0 | 0 |
-| 119 | Heap | 0 | 0 | 0 |
+| 106 | Embedded array | 7 | 4 | 1 |
+| 119 | Heap | 1 | 0 | 0 |
 | 119 | Embedded array | 0 | 0 | 0 |
 
-The three excluded attempts exceeded the whole-series limit. Repeated
-quiet-start failures paused collection. Continue with the same prepared
-builds, CPU 2 and sibling CPU 6 in the [reproduction guide](interval-method.md).
-The [partial replay](interval-tables.md) keeps the excluded samples and
-shows both eligibility rules on each attempt.
+Positive wall change means slower on the query merge. Each row describes one eligible attempt.
+A direction across the upgrade needs two qualifying attempts with the same direction.
+
+| Source bytes | Caller | Attempt | Label | Wall change | Repeat p90 | Agree | Attempt result |
+|---:|---|---:|---|---:|---:|---:|---|
+| 106 | Heap | 3 | null | +0.27% | 2.77% | 10 | Inconclusive |
+| 106 | Heap | 3 | text | -0.61% | 11.17% | 9 | Inconclusive |
+| 106 | Embedded array | 7 | null | +0.29% | 17.41% | 9 | Inconclusive |
+| 106 | Embedded array | 7 | text | -0.63% | 2.96% | 12 | Inconclusive |
+
+6 qualifying series are still needed. The [partial replay](interval-tables.md) retains all complete attempts and shows both eligibility rules. Continue with the same prepared builds, CPU 2 and sibling CPU 6 in the [reproduction guide](interval-method.md).
 
 ## Frozen inputs and checks
+
 
 The fresh run rebuilt the two query pins with the repaired lock, then
 froze each linked library and client for collection. The rebuilt library
