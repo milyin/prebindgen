@@ -1,0 +1,55 @@
+{
+  "run": {
+    "cpu": 2,
+    "rounds": 16,
+    "ms": 100,
+    "links": {
+      "links.json": "52b7800b29d8bd81a34537f3c4015a9bb4e615cf2e5fea093ee1bc39fa664abb"
+    },
+    "scripts": {
+      "intervals.py": "645558ed18ed42d01b9220455d33979e361af67587aa5f2d38a17d940276ce7b",
+      "audit_query.py": "fa8f90e9d918c5a7088a3eea01053d9fc9806201ee80fb47d74586fd73a12c28"
+    }
+  },
+  "before": {
+    "utc": "2026-12-31T18:42:11Z",
+    "load": [
+      3.89208984375,
+      5.380859375,
+      4.95751953125
+    ],
+    "ticks": {
+      "cpu2": [
+        59843730,
+        47433171
+      ],
+      "cpu6": [
+        59896804,
+        47450848
+      ]
+    }
+  },
+  "after": {
+    "utc": "2026-12-31T18:42:16Z",
+    "load": [
+      3.8203125,
+      5.34130859375,
+      4.94677734375
+    ],
+    "ticks": {
+      "cpu2": [
+        59844224,
+        47433627
+      ],
+      "cpu6": [
+        59897295,
+        47451299
+      ]
+    }
+  },
+  "sha256": {
+    "host.csv": "ce94b5683ded14a4182796bfa33002bc68ba63abe15428571eb34123b1d7c07d",
+    "samples.csv": "c9a7b8160652cebef433e8c751cca57af51e3d7ddd6344ebef8666e1db67b9f0",
+    "counts.csv": "74a0109672e2ce293b83fdb75798dee54e1efe702b3641d024b6cbbb02fa39eb"
+  }
+}

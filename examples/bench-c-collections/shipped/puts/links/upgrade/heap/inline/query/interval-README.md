@@ -26,17 +26,21 @@ remain inconclusive in the [query report](README.md).
 
 ## Fresh collection progress
 
-The fresh archive contains 11 complete attempts and 2 qualifying series.
+The fresh archive contains 13 complete attempts and 2 qualifying series.
 In the resumed 106-byte embedded-array collection, attempt 2 averaged 7.60% busy on the sibling,
 and text round 4 reached 48 of 115 ticks (41.74%). Attempt 3 averaged 9.71%, and null round 11
 reached 64 of 110 ticks (58.18%). The prior rule admitted both attempts. The four-launch rule
 excluded both complete series for both labels.
 
+The latest two 119-byte heap attempts averaged 17.95% and 15.81% busy
+on the sibling, with peaks of 59.66% and 61.34%. Both rules excluded
+both attempts.
+
 | Source bytes | Caller | Complete attempts | Whole series eligible | Every interval eligible |
 |---:|---|---:|---:|---:|
 | 106 | Heap | 3 | 1 | 1 |
 | 106 | Embedded array | 7 | 4 | 1 |
-| 119 | Heap | 1 | 0 | 0 |
+| 119 | Heap | 3 | 0 | 0 |
 | 119 | Embedded array | 0 | 0 | 0 |
 
 Positive wall change means slower on the query merge. Each row describes one eligible attempt.
@@ -49,10 +53,11 @@ A direction across the upgrade needs two qualifying attempts with the same direc
 | 106 | Embedded array | 7 | null | +0.29% | 17.41% | 9 | Inconclusive |
 | 106 | Embedded array | 7 | text | -0.63% | 2.96% | 12 | Inconclusive |
 
-6 qualifying series are still needed. The [partial replay](interval-tables.md) retains all complete attempts and shows both eligibility rules. Continue with the same prepared builds, CPU 2 and sibling CPU 6 in the [reproduction guide](interval-method.md).
+Six qualifying series are still needed. The [partial replay](interval-tables.md)
+retains all complete attempts and shows both eligibility rules. Continue with the
+same prepared builds, CPU 2 and sibling CPU 6 in the [reproduction guide](interval-method.md).
 
 ## Frozen inputs and checks
-
 
 The fresh run rebuilt the two query pins with the repaired lock, then
 froze each linked library and client for collection. The rebuilt library

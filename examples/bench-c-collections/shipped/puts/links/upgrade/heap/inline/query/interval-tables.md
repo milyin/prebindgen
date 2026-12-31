@@ -141,4 +141,26 @@ Intervals at or above 10% (busy/total ticks): r3 text (32/116), r4 null (12/93),
 | legacy → develop | put_slice | null | 53.21 | 51.23 | -2.22 [-3.37, +4.70] | +1.06 | -2.50 | 11 | 17.83 | -2.22 | 0.02 | no |
 | legacy → develop | put_slice | text | 791.02 | 764.23 | -0.32 [-3.12, +0.28] | +0.08 | -0.59 | 10 | 16.62 | -0.32 | 0.03 | no |
 
+### 119 heap attempt 2
+
+2026-12-31T18:34:23Z quiet start to 2026-12-31T18:35:05Z. cpu6 averaged 17.95% busy, peak 59.66%. Whole series: excluded. Every interval: excluded.
+
+Intervals at or above 10% (busy/total ticks): r1 text (51/148), r1 null (20/100), r2 null (13/91), r3 null (14/95), r3 text (56/165), r4 text (19/128), r5 text (51/109), r5 null (56/102), r6 text (69/116), r9 null (71/119), r10 null (46/107), r11 text (42/139), r11 null (13/92), r14 text (60/166), r14 null (16/94), r15 null (16/91).
+
+| A → B | Operation | Label | A ns | B ns | Wall % [Q1, Q3] | ABBA % | BAAB % | Agree | Repeat p90 % | CPU % | Off CPU p90 % | Clears |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| legacy → develop | put_slice | null | 53.66 | 52.02 | -1.15 [-3.62, +1.91] | -1.78 | +1.50 | 10 | 24.02 | -1.15 | 0.01 | no |
+| legacy → develop | put_slice | text | 782.09 | 753.76 | -2.01 [-8.95, +1.32] | -0.51 | -5.99 | 11 | 38.97 | -2.02 | 0.02 | no |
+
+### 119 heap attempt 3
+
+2026-12-31T18:42:11Z quiet start to 2026-12-31T18:42:53Z. cpu6 averaged 15.81% busy, peak 61.34%. Whole series: excluded. Every interval: excluded.
+
+Intervals at or above 10% (busy/total ticks): r1 text (41/118), r5 text (41/158), r6 text (70/153), r8 text (41/137), r9 text (38/115), r9 null (34/102), r11 text (46/123), r11 null (73/119), r14 text (44/141), r14 null (27/100), r15 null (23/96).
+
+| A → B | Operation | Label | A ns | B ns | Wall % [Q1, Q3] | ABBA % | BAAB % | Agree | Repeat p90 % | CPU % | Off CPU p90 % | Clears |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| legacy → develop | put_slice | null | 52.73 | 51.27 | -2.83 [-3.89, -0.21] | -3.24 | -0.40 | 12 | 22.89 | -2.57 | 0.03 | no |
+| legacy → develop | put_slice | text | 785.11 | 783.00 | -2.81 [-8.94, +1.21] | -2.16 | -4.91 | 10 | 40.83 | -2.81 | 0.02 | no |
+
 Partial replay. No two-series decisions reported.
