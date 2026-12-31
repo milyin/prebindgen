@@ -1,0 +1,55 @@
+{
+  "run": {
+    "cpu": 2,
+    "rounds": 16,
+    "ms": 100,
+    "links": {
+      "links.json": "15f49a883e30a2cb78a0fbcf988d7f2e959849d74ac5a86c112d17ed50444c8f"
+    },
+    "scripts": {
+      "intervals.py": "645558ed18ed42d01b9220455d33979e361af67587aa5f2d38a17d940276ce7b",
+      "audit_query.py": "fa8f90e9d918c5a7088a3eea01053d9fc9806201ee80fb47d74586fd73a12c28"
+    }
+  },
+  "before": {
+    "utc": "2026-12-31T17:47:30Z",
+    "load": [
+      5.9248046875,
+      5.77490234375,
+      5.22216796875
+    ],
+    "ticks": {
+      "cpu2": [
+        59519452,
+        47228251
+      ],
+      "cpu6": [
+        59572238,
+        47209704
+      ]
+    }
+  },
+  "after": {
+    "utc": "2026-12-31T17:47:35Z",
+    "load": [
+      5.5302734375,
+      5.6953125,
+      5.19921875
+    ],
+    "ticks": {
+      "cpu2": [
+        59519949,
+        47228726
+      ],
+      "cpu6": [
+        59572739,
+        47210168
+      ]
+    }
+  },
+  "sha256": {
+    "host.csv": "729b94f21674acdcc622aef73df1bf081bb33d9ce787d119ae622d6f148a1a8d",
+    "samples.csv": "0b190fed2b96d7731423fff1a418c4e3cac3ae57443f87e1fe0a2c89875a62cc",
+    "counts.csv": "74a0109672e2ce293b83fdb75798dee54e1efe702b3641d024b6cbbb02fa39eb"
+  }
+}
