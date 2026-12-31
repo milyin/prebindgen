@@ -8,6 +8,7 @@ timing anything. The earlier series retain their own locks and commands.
 set -eo pipefail
 python3 -B -m unittest -q test_query
 python3 -B audit_query.py --links-only | diff -u links.md -
+python3 -B audit_query.py | diff -u tables.md -
 (cd ../integrated && python3 -B -m unittest -q test_integrated)
 python3 -B ../integrated/audit_integrated.py | diff -u ../integrated/tables.md -
 python3 -B ../../../../../../batches/replay.py | diff -u ../../../../../../batches/tables.md -
@@ -88,9 +89,9 @@ Rust remains an ordinary release build throughout.
   120 with or without text. Its audit checks order and fields on repeated
   calls across two stores, with a single context release.
   The [weighted](../../../../../../../storage/callbacks/dispatch.c)
-  subscriber counts deliveries and adds each row's one-based position
-  times ID plus label length, with the multiplication applied to their
-  sum. IDs 7–22 yield 2,312 without text and 4,080 with 13-byte labels.
+  subscriber counts deliveries and adds
+  `(i + 1) * (id + label_length)` for each row, starting at `i = 0`.
+  IDs 7–22 yield 2,312 without text and 4,080 with 13-byte labels.
   Both clients drop caller rows before dispatch and preserve per-row
   updates. Neither substitutes a subtotal.
 
@@ -110,9 +111,20 @@ and opcodes. Inspect a difference before measuring.
 
 ## Collect
 
+The [measured revision](https://github.com/milyin/prebindgen/commit/f7afb7c67502fe2b133b02e11b8d9e68bb97ba21)
+has the same sampler, clients, build inputs and pins as this replay.
+After the JVM trials, the initial two-second check measured 0.94 busy
+CPUs across the host, 5.05% on CPU 3 and 3.50% on CPU 7. This allowed
+the sampler to start. Every attempt still needed its own checks below.
+
 Give Java and Kotlin first use of the host. On a free SMT core, use
 the same logical CPU for the full comparison. The command resumes
 after complete series. Preserve the entire results directory.
+For a paused run, `python3 -B audit_query.py --attempts-only "$ROOT/run/results"`
+verifies every recorded attempt, including exclusions, and prints no
+two-series decisions. The default replay below requires all eight groups
+and two quiet series in each. The Clears column applies to an individual
+series only. Excluded series never contribute to a decision.
 
 ```sh
 python3 -B clients.py sample --cpu 3

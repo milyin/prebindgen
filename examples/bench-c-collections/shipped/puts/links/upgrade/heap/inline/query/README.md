@@ -1,19 +1,62 @@
 # Four C callers on the query workspace release
 
-Maintainers checking the cost of a C upgrade could replay earlier
-results, but Cargo rejected the old lock before building the current
-library. Adding the single local package `query-c` restores the locked
-offline build. The same 16 rows can now be checked with
-`storage_put_slice(s, batch, n)` on 0.5.1 and
-`labelled_storage_put_slice(s, (labelled_payload_slice_view){batch, n})`
-on the query merge, alongside the original ID and weighted callbacks.
+**C subscribers that update a weighted sum for each unlabelled row
+still lose time on the query merge.** In the first quiet 106-byte series,
+`storage_callback_vec(s, handler)` took 18.90 ns per 16-row batch on
+0.5.1. With the same subscriber, `labelled_storage_callback_vec(s, handler)`
+took 21.55 ns. The loss repeated at both source lengths. With text the
+weighted subscriber got faster.
 
-**Timing pending.** The [independent review](https://github.com/milyin/prebindgen/issues/1043#issuecomment-8162418427)
-found slower unlabelled slice writes and weighted dispatch, while ID-only
-dispatch improved. The [earlier heap series](../integrated/README.md)
-went from 50.10 to 52.70 ns on its first 106-byte comparison.
-None of the four new library digests occurs in the earlier benchmark
-archive. All workload and label comparisons on these builds remain open.
+Adding just `query-c` to the benchmark lock let Cargo build the ordinary
+release offline again. The same frozen libraries now serve both original
+subscribers and both slice writers. None of their four library hashes
+appears in the earlier benchmark archive.
+
+## Paired results
+
+The percentages are paired wall time changes in the first and second
+quiet series. Positive means slower on the query merge. Each series
+needs 14 of 16 agreeing signs and a median magnitude above its own
+repeat p90. A direction needs both series to clear in that direction.
+
+| Source bytes | Client | Null change | Null result | Text change | Text result |
+|---:|---|---:|---|---:|---|
+| 106 | Heap | +0.76 / +1.48% | Open | +0.11 / −0.33% | Open |
+| 106 | Control | +0.83 / +0.39% | Open | −1.47 / +0.80% | Open |
+| 106 | ID | −18.22 / −17.69% | Gain | −17.47 / −17.67% | Gain |
+| 106 | Weighted | +14.05 / +14.43% | Loss | −11.37 / −11.44% | Gain |
+| 119 | Heap | −2.18 / −2.55% | Open | −0.78 / −0.30% | Open |
+| 119 | Control | −3.43 / −3.29% | Open | −0.58 / −0.37% | Open |
+| 119 | ID | −4.08 / −4.38% | Open | −4.45 / −4.46% | Open |
+| 119 | Weighted | +16.64 / +17.18% | Loss | −20.15 / −20.15% | Gain |
+
+**Callbacks.** The [independent review](https://github.com/milyin/prebindgen/issues/1043#issuecomment-8162418427)
+found a 14.66% and 14.09% unlabelled weighted loss. Here the query
+merge was slower in 32 of 32 rounds at 106 bytes and 31 of 32 at 119.
+Both launch orders and thread time agree. Each callback still updates
+the running sum per row. The ID-only gain from review repeated at 106
+bytes. At 119 bytes its null and text changes stayed below repeat
+variation, even with 16 faster rounds in the second text series.
+The subscribers use different inputs and do different work, so their
+difference cannot isolate a dispatch cost.
+
+**Writes.** Review found a roughly 10% loss for the unlabelled control.
+The [earlier heap comparison](../integrated/README.md) went from 50.10 to
+52.70 ns at 106 bytes. Here `storage_put_slice(s, batch, n)` took 48.91 ns
+and `labelled_storage_put_slice(s, (labelled_payload_slice_view){batch, n})`
+took 49.33 ns in the first quiet heap series. The two paired changes
+fell below repeat p90 of 11.35% and 15.07%. At 119 bytes both unlabelled
+writers were faster in 31 of 32 rounds, also within repeat variation.
+Neither the earlier loss nor its recovery is established on these links.
+Text writes remain open.
+
+[All attempts](tables.md) show both orders, thread CPU, repeat variation,
+activity and [decisions](tables.md#both-quiet-series). The [raw archive](results)
+contains 2,688 timed launches in 21 attempts on CPU 3. Sibling CPU 7
+was 1.10–5.18% busy in the 16 qualifying attempts. Four [heap](results/106/heap)
+attempts and one [control](results/106/control) attempt at 106 bytes
+exceeded the 10% limit (12.08–23.28%). Both labels were repeated in full.
+No individual launches were trimmed.
 
 ## Verified builds
 

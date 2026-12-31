@@ -175,7 +175,7 @@ def read(dest, client):
     return samples
 
 
-def series(folder, client, shared, intervals):
+def series(folder, client, shared, intervals, attempts_only=False):
     group = folder / client
     meta = load(group / "provenance.json")
     windows = meta.pop("windows")
@@ -216,6 +216,10 @@ def series(folder, client, shared, intervals):
             study.recover.report(samples, case, *PINS)
         if eligible:
             accepted.append(samples)
+    if attempts_only:
+        print(f"\n{len(accepted)} of 2 required quiet series recorded.")
+        return
+    assert len(accepted) == 2, f"{folder.name} {client} needs two quiet series"
     for case in cases:
         first, second = [verdict(s, case) for s in accepted]
         result = first if first == second else "inconclusive"
@@ -223,9 +227,11 @@ def series(folder, client, shared, intervals):
         yield f"| {folder.name} | {client} | {label} | {first} | {second} | {result} |"
 
 
-def audit(archive, links_only):
+def audit(archive, links_only, attempts_only=False):
     print("# Paired 16-row calls on the query merge")
     print("\nPositive means slower on develop. Parentheses give offsets modulo 64.")
+    if attempts_only:
+        print("\n**Attempts only.** No two-series decisions are reported.")
     shared, intervals, decisions = {}, [], []
     assert {p.name for p in archive.iterdir()} == set(map(str, LENGTHS))
     for n in LENGTHS:
@@ -234,7 +240,9 @@ def audit(archive, links_only):
         verify(folder, n, shared)
         if not links_only:
             for client in CLIENTS:
-                decisions.extend(series(folder, client, shared, intervals))
+                if attempts_only and not any((folder / client).glob("*")):
+                    continue
+                decisions.extend(series(folder, client, shared, intervals, attempts_only))
     intervals.sort()
     assert all(a[1] <= b[0] for a, b in zip(intervals, intervals[1:]))
     if decisions:
@@ -249,6 +257,9 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, nargs="?", default=HERE / "results")
-    parser.add_argument("--links-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--links-only", action="store_true")
+    mode.add_argument("--attempts-only", action="store_true",
+                      help="verify recorded attempts in a partial archive without reporting decisions")
     args = parser.parse_args()
-    audit(args.archive, args.links_only)
+    audit(args.archive, args.links_only, args.attempts_only)

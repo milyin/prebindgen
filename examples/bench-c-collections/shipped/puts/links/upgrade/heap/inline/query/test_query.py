@@ -1,14 +1,17 @@
 """Regression cases for lock drift, relocation checks and the paired evidence."""
+from contextlib import redirect_stdout
 import csv
 from hashlib import sha256
+from io import StringIO
 from pathlib import Path
+import shutil
 import tempfile
 import tomllib
 import unittest
 from unittest.mock import patch
 
-from audit_query import callback_code, read, slice_code
-from clients import CLIENTS, batches, counts, idle, load, schedule, study
+from audit_query import callback_code, read, series, slice_code
+from clients import CLIENTS, batches, counts, idle, load, quiet, schedule, study, write
 from release import DIGEST, HERE, QUERY, integrated, lockfile
 
 
@@ -63,6 +66,38 @@ class QueryTest(unittest.TestCase):
         start = {"cpu3": [100, 50], "cpu7": [100, 50]}
         self.assertTrue(idle(start, {"cpu3": [200, 141], "cpu7": [200, 141]}))
         self.assertFalse(idle(start, {"cpu3": [200, 140], "cpu7": [200, 141]}))
+
+    def test_sibling_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for idle_ticks, eligible in ((89, False), (90, False), (91, True)):
+                with (folder / "host.csv").open("w") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["cpu3", "cpu3_idle", "cpu7", "cpu7_idle"])
+                    for i in range(33):
+                        writer.writerow([100 * i, 0, 100 * i, idle_ticks * i])
+                self.assertEqual(quiet(folder, 3), eligible)
+
+    def test_incomplete_archive(self):
+        # Replay the first excluded attempt alone. It must still be validated,
+        # and a decision needs two quiet attempts even if both labels agree.
+        src = HERE / "results/106"
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as output:
+            folder = Path(tmp) / "106"
+            group = folder / "heap"
+            shutil.copytree(src / "heap/1", group / "1")
+            shutil.copy(src / "links.json", folder)
+            meta = load(src / "heap/provenance.json")
+            meta["windows"] = meta["windows"][:1]
+            write(group / "provenance.json", meta)
+            self.assertEqual(list(series(folder, "heap", {}, [], attempts_only=True)), [])
+            self.assertIn("0 of 2 required quiet series", output.getvalue())
+            with self.assertRaisesRegex(AssertionError, "needs two quiet series"):
+                list(series(folder, "heap", {}, []))
+            with (group / "1/samples.csv").open("a") as f:
+                f.write("extra row\n")
+            with self.assertRaises(AssertionError):
+                list(series(folder, "heap", {}, [], attempts_only=True))
 
     def test_callback_samples(self):
         for client in batches.CLIENTS:
